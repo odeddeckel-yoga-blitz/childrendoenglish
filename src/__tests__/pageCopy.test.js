@@ -113,6 +113,19 @@ describe('generated pages: picture claims', () => {
   });
 });
 
+describe('grammar pilot hold (scripts/build-grammar-pages.mjs GRAMMAR_HOLD)', () => {
+  const GRAMMAR = /href="(\/grammar\/|\/es\/gramatica\/|\/he\/english-grammar\/|\/games\/(where-is-it|pronoun-swap|yesterday-i|is-are-can|what-are-they-doing)\/)/;
+  const isGrammarPage = (p) => /^\/(grammar|es\/gramatica|he\/english-grammar)\//.test(p);
+  it('the 15 topic pages are built; while held, no other page links to them or to the grammar games', async () => {
+    const { GRAMMAR_HOLD } = await import('../../scripts/build-grammar-pages.mjs');
+    expect([...pages.keys()].filter(isGrammarPage)).toHaveLength(15);
+    if (!GRAMMAR_HOLD) return;
+    const leaks = [...pages].filter(([p, html]) => !isGrammarPage(p) && GRAMMAR.test(html)).map(([p]) => p);
+    expect(leaks).toEqual([]);
+    for (const [p, html] of pages) if (isGrammarPage(p)) expect(html, p).toContain('<meta name="robots" content="noindex">');
+  });
+});
+
 describe('/games/ hub', () => {
   const registry = [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES].map((g) => g.id);
   it('lists exactly the registry games and says how many', () => {
