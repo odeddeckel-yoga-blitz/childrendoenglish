@@ -7,8 +7,10 @@
 //   en  /grammar/<topic>/                (lean: rule, game, worksheet; kill rule in the plan)
 // Self canonical + hreflang en / he / es / x-default on every page.
 //
-// HELD (GRAMMAR_HOLD): built with noindex (generate-sitemap.js skips noindex pages) and linked from NO other page —
-// only the five topic pages link to each other and to their games, which are noindex too (public/games/<game>/index.html,
+// Wave 1 (prepositions, pronouns, past simple) ships with GRAMMAR_HOLD = false (owner OK 11-21); wave 2 (is-are-can,
+// what-are-they-doing) stays on hold/grammar-pilot-1118. While GRAMMAR_HOLD is true the pages and games are
+// HELD: built with noindex (generate-sitemap.js skips noindex pages) and linked from NO other page —
+// only the topic pages link to each other and to their games, which are noindex too (public/games/<game>/index.html,
 // "GRAMMAR_HOLD" comment) and in no registry (src/data/arcadeGames.js), so /games/ and the home spotlight don't change.
 // src/__tests__/grammarItems.test.js holds all of that. To ship: set GRAMMAR_HOLD = false, drop the games' noindex
 // line, add the games to arcadeGames.js + the /games/ hub cards, and link the topic pages from /he/, /es/ and /games/.
@@ -16,7 +18,7 @@ import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { grammarWorksheetHtml, GR_SHEET_CSS } from './build-worksheets.mjs';
 
-export const GRAMMAR_HOLD = true;
+export const GRAMMAR_HOLD = false;
 
 const B = (s) => `<bdi dir="ltr" lang="en">${s}</bdi>`;   // English inside Hebrew
 const I = (s) => `<i lang="en">${s}</i>`;                 // English inside Spanish / English
@@ -93,6 +95,7 @@ export const GRAMMAR_TOPICS = [
         `Antes del verbo (quién hace la acción): ${I('I, you, he, she, it, we, they')}`,
         `Después del verbo: ${I('me, you, him, her, it, us, them')}: ${I('I see Tom. → I see <b>him</b>.')}`,
         `En inglés el sujeto casi siempre se dice: ${I('<b>He</b> is tall')}, nunca solo ${I('is tall')}.`,
+        `Para las cosas: ${I('it')} (una) y ${I('they / them')} (más de una): ${I('The ball is red. → <b>It</b> is red.')}`,
       ],
     },
   },
@@ -133,97 +136,24 @@ export const GRAMMAR_TOPICS = [
       ],
     },
   },
-  {
-    id: 'to-be', game: 'is-are-can', gameName: 'Is, Are, Can',
-    slug: { en: 'am-is-are', he: 'to-be', es: 'verbo-to-be' },
-    en: {
-      name: 'Am, is, are', h1: 'Am, Is, Are, There Is / There Are and Can',
-      title: 'Am, Is, Are for Kids: There Is, There Are, Can (Rule, Game, Worksheet) | Children Do English',
-      description: 'The verb to be for kids: am, is, are, plus there is / there are and can / can\'t. A short rule with examples, a free game and a printable worksheet with answers.',
-      rule: [
-        `${I('I <b>am</b> · he / she / it <b>is</b> · you / we / they <b>are</b>')}: ${I('I am ten. The cats are black.')}`,
-        `${I('There is')} for one thing, ${I('there are')} for more: ${I('There is a cat. There are three apples.')}`,
-        `${I('can')} says someone is able to do something, ${I("can't")} says they are not. The verb after it does not change: ${I("A fish can swim. A cat can't fly.")}`,
-      ],
-    },
-    he: {
-      name: `הפועל ${B('to be')} באנגלית`, h1: `הפועל ${B('to be')} באנגלית: ${B('am, is, are')}`,
-      title: 'הפועל to be באנגלית (am, is, are, there is, can) לכיתות ד׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
-      description: 'הפועל to be באנגלית לכיתות ד׳–ו׳: am, is, are, וגם there is / there are ו־can. כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
-      rule: [
-        `${B('I <b>am</b> · he / she / it <b>is</b> · you / we / they <b>are</b>')}: ${B('I am ten. The cats are black.')}`,
-        `בעברית אומרים "אני בכיתה ד׳" בלי פועל, ובאנגלית חייבים אותו: ${B('I <b>am</b> in grade 4.')}`,
-        `${B('there is')} = יש (דבר אחד), ${B('there are')} = יש (כמה): ${B('There is a cat. There are three apples.')}`,
-        `${B('can')} אומר שאפשר, ${B("can't")} אומר שאי אפשר. הפועל שאחריו לא משתנה: ${B("A fish can swim. A cat can't fly.")}`,
-      ],
-    },
-    es: {
-      name: 'El verbo to be', h1: `El verbo ${I('to be')}, ${I('there is / there are')} y ${I('can')}`,
-      title: 'Verbo to be en inglés para primaria: am, is, are, there is y can | Children Do English',
-      description: 'El verbo to be en inglés para niños de primaria: am, is, are, there is / there are y can / can\'t. Una regla corta en español, un juego gratis y una ficha para imprimir con soluciones.',
-      rule: [
-        `${I('I <b>am</b> · he / she / it <b>is</b> · you / we / they <b>are</b>')}: ${I('I am ten. The cats are black.')}`,
-        `${I('there is')} = hay (una cosa), ${I('there are')} = hay (varias): ${I('There is a cat. There are three apples.')}`,
-        `En español «hay» sirve para todo; en inglés depende de si es una cosa o varias.`,
-        `${I('can')} = puede(n), ${I("can't")} = no puede(n). El verbo de después no cambia: ${I("A fish can swim. A cat can't fly.")}`,
-      ],
-    },
-  },
-  {
-    id: 'present-progressive', game: 'what-are-they-doing', gameName: 'What Are They Doing?',
-    slug: { en: 'present-progressive', he: 'present-progressive', es: 'presente-continuo' },
-    en: {
-      name: 'Present progressive', h1: 'Present Progressive and Instructions for Kids',
-      title: 'Present Progressive for Kids: Is Running, Are Dancing (Rule, Game, Worksheet) | Children Do English',
-      description: 'The present progressive for kids (am / is / are + -ing) and instructions (Clap your hands!): a short rule with examples, a free game and a printable worksheet with answers.',
-      rule: [
-        `The present progressive tells what is happening now: ${I('am / is / are')} + a verb with ${I('-ing')}: ${I('Look! Anna <b>is dancing</b>.')}`,
-        `${I('I am · he / she / it is · you / we / they are')}: ${I('The kids are running.')}`,
-        `Spelling: ${I('dance → dancing, run → running, swim → swimming')}.`,
-        `An instruction starts with the verb, with no ${I('you')}: ${I("<b>Clap</b> your hands! Don't <b>run</b>!")}`,
-      ],
-    },
-    he: {
-      name: 'הווה מתמשך באנגלית', h1: `הווה מתמשך באנגלית (${B('Present Progressive')}) וציווי`,
-      title: 'הווה מתמשך באנגלית (Present Progressive) וציווי לכיתות ד׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
-      description: 'הווה מתמשך באנגלית (am / is / are + ing) וציווי לכיתות ד׳–ו׳: כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
-      rule: [
-        `הווה מתמשך מספר מה קורה עכשיו: ${B('am / is / are')} + פועל עם ${B('-ing')}: ${B('Look! Anna <b>is dancing</b>.')}`,
-        `${B('I am · he / she / it is · you / we / they are')}: ${B('The kids are running.')}`,
-        `כתיב: ${B('dance → dancing, run → running, swim → swimming')}.`,
-        `ציווי (הוראה) מתחיל בפועל עצמו, בלי ${B('you')}: ${B("<b>Clap</b> your hands! Don't <b>run</b>!")}`,
-      ],
-    },
-    es: {
-      name: 'Presente continuo', h1: 'Presente continuo e imperativo en inglés',
-      title: 'Presente continuo en inglés para primaria: regla, juego y ficha | Children Do English',
-      description: 'El presente continuo en inglés (am / is / are + -ing) y el imperativo para niños de primaria: una regla corta en español, un juego gratis y una ficha para imprimir con soluciones.',
-      rule: [
-        `El presente continuo dice lo que pasa ahora: ${I('am / is / are')} + verbo con ${I('-ing')}: ${I('Look! Anna <b>is dancing</b>.')} (¡Mira! Anna está bailando.)`,
-        `${I('I am · he / she / it is · you / we / they are')}: ${I('The kids are running.')}`,
-        `Ortografía: ${I('dance → dancing, run → running, swim → swimming')}.`,
-        `El imperativo (una orden) empieza con el verbo, sin sujeto: ${I("<b>Clap</b> your hands! Don't <b>run</b>!")}`,
-      ],
-    },
-  },
 ];
 
 // page chrome per language
-const UI = {
+export const UI = {
   en: {
     dir: 'ltr', grade: 'Ages 8–12', ruleH: 'The rule', playH: 'Play the game', play: 'Play', playNote: 'Free, no sign-up. The sentences are read by a computer voice (text-to-speech).',
     wsH: 'Printable worksheet', wsNote: 'One A4 page, then the answer key on page 2.', print: 'Print the worksheet', more: 'More grammar topics',
     home: ['Home', '/'],
     sheet: { sheet: 'Worksheet', name: 'Name:', date: 'Date:', taskA: 'A. Circle the right word.', key: 'Answer key', keyA: 'A.', keyB: 'B.', wordBox: 'Words:' },
-    taskB: { prep: 'B. Look at the picture and write the preposition.', swap: 'B. Write the pronoun for the underlined words.', 'yesterday-i': 'B. Write the verb in the past.', 'is-are-can': 'B. Write am, is or are.', 'what-are-they-doing': 'B. Write the verb with -ing.' },
+    taskB: { prep: 'B. Look at the picture and write the preposition.', swap: 'B. Write the pronoun for the underlined words.', 'yesterday-i': 'B. Write the verb in the past.' },
     taskASwap: 'A. Circle the pronoun for the underlined words.',
   },
   he: {
     dir: 'rtl', grade: 'לכיתות ד׳–ו׳', ruleH: 'הכלל', playH: 'משחק', play: 'לשחק', playNote: 'חינם, בלי הרשמה. את המשפטים מקריא קול ממוחשב (TTS).',
     wsH: 'דף עבודה להדפסה', wsNote: `עמוד ${B('A4')} אחד, ובעמוד השני הפתרונות.`, print: 'להדפסת דף העבודה', more: 'עוד נושאים בדקדוק',
-    home: ['עברית', '/he/'],
+    home: ['דף הבית', '/he/'],
     sheet: { sheet: 'דף עבודה', name: 'שם:', date: 'תאריך:', taskA: 'א. הקיפו את המילה הנכונה.', key: 'פתרונות', keyA: 'א.', keyB: 'ב.', wordBox: 'מילים:' },
-    taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.', 'is-are-can': `ב. כתבו ${B('am')}, ${B('is')} או ${B('are')}.`, 'what-are-they-doing': `ב. כתבו את הפועל עם ${B('-ing')}.` },
+    taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.' },
     taskASwap: 'א. הקיפו את כינוי הגוף שמתאים למילים המסומנות בקו.',
   },
   es: {
@@ -231,11 +161,13 @@ const UI = {
     wsH: 'Ficha para imprimir', wsNote: 'Una página A4 y, en la segunda, las soluciones.', print: 'Imprimir la ficha', more: 'Más temas de gramática',
     home: ['Inicio', '/es/'],
     sheet: { sheet: 'Ficha', name: 'Nombre:', date: 'Fecha:', taskA: 'A. Rodea con un círculo la palabra correcta.', key: 'Soluciones', keyA: 'A.', keyB: 'B.', wordBox: 'Palabras:' },
-    taskB: { prep: 'B. Mira el dibujo y escribe la preposición.', swap: 'B. Escribe el pronombre en lugar de las palabras subrayadas.', 'yesterday-i': 'B. Escribe el verbo en pasado.', 'is-are-can': 'B. Escribe am, is o are.', 'what-are-they-doing': 'B. Escribe el verbo con -ing.' },
+    taskB: { prep: 'B. Mira el dibujo y escribe la preposición.', swap: 'B. Escribe el pronombre en lugar de las palabras subrayadas.', 'yesterday-i': 'B. Escribe el verbo en pasado.' },
     taskASwap: 'A. Rodea con un círculo el pronombre de las palabras subrayadas.',
   },
 };
 export const grammarPath = (t, lang) => (lang === 'en' ? `/grammar/${t.slug.en}/` : lang === 'es' ? `/es/gramatica/${t.slug.es}/` : `/he/english-grammar/${t.slug.he}/`);
+// The doors into the pilot from other pages (/he/, /es/, /es/primaria/, /games/): [{href, name (plain text), game, gameName}]
+export const grammarLinks = (lang) => GRAMMAR_TOPICS.map((t) => ({ href: grammarPath(t, lang), name: t[lang].name.replace(/<[^>]+>/g, ), game: t.game, gameName: t.gameName }));
 export const grammarPaths = () => GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l)));
 
 const CSS = `

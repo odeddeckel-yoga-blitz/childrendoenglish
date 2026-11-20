@@ -6,6 +6,7 @@
 // and fails when
 //   · the bank's answer is not the derived one, or a decoy is ALSO right under any reading (a dog can be "he" or "it",
 //     "next to" is also true of "between", "on/at the corner", a bed is "in" or "on");
+//   · a present-simple habit ("every day") has no "now": "Every day I walked to school" is a past habit, right too;
 //   · two options are near-synonyms (next to / beside, under / below, on / at);
 //   · the form gives it away (a capital on one option only, the answer word already in the sentence);
 //   · a level always has the same answer, or one answer is most of the level (kit PATTERNS §2).
@@ -112,6 +113,8 @@ export const CONFUSABLE = [
 const PAST_MARKER = /\b(yesterday|last (night|week|sunday|monday|summer|year|weekend|month|saturday)|\w+ (days|weeks|years) ago)\b/i;
 const PRESENT_MARKER = /\b(every (day|sunday|monday|morning|evening|week|night)|usually|often)\b/i;
 const NOW_MARKER = /\b(look!|now|right now|listen!|shh!)\b/i;
+// a present-simple habit needs "now" too: "Every day I walked to school" (a past habit) is right English as well
+const PRESENT_ANCHOR = /\b(now|these days)\b/i;
 
 // ---------- helpers ----------
 const low = (s) => String(s).toLowerCase();
@@ -121,7 +124,7 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const has = (s, w) => new RegExp(`(^|[^a-z'])${esc(low(w))}([^a-z']|$)`).test(low(s));
 // text before the gap without a leading time marker / interjection: "Yesterday Tom ___" → "tom"
 function subjectBefore(s) {
-  return low(s.split('___')[0]).replace(PAST_MARKER, '').replace(PRESENT_MARKER, '').replace(/^\s*(look|listen|shh|oh)!\s*/, '').replace(/[,!.]/g, '').trim();
+  return low(s.split('___')[0]).replace(PAST_MARKER, '').replace(PRESENT_MARKER, '').replace(/^\s*(now|these days)\b\s*/, '').replace(/^\s*(look|listen|shh|oh)!\s*/, '').replace(/[,!.]/g, '').trim();
 }
 export function fullSentence(it, mode) {
   if (mode === 'gap') return it.s.replace('___', it.a);
@@ -137,7 +140,7 @@ export function fullSentence(it, mode) {
 // "[Tom] [kicks] [the ball]." → chunks + tail punctuation
 export function parseChunks(s) {
   const chunks = [...s.matchAll(/\[([^\]]+)\]/g)].map((m) => ({ text: m[1] }));
-  chunks.tail = (s.match(/\]([.!?])\s*$/) || [, '.'])[1];
+  chunks.tail = (s.match(/\]([.!?])\s*$/) || [null, '.'])[1];
   return chunks;
 }
 
@@ -240,6 +243,8 @@ function check(kind, it, opts, bad, full) {
       if (IRREGULAR_PAST.has(it.v)) bad(`"${it.v}" is irregular`);
       if (v.past !== v.base + 'ed') bad(`"${v.past}" changes spelling (level 3)`);
       let exp = v.past;
+      if (pres && !PRESENT_ANCHOR.test(it.s)) bad('"every day" alone: the past is right too ("Every day I walked to school", a past habit); add "now"');
+      if (past && PRESENT_ANCHOR.test(it.s)) bad('"now" in a past item');
       if (pres) {
         const f = NP[subjectBefore(it.s)];
         if (!f) return bad(`subject "${subjectBefore(it.s)}" not in the lexicon`);

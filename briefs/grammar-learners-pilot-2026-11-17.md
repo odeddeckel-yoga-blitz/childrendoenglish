@@ -111,3 +111,15 @@ This is far under the $20 batch threshold and the $25 per day cap. I'll still ch
 ## Owner decisions still open
 
 1. **At the build go:** confirm the 4 relayed decisions above in this session.
+
+## Wave 1 release prep (11-21, branch rel/grammar-w1; push needs its own owner OK)
+
+- **In:** where-is-it, pronoun-swap, yesterday-i and their 9 topic pages (en / he / es), indexable and in the sitemap.
+  Doors: /he/ ("חומרים לכיתה ולבית"), /es/ (one line under the topics), /es/primaria/ (a grammar section), /games/
+  (an "English grammar games" section). Not in the game registry, so the /games/ cards, the spotlight and every count
+  stay as they are; the "N arcade games" fact no longer counts the grammar dirs (it would have rewritten /he/english-games/).
+- **Out:** is-are-can and what-are-they-doing (wave 2) are removed from this branch; they stay on hold/grammar-pilot-1118.
+- **Ambiguity fix:** the six "every day" items in Yesterday I… had two right answers ("Every day I walked to school" is a
+  past habit). They now say "now", and the gate fails a present item without it (fixture in grammarItems.test.js).
+- **Translation consensus:** 8 units (he / es: game UI + page copy), $3.40; 1 agreed edit (he breadcrumb "דף הבית"),
+  2 es disputes judged by hand (kept the localized rule lines; added the it / they line to the es pronouns rule).

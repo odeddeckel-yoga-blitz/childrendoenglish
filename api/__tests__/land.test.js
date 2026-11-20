@@ -117,13 +117,13 @@ describe('api/land grammar pilot events', () => {
     process.env.CDE_DATABASE_URL = 'postgres://x';
     const { default: handler } = await import('../land.js');
     calls.length = 0;
-    const batch = [{ e: 'gr', i: 'wi_l1_ok' }, { e: 'gr', i: 'wd_l3_no' }, { e: 'gr', i: 'ps_l2_ok' },
-      { e: 'gr', i: 'xx_l1_ok' }, { e: 'gr', i: 'wi_l4_ok' }, { e: 'gr', i: 'yi_l1_maybe' }];
+    const batch = [{ e: 'gr', i: 'wi_l1_ok' }, { e: 'gr', i: 'yi_l3_no' }, { e: 'gr', i: 'ps_l2_ok' },
+      { e: 'gr', i: 'xx_l1_ok' }, { e: 'gr', i: 'wd_l1_ok' }, { e: 'gr', i: 'wi_l4_ok' }, { e: 'gr', i: 'yi_l1_maybe' }];
     const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'es' } }, r);
     expect(r.code).toBe(204);
     const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
-    expect(written).toEqual(expect.arrayContaining(['gr:wi_l1_ok', 'gr:wd_l3_no', 'gr:ps_l2_ok']));
-    for (const bad of ['gr:xx_l1_ok', 'gr:wi_l4_ok', 'gr:yi_l1_maybe']) expect(written).not.toContain(bad);
+    expect(written).toEqual(expect.arrayContaining(['gr:wi_l1_ok', 'gr:yi_l3_no', 'gr:ps_l2_ok']));
+    for (const bad of ['gr:xx_l1_ok', 'gr:wd_l1_ok', 'gr:wi_l4_ok', 'gr:yi_l1_maybe']) expect(written).not.toContain(bad);
   });
 });
 

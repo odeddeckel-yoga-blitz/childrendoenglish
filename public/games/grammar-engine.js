@@ -1,5 +1,5 @@
 /* Grammar game engine — the sentence-token tapper shared by the grammar pilot games (/games/where-is-it/,
-   pronoun-swap, yesterday-i, is-are-can, what-are-they-doing; plan briefs/grammar-learners-pilot-2026-11-17.md).
+   pronoun-swap, yesterday-i; plan briefs/grammar-learners-pilot-2026-11-17.md).
    A game page loads ../cde-l10n.js, ../word-audio.js, ../end-card.js, ./l10n.js, ./items.js (window.GR_BANK, the
    item bank) and this file, then calls CDE_GRAMMAR({game, code, scene}). One engine, four round types:
      gap  — a sentence with one gap: tap the word that fills it ("The cat is ___ the box." in / next to).

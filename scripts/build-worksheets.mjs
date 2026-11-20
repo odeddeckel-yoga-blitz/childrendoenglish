@@ -287,7 +287,7 @@ export function buildWorksheets({ SITE, distDir, publicDir, writePage, escapeHtm
 // (scripts/grammar-gate.mjs); the pick is a fixed seeded shuffle, so the key always matches and en / he / es sheets
 // carry the same items. A = circle the right word (the item's own options); B = write the word.
 // The English sentences stay English (LTR, lang="en") on he and es sheets; instructions are in the page language.
-const GR_SEED = { 'where-is-it': 3, 'pronoun-swap': 5, 'yesterday-i': 7, 'is-are-can': 11, 'what-are-they-doing': 13 };
+const GR_SEED = { 'where-is-it': 3, 'pronoun-swap': 5, 'yesterday-i': 7 };
 function grBank(publicDir, game) {
   const sb = { window: {} };
   vm.runInNewContext(readFileSync(join(publicDir, 'games', game, 'items.js'), 'utf-8'), sb);
@@ -311,8 +311,6 @@ const GR_PLAN = {
   'where-is-it': { a: [['gap', 4], ['mix', 4]], b: [['gap', 2], ['mix', 2]], bKind: 'prep' },
   'pronoun-swap': { a: [['subject', 4], ['object', 4]], b: [['subject', 2], ['object', 2]], bKind: 'swap' },
   'yesterday-i': { a: [['ed', 4], ['was', 4]], b: [['spell', 4]], bKind: 'verb' },
-  'is-are-can': { a: [['there', 4], ['can', 4]], b: [['be', 4]], bKind: 'blank' },
-  'what-are-they-doing': { a: [['do', 4], ['be', 4]], b: [['ing', 4]], bKind: 'verb' },
 };
 export function grammarWorksheetData(publicDir, game) {
   const bank = grBank(publicDir, game), plan = GR_PLAN[game], seed = GR_SEED[game];

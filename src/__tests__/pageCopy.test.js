@@ -114,15 +114,27 @@ describe('generated pages: picture claims', () => {
 });
 
 describe('grammar pilot hold (scripts/build-grammar-pages.mjs GRAMMAR_HOLD)', () => {
-  const GRAMMAR = /href="(\/grammar\/|\/es\/gramatica\/|\/he\/english-grammar\/|\/games\/(where-is-it|pronoun-swap|yesterday-i|is-are-can|what-are-they-doing)\/)/;
+  const GRAMMAR = /href="(\/grammar\/|\/es\/gramatica\/|\/he\/english-grammar\/|\/games\/(where-is-it|pronoun-swap|yesterday-i)\/)/;
   const isGrammarPage = (p) => /^\/(grammar|es\/gramatica|he\/english-grammar)\//.test(p);
-  it('the 15 topic pages are built; while held, no other page links to them or to the grammar games', async () => {
+  it('the 9 topic pages are built; while held, no other page links to them or to the grammar games', async () => {
     const { GRAMMAR_HOLD } = await import('../../scripts/build-grammar-pages.mjs');
-    expect([...pages.keys()].filter(isGrammarPage)).toHaveLength(15);
+    expect([...pages.keys()].filter(isGrammarPage)).toHaveLength(9);
     if (!GRAMMAR_HOLD) return;
     const leaks = [...pages].filter(([p, html]) => !isGrammarPage(p) && GRAMMAR.test(html)).map(([p]) => p);
     expect(leaks).toEqual([]);
     for (const [p, html] of pages) if (isGrammarPage(p)) expect(html, p).toContain('<meta name="robots" content="noindex">');
+  });
+  // Wave 1 shipped (owner OK 11-21): indexable, and reachable from the he / es landing pages, /es/primaria/ and /games/,
+  // but NOT from pages under an open read (word pages, /he/english-games/*, he grade pages: tools/reads/locks.mjs).
+  it('released: indexable, linked from /he/, /es/, /es/primaria/ and /games/, and from no locked page', async () => {
+    const { GRAMMAR_HOLD, grammarLinks } = await import('../../scripts/build-grammar-pages.mjs');
+    if (GRAMMAR_HOLD) return;
+    for (const [p, html] of pages) if (isGrammarPage(p)) expect(html, p).not.toContain('name="robots" content="noindex"');
+    const doors = { '/he/': 'he', '/es/': 'es', '/es/primaria/': 'es', '/games/': 'en' };
+    for (const [p, lang] of Object.entries(doors)) for (const g of grammarLinks(lang)) expect(page(p), `${p} → ${g.href}`).toContain(`href="${g.href}"`);
+    const locked = [...pages.keys()].filter((p) => /^\/vocabulary\/[^/]+\/[^/]+\/$/.test(p) || /^\/he\/(english-games|grade-\d)/.test(p));
+    expect(locked.length).toBeGreaterThan(100);
+    expect(locked.filter((p) => GRAMMAR.test(page(p)))).toEqual([]);
   });
 });
 

@@ -2,7 +2,9 @@
    Shared by ../grammar-engine.js, the worksheet builder, the clip renderer and the ambiguity gate
    (scripts/grammar-gate.mjs: every verb's forms come from its own table; a past item must carry a past-time word —
    yesterday, last…, …ago — or the present would be right too).
-   Level 1 mixes in "every day" sentences, so the child reads the time word instead of always tapping the -ed form. */
+   Level 1 mixes in "every day" sentences, so the child reads the time word instead of always tapping the -ed form.
+   Each one also says "now": "Every day I walked to school" is right English too (a habit in the past), so "every day"
+   alone does not make the present the only answer (the gate fails a present item without "now"). */
 (function(){
 var G=function(s,a,o,v){ var it={s:s,a:a,o:o}; if(v) it.v=v; return it; };
 window.GR_BANK={
@@ -21,12 +23,12 @@ window.GR_BANK={
       G('Last summer we ___ a big hill.','climbed',['climbed','climb','climbs'],'climb'),
       G('Yesterday Lily ___ the window.','opened',['opened','open','opens'],'open'),
       G('Last weekend my dad ___ a tree.','planted',['planted','plant','plants'],'plant'),
-      G('Every day I ___ to school.','walk',['walked','walk','walks'],'walk'),
-      G('Every Sunday my mom ___ pasta.','cooks',['cooked','cook','cooks'],'cook'),
-      G('Every evening Anna ___ to music.','listens',['listened','listen','listens'],'listen'),
-      G('We ___ football every day.','play',['played','play','plays'],'play'),
-      G('Every morning Tom ___ the window.','opens',['opened','open','opens'],'open'),
-      G('Every day the kids ___ to the teacher.','talk',['talked','talk','talks'],'talk')
+      G('Now I ___ to school every day.','walk',['walked','walk','walks'],'walk'),
+      G('Now my mom ___ pasta every Sunday.','cooks',['cooked','cook','cooks'],'cook'),
+      G('Now Anna ___ to music every evening.','listens',['listened','listen','listens'],'listen'),
+      G('We ___ football every day now.','play',['played','play','plays'],'play'),
+      G('Now Tom ___ the window every morning.','opens',['opened','open','opens'],'open'),
+      G('Now the kids ___ to the teacher every day.','talk',['talked','talk','talks'],'talk')
     ]},
     {id:'was', mode:'gap', kind:'was-were', items:[
       G('Yesterday I ___ at home.','was',['was','were','am']),

@@ -58,6 +58,11 @@ describe('grammar item banks: ambiguity gate', () => {
     expect(lvl({ s: 'I ___ football.', a: 'played', o: ['played', 'play', 'plays'], v: 'play' })).toMatch(/time word/);
     expect(lvl({ s: 'Yesterday I ___ football.', a: 'play', o: ['played', 'play', 'plays'], v: 'play' })).toMatch(/expected "played"/);
   });
+  it('fails a present habit with no "now" ("Every day I walked to school" is a past habit, right too)', () => {
+    const lvl = (it) => gateBank({ game: 't', levels: [{ id: 'x', mode: 'gap', kind: 'tense', items: [it] }] }).join();
+    expect(lvl({ s: 'Every day I ___ to school.', a: 'walk', o: ['walked', 'walk', 'walks'], v: 'walk' })).toMatch(/past is right too/);
+    expect(lvl({ s: 'Now I ___ to school every day.', a: 'walk', o: ['walked', 'walk', 'walks'], v: 'walk' })).not.toMatch(/past is right too|expected/);
+  });
   it('fails a capital that marks the answer, and an answer already in the sentence', () => {
     const lvl = (it, kind = 'be') => gateBank({ game: 't', levels: [{ id: 'x', mode: 'gap', kind, items: [it] }] }).join();
     expect(lvl({ s: 'I ___ hungry.', a: 'am', o: ['am', 'Is', 'are'] })).toMatch(/capital/);
@@ -111,6 +116,19 @@ describe('grammar pilot hold', () => {
       expect(spot.game?.id).not.toBe(g);
     }
   });
+  // Wave 1 shipped (owner OK 11-21): indexable, but still in no registry, so the /games/ cards, the counts on other
+  // pages and the home spotlight do not change (the hub links them in its own grammar section); wave 2 is not here.
+  it.runIf(!GRAMMAR_HOLD)('released: games are indexable, in no registry, not the spotlight; wave 2 is not on this branch', () => {
+    const ids = [...ARCADE, ...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES].map((g) => g.id);
+    const spot = JSON.parse(readFileSync(join(ROOT, 'src/data/spotlight.json'), 'utf-8'));
+    expect(GRAMMAR_GAMES).toEqual(['where-is-it', 'pronoun-swap', 'yesterday-i']);
+    for (const g of GRAMMAR_GAMES) {
+      expect(readFileSync(join(PUB, 'games', g, 'index.html'), 'utf-8'), g).not.toContain('name="robots" content="noindex"');
+      expect(ids).not.toContain(g);
+      expect(spot.game?.id).not.toBe(g);
+    }
+    for (const g of ['is-are-can', 'what-are-they-doing']) expect(existsSync(join(PUB, 'games', g)), g).toBe(false);
+  });
   it('end card: the grammar games are one loop of their own; no other game leads into it', () => {
     const next = (id) => { const l = loops.find((x) => x.includes(id)); return l[(l.indexOf(id) + 1) % l.length]; };
     const all = loops.flat();
@@ -127,8 +145,8 @@ describe('grammar topic pages', () => {
     writePage: (path, html) => pages.set(path.slice(dist.length).replace(/index\.html$/, ''), html) });
   rmSync(dist, { recursive: true, force: true });
 
-  it('15 pages: 5 topics × en / he / es at the planned URLs', () => {
-    expect(n).toBe(15);
+  it('9 pages: 3 topics × en / he / es at the planned URLs', () => {
+    expect(n).toBe(9);
     expect([...pages.keys()].sort()).toEqual(GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l))).sort());
     for (const p of pages.keys()) expect(p).toMatch(/^\/(grammar|es\/gramatica|he\/english-grammar)\/[a-z-]+\/$/);
   });
