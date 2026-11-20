@@ -4027,6 +4027,12 @@ const { buildWorksheets, WORKSHEETS_HOLD } = await import(join(ROOT, 'scripts', 
 const worksheetsGenerated = buildWorksheets({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml });
 console.log(`  \u2713 /printable-worksheets/ (${worksheetsGenerated} pages${WORKSHEETS_HOLD ? ', held: noindex + unlinked' : ''})`);
 
+// --- Grammar pilot topic pages (scripts/build-grammar-pages.mjs): rule + game + worksheet, en / he / es — HELD (noindex,
+// linked only from each other) until the pilot ships after 11-28 ---
+const { buildGrammarPages, GRAMMAR_HOLD } = await import(join(ROOT, 'scripts', 'build-grammar-pages.mjs'));
+const grammarGenerated = buildGrammarPages({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml });
+console.log(`  \u2713 grammar pilot pages (${grammarGenerated} pages${GRAMMAR_HOLD ? ', held: noindex + unlinked' : ''})`);
+
 // Printable flashcards index page
 const fcIndexUrl = `${SITE}/printable-flashcards/`;
 const fcIndexTitle = 'Free Printable English Flashcards for Kids | Children Do English';
