@@ -605,6 +605,7 @@ export default {
   teacherPrint: 'כרטיסיות להדפסה',
   skipToContent: 'דילוג לתוכן',
   slowAudio: 'לאט',
+  cantHearWord: 'לא שומעים? הנה המילה:',
   ladderSetStarter: 'מילים שאתם כבר מכירים!',
   retrySameWords: 'שוב — אותן מילים',
   moreChoices: 'עוד אפשרויות',

@@ -9,6 +9,8 @@ import { haptic } from '../utils/haptic';
 import { t, gloss } from '../utils/i18n';
 import { sendLearn } from '../utils/learnBeacon';
 import { probeFor, spellTiles } from '../utils/todayRun';
+import { isSoundEnabled } from '../utils/storage';
+import useSoundFallback from '../hooks/useSoundFallback';
 
 /**
  * "Today" run (roadmap M1): the day's ~12 words from pickTodayWords(), each
@@ -41,9 +43,16 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const options = useMemo(() => (word && probe !== 'spell' ? fisherYatesShuffle([word, ...getDistractors(word, 3, null, glossOf)]) : []), [word, probe, glossOf]);
   const tiles = useMemo(() => (word && probe === 'spell' ? spellTiles(word.word) : []), [word, probe]);
 
+  // The "hear" probe hides the word: show it when the kid can't hear it (hooks/useSoundFallback.js, 11-21).
+  // Never on "spell": there the word IS the answer.
+  const fb = useSoundFallback({ qKey: i, answered: !!answered, soundOn: isSoundEnabled(), surface: 'tr', disabled: probe !== 'hear' || phase !== 'quiz' });
+
   useEffect(() => {
     setAnswered(null); setPicked(null); setTyped([]); setTries(0);
-    if (word && probe !== 'picture') speakWord(word.word);
+    if (!word || probe === 'picture') return undefined;
+    let alive = true;
+    Promise.resolve(speakWord(word.word)).then((played) => { if (alive && probe === 'hear') fb.onPlayed(played); });
+    return () => { alive = false; };
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps -- once per question
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -123,7 +132,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
 
   const prompt = { picture: t('todayPicture', lang), hear: t('todayHear', lang), spell: t('todaySpell', lang) }[probe];
   const sayBtn = (
-    <button onClick={() => speakWord(word.word)} aria-label={t('hearAgain', lang)} data-testid="today-say"
+    <button onClick={() => { if (probe === 'hear') fb.onReplay(); speakWord(word.word); }} aria-label={t('hearAgain', lang)} data-testid="today-say"
       className="mx-auto flex items-center justify-center w-16 h-16 rounded-full bg-linear-to-br from-violet-500 to-indigo-500 text-white shadow-lg active:scale-95">
       <Volume2 className="w-8 h-8" />
     </button>
@@ -166,6 +175,12 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
       {probe === 'hear' && (
         <>
           {sayBtn}
+          {fb.revealed && !answered && (
+            <div className="animate-fade-in text-center" data-testid="sound-fallback" data-reason={fb.reason}>
+              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t('cantHearWord', lang)}</p>
+              <p className="text-2xl font-black text-slate-800 dark:text-slate-100" dir="ltr">{word.word}</p>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
             {options.map((o) => (
               <button key={o.id} data-word={o.id} onClick={() => choose(o)} disabled={!!answered} aria-label={answered ? o.word : t('pickPicture', lang)}

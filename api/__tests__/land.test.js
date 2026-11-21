@@ -91,6 +91,23 @@ describe('api/land first-quiz version marker (11-20)', () => {
   });
 });
 
+describe('api/land sound-fallback reveals (11-21)', () => {
+  it('records sfb only as <surface>_<reason>', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const batch = [{ e: 'sfb', i: 'aq_wait' }, { e: 'sfb', i: 'aq_fail' }, { e: 'sfb', i: 'lr_replay' }, { e: 'sfb', i: 'tr_off' }, { e: 'sfb', i: 'aq_other' }, { e: 'sfb', i: 'apple' }];
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'en' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    expect(written).toEqual(expect.arrayContaining(['sfb:aq_wait', 'sfb:aq_fail', 'sfb:lr_replay', 'sfb:tr_off']));
+    expect(written).not.toContain('sfb:aq_other');
+    expect(written).not.toContain('sfb:apple');
+  });
+});
+
 describe('api/land games wave 2 events', () => {
   it('records the Opposites / True or False / Feelings / Sentence Builder answer events', async () => {
     // own batch: the endpoint keeps the first 30 events of a batch, and the list above is near that

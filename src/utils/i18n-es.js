@@ -605,6 +605,7 @@ export default {
   teacherPrint: 'Tarjetas imprimibles',
   skipToContent: 'Saltar al contenido',
   slowAudio: 'Lento',
+  cantHearWord: '¿No lo oyes? Aquí está la palabra:',
   ladderSetStarter: '¡Palabras que ya conoces!',
   retrySameWords: 'Otra vez — las mismas palabras',
   moreChoices: 'Más opciones',

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { sendLearn } from '../utils/learnBeacon';
 import { Volume2, RefreshCw, Turtle, Pointer } from 'lucide-react';
 import useQuizState from '../hooks/useQuizState';
+import useSoundFallback from '../hooks/useSoundFallback';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
 import QuizOptionGrid from './QuizOptionGrid';
@@ -40,6 +41,16 @@ export default function AudioQuiz({ words, lang = 'en', soundEnabled, onToggleSo
   // The auto-played word was blocked (e.g. iOS outside a tap): pulse the speaker.
   const [needTap, setNeedTap] = useState(false);
   const [slow, setSlow] = useState(isSlowAudio);
+  // Every audio quiz (11-21): if the kid can't hear the word, show it (hooks/useSoundFallback.js has the triggers).
+  // A first quiz already shows it, so it never reveals or counts there.
+  const fb = useSoundFallback({
+    qKey: `${quiz.currentIndex}:${quiz.currentWord?.id}`,
+    answered: !!quiz.answered,
+    soundOn: soundEnabled !== false,
+    surface: 'aq',
+    disabled: firstQuiz || !ttsOk,
+  });
+  const { onPlayed, onReplay } = fb;
   if (quiz.currentIndex !== prevIndex) {
     setPrevIndex(quiz.currentIndex);
     setLoadedImages(new Set());
@@ -64,12 +75,14 @@ export default function AudioQuiz({ words, lang = 'en', soundEnabled, onToggleSo
         Promise.resolve(speakWord(quiz.currentWord.word)).then((played) => {
           if (played === null) return; // a newer word or a stop replaced it: nothing to report
           if (quiz.currentIndex === 0) q1(played === false ? 'q1_audio_blocked' : 'q1_audio_ok');
-          if (live && played === false) setNeedTap(true);
+          if (!live) return;
+          if (played === false) setNeedTap(true);
+          onPlayed(played);
         });
       }, 300);
       return () => { live = false; clearTimeout(timer); };
     }
-  }, [quiz.currentIndex, quiz.currentWord, ttsOk, q1]);
+  }, [quiz.currentIndex, quiz.currentWord, ttsOk, q1, onPlayed]);
 
   if (!quiz.currentWord) return null;
 
@@ -105,7 +118,7 @@ export default function AudioQuiz({ words, lang = 'en', soundEnabled, onToggleSo
         {ttsOk ? (
           <>
             <button
-              onClick={() => { if (needTap && quiz.currentIndex === 0) q1('q1_hear_tap'); setNeedTap(false); speakWord(quiz.currentWord.word); }}
+              onClick={() => { if (needTap && quiz.currentIndex === 0) q1('q1_hear_tap'); setNeedTap(false); onReplay(); speakWord(quiz.currentWord.word); }}
               data-need-tap={needTap ? '' : undefined}
               className={`mx-auto w-24 h-24 rounded-full bg-linear-to-br from-amber-400 to-amber-600
                          flex items-center justify-center shadow-lg hover:shadow-xl
@@ -119,11 +132,17 @@ export default function AudioQuiz({ words, lang = 'en', soundEnabled, onToggleSo
                 ? <span className="font-bold text-amber-700 inline-flex items-center gap-1"><Pointer className="w-4 h-4" aria-hidden="true" /> {t('tapToHearWord', lang)}</span>
                 : <><RefreshCw className="w-3 h-3" /> {t('hearAgain', lang)}</>}
             </p>
+            {fb.revealed && (
+              <div className="animate-fade-in space-y-1" data-testid="sound-fallback" data-reason={fb.reason}>
+                <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t('cantHearWord', lang)}</p>
+                <p className="text-3xl font-black text-slate-800 dark:text-slate-100" dir="ltr" data-testid="audio-word">{quiz.currentWord.word}</p>
+              </div>
+            )}
             {/* R2C9: slow playback toggle (0.75×), remembered on this device */}
             <button
               type="button"
               aria-pressed={slow}
-              onClick={() => { setSlowAudio(!slow); setSlow(!slow); speakWord(quiz.currentWord.word); }}
+              onClick={() => { setSlowAudio(!slow); setSlow(!slow); onReplay(); speakWord(quiz.currentWord.word); }}
               className={`mx-auto px-4 min-h-11 rounded-full border-2 text-sm font-bold ${slow ? 'bg-amber-100 border-amber-500 text-amber-800' : 'bg-white border-amber-200 text-amber-700'}`}
             >
               <Turtle className="w-4 h-4 inline -mt-0.5" aria-hidden="true" /> {t('slowAudio', lang)}
@@ -132,7 +151,7 @@ export default function AudioQuiz({ words, lang = 'en', soundEnabled, onToggleSo
                 first quizzes in this hidden-word mode lost ~26% before answering Q1 vs ~12% for the
                 word-on-screen listen quiz; all players 151/227 = 67% vs 434/541 = 80% finished).
                 A muted device reports "played" too, and then a hidden word is a dead end. */}
-            {(quiz.answered || firstQuiz) && (
+            {(quiz.answered || firstQuiz) && !fb.revealed && (
               <p className="text-2xl font-bold text-slate-800 dark:text-slate-100 animate-fade-in" dir="ltr" data-testid="audio-word">{quiz.currentWord.word}</p>
             )}
           </>

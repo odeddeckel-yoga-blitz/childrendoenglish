@@ -71,7 +71,10 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   'hn', 'mreq_notme',
   // Ladder-next split by device (11-27, src/utils/ladderArm.js): cyd = the device funnel, once per device per step
   // (start1 first set started, done1 first set finished, start2 a set started after a finish). Sent only with an arm.
-  'cyd']);
+  'cyd',
+  // sfb (12-02, owner OK): an audio quiz revealed the written word because the kid may not hear it, item
+  // <aq|lr|tr>_<fail|off|wait|replay> (AudioQuiz | Lightning audio | Today run "hear"; src/hooks/useSoundFallback.js).
+  'sfb']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
 // tallies its test reads. Accepted ONLY on these events (the ladder-next split); anywhere else the item is rejected.
 // cyd exists only for the split, so it must carry the arm.
@@ -110,6 +113,7 @@ const EV_ITEM = {
   hn: /^(see|next)_(mreq|path|game)$/,
   mreq_notme: /^tap$/,
   cyd: /^(start1|done1|start2)$/,
+  sfb: /^(aq|lr|tr)_(fail|off|wait|replay)$/,
 };
 
 // Classify a DB failure so the function log names the REAL cause — the beacon
