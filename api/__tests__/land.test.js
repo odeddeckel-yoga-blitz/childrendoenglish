@@ -204,6 +204,22 @@ describe('api/land visitor-arm suffix (ladder-next split by device, 11-27)', () 
   });
 });
 
+describe('api/land first-language hint events (11-21 #3b)', () => {
+  it('records l1h / l1n_ok / l1n_no per word id with the UI language, drops a malformed item', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const batch = [{ e: 'l1h', i: 'classroom' }, { e: 'l1n_ok', i: 'classroom' }, { e: 'l1n_no', i: 'apron' }, { e: 'l1h', i: 'Bad Item!' }];
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'he' } }, r);
+    expect(r.code).toBe(204);
+    const rows = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 3).join(':'));
+    expect(rows).toEqual(expect.arrayContaining(['l1h:classroom:he', 'l1n_ok:classroom:he', 'l1n_no:apron:he']));
+    expect(rows.some((x) => x.includes('Bad Item'))).toBe(false);
+  });
+});
+
 describe('api/land standing-section events (kit 1.59 §5.55)', () => {
   it('records g2/g3/hop/vp/rets/jserr/cwv in their pinned shapes and drops malformed ones', async () => {
     vi.resetModules();

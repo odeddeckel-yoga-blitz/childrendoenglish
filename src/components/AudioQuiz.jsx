@@ -5,11 +5,12 @@ import useQuizState from '../hooks/useQuizState';
 import useSoundFallback from '../hooks/useSoundFallback';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
+import L1Hint from './L1Hint';
 import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable, isSlowAudio, setSlowAudio } from '../utils/sound';
 import { t } from '../utils/i18n';
 
-export default function AudioQuiz({ words, lang = 'en', soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit, firstQuiz = false }) {
+export default function AudioQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit, firstQuiz = false }) {
   // A new player's FIRST question (11-07 read: en 71 first quizzes started → 32 answered Q1; this is the listening quiz,
   // so it needs sound on screen one). onb q1_audio_ok | q1_audio_blocked (autoplay refused) | q1_audio_none (no speech)
   // and q1_hear_tap (tapped the pulsing speaker) split "couldn't hear it" from "left anyway". Once per quiz.
@@ -30,6 +31,7 @@ export default function AudioQuiz({ words, lang = 'en', soundEnabled, onToggleSo
     words,
     mode: 'audio',
     lang,
+    wordProgress,
     onComplete,
     onAnswer,
     speakOnCorrect: false,
@@ -169,6 +171,8 @@ export default function AudioQuiz({ words, lang = 'en', soundEnabled, onToggleSo
         onImageLoad={(id) => setLoadedImages(prev => new Set(prev).add(id))}
         lang={lang}
       />
+
+      <L1Hint hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
 
       {!quiz.answered && (
         <button

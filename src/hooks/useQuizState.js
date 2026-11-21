@@ -7,8 +7,10 @@ import { t } from '../utils/i18n';
 import { analytics } from '../utils/analytics';
 import { computeGain, FAST_ANSWER_MS } from '../utils/arcade';
 import { initQueue, scheduleReask } from '../utils/reask';
+import { HINT_EXTRA_MS } from '../utils/l1Hint';
+import useL1Hint from './useL1Hint';
 
-export default function useQuizState({ words, mode, lang = 'en', onComplete, onAnswer, speakOnCorrect = true, speakDelay = 0 }) {
+export default function useQuizState({ words, mode, lang = 'en', wordProgress, onComplete, onAnswer, speakOnCorrect = true, speakDelay = 0 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -27,10 +29,13 @@ export default function useQuizState({ words, mode, lang = 'en', onComplete, onA
   const feedbackTimeout = useRef(null);
   const advanceToken = useRef(0); // bumped by quit/unmount so a pending advance (waiting on the word) is dropped
   // Advance after the feedback beat, but never while the replayed word is still playing (cap 1.8 s more).
-  const advanceLater = useCallback((go) => {
+  // A first-language hint (repeat miss, utils/l1Hint.js) gets extra time to be read.
+  const advanceLater = useCallback((go, extraMs = 0) => {
     const tok = ++advanceToken.current;
-    feedbackTimeout.current = setTimeout(() => whenWordAudioDone(1800, () => { if (tok === advanceToken.current) go(); }), 1200);
+    feedbackTimeout.current = setTimeout(() => whenWordAudioDone(1800, () => { if (tok === advanceToken.current) go(); }), 1200 + extraMs);
   }, []);
+  const l1 = useL1Hint(wordProgress, lang);
+  const { onResult: noteL1, clearHint } = l1;
 
   // The question queue: the quiz words plus re-asks of first-try misses
   // (utils/reask.js). A ref mirrors it so the auto-advance timer sees the
@@ -70,8 +75,9 @@ export default function useQuizState({ words, mode, lang = 'en', onComplete, onA
     setAnswered(null);
     setSelectedAnswer(null);
     setFeedbackMessage('');
+    clearHint();
     questionShownAt.current = Date.now(); // fast-answer clock starts now
-  }, [currentIndex, currentWord]);
+  }, [currentIndex, currentWord, clearHint]);
 
   // Cleanup timeout on unmount
   useEffect(() => () => { clearTimeout(feedbackTimeout.current); advanceToken.current++; }, []);
@@ -89,6 +95,7 @@ export default function useQuizState({ words, mode, lang = 'en', onComplete, onA
       onAnswer?.(item.orig, correct ? 'ok' : 'no');
     }
     noteResult(correct);
+    const hint = noteL1(currentWord, correct, { firstTry: !isRetry });
     const firstTries = isRetry ? answers : [...answers, entry];
     const finalScore = score + (correct && !isRetry ? 1 : 0);
 
@@ -127,8 +134,8 @@ export default function useQuizState({ words, mode, lang = 'en', onComplete, onA
       answers: firstTries,
       retries: retriesRef.current.slice(),
       arcade: { ...arcadeRef.current },
-    })));
-  }, [answered, currentWord, item, isRetry, scoreTotal, score, streak, answers, onComplete, onAnswer, mode, lang, speakOnCorrect, speakDelay, advance, advanceLater, noteResult]);
+    })), hint ? HINT_EXTRA_MS : 0);
+  }, [answered, currentWord, item, isRetry, scoreTotal, score, streak, answers, onComplete, onAnswer, mode, lang, speakOnCorrect, speakDelay, advance, advanceLater, noteResult, noteL1]);
 
   const handleSkip = useCallback(() => {
     if (answered) return;
@@ -141,6 +148,7 @@ export default function useQuizState({ words, mode, lang = 'en', onComplete, onA
       onAnswer?.(item.orig, 'skip');
     }
     noteResult(false);
+    const hint = noteL1(currentWord, false, { firstTry: !isRetry });
     const firstTries = isRetry ? answers : [...answers, entry];
     setStreak(0);
     speakWord(currentWord.word);
@@ -152,8 +160,8 @@ export default function useQuizState({ words, mode, lang = 'en', onComplete, onA
       answers: firstTries,
       retries: retriesRef.current.slice(),
       arcade: { ...arcadeRef.current },
-    })));
-  }, [answered, currentWord, item, isRetry, scoreTotal, score, answers, onComplete, onAnswer, mode, lang, advance, advanceLater, noteResult]);
+    })), hint ? HINT_EXTRA_MS : 0);
+  }, [answered, currentWord, item, isRetry, scoreTotal, score, answers, onComplete, onAnswer, mode, lang, advance, advanceLater, noteResult, noteL1]);
 
   const handleQuit = useCallback(() => {
     clearTimeout(feedbackTimeout.current);
@@ -180,6 +188,7 @@ export default function useQuizState({ words, mode, lang = 'en', onComplete, onA
     options,
     showQuitConfirm,
     feedbackMessage,
+    l1Hint: l1.hint,
     handleAnswer,
     handleSkip,
     handleQuit,

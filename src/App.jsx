@@ -924,6 +924,7 @@ export default function App() {
           <ImageQuiz
             words={quizFlow.quizWords}
             lang={lang}
+            wordProgress={stats.wordProgress}
             soundEnabled={soundEnabled}
             onToggleSound={toggleSound}
             onComplete={quizFlow.handleQuizComplete}
@@ -937,6 +938,7 @@ export default function App() {
           <WordQuiz
             words={quizFlow.quizWords}
             lang={lang}
+            wordProgress={stats.wordProgress}
             soundEnabled={soundEnabled}
             onToggleSound={toggleSound}
             onComplete={quizFlow.handleQuizComplete}
@@ -950,6 +952,7 @@ export default function App() {
           <AudioQuiz
             words={quizFlow.quizWords}
             lang={lang}
+            wordProgress={stats.wordProgress}
             firstQuiz={!stats.totalQuizzes && !Object.keys(stats.wordProgress || {}).length}
             soundEnabled={soundEnabled}
             onToggleSound={toggleSound}
@@ -964,6 +967,7 @@ export default function App() {
           <ListenMatchQuiz
             words={quizFlow.quizWords}
             lang={lang}
+            wordProgress={stats.wordProgress}
             soundEnabled={soundEnabled}
             onToggleSound={toggleSound}
             onComplete={quizFlow.handleQuizComplete}

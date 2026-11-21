@@ -3,14 +3,15 @@ import { Volume2 } from 'lucide-react';
 import useQuizState from '../hooks/useQuizState';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
+import L1Hint from './L1Hint';
 import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord } from '../utils/sound';
 import { t } from '../utils/i18n';
 
-export default function WordQuiz({ words, lang = 'en', soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
+export default function WordQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
   const [loadedImages, setLoadedImages] = useState(new Set());
 
-  const quiz = useQuizState({ words, mode: 'word', lang, onComplete, onAnswer, speakOnCorrect: true });
+  const quiz = useQuizState({ words, mode: 'word', lang, wordProgress, onComplete, onAnswer, speakOnCorrect: true });
 
   // Reset loaded images when question changes
   const [prevIndex, setPrevIndex] = useState(0);
@@ -58,6 +59,8 @@ export default function WordQuiz({ words, lang = 'en', soundEnabled, onToggleSou
         onImageLoad={(id) => setLoadedImages(prev => new Set(prev).add(id))}
         lang={lang}
       />
+
+      <L1Hint hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
 
       {!quiz.answered && (
         <button

@@ -3,11 +3,12 @@ import { Volume2, RefreshCw } from 'lucide-react';
 import useQuizState from '../hooks/useQuizState';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
+import L1Hint from './L1Hint';
 import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable } from '../utils/sound';
 import { t } from '../utils/i18n';
 
-export default function ListenMatchQuiz({ words, lang = 'en', soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
+export default function ListenMatchQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
   const [loadedImages, setLoadedImages] = useState(new Set());
 
   const ttsOk = isTTSAvailable();
@@ -16,6 +17,7 @@ export default function ListenMatchQuiz({ words, lang = 'en', soundEnabled, onTo
     words,
     mode: 'listen',
     lang,
+    wordProgress,
     onComplete,
     onAnswer,
     speakOnCorrect: false,
@@ -85,6 +87,8 @@ export default function ListenMatchQuiz({ words, lang = 'en', soundEnabled, onTo
         onImageLoad={(id) => setLoadedImages(prev => new Set(prev).add(id))}
         lang={lang}
       />
+
+      <L1Hint hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
 
       {!quiz.answered && (
         <button

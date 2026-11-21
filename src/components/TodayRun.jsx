@@ -11,6 +11,9 @@ import { sendLearn } from '../utils/learnBeacon';
 import { probeFor, spellTiles } from '../utils/todayRun';
 import { isSoundEnabled } from '../utils/storage';
 import useSoundFallback from '../hooks/useSoundFallback';
+import { HINT_EXTRA_MS } from '../utils/l1Hint';
+import useL1Hint from '../hooks/useL1Hint';
+import L1Hint from './L1Hint';
 
 /**
  * "Today" run (roadmap M1): the day's ~12 words from pickTodayWords(), each
@@ -34,6 +37,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const [tries, setTries] = useState(0);
   const begun = useRef(false);
   const timer = useRef(null);
+  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
 
   const word = run.current[i];
   // The probe is fixed per word from the history at the START of the run.
@@ -48,7 +52,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const fb = useSoundFallback({ qKey: i, answered: !!answered, soundOn: isSoundEnabled(), surface: 'tr', disabled: probe !== 'hear' || phase !== 'quiz' });
 
   useEffect(() => {
-    setAnswered(null); setPicked(null); setTyped([]); setTries(0);
+    setAnswered(null); setPicked(null); setTyped([]); setTries(0); clearHint();
     if (!word || probe === 'picture') return undefined;
     let alive = true;
     Promise.resolve(speakWord(word.word)).then((played) => { if (alive && probe === 'hear') fb.onPlayed(played); });
@@ -72,13 +76,14 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
     const wp = updateWordSR(wordProgress, word.id, correct);
     setResults(newResults); setScore(newScore); setWordProgress(wp);
     setAnswered(correct ? 'correct' : 'wrong');
+    const hint = noteL1(word, correct);
     if (correct) { playSound('correct'); haptic('success'); speakWord(word.word); }
     else { playSound('wrong'); haptic('error'); setTimeout(() => speakWord(word.word), 600); }
     timer.current = setTimeout(() => {
       if (i + 1 >= total) finish(newResults, newScore, wp);
       else setI(i + 1);
-    }, correct ? 1200 : 2200);
-  }, [word, results, score, wordProgress, probe, i, total, finish]);
+    }, correct ? 1200 : 2200 + (hint ? HINT_EXTRA_MS : 0));
+  }, [word, results, score, wordProgress, probe, i, total, finish, noteL1]);
 
   const choose = (opt) => { if (answered) return; setPicked(opt.id); record(opt.id === word.id, opt.id); };
 
@@ -225,6 +230,8 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
           )}
         </>
       )}
+
+      <L1Hint hint={answered === 'wrong' ? l1Hint : null} lang={lang} />
     </div>
   );
 }

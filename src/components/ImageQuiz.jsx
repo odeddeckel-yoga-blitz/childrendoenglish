@@ -3,6 +3,7 @@ import { Check, X as XIcon } from 'lucide-react';
 import useQuizState from '../hooks/useQuizState';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
+import L1Hint from './L1Hint';
 import { getImageUrl } from '../utils/images';
 import { t } from '../utils/i18n';
 
@@ -13,11 +14,11 @@ import { t } from '../utils/i18n';
 // playable as a read-the-clue exercise.
 const IMAGE_STALL_MS = 7000;
 
-export default function ImageQuiz({ words, lang = 'en', soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
+export default function ImageQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
-  const quiz = useQuizState({ words, mode: 'image', lang, onComplete, onAnswer, speakOnCorrect: true, speakDelay: 600 });
+  const quiz = useQuizState({ words, mode: 'image', lang, wordProgress, onComplete, onAnswer, speakOnCorrect: true, speakDelay: 600 });
 
   // Reset image loaded state when question changes
   const [prevIndex, setPrevIndex] = useState(0);
@@ -120,6 +121,8 @@ export default function ImageQuiz({ words, lang = 'en', soundEnabled, onToggleSo
           );
         })}
       </div>
+
+      <L1Hint hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
 
       {!quiz.answered && (
         <button

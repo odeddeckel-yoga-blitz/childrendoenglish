@@ -74,7 +74,10 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   'cyd',
   // sfb (12-02, owner OK): an audio quiz revealed the written word because the kid may not hear it, item
   // <aq|lr|tr>_<fail|off|wait|replay> (AudioQuiz | Lightning audio | Today run "hear"; src/hooks/useSoundFallback.js).
-  'sfb']);
+  'sfb',
+  // First-language hint (brief 11-21 #3b, src/utils/l1Hint.js), item = word id: l1h = a he/es gloss shown after a repeat
+  // miss; l1n_ok/l1n_no = the first try at that word's NEXT encounter in a later quiz (all UI langs; en = no-hint control).
+  'l1h', 'l1n_ok', 'l1n_no']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
 // tallies its test reads. Accepted ONLY on these events (the ladder-next split); anywhere else the item is rejected.
 // cyd exists only for the split, so it must carry the arm.

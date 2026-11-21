@@ -7,6 +7,9 @@ import { updateWordSR } from '../utils/spaced-repetition';
 import { playSound, speakWord } from '../utils/sound';
 import { haptic } from '../utils/haptic';
 import { t } from '../utils/i18n';
+import { HINT_EXTRA_MS } from '../utils/l1Hint';
+import useL1Hint from '../hooks/useL1Hint';
+import L1Hint from './L1Hint';
 
 const MAX_REVIEW = 10;
 
@@ -25,6 +28,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
   const [phase, setPhase] = useState('quiz'); // 'quiz' | 'summary'
   const [wordProgress, setWordProgress] = useState(() => ({ ...stats.wordProgress }));
   const feedbackTimeout = useRef(null);
+  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
 
   const currentWord = reviewWords.current[currentIndex];
 
@@ -36,7 +40,8 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     setAnswered(null);
     setSelectedAnswer(null);
     setImgLoaded(false);
-  }, [currentIndex, currentWord, phase]);
+    clearHint();
+  }, [currentIndex, currentWord, phase, clearHint]);
 
   // Cleanup on unmount
   useEffect(() => () => clearTimeout(feedbackTimeout.current), []);
@@ -68,6 +73,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
 
     // Update SRS data immediately
     setWordProgress(prev => updateWordSR(prev, currentWord.id, correct));
+    const hint = noteL1(currentWord, correct);
 
     if (correct) {
       setScore(newScore);
@@ -82,8 +88,8 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
 
     feedbackTimeout.current = setTimeout(() => {
       advance(newResults, newScore);
-    }, 1200);
-  }, [answered, currentWord, results, score, advance]);
+    }, 1200 + (hint ? HINT_EXTRA_MS : 0));
+  }, [answered, currentWord, results, score, advance, noteL1]);
 
   const handleSkip = useCallback(() => {
     if (answered) return;
@@ -95,11 +101,12 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
 
     // Update SRS data — skipped counts as wrong
     setWordProgress(prev => updateWordSR(prev, currentWord.id, false));
+    const hint = noteL1(currentWord, false);
 
     feedbackTimeout.current = setTimeout(() => {
       advance(newResults, score);
-    }, 1200);
-  }, [answered, currentWord, results, score, advance]);
+    }, 1200 + (hint ? HINT_EXTRA_MS : 0));
+  }, [answered, currentWord, results, score, advance, noteL1]);
 
   // Summary phase
   if (phase === 'summary') {
@@ -237,6 +244,8 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
           );
         })}
       </div>
+
+      <L1Hint hint={answered === 'wrong' ? l1Hint : null} lang={lang} />
 
       {!answered && (
         <button
