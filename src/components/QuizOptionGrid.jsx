@@ -55,6 +55,7 @@ export default function QuizOptionGrid({ quiz, loadedImages, onImageLoad, lang }
         return (
           <button
             key={option.id}
+            data-option={option.id}
             onClick={() => quiz.handleAnswer(option)}
             disabled={!!quiz.answered}
             aria-label={quiz.answered && (isCorrect || isSelected)

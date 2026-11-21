@@ -231,6 +231,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
           return (
             <button
               key={option.id}
+              data-option={option.id}
               onClick={() => handleAnswer(option)}
               disabled={!!answered}
               className={btnClass}

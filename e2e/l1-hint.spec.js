@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { WORDS } from '../src/data/words.js';
+import ES from '../src/data/word-glosses-es.js';
 
 // First-language hint (brief 11-21 #3b): a word missed on an earlier visit, missed
 // again now, shows "word = gloss" under the Hebrew/Spanish UI; nothing under English.
 // Every word carries one past miss, so the first miss in the quiz is a repeat miss.
+// The hint must be on screen and must never cover an answer option (owner 11-21).
 function seed(page, lang) {
   const wordProgress = Object.fromEntries(WORDS.map((w) => [w.id, { lastSeen: Date.now(), interval: 1, correct: 0, wrong: 1 }]));
   return page.addInitScript(({ lang, wordProgress }) => {
@@ -25,27 +27,48 @@ async function startTopicQuizAndSkip(page) {
   const animals = page.getByTestId('mastery-map').locator('[data-topic="animals"]');
   await expect(animals).toBeVisible({ timeout: 10000 });
   await animals.click();
-  const skip = page.getByRole('button', { name: /skip this word|דלגו על מילה זו|salta/i });
+  const skip = page.getByRole('button', { name: /^(Skip this word|דלגו על מילה זו|Saltar esta palabra)$/ });
   await expect(skip).toBeVisible({ timeout: 10000 });
   await skip.click();
 }
 
-test('Hebrew UI: a repeat miss shows the Hebrew gloss, the English word isolated LTR', async ({ page }) => {
-  await seed(page, 'he');
-  await startTopicQuizAndSkip(page);
-  const hint = page.getByTestId('l1-hint');
-  await expect(hint).toBeVisible();
-  await expect(hint).toBeInViewport({ ratio: 1 }); // not under the fold on a phone
-  await expect(hint).toHaveAttribute('dir', 'rtl');
-  const word = (await hint.locator('bdi[dir="ltr"]').textContent()).trim();
-  const w = WORDS.find((x) => x.word === word);
-  expect(w, `hint word "${word}" is a vocabulary word`).toBeTruthy();
-  await expect(hint).toHaveText(`${word} = ${w.hebrewTranslation}`);
-});
+const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-test('English UI: no hint after a repeat miss', async ({ page }) => {
-  await seed(page, 'en');
-  await startTopicQuizAndSkip(page);
-  await page.waitForTimeout(300);
-  await expect(page.getByTestId('l1-hint')).toHaveCount(0);
-});
+const GLOSS = { he: (w) => w.hebrewTranslation, es: (w) => ES[w.id] };
+
+for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+  test.describe(`${vp.width}×${vp.height}`, () => {
+    test.use({ viewport: vp });
+
+    for (const lang of ['he', 'es']) {
+      test(`${lang} UI: a repeat miss shows the gloss, on screen, covering no option`, async ({ page }) => {
+        await seed(page, lang);
+        await startTopicQuizAndSkip(page);
+        const hint = page.getByTestId('l1-hint');
+        await expect(hint).toBeVisible();
+        await expect(hint).toBeInViewport({ ratio: 1 });
+        await expect(hint).toHaveAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
+        const word = (await hint.locator('bdi[dir="ltr"]').textContent()).trim();
+        const w = WORDS.find((x) => x.word === word);
+        expect(w, `hint word "${word}" is a vocabulary word`).toBeTruthy();
+        await expect(hint).toHaveText(`${word} = ${GLOSS[lang](w)}`);
+
+        const box = await hint.boundingBox();
+        const options = page.locator('[data-option], button[data-word]');
+        expect(await options.count()).toBe(4);
+        for (const o of await options.all()) {
+          const ob = await o.boundingBox();
+          expect(overlaps(box, ob), `hint ${JSON.stringify(box)} covers option ${JSON.stringify(ob)}`).toBe(false);
+        }
+      });
+    }
+
+    test('en UI: no hint after a repeat miss, so nothing covers an option', async ({ page }) => {
+      await seed(page, 'en');
+      await startTopicQuizAndSkip(page);
+      await expect(page.locator('[data-option], button[data-word]')).toHaveCount(4);
+      await page.waitForTimeout(300);
+      await expect(page.getByTestId('l1-hint')).toHaveCount(0);
+    });
+  });
+}
