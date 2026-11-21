@@ -192,7 +192,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
       </p>
 
       {/* Image */}
-      <div className="relative aspect-square max-w-xs mx-auto rounded-2xl overflow-hidden bg-slate-100 landscape:max-w-[200px]">
+      <div data-quiz-prompt className="relative aspect-square max-w-xs mx-auto rounded-2xl overflow-hidden bg-slate-100 landscape:max-w-[200px]">
         {!imgLoaded && (
           <div className="absolute inset-0 skeleton-pulse bg-slate-200 rounded-2xl" />
         )}

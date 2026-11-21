@@ -116,7 +116,7 @@ export default function AudioQuiz({ words, lang = 'en', wordProgress, soundEnabl
       />
 
       {/* Speaker / fallback word display */}
-      <div className="text-center py-6 space-y-3 landscape:py-2">
+      <div data-quiz-prompt className="text-center py-6 space-y-3 landscape:py-2">
         {ttsOk ? (
           <>
             <button

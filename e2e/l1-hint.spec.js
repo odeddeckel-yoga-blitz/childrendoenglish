@@ -63,6 +63,25 @@ for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
       });
     }
 
+    if (vp.height === 568) {
+      for (const [lang, reducedMotion] of [['he', 'no-preference'], ['es', 'reduce']]) {
+        test(`${lang} UI (${reducedMotion} motion): after a hint scroll, the next question's prompt and all options are in view`, async ({ page }) => {
+          await page.emulateMedia({ reducedMotion });
+          await seed(page, lang);
+          await startTopicQuizAndSkip(page);
+          await expect(page.getByTestId('l1-hint')).toBeInViewport({ ratio: 1 });
+          const before = await page.locator('[data-option], button[data-word]').evaluateAll((els) => els.map((e) => e.dataset.option || e.dataset.word).join());
+          // the next question (the hint stays ~2.7 s + the word audio)
+          await expect(page.getByTestId('l1-hint')).toHaveCount(0, { timeout: 10000 });
+          await expect.poll(() => page.locator('[data-option], button[data-word]').evaluateAll((els) => els.map((e) => e.dataset.option || e.dataset.word).join())).not.toBe(before);
+          await expect(page.locator('[data-quiz-prompt]')).toBeInViewport({ ratio: 1 });
+          const options = page.locator('[data-option], button[data-word]');
+          await expect(options).toHaveCount(4);
+          for (const o of await options.all()) await expect(o).toBeInViewport({ ratio: 1 });
+        });
+      }
+    }
+
     test('en UI: no hint after a repeat miss, so nothing covers an option', async ({ page }) => {
       await seed(page, 'en');
       await startTopicQuizAndSkip(page);

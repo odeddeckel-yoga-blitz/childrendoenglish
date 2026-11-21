@@ -158,7 +158,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
       <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow={i} aria-valuemin={0} aria-valuemax={total} aria-label={t('quizProgress', lang)}>
         <div className="h-full bg-linear-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-300" style={{ width: `${(i / total) * 100}%` }} />
       </div>
-      <p className="text-center font-semibold text-slate-600 dark:text-slate-300">{prompt}</p>
+      <p data-quiz-prompt className="text-center font-semibold text-slate-600 dark:text-slate-300">{prompt}</p>
 
       {probe === 'picture' && (
         <>
