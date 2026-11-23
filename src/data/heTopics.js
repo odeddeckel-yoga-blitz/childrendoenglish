@@ -82,3 +82,37 @@ export const HE_TOPICS = [
       .map((w) => ({ wordId: w })),
   },
 ];
+
+// Seasonal topic pages (C028, 11-23): same page as a topic above, but kept out of the HE_TOPICS "next topic" chain
+// (the chain's last page is a he-headterms holdout) and listed first on the /he/english-words/ hub. Evergreen copy:
+// no year or dates, so the page can stay up and come back every December. Secular wording: the holiday's lights,
+// food, games and family, no religious claims. New page-only clips are Piper kristin-medium (public domain).
+//   games → the "more games" row under the word table ([href, label]; English names are wrapped LTR by the builder)
+export const HE_SEASONAL = [
+  {
+    slug: 'hanukkah', name: 'חנוכה', query: 'חנוכה באנגלית',
+    intro: 'מילים באנגלית לחנוכה: נר, חנוכייה, סביבון, סופגנייה, לביבות ומתנה. לכל מילה יש הגייה, תרגום לעברית ומשפט לדוגמה, וכדאי לתרגל כמה דקות ביום בחופשת חנוכה.',
+    games: [['/games/word-zapper/?lang=he', 'Word Zapper'], ['/games/spelling-forge/?lang=he', 'Spelling Forge'], ['/games/category-conveyor/?lang=he', 'Category Conveyor'], ['/he/english-games/food/', 'אוכל באנגלית'], ['/he/english-games/', 'כל המשחקים בעברית']],
+    words: [
+      { en: 'Hanukkah', he: 'חנוכה', ex: 'We say Happy Hanukkah to our friends.' },
+      { wordId: 'candle', ex: 'I light one candle on the first night.' },
+      { en: 'menorah', he: 'חנוכייה', ex: 'Our menorah stands by the window.' },
+      { en: 'light', he: 'אור', ex: 'The candles give a warm light.' },
+      { en: 'dreidel', he: 'סביבון', ex: 'I spin my dreidel on the table.' },
+      { wordId: 'donut', ex: 'This donut has jam inside.' },
+      { wordId: 'jam', ex: 'I like strawberry jam.' },
+      { en: 'latkes', he: 'לביבות', ex: 'Grandma makes latkes for the family.' },
+      { wordId: 'potato', ex: 'Dad grates a potato for the latkes.' },
+      { en: 'oil', he: 'שמן', ex: 'We fry the latkes in hot oil.' },
+      { wordId: 'olive', ex: 'This oil comes from an olive.' },
+      { wordId: 'gift', ex: 'I wrap a gift for my brother.' },
+      { wordId: 'chocolate', ex: 'We play dreidel for chocolate coins.' },
+      { wordId: 'family', ex: 'My family lights the candles together.' },
+      { wordId: 'eight', ex: 'Hanukkah has eight nights.' },
+      { en: 'holiday', he: 'חג', ex: 'Hanukkah is a happy holiday.' },
+      { en: 'winter', he: 'חורף', ex: 'Hanukkah comes in winter.' },
+      { en: 'party', he: 'מסיבה', ex: 'Our class has a Hanukkah party.' },
+      { en: 'song', he: 'שיר', ex: 'We sing a Hanukkah song.' },
+    ],
+  },
+];

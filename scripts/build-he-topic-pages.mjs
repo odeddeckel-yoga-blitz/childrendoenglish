@@ -20,16 +20,20 @@ export function heTopicWords(topic, byId) {
   });
 }
 
-export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, HE_TOPICS, headterm }) {
+// English names inside a Hebrew link label run LTR (same rule as the grade pages' "more" row)
+const ltrNames = (escapeHtml, label) => escapeHtml(label).replace(/[A-Za-z][A-Za-z !]*[A-Za-z!]/g, (m) => `<bdi lang="en" dir="ltr">${m}</bdi>`);
+
+// HE_SEASONAL (C028 Hanukkah): built like a topic, outside the "next topic" chain, listed first on the hub.
+export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, HE_TOPICS, HE_SEASONAL = [], headterm }) {
   const kit = wordSetKit({ SITE, writePage, escapeHtml, WORDS, collides });
   const { byId } = kit;
   const footerNote = 'רשימות המילים, התרגום והמשפטים הם שלנו. ההשמעה היא קול ממוחשב (TTS), אחיד לכל המילים.';
   const hubPath = '/he/english-words/';
-  for (const [i, t] of HE_TOPICS.entries()) {
+  const pages = [...HE_SEASONAL.map((t) => [t, null, true]), ...HE_TOPICS.map((t, i) => [t, HE_TOPICS[i + 1], false])];
+  for (const [t, nt, seasonal] of pages) {
     const path = `${hubPath}${t.slug}/`;
     const words = heTopicWords(t, byId);
     const sample = words.slice(0, 6).map((w) => w.en).join(', ');
-    const nt = HE_TOPICS[i + 1];
     // he-headterms test: headterm() returns these unchanged unless HE_HEADTERM_TEST is on (generate-seo-pages.js)
     const head = (headterm || ((p, title, description) => ({ title, description })))(path,
       `${t.query} — ${words.length} מילים עם הגייה, תרגום ותרגול לילדים | Children Do English`,
@@ -45,6 +49,9 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
       answer: `${t.intro} לוחצים על כפתור ההשמעה כדי לשמוע, ומתרגלים למטה.`,
       listHeading: `${t.name} באנגלית: ${words.length} מילים`,
       words,
+      afterTable: t.games?.length
+        ? `<div class="aligned grade-more"><p><strong>עוד משחקים לחופשה:</strong> ${t.games.map(([href, label]) => `<a href="${href}">${ltrNames(escapeHtml, label)}</a>`).join(' · ')}</p></div>`
+        : '',
       practiceKey: `he-${t.slug}`,
       faqPairs: [
         [`איך אומרים ${t.name} באנגלית?`, words.slice(0, 8).map((w) => `${w.he} = ${w.en}`).join(', ') + (words.length > 8 ? '… הרשימה המלאה בטבלה.' : '.')],
@@ -56,13 +63,15 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
       ctaUtm: `utm_medium=he_topic&amp;utm_content=${t.slug}`,
       afterPractice: nt
         ? `<p class="center"><a class="cta" href="${hubPath}${nt.slug}/">הנושא הבא: ${escapeHtml(nt.name)} ←</a></p>`
-        : `<p class="center"><a class="cta" href="/he/english-games/">עוד נושאים ומשחקים ←</a></p>`,
+        : seasonal
+          ? `<p class="center"><a class="cta" href="${hubPath}">עוד מילים באנגלית לפי נושא ←</a></p>`
+          : `<p class="center"><a class="cta" href="/he/english-games/">עוד נושאים ומשחקים ←</a></p>`,
     });
   }
   // hub
   const dir = join(distDir, 'he', 'english-words');
   mkdirSync(dir, { recursive: true });
-  const cards = HE_TOPICS.map((t) => `
+  const cards = [...HE_SEASONAL, ...HE_TOPICS].map((t) => `
         <a class="unit-card" href="${hubPath}${t.slug}/"><strong>${escapeHtml(t.query)}</strong><span>${t.words.length} מילים · ${escapeHtml(heTopicWords(t, byId).slice(0, 4).map((w) => w.en).join(', '))}…</span></a>`).join('');
   writePage(join(dir, 'index.html'), kit.shell({
     path: hubPath, test: false, footerNote,
@@ -79,5 +88,5 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
   <p class="aligned">עוד נושאים עם תמונות ומשחקים: <a href="/he/english-games/">משחקים ללימוד אנגלית לילדים</a> · <a href="/band-1/">רשימת <bdi>Band I</bdi> לפי נושאים</a> · <a href="/units/">יחידות לימוד</a>.</p>
   </section></main>`,
   }));
-  return HE_TOPICS.length + 1;
+  return HE_SEASONAL.length + HE_TOPICS.length + 1;
 }

@@ -15,6 +15,7 @@ import { wordPageLayout } from '../src/data/wordPageVariant.js';
 import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
 import { addLegalRow, buildTrustPages, buildLlmsTxt } from './build-trust-pages.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
+import { HE_SEASONAL } from '../src/data/heTopics.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -1917,7 +1918,8 @@ function buildHebrewLandingPage() {
       <div class="cat-grid">
         <a href="/units/" class="cat-item"><span class="cat-name">מילים לפי ספר ויחידה</span><span class="cat-count" dir="ltr">Jet 1 · Jet 2 · Fantastic Five</span></a>
         <a href="/band-1/" class="cat-item"><span class="cat-name">מילים לפי <span dir="ltr">Band I</span></span><span class="cat-count">לפי נושאים, עם הגייה ותרגול</span></a>
-        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>
+        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${HE_SEASONAL.map((t) => `
+        <a href="/he/english-words/${t.slug}/" class="cat-item"><span class="cat-name">${escapeHtml(t.query)}</span><span class="cat-count" style="direction:rtl"><bdi dir="ltr">${t.words.length}</bdi> מילים לחג, עם הגייה ותרגול</span></a>`).join('')}
       </div>
     </div>
   </div>
@@ -5370,7 +5372,7 @@ const unitUrls = buildUnitPages({ SITE, distDir, publicDir: join(ROOT, 'public')
 const band1Pages = buildBand1Pages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, BAND1_BY_ID, BAND1_TOTAL, CATEGORY_NAMES_HE });
 const { buildHeTopicPages } = await import(join(ROOT, 'scripts', 'build-he-topic-pages.mjs'));
 const { HE_TOPICS } = await import(join(ROOT, 'src', 'data', 'heTopics.js'));
-const heTopicPages = buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, HE_TOPICS, headterm: heHeadterm });
+const heTopicPages = buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, HE_TOPICS, HE_SEASONAL, headterm: heHeadterm });
 console.log(`Hebrew topic pages: ${heTopicPages}`);
 const { buildGradePages } = await import(join(ROOT, 'scripts', 'build-grade-pages.mjs'));
 console.log(`Grade pages: ${buildGradePages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, BAND1_BY_ID, BAND_CHIPS, UNITS, BOOKS, headterm: heHeadterm })}`);
