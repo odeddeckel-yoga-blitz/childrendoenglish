@@ -1182,6 +1182,16 @@ const CATEGORY_NAMES_ES = {
   everyday: 'Cosas de todos los días',
   toys: 'Juguetes y juegos',
 };
+// Shorter topic names for the /vocabulary/<cat>/spanish/ <title> only (A013, 11-25): keeps every title <= 65 chars.
+const TITLE_NAME_ES = {
+  food: 'Comida',
+  home: 'La casa',
+  transport: 'Transporte',
+  school: 'La escuela',
+  sports: 'Deportes',
+  everyday: 'Objetos comunes',
+  toys: 'Juguetes',
+};
 
 function buildBilingualCategoryPage(slug, displayName, hebrewName, words) {
   const url = `${SITE}/vocabulary/${slug}/hebrew/`;
@@ -1367,8 +1377,21 @@ function buildSpanishBilingualCategoryPage(slug, displayName, spanishName, words
   // Spanish leads (audit 11-18, owner OK; the title-holdout read ended "ship" 11-14): the English-first titles drew
   // English speakers searching "colors in spanish" (pos 60) and ranked 10–17 for "colores en inglés y español".
   // The three count-led English overrides (sports/food/transport, 10-24) were folded into this default.
-  const title = fill(override.title) || `${spanishName} en inglés y español para niños | Children Do English`;
-  const description = fill(override.description) || `${spanishName} en inglés y español para niños: ${words.length} palabras lado a lado, cada una con ${pics(words, 'one', 'es')}, pronunciación en inglés y una definición sencilla. Vocabulario en inglés para primaria, gratis y sin registro.`;
+  // A013 (owner 11-23, retitle, not noindex): the pages still drew US "colors in spanish" searches. The title keeps
+  // the phrase Spanish speakers search ("colores en inglés y español", pos ~10) under 65 characters (5 long topic
+  // names were cut off in results), and the snippet says who the page is for and shows three English words with
+  // their Spanish gloss, so an English speaker looking for Spanish words can tell at a glance it is the other way round.
+  const shortEs = TITLE_NAME_ES[slug] || spanishName;
+  const fullTitle = `${shortEs} en inglés y español para niños | Children Do English`;
+  const title = fill(override.title) || (fullTitle.length <= 65 ? fullTitle : `${shortEs} en inglés y español | Children Do English`);
+  // Snippet <= 160 chars: the full topic name and three examples when they fit, else fewer.
+  const glossed = words.filter((w) => ES_GLOSSES[w.id] && ES_GLOSSES[w.id].toLowerCase() !== w.word.toLowerCase());
+  const descFor = (name, k) => {
+    const ex = glossed.slice(0, k);
+    return `${name} en inglés para niños que hablan español: ${ex.map((w) => `${w.word} (${ES_GLOSSES[w.id]})`).join(', ')} y ${words.length - ex.length} palabras más, cada una con ${pics(words, 'one', 'es')} y audio en inglés.`;
+  };
+  const descTries = [descFor(spanishName, 3), descFor(shortEs, 3), descFor(spanishName, 2), descFor(shortEs, 2)];
+  const description = fill(override.description) || descTries.find((d) => d.length <= 160) || descTries[3];
 
   const breadcrumbSchema = JSON.stringify({
     '@context': 'https://schema.org',
