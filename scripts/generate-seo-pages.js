@@ -1187,7 +1187,6 @@ const TITLE_NAME_ES = {
   food: 'Comida',
   home: 'La casa',
   transport: 'Transporte',
-  school: 'La escuela',
   sports: 'Deportes',
   everyday: 'Objetos comunes',
   toys: 'Juguetes',
