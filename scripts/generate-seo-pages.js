@@ -5408,6 +5408,9 @@ const { buildReadingPages } = await import(join(ROOT, 'scripts', 'build-reading-
 const { READINGS, READING_STAGES, READING_NAMES } = await import(join(ROOT, 'src', 'data', 'readings.js'));
 const { READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES } = await import(join(ROOT, 'src', 'data', 'readingGlosses.js'));
 console.log(`Reading pages (he /band-1/reading/ + es /es/lecturas/): ${buildReadingPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, READINGS, READING_STAGES, READING_NAMES, READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES })}`);
+// I482: Tnufa grade 6 English practice (/he/tnufa-6-english/ + 19 practice pages; scripts/build-tnufa6-pages.mjs)
+const { buildTnufa6Pages } = await import(join(ROOT, 'scripts', 'build-tnufa6-pages.mjs'));
+console.log(`Tnufa grade 6 practice (/he/tnufa-6-english/): ${buildTnufa6Pages({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml, WORDS, collides, BAND1_BY_ID })} page(s)`);
 // Printable week packs (audit 11-18 idea 6): /he/printables/ (units + grades 3–6) and /es/fichas/ (13 topics)
 // + wave 2 (idea I559, 11-27): grades 1–2, 12 topics, 5 letter groups (scripts/build-he-packs-wave2.mjs), on the same hub
 const { buildWeekPacks } = await import(join(ROOT, 'scripts', 'build-week-packs.mjs'));
