@@ -21,7 +21,7 @@ export const PACK_GRADES = [3, 4, 5, 6];
 // change nothing on the grade pages. Set false to build them noindex instead.
 export const HE_GRADE_PACKS_INDEX = true;
 
-const T = {
+export const T = {
   he: {
     print: 'הדפסת החבילה (5 עמודים)', practice: 'תרגול המילים באתר',
     toc: ['כרטיסיות לגזירה', 'התאמה ומשלימים אותיות', 'תפזורת', 'קוראים ומציירים', 'דף פתרון'], tocH: 'מה יש בחבילה',
@@ -51,8 +51,8 @@ const T = {
     pic: 'imagen',
   },
 };
-const LETTERS = 'ABCDEFGHIJKLMNOP';
-const hashOf = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+export const LETTERS = 'ABCDEFGHIJKLMNOP';
+export const hashOf = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 // items: [{ en, gloss, img, ex }] in the set's own order → the pack's words: single English words a child can find in
 // a grid (3–10 letters, no repeats, no two with the same gloss), the ones with a picture first, the set's order kept.
@@ -68,7 +68,7 @@ export function pickPackWords(items, n = PACK_WORDS) {
   return ok.filter((it) => keep.has(it));
 }
 
-function rng(seed) {
+export function rng(seed) {
   let s = seed >>> 0;
   return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
@@ -107,7 +107,7 @@ export function blanks(word, seed) {
 }
 
 // A derangement of 0..n-1 (no gloss sits on its own word's row).
-function derangeIdx(n, seed) {
+export function derangeIdx(n, seed) {
   for (let k = 0; k < 200; k++) {
     const a = shuffle([...Array(n).keys()], seed + k);
     if (a.every((x, i) => x !== i)) return a;
@@ -133,7 +133,7 @@ export function packData(id, items) {
   return { words, match, right, letters, search, draw };
 }
 
-const PACK_CSS = `
+export const PACK_CSS = `
     .pk-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 1.25rem 0 0.75rem; }
     .pk-tools .cta { display: inline-flex; align-items: center; }
     .pk-toc { max-width: 560px; margin: 0 auto 1.25rem; background: #fff; border-radius: 0.75rem; padding: 0.9rem 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
@@ -196,8 +196,8 @@ const PACK_CSS = `
 `;
 
 // One pack page. p = { lang, id, path, label, title, description, h1Html, intro, crumbItems, navHtml, footerNote,
-// backHref, items, test }.
-function packPage(kit, escapeHtml, SITE, p) {
+// backHref, items, test, head }. head = extra <head> lines (hreflang twins, wave 2 topic packs).
+export function packPage(kit, escapeHtml, SITE, p) {
   const t = T[p.lang], he = p.lang === 'he';
   const d = packData(p.id, p.items);
   const en = (s) => `<bdi lang="en" dir="ltr">${escapeHtml(s)}</bdi>`;
@@ -257,12 +257,14 @@ ${sheets}
   mkdirSync(dir, { recursive: true });
   kit.writePage(join(dir, 'index.html'), kit.shell({
     path: p.path, title: p.title, description: p.description, test: !!p.test, footerNote: p.footerNote, lang: p.lang,
-    schemas: [kit.crumbs(p.crumbItems)], body, css: PACK_CSS,
+    head: p.head || '', schemas: [kit.crumbs(p.crumbItems)], body, css: PACK_CSS,
   }));
   return d;
 }
 
-export function buildWeekPacks({ SITE, distDir, writePage, escapeHtml, WORDS, collides, UNITS, BOOKS, BAND1_BY_ID, ES_GLOSSES, CATEGORIES, CATEGORY_NAMES_ES }) {
+// wave2 = buildHePacksWave2()'s result (scripts/build-he-packs-wave2.mjs): its packs join the hub, and a Spanish topic pack
+// with a Hebrew twin gets the reciprocal hreflang lines (wave2.esHead). Without it the output is wave 1's, byte for byte.
+export function buildWeekPacks({ SITE, distDir, writePage, escapeHtml, WORDS, collides, UNITS, BOOKS, BAND1_BY_ID, ES_GLOSSES, CATEGORIES, CATEGORY_NAMES_ES, wave2 = null }) {
   const kit = { ...wordSetKit({ SITE, writePage, escapeHtml, WORDS, collides }), writePage };
   const byId = kit.byId;
   const out = { he: [], es: [] };
@@ -316,19 +318,20 @@ export function buildWeekPacks({ SITE, distDir, writePage, escapeHtml, WORDS, co
         <a class="unit-card" href="${x.path}"><strong>${x.gradePack ? `חבילה לכיתה ${g.he}` : `${ltrRun(escapeHtml(x.name))}`}</strong><span>${x.title ? `${ltrRun(escapeHtml(x.title))} · ` : ''}${heBidi(`${x.n} מילים: ${x.sample.join(', ')}…`)}</span></a>`).join('')}
       </div>`;
     }).join('\n');
+    const w2 = wave2 ? wave2.hubSections(out.he.length) : null;
     const dir = join(distDir, 'he', 'printables');
     mkdirSync(dir, { recursive: true });
     writePage(join(dir, 'index.html'), kit.shell({
       path: hubHe, test: false, footerNote: 'החבילות בנויות מהמילים, מהתרגום ומהמשפטים שלנו. רשימות המילים של היחידות משמשות לתרגול בלבד, והאתר אינו קשור להוצאות הספרים.',
-      title: 'דפי עבודה באנגלית להדפסה – חבילה לשבוע לכל יחידה ולכל כיתה | Children Do English',
-      description: `דפי עבודה באנגלית להדפסה לכיתות ג׳–ו׳: ${out.he.length} חבילות של 5 עמודים, לפי יחידה בספר ולפי כיתה — כרטיסיות, התאמה, תפזורת, קוראים ומציירים ודף פתרון. חינם.`,
+      title: w2 ? w2.title : 'דפי עבודה באנגלית להדפסה – חבילה לשבוע לכל יחידה ולכל כיתה | Children Do English',
+      description: w2 ? w2.description : `דפי עבודה באנגלית להדפסה לכיתות ג׳–ו׳: ${out.he.length} חבילות של 5 עמודים, לפי יחידה בספר ולפי כיתה — כרטיסיות, התאמה, תפזורת, קוראים ומציירים ודף פתרון. חינם.`,
       schemas: [kit.crumbs([['עברית', '/he/'], [hubHeName, hubHe]])],
       body: `
   <nav class="breadcrumb" aria-label="breadcrumb"><a href="/he/">עברית</a> › ${hubHeName}</nav>
   <header class="hero"><h1>דפי עבודה באנגלית להדפסה – חבילה לשבוע</h1>
-    <p class="answer">${heBidi(`לכל יחידה מהספר ולכל כיתה מ-ג׳ עד ו׳: חבילה של 5 עמודים — כרטיסיות לגזירה, התאמה, השלמת אותיות, תפזורת, קוראים ומציירים, ודף פתרון. מדפיסים מהדפדפן, בלי הרשמה.`)}</p></header>
+    <p class="answer">${heBidi(w2 ? w2.answer : `לכל יחידה מהספר ולכל כיתה מ-ג׳ עד ו׳: חבילה של 5 עמודים — כרטיסיות לגזירה, התאמה, השלמת אותיות, תפזורת, קוראים ומציירים, ודף פתרון. מדפיסים מהדפדפן, בלי הרשמה.`)}</p></header>
   <main class="container"><section class="section">
-${groups}
+${w2 ? `${w2.before}\n${groups}\n${w2.after}` : groups}
   <p class="aligned">עוד להדפסה: <a href="/printable-flashcards/hebrew/">כרטיסיות באנגלית ובעברית</a> · <a href="/units/">יחידות לימוד עם הגייה ותרגול</a></p>
   </section></main>`,
     }));
@@ -346,7 +349,7 @@ ${groups}
     const d = packPage(kit, escapeHtml, SITE, {
       lang: 'es', id: `es-${cat}`, path, distDir, items,
       footerNote: 'Las palabras, las traducciones, las oraciones y las fichas son de Children Do English.',
-      label: `Primaria · ${name}`,
+      label: `Primaria · ${name}`, head: wave2 ? wave2.esHead(cat) : '',
       title: `Ejercicios de vocabulario en inglés: ${lower} — fichas para imprimir | Children Do English`,
       description: `Fichas de inglés para primaria: ${PACK_WORDS} palabras de ${lower} con tarjetas, unir, completar letras, sopa de letras y lee y dibuja, con hoja de respuestas. 5 páginas gratis, sin registro.`,
       h1Html: `Fichas de inglés para imprimir: ${escapeHtml(lower)}`,

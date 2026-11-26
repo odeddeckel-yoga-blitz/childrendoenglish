@@ -21,6 +21,11 @@ export function numbersGrid() {
   const items = Array.from({ length: 100 }, (_, i) => i + 1).map((n) => `<li><span class="num" dir="ltr">${n}</span> <span lang="en" dir="ltr">${numberWord(n)}</span></li>`).join('');
   return `<section class="aligned numbers-grid"><h2>כל המספרים מ-1 עד 100 באנגלית</h2><ol class="numbers-100" style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.35rem .75rem">${items}</ol></section>`;
 }
+import { LETTER_GROUPS, letterPackPath, groupName } from './build-he-packs-wave2.mjs';
+
+// ABC page → the 5 printable letter packs (wave 2, idea I559)
+const LETTER_PACK_ROW = `
+      <p class="center pack-row">דפי עבודה לאותיות להדפסה, <bdi dir="ltr">4</bdi> עמודים עם דף פתרון: ${LETTER_GROUPS.map((g) => `<a href="${letterPackPath(g)}"><bdi lang="en" dir="ltr">${groupName(g)}</bdi></a>`).join(' · ')}</p>`;
 
 export function heTopicWords(topic, byId) {
   return topic.words.map((w) => {
@@ -75,6 +80,7 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
         ['האם זה בחינם?', 'כן. בלי הרשמה, בלי פרסומות ובלי להוריד אפליקציה — עובד בדפדפן במחשב, בטאבלט ובטלפון.'],
       ],
       sheetsName: t.name,
+      packRow: t.letters ? LETTER_PACK_ROW : '',
       shareTitle: `${t.query} — מילים עם הגייה ותרגול`,
       ctaUtm: `utm_medium=he_topic&amp;utm_content=${t.slug}`,
       afterPractice: nt
