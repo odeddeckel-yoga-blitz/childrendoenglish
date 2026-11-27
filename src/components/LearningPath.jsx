@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, BookOpen, Play, Lock } from 'lucide-react';
+import { ArrowLeft, Check, BookOpen, Play } from 'lucide-react';
 import { LESSONS, getLessonStatus } from '../data/lessons';
 import NamedIcon from './NamedIcon';
 import { getWordById } from '../data/words';
@@ -23,9 +23,8 @@ export default function LearningPath({ stats, lang = 'en', onBack, onStartLesson
 
       {/* Lesson cards */}
       <div className="space-y-3">
-        {LESSONS.map((lesson, i) => {
-          const status = getLessonStatus(lesson, wp, i, LESSONS);
-          const isLocked = status === 'locked';
+        {LESSONS.map((lesson) => {
+          const status = getLessonStatus(lesson, wp);
           const mastered = lesson.wordIds.filter(id => isKnownCard(wp[id])).length;
           const total = lesson.wordIds.length;
           const pct = total > 0 ? (mastered / total) * 100 : 0;
@@ -34,7 +33,7 @@ export default function LearningPath({ stats, lang = 'en', onBack, onStartLesson
           return (
             <div
               key={lesson.id}
-              className={`glass rounded-2xl p-4 space-y-3 ${isLocked ? 'opacity-50' : ''}`}
+              className="glass rounded-2xl p-4 space-y-3"
             >
               <div className="flex items-center gap-3">
                 <span className="text-blue-600 dark:text-blue-400 shrink-0"><NamedIcon name={lesson.icon} className="w-7 h-7" /></span>
@@ -45,9 +44,6 @@ export default function LearningPath({ stats, lang = 'en', onBack, onStartLesson
                       <span className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center shrink-0">
                         <Check className="w-3 h-3 text-white" />
                       </span>
-                    )}
-                    {isLocked && (
-                      <Lock className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
                   </div>
                   <p className="text-xs text-slate-500">{t(lesson.level, lang)}</p>
@@ -68,24 +64,22 @@ export default function LearningPath({ stats, lang = 'en', onBack, onStartLesson
               </div>
 
               {/* Action buttons */}
-              {!isLocked && (
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => onLearnLesson(lesson.wordIds.map(id => getWordById(id)).filter(Boolean))}
-                    className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 dark:text-slate-300 text-sm font-medium
-                               hover:bg-slate-50 active:scale-95 transition-all flex items-center justify-center gap-1.5"
-                  >
-                    <BookOpen className="w-4 h-4" /> {t('learnWords', lang)}
-                  </button>
-                  <button
-                    onClick={() => onStartLesson(lesson.wordIds.map(id => getWordById(id)).filter(Boolean))}
-                    className="flex-1 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold
-                               hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-1.5"
-                  >
-                    <Play className="w-4 h-4" /> {t('playQuiz', lang)}
-                  </button>
-                </div>
-              )}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => onLearnLesson(lesson.wordIds.map(id => getWordById(id)).filter(Boolean))}
+                  className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 dark:text-slate-300 text-sm font-medium
+                             hover:bg-slate-50 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                >
+                  <BookOpen className="w-4 h-4" /> {t('learnWords', lang)}
+                </button>
+                <button
+                  onClick={() => onStartLesson(lesson.wordIds.map(id => getWordById(id)).filter(Boolean))}
+                  className="flex-1 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold
+                             hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                >
+                  <Play className="w-4 h-4" /> {t('playQuiz', lang)}
+                </button>
+              </div>
             </div>
           );
         })}
