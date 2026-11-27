@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOPIC_PACKS, LETTER_GROUPS, EARLY_GRADES, letterPackPath, topicPackPath, earlyPackPath, HE_PACKS_WAVE2_INDEX } from '../scripts/build-he-packs-wave2.mjs';
+import { TOPIC_PACKS, LETTER_GROUPS, EARLY_GRADES, letterPackPath, topicPackPath, earlyPackPath, HE_PACKS_WAVE2_INDEX, HE_PACKS_ES_HREFLANG } from '../scripts/build-he-packs-wave2.mjs';
 
 // Printable packs wave 2 (idea I559, branch feat/he-packs-wave2-1127): grades 1–2, 12 topic packs, 5 letter packs under
 // /he/printables/, plus the hub and the pages that link them. Static pages from dist/ (run `npm run build` first).
@@ -58,9 +58,15 @@ test('a topic pack: the key matches the matching sheet; hreflang he ↔ es both 
     await expect(page.locator(`#pk-match .pk-col.r .pk-item[data-letter="${letter}"]`)).toHaveAttribute('data-word', word);
   }
   await expect(page.locator('.pk-label').first()).toContainText('חיות');
+  // /es is frozen to 12-31: while HE_PACKS_ES_HREFLANG is false there is no pair and no head change on /es pages.
   for (const cat of TOPIC_PACKS) {
-    expect(html(`he/printables/${cat}`)).toContain(`hreflang="es" href="https://childrendoenglish.com/es/fichas/${cat}/"`);
-    expect(html(`es/fichas/${cat}`)).toContain(`hreflang="he" href="https://childrendoenglish.com/he/printables/${cat}/"`);
+    if (HE_PACKS_ES_HREFLANG) {
+      expect(html(`he/printables/${cat}`)).toContain(`hreflang="es" href="https://childrendoenglish.com/es/fichas/${cat}/"`);
+      expect(html(`es/fichas/${cat}`)).toContain(`hreflang="he" href="https://childrendoenglish.com/he/printables/${cat}/"`);
+    } else {
+      expect(html(`he/printables/${cat}`)).not.toMatch(/<link rel="alternate" hreflang="es"/);
+      expect(html(`es/fichas/${cat}`)).not.toMatch(/<link rel="alternate" hreflang="he"/);
+    }
   }
   // no twin, no hreflang: grades 1–2, letters, and the Spanish topic without a Hebrew pack
   for (const p of [...EARLY, ...LETTERS]) expect(html(p.slice(1, -1))).not.toMatch(/<link rel="alternate" hreflang/);
