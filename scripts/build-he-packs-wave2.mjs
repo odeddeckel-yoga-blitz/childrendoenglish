@@ -24,6 +24,9 @@ import { packPage, pickPackWords, PACK_CSS, PACK_WORDS, hashOf, rng, derangeIdx,
 
 // ONE switch for every wave 2 page: false → noindex (so out of the sitemap too) and no hreflang lines.
 export const HE_PACKS_WAVE2_INDEX = true;
+// /es is frozen to 2026-12-31 (owner): no hreflang pair, and no head change on any /es page, until it is lifted.
+// Restore (set true) after 12-31: both the he head and the es head lines come back together.
+export const HE_PACKS_ES_HREFLANG = false;
 
 export const EARLY_GRADES = [1, 2];
 export const EARLY_WORDS = 8;     // cards, circle the word, the missing letter
@@ -366,7 +369,7 @@ export function buildHePacksWave2({ SITE, distDir, publicDir, writePage, escapeH
       const all = WORDS.filter((w) => w.category === pk.cat).length;
       const d = packPage(kit, escapeHtml, SITE, {
         lang: 'he', id: pk.id, path: pk.path, distDir, items: pk.items, footerNote: topicNote, test: !HE_PACKS_WAVE2_INDEX,
-        head: HE_PACKS_WAVE2_INDEX ? twin(pk.cat) : '',
+        head: HE_PACKS_WAVE2_INDEX && HE_PACKS_ES_HREFLANG ? twin(pk.cat) : '',
         label: `נושא · ${name}`,
         title: `${query} באנגלית – דפי עבודה להדפסה עם דף פתרון | Children Do English`,
         description: `דפי עבודה באנגלית בנושא ${name}: ${PACK_WORDS} מילים עם תמונות — כרטיסיות, התאמה, השלמת אותיות, תפזורת וקוראים ומציירים, עם דף פתרון. 5 עמודים, חינם, בלי הרשמה.`,
@@ -409,6 +412,6 @@ export function buildHePacksWave2({ SITE, distDir, publicDir, writePage, escapeH
       </div>`,
   });
   // reciprocal hreflang on the Spanish twin of a topic pack (only while the packs are indexable)
-  out.esHead = (cat) => (HE_PACKS_WAVE2_INDEX && TOPIC_PACKS.includes(cat) ? twin(cat) : '');
+  out.esHead = (cat) => (HE_PACKS_WAVE2_INDEX && HE_PACKS_ES_HREFLANG && TOPIC_PACKS.includes(cat) ? twin(cat) : '');
   return out;
 }
