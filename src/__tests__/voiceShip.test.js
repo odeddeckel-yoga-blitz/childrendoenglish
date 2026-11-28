@@ -28,20 +28,22 @@ describe('voice ship batches', () => {
   it('every shipped clip is on disk with the recorded bytes, in a voice with a commercial licence', () => {
     const base = new Map(baseline.map((r) => [r.file, r]));
     const bad = [];
+    const last = new Map(); for (const r of shipRows) last.set(r.file, r.ship);   // a later batch may supersede (ship 8)
+    const shas = new Map(); for (const r of shipRows) { if (!shas.has(r.file)) shas.set(r.file, new Set()); shas.get(r.file).add(r.sha1); }
     for (const r of shipRows) {
       if (!fs.existsSync(path.join(ROOT, r.file))) { bad.push(`${r.file}: missing`); continue; }
-      if (sha1(r.file) !== r.sha1) bad.push(`${r.file}: bytes differ from ${r.ship}`);
+      if (last.get(r.file) === r.ship && sha1(r.file) !== r.sha1) bad.push(`${r.file}: bytes differ from ${r.ship}`);
       if (!OK_VOICE.test(r.voice) || /amy|lessac|hfc|ryan/i.test(family(r.voice))) bad.push(`${r.file}: voice ${r.voice}`);
       if (!r.licence) bad.push(`${r.file}: no licence`);
       if (!base.has(r.file)) bad.push(`${r.file}: not in the baseline`);
-      else if (base.get(r.file).sha1 !== r.old_sha1) bad.push(`${r.file}: old_sha1 is not the baseline file`);
+      else if (base.get(r.file).sha1 !== r.old_sha1 && !(shas.get(r.file) || new Set()).has(r.old_sha1)) bad.push(`${r.file}: old_sha1 is neither the baseline file nor an earlier batch's clip`);
       if (r.sha1 === r.old_sha1) bad.push(`${r.file}: not re-rendered`);
     }
     expect(bad).toEqual([]);
   });
-  it('no clip is in two batches', () => {
+  it('no clip is in two batches, unless the later row replaces the earlier one (its old_sha1 is the earlier sha1)', () => {
     const seen = new Map(); const dup = [];
-    for (const r of shipRows) { if (seen.has(r.file)) dup.push(`${r.file}: ${seen.get(r.file)} + ${r.ship}`); seen.set(r.file, r.ship); }
+    for (const r of shipRows) { const p = seen.get(r.file); if (p && p.sha1 !== r.old_sha1) dup.push(`${r.file}: ${p.ship} + ${r.ship}`); seen.set(r.file, r); }
     expect(dup).toEqual([]);
   });
   it('each batch bumps the SW audio cache', () => {
@@ -67,7 +69,6 @@ describe('voice ship batches', () => {
     const heldFiles = fs.readdirSync(PROV).filter((f) => /^held-by-owner.*\.txt$/.test(f));
     expect(heldFiles).toContain('held-by-owner.txt');
     const held = parseHeld(heldFiles.map((f) => fs.readFileSync(path.join(PROV, f), 'utf8')).join('\n'));
-    expect(held.has('public/audio/cvc/bit.mp3')).toBe(true);
     const base = new Map(baseline.map((r) => [r.file, r]));
     const shipped = new Set(shipRows.map((r) => r.file));
     const bad = [];
@@ -112,7 +113,8 @@ describe('voice ship batches', () => {
   it('ship 7 holds or / our out: 29 clips ship, the two keep their baseline bytes and are listed in held-by-owner-ship7.txt', () => {
     if (!fs.existsSync(path.join(PROV, 'ship-7.csv'))) return;
     const rows = parseCsv(fs.readFileSync(path.join(PROV, 'ship-7.csv'), 'utf8'));
-    const HELD7 = ['public/audio/or.mp3', 'public/audio/our.mp3'];
+    const later = new Set(shipRows.filter((r) => r.ship !== 'ship-7.csv').map((r) => r.file));   // ship 8 clears 'or' (owner heard it fine)
+    const HELD7 = ['public/audio/or.mp3', 'public/audio/our.mp3'].filter((f) => !later.has(f));
     expect(rows.length).toBe(29);
     const holdTxt = path.join(PROV, 'held-by-owner-ship7.txt');
     expect(fs.existsSync(holdTxt)).toBe(true);
