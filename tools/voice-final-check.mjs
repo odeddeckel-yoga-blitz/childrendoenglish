@@ -90,7 +90,8 @@ export function run() {
   const shipRow = new Map(); const errors = []; const stale = [];
   for (const s of ships) {
     for (const r of parseCsv(readFileSync(join(PROV, s), 'utf8'))) {
-      if (shipRow.has(r.file)) errors.push(`${r.file}: listed in ${shipRow.get(r.file).ship} and ${s}`);
+      // a later batch may supersede an earlier one: its old_sha1 is the sha1 the earlier row recorded (ship 8 = owner ear-check follow-up)
+      if (shipRow.has(r.file) && shipRow.get(r.file).sha1 !== r.old_sha1) errors.push(`${r.file}: listed in ${shipRow.get(r.file).ship} and ${s}`);
       shipRow.set(r.file, { ...r, ship: s.replace('.csv', '') });
     }
   }
