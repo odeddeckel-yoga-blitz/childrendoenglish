@@ -111,5 +111,5 @@ Branch feat/he-tnufa6-1127. Source of truth: src/data/tnufa6.js (TNUFA_UI + the 
 ## Other Hebrew in the build
 
 - Word-table labels (same as the unit pages): תמונה · עברית · "השמעה: <word>" · section heading "שאלות נפוצות"
-- New link on /he/grade-6/ (scripts/build-grade-pages.mjs): תרגול למבחן תנופה באנגלית
+- (The link on /he/grade-6/ comes after 12-12: that page is a holdout of the head-terms read. Same Hebrew line: תרגול למבחן תנופה באנגלית)
 - Band I chips, breadcrumb "עברית", header, footer and crawl mesh: existing site strings, unchanged.

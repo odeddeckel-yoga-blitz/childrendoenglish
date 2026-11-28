@@ -91,7 +91,4 @@ test('a reading: 5 questions with 4 options; print shows only the sheet and a ke
   await expect(page.locator('.psheet').first()).toBeVisible();
 });
 
-test('the grade 6 page links to the practice', async ({ page }) => {
-  await page.goto('/he/grade-6/');
-  await expect(page.locator(`a[href="${BASE}"]`)).toHaveCount(1);
-});
+// the /he/grade-6/ link is added after the he-headterms read closes (12-12); grade-6 is a holdout page
