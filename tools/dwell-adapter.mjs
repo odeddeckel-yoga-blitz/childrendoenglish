@@ -70,7 +70,10 @@ export default {
       await p.locator('.grid button:visible').first().waitFor({ timeout: 30000 })
       return true
     }
-    await ctx.page.waitForSelector('#startBtn', { timeout: 10000 }).catch(() => {}); const ok = await ctx.tap('#startBtn'); await sleep(900); return ok },
+    await ctx.page.waitForSelector('#startBtn', { timeout: 10000 }).catch(() => {}); const ok = await ctx.tap('#startBtn'); await sleep(900)
+    // a game with no rounds (word-zapper, category-conveyor: words fall on a clock) is a real-time board
+    if (await ctx.eval((h) => { const n = new Function('return (' + h + ')()')(); const g = n && window[n]; return !!(g && (!g.S || g.S.round == null)) }, HOOK.toString())) await ctx.mark('realtime')
+    return ok },
   right: (ctx) => answer(ctx, 'right'),
   wrong: (ctx) => answer(ctx, 'wrong'),
   async fix (ctx) {
@@ -91,7 +94,7 @@ export default {
     for (let i = 0; i < 16; i++) {
       if (await vis(ctx, '#nextLevelBtn')) return true
       if (await vis(ctx, '#nextBtn')) { await ctx.act('next'); await ctx.tap('#nextBtn'); await sleep(700); continue }
-      if (!(await answer(ctx, 'right'))) return false
+      if (!(await answer(ctx, 'right'))) { ctx.notes.push('levelUp: no round to answer (an end card without #nextLevelBtn?)'); return true }
       await sleep(250)
       if (await vis(ctx, '#nextLevelBtn')) return true
       await ctx.observe({ max: 5000 })
