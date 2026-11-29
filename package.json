@@ -38,7 +38,7 @@
     "@sentry/browser": "^10.43.0",
     "lucide-react": "^0.577.0",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.1"
   },
   "overrides": {
     "serialize-javascript": "^7.0.3"
