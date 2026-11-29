@@ -430,6 +430,7 @@ export default {
   // How it works
   landingStart: 'התחילו',
   landingOrPickLang: 'או בחרו את שפת ההוראות:',
+  landingNoSetup: 'או שחקו קודם משחק מילים של דקה (בלי הרשמה)',
   howItWorksTitle: 'איך זה עובד',
   howStep1Title: 'לוחצים "התחילו"',
   howStep1Desc: 'בוחרים שם (או מדלגים) וסט המילים הראשון נפתח',

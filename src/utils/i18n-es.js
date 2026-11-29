@@ -430,6 +430,7 @@ export default {
   // How it works
   landingStart: 'Empezar',
   landingOrPickLang: 'o elige el idioma de las instrucciones:',
+  landingNoSetup: 'O juega primero un juego de palabras de 1 minuto (sin registro)',
   howItWorksTitle: 'Cómo Funciona',
   howStep1Title: 'Pulsa Empezar',
   howStep1Desc: 'Elige un nombre (o sáltalo) y se abre el primer grupo de palabras',

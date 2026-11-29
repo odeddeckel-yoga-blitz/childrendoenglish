@@ -432,6 +432,7 @@ const translations = {
     // How it works
     landingStart: 'Start',
     landingOrPickLang: 'or pick the language of the instructions:',
+    landingNoSetup: 'Or play a 1-minute word game first (no setup)',
     howItWorksTitle: 'How It Works',
     howStep1Title: 'Tap Start',
     howStep1Desc: 'Pick a name (or skip it) and the first word set opens',

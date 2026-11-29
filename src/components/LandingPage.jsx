@@ -4,6 +4,7 @@ import { BookOpen, Layers, Play, BarChart2, ChevronDown, Brain, Tag, Gamepad2, L
 import SpotlightCards from './SpotlightCards';
 import ClassWeekCard from './ClassWeekCard';
 import { t, LANGS } from '../utils/i18n';
+import { noSetupOn, noSetupHref } from '../utils/noSetupGame';
 import LanguagePicker from './LanguagePicker';
 
 const FEATURES = [
@@ -202,6 +203,16 @@ export default function LandingPage({ lang = 'en', onLanguageStart, onPrivacy, o
         >
           <Play className="w-5 h-5" aria-hidden="true" /> {t('landingStart', lang)}
         </button>
+        {noSetupOn() && (
+          <a
+            href={noSetupHref(lang)}
+            data-testid="landing-nosetup"
+            className="mx-auto flex items-center justify-center w-full max-w-xs min-h-[48px] px-4 rounded-2xl border-2 border-blue-600
+                       text-blue-700 dark:text-blue-300 dark:border-blue-400 text-base font-bold"
+          >
+            {t('landingNoSetup', lang)}
+          </a>
+        )}
         <p className="text-sm text-slate-500 dark:text-slate-300">{t('landingOrPickLang', lang)}</p>
 
         {/* Language selection — one tap starts the app in that language.
