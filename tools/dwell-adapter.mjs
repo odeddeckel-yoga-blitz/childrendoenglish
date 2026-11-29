@@ -50,6 +50,7 @@ export default {
   ctlSel: '#app .opt, #app [data-word], .opt, #root .grid button',
   msgSel: '.fb, .feedback, .reveal, .msg, [role=status]',
   resultSel: '#nextLevelBtn, .end-card, .cde-end',
+  revealSel: '#root .grid button[data-dw-opt="right"], #app .opt, #app [data-word]',   // quiz: the marked right card only
   roundKey: function () {
     const pb = document.querySelector('[role=progressbar]'); if (pb && !document.getElementById('startBtn')) return 'q:' + pb.getAttribute('aria-valuenow')
     for (const k of Object.keys(window)) { if (!/^[A-Z]{2,3}$/.test(k)) continue; let g; try { g = window[k] } catch (e) { continue }
