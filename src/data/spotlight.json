@@ -1,5 +1,5 @@
 {
-  "statsFrom": "2026-11-29T00:00:00.000Z",
+  "statsFrom": "2026-11-30T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
     "id": "trophy",
@@ -15,9 +15,9 @@
     "id": "odd-one-out",
     "name": "Odd One Out",
     "emoji": "🔍",
-    "opens": 83,
-    "lvl": 86,
-    "cmp": 22,
+    "opens": 102,
+    "lvl": 90,
+    "cmp": 23,
     "since": "2026-11-22T11:14:54.505Z"
   },
   "history": [
