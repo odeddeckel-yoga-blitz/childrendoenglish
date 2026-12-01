@@ -4,8 +4,14 @@
 // 100, ABC. Same page body as the unit and Band I pages (wordSetKit): word table
 // with 🔊, practice (hear / spell / dictation / sentence modes), cards, sheets.
 import { join } from 'path';
+import process from 'process';
 import { mkdirSync } from 'fs';
 import { wordSetKit } from './build-unit-pages.mjs';
+import { gameForWordIds, gameFirstCard } from './game-first.mjs';
+import { HE_GAMEFIRST_HOLD } from './he-gamefirst-hold.mjs';
+const ROOT = new URL('..', import.meta.url).pathname;
+// the same Hebrew 'play with these words' card the unit pages carry; none on pages whose title test is still reading (see the hold file)
+const gameFirstFor = (path, ids, content) => HE_GAMEFIRST_HOLD.has(path) && process.env.CDE_GAMEFIRST_NOHOLD !== '1' ? '' : gameFirstCard(gameForWordIds(ROOT, ids.filter(Boolean)), { lang: 'he', scope: 'category', content });
 
 export function heTopicWords(topic, byId) {
   return topic.words.map((w) => {
@@ -52,6 +58,7 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
       afterTable: t.games?.length
         ? `<div class="aligned grade-more"><p><strong>עוד משחקים לחופשה:</strong> ${t.games.map(([href, label]) => `<a href="${href}">${ltrNames(escapeHtml, label)}</a>`).join(' · ')}</p></div>`
         : '',
+      gameFirst: gameFirstFor(path, words.map((w) => w.wordId), `he_${t.slug}`),
       practiceKey: `he-${t.slug}`,
       faqPairs: [
         [`איך אומרים ${t.name} באנגלית?`, words.slice(0, 8).map((w) => `${w.he} = ${w.en}`).join(', ') + (words.length > 8 ? '… הרשימה המלאה בטבלה.' : '.')],
