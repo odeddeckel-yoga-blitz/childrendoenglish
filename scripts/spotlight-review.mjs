@@ -4,10 +4,11 @@
 // deployed card shows the committed pick (11-07: the build had silently swapped the game to Word Zapper).
 //   CDE_DATABASE_URL="$(neonctl connection-string --project-id delicate-hat-45485476)" node scripts/spotlight-review.mjs [--no-live]
 // Read-only. Exit 1 when a pick is flagged (due.mjs --run-scripts reads exit 0 as ok).
+import { dbUrl } from './db-url.mjs';
 import { execFileSync } from 'node:child_process';
 import { neon } from '@neondatabase/serverless';
 
-const url = process.env.CDE_DATABASE_URL;
+const url = dbUrl();
 if (!url) { console.log('spotlight-review: set CDE_DATABASE_URL (see header)'); process.exit(2); }
 const q = neon(url);
 const spot = JSON.parse(execFileSync('git', ['show', 'origin/main:src/data/spotlight.json'], { encoding: 'utf8' }));

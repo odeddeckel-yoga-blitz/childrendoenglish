@@ -4,7 +4,8 @@
 // out of the baselines, so a burst no longer makes the next same-weekday look like a crash. Prints 'ok' or the flags.
 //   CDE_DATABASE_URL="$(neonctl connection-string --project-id delicate-hat-45485476)" node scripts/data-silence.mjs
 import { neon } from '@neondatabase/serverless';
-const q = neon(process.env.CDE_DATABASE_URL);
+import { dbUrl } from './db-url.mjs';
+const q = neon(dbUrl());
 const r = await q.query(`SELECT to_char(d, 'YYYY-MM-DD Dy') AS day, extract(dow from d)::int AS dow,
   COALESCE((SELECT sum(n) FROM cde_land WHERE day = d::date AND src NOT LIKE '%@%'), 0)::int AS loads,
   COALESCE((SELECT sum(n) FROM cde_learn WHERE day = d::date AND ev = 'g_open'), 0)::int AS gopen,
