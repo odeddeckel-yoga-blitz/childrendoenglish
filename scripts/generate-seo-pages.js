@@ -4588,7 +4588,7 @@ const GUIDES = [
   <li><strong>Read the definition</strong> &mdash; Deepen understanding with context</li>
   <li><strong>See the Hebrew translation</strong> &mdash; Bridge to the known language (for bilingual families)</li>
 </ol>
-<p>Each layer reinforces the others. When your child hears "elephant" next week, their brain fires the picture, the sound, the spelling, and the meaning all at once &mdash; making recall almost effortless.</p>`,
+<p>Each layer reinforces the others. When your child hears "elephant" next week, their brain fires the picture, the sound, the spelling, and the meaning all at once &mdash; so the word is easier to recall.</p>`,
       },
       {
         h2: 'Free Picture Vocabulary Resources',
