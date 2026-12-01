@@ -10,9 +10,9 @@
   {
     "lane": "game",
     "id": "odd-one-out",
-    "exposure": 85,
-    "rate": 0.74,
+    "exposure": 100,
+    "rate": 0.71,
     "severity": "watch",
-    "at": "2026-11-30T13:29:28.352Z"
+    "at": "2026-12-01T20:56:23.919Z"
   }
 ]
