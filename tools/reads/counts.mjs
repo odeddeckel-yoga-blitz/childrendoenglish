@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { dbUrl } from '../../scripts/db-url.mjs';
 
 // act shipped 11-11; a pre window must not reach back before its metric existed
 export const METRIC_SINCE = { act: '2026-11-11', s15: '2026-11-08', cta: '2026-10-20', mq: '2026-10-20' };
@@ -50,7 +51,7 @@ async function main(argv) {
   const read = id && loadRead(join(resolve(arg('repo') || process.cwd()), 'reads.jsonl'), id);
   if (!read || !read.units) { console.error(`counts: no read ${id} in reads.jsonl`); return 2; }
   if (!METRIC_SINCE[metric]) { console.error(`counts: metric must be one of ${Object.keys(METRIC_SINCE).join('|')}`); return 2; }
-  const url = process.env.CDE_DATABASE_URL;
+  const url = dbUrl();
   if (!url) { console.error('counts: set CDE_DATABASE_URL (neonctl connection-string --project-id delicate-hat-45485476)'); return 2; }
   const from = new Date(Date.parse(read.start + 'T12:00:00Z') - preDays * 864e5).toISOString().slice(0, 10);
   const since = from > METRIC_SINCE[metric] ? from : METRIC_SINCE[metric];

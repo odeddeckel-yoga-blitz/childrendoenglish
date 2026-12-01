@@ -44,6 +44,7 @@ import { WORDS } from '../../src/data/words.js';
 import { printPageDepth, printWordAb, DEPTH_SINCE } from './standing-sections.mjs';
 import { wordPageUrls } from '../../src/data/wordPageVariant.js';
 import { PAGES_HOLD } from '../../src/data/pagesHold.js';
+import { dbUrl } from '../../scripts/db-url.mjs';
 
 const TARGET_WRONG = 0.25; // above this wrong-rate a word is "hard"
 const FLOOR = 10;          // min attempts before we trust a word's rate
@@ -98,7 +99,7 @@ if (process.argv.includes('--digest')) {
   });
 }
 
-const url = process.env.CDE_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const url = dbUrl() || process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (!url) { console.error('Set CDE_DATABASE_URL (neonctl connection-string — see header).'); process.exit(2); }
 const q = neon(url);
 
