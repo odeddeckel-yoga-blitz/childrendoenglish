@@ -96,6 +96,7 @@ const WORDS = [
 /* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to
    the learner's current set. Guarded: falls back to the full catalog when the
    restricted pool is too small to play well. */
+const ALL_WORDS = WORDS.slice();   // full catalogue, kept for the empty-pool fallback in pickWord
 (function(){
   try {
     var q = new URLSearchParams(location.search).get('words');
@@ -237,6 +238,7 @@ function pickWord(){
     if(tp.length) pool = tp;
   }
   if(!pool.length) pool = WORDS.filter(w => bs.includes(w.cat));
+  if(!pool.length) pool = ALL_WORDS.filter(w => bs.includes(w.cat));   // scoped ?words= set has none of this level's bins
   const w = pool[Math.floor(Math.random()*pool.length)];
   S.lastWordId = w.id;
   return w;
