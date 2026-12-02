@@ -4,6 +4,9 @@
 // `vercel` and `neonctl` CLIs (no keys in this file, nothing printed but numbers).
 //   node scripts/spend-check.mjs          (npm run spend)
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 const TEAM = 'team_cZbruHxXnt65pojCL5oha3Gq', PROJECT = 'childrendoenglish', NEON = 'delicate-hat-45485476';
 const BUDGET = 20; // team usage budget, USD/month (owner)
@@ -26,9 +29,11 @@ try {
 } catch (e) { console.log(`Vercel: could not read billing (${String(e.message).split('\n')[0]}) — run \`vercel login\``); }
 
 try {
+  // 12-02: with no neonctl login, any neonctl call opens the OAuth consent page and hangs ~60 s. Never trigger it from a script.
+  if (!existsSync(join(homedir(), '.config', 'neonctl', 'credentials.json'))) throw new Error('no neonctl login (not opening the consent page)');
   const p = JSON.parse(execFileSync('neonctl', ['projects', 'get', NEON, '--output', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   const d = p.project || p;
   const start = new Date(d.consumption_period_start), days = Math.max(1, (Date.now() - start) / 864e5);
   const cuh = d.compute_time_seconds / 3600, act = d.active_time_seconds / 3600;
   console.log(`Neon ${d.name}: ${cuh.toFixed(1)} CU-h since ${d.consumption_period_start.slice(0, 10)} (~${Math.round((cuh / days) * 30)} CU-h/month pace) · active ${Math.round((100 * act) / (days * 24))}% of the time`);
-} catch (e) { console.log(`Neon: could not read usage (${String(e.message).split('\n')[0]}) — run \`neonctl auth\``); }
+} catch (e) { console.log(`Neon: could not read usage (${String(e.message).split('\n')[0]}) — Neon usage needs the owner to log in; scripts never open the consent page`); }
