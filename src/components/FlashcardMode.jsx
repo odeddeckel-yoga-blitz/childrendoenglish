@@ -52,7 +52,7 @@ export default function FlashcardMode({ stats, lang = 'en', canRead = true, word
     // Update SR
     onUpdateStats(prev => ({
       ...prev,
-      wordProgress: updateWordSR(prev.wordProgress || {}, currentCard.id, true),
+      wordProgress: updateWordSR(prev.wordProgress || {}, currentCard.id, true, { firstTry: false }), // self-report, not a check: no known-day
     }));
 
     setTimeout(() => {

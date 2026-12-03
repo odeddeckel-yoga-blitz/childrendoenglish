@@ -2,11 +2,12 @@ import { ArrowLeft } from 'lucide-react';
 import NamedIcon from './NamedIcon';
 import { BADGES } from '../data/badges';
 import { t } from '../utils/i18n';
+import { knownCount } from '../utils/spaced-repetition';
 
 function getBadgeProgress(badge, stats) {
   const wp = stats.wordProgress || {};
   const wordsLearned = Object.keys(wp).length;
-  const wordsMastered = Object.values(wp).filter(w => w.interval >= 14).length;
+  const wordsMastered = knownCount(wp);
 
   switch (badge.id) {
     case 'first_word':

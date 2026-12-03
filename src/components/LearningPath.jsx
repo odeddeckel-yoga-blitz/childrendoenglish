@@ -2,6 +2,7 @@ import { ArrowLeft, Check, BookOpen, Play, Lock } from 'lucide-react';
 import { LESSONS, getLessonStatus } from '../data/lessons';
 import NamedIcon from './NamedIcon';
 import { getWordById } from '../data/words';
+import { isKnownCard } from '../utils/spaced-repetition';
 import { t } from '../utils/i18n';
 
 export default function LearningPath({ stats, lang = 'en', onBack, onStartLesson, onLearnLesson }) {
@@ -25,7 +26,7 @@ export default function LearningPath({ stats, lang = 'en', onBack, onStartLesson
         {LESSONS.map((lesson, i) => {
           const status = getLessonStatus(lesson, wp, i, LESSONS);
           const isLocked = status === 'locked';
-          const mastered = lesson.wordIds.filter(id => wp[id]?.interval >= 14).length;
+          const mastered = lesson.wordIds.filter(id => isKnownCard(wp[id])).length;
           const total = lesson.wordIds.length;
           const pct = total > 0 ? (mastered / total) * 100 : 0;
           const title = lang === 'he' ? lesson.titleHe : lesson.title;

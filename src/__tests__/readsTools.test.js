@@ -7,6 +7,7 @@ import path from 'path';
 import { toRows } from '../../tools/reads/counts.mjs';
 import { pageKey, fingerprint, changedUnits } from '../../tools/reads/locks.mjs';
 import { toArmRows, armTotals } from '../../tools/reads/ladder-arm-counts.mjs';
+import * as knownCounts from '../../tools/reads/known-arm-counts.mjs';
 
 const read = { id: 'step4-prepost', units: ['vocabulary_word'], start: '2026-11-16' };
 
@@ -51,6 +52,27 @@ describe('ladder-next arm counts (split by device, 11-27)', () => {
     const t = armTotals(tallies);
     expect(t[1]).toEqual({ start1: 12, done1: 3, start2: 2, cyc_done: 4, cyc_start: 30 });
     expect(t[0]).toEqual({ start1: 10, done1: 1 });
+  });
+});
+
+describe('known arm counts (split by device, salt known: tools/reads/known-arm-counts.mjs)', () => {
+  const T = (day, ev, item, n, lang = 'he') => ({ day, ev, item, lang, n });
+  const t = [T('2026-12-01', 'kna', 'ok~0', 30), T('2026-12-01', 'kna', 'no~0', 10), T('2026-12-01', 'kna', 'ok~1', 33),
+    T('2026-12-01', 'kna', 'no~1', 7), T('2026-12-01', 'knd', 'ans~1', 50), T('2026-12-01', 'knd', 'ret~1', 6), T('2026-12-01', 'wkn', 'n1~1', 4),
+    T('2026-12-01', 'wkn', 'n2-5~1', 3), T('2026-12-01', 'kna', 'ok', 99), T('2026-12-01', 'cyd', 'start1~1', 12)];
+  it('acc = later-day first tries right (kna ok / ok+no); ret = devices back to an earlier-day word; wkn per answering device', () => {
+    expect(knownCounts.toArmRows(t)).toEqual([
+      { unit: 'he', day: '2026-12-01', arm: 0, phase: 'post', n: 40, k: 30 },
+      { unit: 'he', day: '2026-12-01', arm: 1, phase: 'post', n: 40, k: 33 },
+    ]);
+    expect(knownCounts.toArmRows(t, { metric: 'ret' }).map((r) => [r.arm, r.n, r.k])).toEqual([[1, 50, 6]]);
+    expect(knownCounts.toArmRows(t, { metric: 'wkn' }).map((r) => [r.arm, r.n, r.k])).toEqual([[1, 50, 7]]);
+    expect(() => knownCounts.toArmRows(t, { metric: 'nope' })).toThrow();
+  });
+  it('totals per arm skip unsuffixed (uncounted) tallies and other splits\' events', () => {
+    const tot = knownCounts.armTotals(t);
+    expect(tot[0]).toEqual({ acc: { n: 40, k: 30 } });
+    expect(tot[1]).toEqual({ acc: { n: 40, k: 33 }, ret: { n: 50, k: 6 }, wkn: { n: 50, k: 7 } });
   });
 });
 

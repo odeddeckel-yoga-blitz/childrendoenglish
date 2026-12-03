@@ -22,6 +22,7 @@
  */
 import { WORDS } from '../data/words';
 import { ladderTreat } from './ladderArm';
+import { knownCount } from './spaced-repetition';
 
 export const BATCH_SIZE = 10;
 const LEVEL_RANK = { beginner: 0, intermediate: 1, advanced: 2 };
@@ -322,9 +323,9 @@ export function advanceCycle(stats, canRead, setWords = null, treat = ladderTrea
 export const stagesFor = (canRead) =>
   stepsFor(canRead).filter((s) => s.kind === 'quiz').map((s) => (canRead ? s.mode : s.preReaderMode || s.mode));
 
-/** Mastered-words count (same definition the Progress dashboard uses). */
+/** Mastered-words count = KNOWN words (two first-try-right days; same definition the Progress dashboard uses). */
 export function masteredCount(stats) {
-  return Object.values(stats?.wordProgress || {}).filter((w) => w.interval >= 14).length;
+  return knownCount(stats?.wordProgress);
 }
 
 /** Spelling mastery (fed by Letter Fix results): ok − no ≥ 3. */

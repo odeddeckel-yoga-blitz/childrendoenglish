@@ -68,12 +68,12 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
     onComplete({ score: newScore, total, answers: newResults, wordProgress: wp });
   }, [onComplete, total]);
 
-  const record = useCallback((correct, selected) => {
+  const record = useCallback((correct, selected, firstTry = true) => {
     if (!begun.current) { begun.current = true; sendLearn('quiz_start', 'today'); sendLearn('qs', 'today_start'); }
     sendLearn(correct ? 'ans_ok' : 'ans_no', word.id);
     const newResults = [...results, { wordId: word.id, correct, selected, probe }];
     const newScore = score + (correct ? 1 : 0);
-    const wp = updateWordSR(wordProgress, word.id, correct);
+    const wp = updateWordSR(wordProgress, word.id, correct, { firstTry });
     setResults(newResults); setScore(newScore); setWordProgress(wp);
     setAnswered(correct ? 'correct' : 'wrong');
     const hint = noteL1(word, correct);
@@ -93,7 +93,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
     setTyped(next);
     if (next.length !== word.word.length) return;
     const spelled = next.map((id) => tiles.find((x) => x.id === id).ch).join('');
-    if (spelled === word.word.toLowerCase()) record(true, spelled);
+    if (spelled === word.word.toLowerCase()) record(true, spelled, tries === 0); // a second spelling try is not a first-try right
     else if (tries === 0) { setTries(1); playSound('wrong'); setTimeout(() => setTyped([]), 500); }
     else record(false, spelled);
   };

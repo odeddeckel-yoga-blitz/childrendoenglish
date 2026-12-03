@@ -13,12 +13,13 @@
  *    otherwise ONE correct — a 40-zap Word Zapper run can't push "cat" to mastered;
  *  - a correct only moves the interval up if the card wasn't already updated that
  *    day (one step up per word per day); a group older than the card's lastSeen only
- *    adds to the counters;
+ *    adds to the counters (an all-right day still notes a "known" day, see spaced-repetition.js);
  *  - a reading's tap-for-meaning (k:'look') counts as a miss only for a word that
  *    isn't settled yet (unseen or interval ≤ 3);
  *  - ids that aren't app words are dropped (page-only unit words have no picture modes).
  */
-import { updateWordSR } from './spaced-repetition';
+import { updateWordSR, noteRightDay, localDay } from './spaced-repetition';
+import { treatFor } from './visitorArm';
 import { formatLocalDate } from './storage';
 
 const DAY = 86400000;
@@ -47,18 +48,18 @@ export function applyInboxEntries(wordProgress, entries, { knownIds = null, now 
     if (!miss && !g.ok) continue;
     const at = Math.min(g.last, now);
     if (card && g.t <= card.lastSeen) {
-      // older than what the card already knows (e.g. an in-app quiz since): tally only
-      wp[g.w] = { ...card, correct: (card.correct || 0) + (miss ? 0 : 1), wrong: (card.wrong || 0) + (miss ? 1 : 0) };
+      // older than what the card already knows (e.g. an in-app quiz since): tally only; an all-right
+      // day still counts as a first-try-right day toward "known" (two different days)
+      const tallied = { ...card, correct: (card.correct || 0) + (miss ? 0 : 1), wrong: (card.wrong || 0) + (miss ? 1 : 0) };
+      wp[g.w] = miss || !treatFor('known') ? tallied : noteRightDay(tallied, localDay(g.t)); // known-day: treatment only
       continue;
     }
     if (miss) {
-      wp = updateWordSR(wp, g.w, false);
-      wp[g.w] = { ...wp[g.w], lastSeen: at };
+      wp = updateWordSR(wp, g.w, false, { now: at });
     } else if (card && dayOf(card.lastSeen) === dayOf(g.t)) {
       wp[g.w] = { ...card, correct: (card.correct || 0) + 1 };
     } else {
-      wp = updateWordSR(wp, g.w, true);
-      wp[g.w] = { ...wp[g.w], lastSeen: at };
+      wp = updateWordSR(wp, g.w, true, { now: at }); // the game's day: the step and the known-day are dated then
     }
   }
   return wp;

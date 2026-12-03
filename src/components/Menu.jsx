@@ -204,7 +204,7 @@ export default function Menu({ stats, darkMode, soundEnabled, lang = 'en', activ
         </button>}
 
         {/* Mastery map (kit RL16): only once the child has answered a word; a topic tap starts a quiz */}
-        {onPickTopic && <MasteryMap wordMap={stats.wordMap} words={WORDS} lang={lang} onPickTopic={onPickTopic} />}
+        {onPickTopic && <MasteryMap wordMap={stats.wordMap} wordProgress={stats.wordProgress} words={WORDS} lang={lang} onPickTopic={onPickTopic} />}
 
         {/* Everything else, behind one disclosure (persona P1/P2: a short kid menu =
             Continue · Game of the day · Games · More). Today leads when it has words. */}

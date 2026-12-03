@@ -204,6 +204,26 @@ describe('api/land visitor-arm suffix (ladder-next split by device, 11-27)', () 
   });
 });
 
+describe('api/land known-on-two-days split (salt known, src/utils/knownTally.js)', () => {
+  it('keeps knd / kna / wkn with an arm in their pinned shapes, drops them without one', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const good = [['knd', 'ans~0'], ['knd', 'ret~1'], ['kna', 'ok~0'], ['kna', 'no~1'], ['wkn', 'n1~1'], ['wkn', 'n26-50~1'],
+      ['wkn', 'n101p~1']];
+    const bad = [['kna', 'ok'], ['knd', 'ans'], ['wkn', 'n1'], // arm required
+      ['kna', 'cat~1'], ['knd', 'd2~0'], ['wkn', 'n7~1'], ['wkn', 'n1~1~0'], ['kna', 'ok~2'], // pinned shapes
+      ['ans_ok', 'cat~1'], ['l1h', 'cat~0'], ['sfb', 'aq_fail~1']]; // the suffix stays off every other event
+    const batch = [...good, ...bad].map(([e, i]) => ({ e, i }));
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'en' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    expect(written.sort()).toEqual(good.map((x) => x.join(':')).sort());
+  });
+});
+
 describe('api/land first-language hint events (11-21 #3b)', () => {
   it('records l1h / l1n_ok / l1n_no per word id with the UI language, drops a malformed item', async () => {
     vi.resetModules();

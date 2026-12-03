@@ -5,6 +5,7 @@ import { filterByKnownLetters } from '../utils/letterFilter';
 import { getImageUrl } from '../utils/images';
 import { speakWord } from '../utils/sound';
 import { t, isRTL, gloss } from '../utils/i18n';
+import { isKnownCard } from '../utils/spaced-repetition';
 
 export default function LearnMode({ stats, lang = 'en', canRead = true, words: customWords, knownLetters = null, onBack }) {
   const wordPool = customWords || filterByKnownLetters(WORDS, knownLetters);
@@ -190,7 +191,7 @@ export default function LearnMode({ stats, lang = 'en', canRead = true, words: c
         <div className="grid grid-cols-3 gap-2">
           {filtered.map((word, i) => {
             const wp = stats?.wordProgress?.[word.id];
-            const dotColor = !wp ? null : wp.interval >= 14 ? 'bg-emerald-500' : 'bg-amber-500';
+            const dotColor = !wp ? null : isKnownCard(wp) ? 'bg-emerald-500' : 'bg-amber-500';
             return (
               <button
                 key={word.id}

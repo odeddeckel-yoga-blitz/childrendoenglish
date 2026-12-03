@@ -13,9 +13,11 @@ import usePlayerManagement from './hooks/usePlayerManagement';
 import useInstallPrompt from './hooks/useInstallPrompt';
 import { analytics } from './utils/analytics';
 import { checkStreakReminder } from './utils/notifications';
-import { getDueWords } from './utils/spaced-repetition';
+import { getDueWords, isKnownCard } from './utils/spaced-repetition';
 import { pickTodayWords, TODAY_SIZE } from './utils/todayRun';
 import { ladderTreat, sendCycle } from './utils/ladderArm';
+import { treatFor } from './utils/visitorArm';
+import { noteKnownAnswers, noteKnownWords } from './utils/knownTally';
 import { filterByKnownLetters } from './utils/letterFilter';
 import { sendLearn } from './utils/learnBeacon';
 import { noteAppActivity } from './utils/activityFlow';
@@ -154,6 +156,8 @@ const KNOWN_WORD_IDS = new Set(WORDS.map((w) => w.id));
 // The ladder-next split by device (utils/ladderArm.js, kit arm-bit, salt 'ladder'), read once per load. true = the
 // treatment (5-step ladder, one word memory, home Next card + 6-item More, mixed order); false = main's behaviour.
 const LADDER_TREAT = ladderTreat();
+// The known split by device (utils/visitorArm.js, salt 'known'): true = known on two days (wpV 2); false = main's rule.
+const KNOWN_TREAT = treatFor('known');
 // Screens where nobody is known to be playing yet: the inbox waits.
 const NO_FOLD_STATES = new Set(['landing', 'playerSelect', 'playerCreate', 'onboarding', 'privacy', 'terms', 'admin']);
 
@@ -361,6 +365,20 @@ export default function App() {
   useEffect(() => {
     saveStats(stats, playerRegistry?.activePlayerId);
   }, [stats, playerRegistry?.activePlayerId]);
+
+  // The known split's beacons (src/utils/knownTally.js, salt 'known'): both arms = later-day first-try answers (kna) +
+  // the knd device funnel, from the change between two saves of the SAME player (a player switch only re-bases);
+  // treatment only = one wkn per word per device the first time the two-day rule marks it known (earlier known words
+  // of a player are seeded without an event).
+  const knownPrev = useRef({ pid: null, wp: null });
+  useEffect(() => {
+    const pid = playerRegistry?.activePlayerId || null;
+    const wp = stats.wordProgress;
+    const prev = knownPrev.current;
+    if (prev.pid === pid && prev.wp) noteKnownAnswers(prev.wp, wp);
+    knownPrev.current = { pid, wp };
+    noteKnownWords(wp, pid);
+  }, [stats.wordProgress, playerRegistry?.activePlayerId]);
 
   const quizFlow = useQuizFlow({ stats, setStats, navigate, knownLetters: activePlayer?.knownLetters });
 
@@ -867,9 +885,9 @@ export default function App() {
             onContinueCycle={() => openLadder(starterFirst ? 'starter' : 'batch', null, true)}
             homeNext={homeNextActions}
             onPickTopic={(topic) => {
-              // a topic from the mastery map: its words not yet mastered first (the quiz picks 10 by spaced repetition)
+              // a topic from the mastery map: its words not yet known first (the quiz picks 10 by spaced repetition)
               const inTopic = filterByKnownLetters(WORDS.filter((w) => w.category === topic), activePlayer?.knownLetters);
-              const open = inTopic.filter((w) => stats.wordMap?.[w.id]?.s !== 2);
+              const open = inTopic.filter((w) => (KNOWN_TREAT ? !isKnownCard(stats.wordProgress?.[w.id]) : stats.wordMap?.[w.id]?.s !== 2));
               quizFlow.startQuiz(null, 'audio', open.length >= 4 ? open : inTopic, 'map');
             }}
             cycleInfo={(() => {

@@ -11,7 +11,7 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
  *  from that letter (listen-first, so pre-readers can play it too). */
 export default function LetterPath({ stats, lang = 'en', onPracticeLetter, onBack }) {
   // Dual progress view (full-ladder plan): 'know' = met the word (any SRS
-  // progress; mastered = interval ≥14), 'spell' = Letter Fix tallies ok−no ≥3.
+  // progress; mastered = known: two first-try-right days), 'spell' = Letter Fix tallies ok−no ≥3.
   const [view, setView] = useState('know');
   const byLetter = useMemo(() => {
     const map = {};

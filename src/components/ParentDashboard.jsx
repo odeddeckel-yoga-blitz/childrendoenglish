@@ -4,6 +4,7 @@ import { loadStats } from '../utils/storage';
 import { WORDS } from '../data/words';
 import { filterByKnownLetters, letterCounts } from '../utils/letterFilter';
 import { t } from '../utils/i18n';
+import { knownCount } from '../utils/spaced-repetition';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 import { isNotificationSupported, isNotificationEnabled, requestNotificationPermission, disableNotifications } from '../utils/notifications';
@@ -49,7 +50,7 @@ export default function ParentDashboard({ players = [], lang = 'en', onUpdatePla
       <div className="space-y-4">
         {playerStats.map(({ stats, ...player }) => {
           const wordsLearned = Object.keys(stats.wordProgress || {}).length;
-          const wordsMastered = Object.values(stats.wordProgress || {}).filter(w => w.interval >= 14).length;
+          const wordsMastered = knownCount(stats.wordProgress);
           const totalWords = WORDS.length;
 
           return (

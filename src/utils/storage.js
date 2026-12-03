@@ -1,4 +1,6 @@
 /** @module storage — localStorage persistence for user stats, player profiles, and preferences */
+import { migrateWordProgress, WP_V } from './spaced-repetition';
+import { treatFor } from './visitorArm';
 
 const LEGACY_STATS_KEY = 'childrendoenglish-stats';
 const PLAYERS_KEY = 'childrendoenglish-players';
@@ -20,7 +22,11 @@ const getDefaultStats = () => ({
   bestScores: { beginner: 0, intermediate: 0, advanced: 0 },
   badges: [],
   unlockedLevels: ['beginner'],
-  wordProgress: {},        // { [wordId]: { lastSeen, interval, easeFactor, correct, wrong } }
+  wordProgress: {},        // { [wordId]: { lastSeen, interval, correct, wrong, rd, known, ud, li } } (spaced-repetition.js)
+  // wordProgress schema: 2 = known-on-two-days (11-27); a saved blob without it is migrated on load. Treatment arm of the
+  // known split only (utils/visitorArm.js): the control keeps main's v1 blob with no wpV, so it still migrates if the
+  // change later ships to everyone.
+  ...(treatFor('known') ? { wpV: WP_V } : {}),
   dailyGoal: { date: null, wordsReviewed: 0 },
   currentStreak: 0,
   longestStreak: 0,
@@ -183,22 +189,26 @@ export const updatePlayerProfile = (id, updates) => {
 
 // --- Stats (now per-player) ---
 
+// A saved blob is migrated BEFORE the defaults are merged in (the defaults carry the current wpV,
+// which would otherwise hide an old blob from the migration).
+const withDefaults = (saved) => ({ ...getDefaultStats(), ...migrateWordProgress(saved) });
+
 /** Load stats for a player. Defaults to active player if no id given. */
 export const loadStats = (playerId) => {
   const id = playerId || loadPlayerRegistry()?.activePlayerId;
   if (id) {
     try {
       const saved = localStorage.getItem(PLAYER_PREFIX + id);
-      if (saved) return { ...getDefaultStats(), ...JSON.parse(saved) };
+      if (saved) return withDefaults(JSON.parse(saved));
     } catch (e) {
       console.warn('Failed to load player stats:', e);
     }
-    if (storageBlocked && memStats[id]) return { ...getDefaultStats(), ...memStats[id] };
+    if (storageBlocked && memStats[id]) return withDefaults(memStats[id]);
   }
   // Fallback: try legacy key (pre-migration or no registry)
   try {
     const saved = localStorage.getItem(LEGACY_STATS_KEY);
-    if (saved) return { ...getDefaultStats(), ...JSON.parse(saved) };
+    if (saved) return withDefaults(JSON.parse(saved));
   } catch (e) {
     console.warn('Failed to load stats:', e);
   }
