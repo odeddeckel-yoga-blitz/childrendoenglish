@@ -8,6 +8,9 @@ import { analytics } from '../utils/analytics';
 import { computeGain, FAST_ANSWER_MS } from '../utils/arcade';
 import { initQueue, scheduleReask } from '../utils/reask';
 import { HINT_EXTRA_MS } from '../utils/l1Hint';
+
+export const CORRECT_PAUSE_MS = 1200;
+export const MISS_PAUSE_MS = 2500;
 import useL1Hint from './useL1Hint';
 
 export default function useQuizState({ words, mode, lang = 'en', wordProgress, onComplete, onAnswer, speakOnCorrect = true, speakDelay = 0 }) {
@@ -30,9 +33,10 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
   const advanceToken = useRef(0); // bumped by quit/unmount so a pending advance (waiting on the word) is dropped
   // Advance after the feedback beat, but never while the replayed word is still playing (cap 1.8 s more).
   // A first-language hint (repeat miss, utils/l1Hint.js) gets extra time to be read.
-  const advanceLater = useCallback((go, extraMs = 0) => {
+  // A miss gets MISS_PAUSE_MS (A813, owner 12-02) so the kid can see the right answer before the next question.
+  const advanceLater = useCallback((go, extraMs = 0, baseMs = CORRECT_PAUSE_MS) => {
     const tok = ++advanceToken.current;
-    feedbackTimeout.current = setTimeout(() => whenWordAudioDone(1800, () => { if (tok === advanceToken.current) go(); }), 1200 + extraMs);
+    feedbackTimeout.current = setTimeout(() => whenWordAudioDone(1800, () => { if (tok === advanceToken.current) go(); }), baseMs + extraMs);
   }, []);
   const l1 = useL1Hint(wordProgress, lang);
   const { onResult: noteL1, clearHint } = l1;
@@ -134,7 +138,7 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
       answers: firstTries,
       retries: retriesRef.current.slice(),
       arcade: { ...arcadeRef.current },
-    })), hint ? HINT_EXTRA_MS : 0);
+    })), hint ? HINT_EXTRA_MS : 0, correct ? CORRECT_PAUSE_MS : MISS_PAUSE_MS);
   }, [answered, currentWord, item, isRetry, scoreTotal, score, streak, answers, onComplete, onAnswer, mode, lang, speakOnCorrect, speakDelay, advance, advanceLater, noteResult, noteL1]);
 
   const handleSkip = useCallback(() => {
@@ -160,7 +164,7 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
       answers: firstTries,
       retries: retriesRef.current.slice(),
       arcade: { ...arcadeRef.current },
-    })), hint ? HINT_EXTRA_MS : 0);
+    })), hint ? HINT_EXTRA_MS : 0, MISS_PAUSE_MS);
   }, [answered, currentWord, item, isRetry, scoreTotal, score, answers, onComplete, onAnswer, mode, lang, advance, advanceLater, noteResult, noteL1]);
 
   const handleQuit = useCallback(() => {
