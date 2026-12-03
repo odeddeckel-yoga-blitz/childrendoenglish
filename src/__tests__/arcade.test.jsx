@@ -25,6 +25,7 @@ vi.mock('../utils/analytics', () => ({
 }));
 
 import ImageQuiz from '../components/ImageQuiz';
+import { MISS_PAUSE_MS } from '../hooks/useQuizState';
 import { WORDS } from '../data/words';
 
 describe('arcade computeGain (combo math)', () => {
@@ -122,7 +123,8 @@ describe('combo scoring in the quiz flow (useQuizState via ImageQuiz)', () => {
     fireEvent.click(btn);
   };
 
-  const advance = () => act(() => { vi.advanceTimersByTime(1200); });
+  const advance = (ms = 1200) => act(() => { vi.advanceTimersByTime(ms); });
+  const advanceMiss = () => advance(MISS_PAUSE_MS); // a miss holds 2.5 s (A813)
 
   it('awards 15 for a fast first correct answer (10 x 1 x 1.5)', () => {
     renderQuiz();
@@ -158,7 +160,7 @@ describe('combo scoring in the quiz flow (useQuizState via ImageQuiz)', () => {
     clickCorrect(1);
     advance();
     clickWrong(2);
-    advance(); // completion fires after the last feedback delay
+    advanceMiss(); // completion fires after the last feedback delay
     expect(onComplete).toHaveBeenCalledTimes(1);
     const results = onComplete.mock.calls[0][0];
     expect(results.arcade).toEqual({ score: 32, bestStreak: 2, fastAnswers: 2 });

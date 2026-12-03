@@ -15,6 +15,7 @@ vi.mock('../utils/haptic', () => ({ haptic: vi.fn() }));
 vi.mock('../utils/analytics', () => ({ analytics: { quizAnswer: vi.fn() } }));
 vi.mock('../utils/learnBeacon', () => ({ sendLearnBatch: vi.fn(), sendLearn: vi.fn() }));
 
+import { MISS_PAUSE_MS } from '../hooks/useQuizState';
 import { isRepeatMiss, l1HintFor, createL1Tracker, loadPending, markPending, HINT_EXTRA_MS } from '../utils/l1Hint';
 import { loadLocale } from '../utils/i18n';
 import { sendLearnBatch } from '../utils/learnBeacon';
@@ -161,11 +162,11 @@ describe('in a quiz (ImageQuiz via useQuizState)', () => {
     for (let q = 0; q < 3; q += 1) { // classroom, w1, w2: all skipped
       skip();
       expect(screen.queryByTestId('l1-hint')).toBeNull();
-      act(() => { vi.advanceTimersByTime(1200); });
+      act(() => { vi.advanceTimersByTime(MISS_PAUSE_MS); });
     }
     skip(); // question 4 = the re-ask of classroom
     expect(screen.getByTestId('l1-hint').textContent).toBe('classroom = כיתה');
-    act(() => { vi.advanceTimersByTime(1200); });
+    act(() => { vi.advanceTimersByTime(MISS_PAUSE_MS); });
     expect(screen.getByTestId('l1-hint')).toBeInTheDocument(); // the extra reading time
     act(() => { vi.advanceTimersByTime(HINT_EXTRA_MS); });
     expect(screen.queryByTestId('l1-hint')).toBeNull();
