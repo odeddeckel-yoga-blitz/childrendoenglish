@@ -1,0 +1,20 @@
+// A565: the top-left "Children Do English" pill on every game page must be a 44 px tap target (kids' fingers).
+// 18 of 24 game pages shipped it ~35-40 px tall; this pins the min-height on all of them.
+import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const GAMES = join(process.cwd(), 'public', 'games');
+const pages = readdirSync(GAMES).map((d) => join(GAMES, d, 'index.html')).filter(existsSync);
+
+describe('game page home pill tap target', () => {
+  it('finds the game pages', () => { expect(pages.length).toBeGreaterThan(18); });
+  for (const f of pages) {
+    const html = readFileSync(f, 'utf8');
+    if (!/id="homePill"/.test(html)) continue;
+    it(`${f.split('/games/')[1]} keeps #homePill at min-height 44px`, () => {
+      const rules = [...html.matchAll(/#homePill\{[^}]*\}/g)].map((m) => m[0]).join('');
+      expect(rules).toMatch(/min-height:\s*44px/);
+    });
+  }
+});
