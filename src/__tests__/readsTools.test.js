@@ -8,6 +8,7 @@ import { toRows } from '../../tools/reads/counts.mjs';
 import { pageKey, fingerprint, changedUnits } from '../../tools/reads/locks.mjs';
 import { toArmRows, armTotals } from '../../tools/reads/ladder-arm-counts.mjs';
 import * as knownCounts from '../../tools/reads/known-arm-counts.mjs';
+import * as missCounts from '../../tools/reads/misshelp-arm-counts.mjs';
 import * as nosetupCounts from '../../tools/reads/nosetup-arm-counts.mjs';
 
 const read = { id: 'step4-prepost', units: ['vocabulary_word'], start: '2026-11-16' };
@@ -74,6 +75,28 @@ describe('known arm counts (split by device, salt known: tools/reads/known-arm-c
     const tot = knownCounts.armTotals(t);
     expect(tot[0]).toEqual({ acc: { n: 40, k: 30 } });
     expect(tot[1]).toEqual({ acc: { n: 40, k: 33 }, ret: { n: 50, k: 6 }, wkn: { n: 50, k: 7 } });
+  });
+});
+
+describe('misshelp arm counts (split by device, salt misshelp: tools/reads/misshelp-arm-counts.mjs)', () => {
+  const T = (day, ev, item, n, lang = 'he') => ({ day, ev, item, lang, n });
+  const t = [T('2026-12-01', 'l1n_ok', 'cat~0', 3), T('2026-12-01', 'l1n_ok', 'dog~0', 2), T('2026-12-01', 'l1n_no', 'cat~0', 5),
+    T('2026-12-01', 'l1n_ok', 'cat~1', 6), T('2026-12-01', 'l1n_no', 'dog~1', 4), T('2026-12-01', 'mhd', 'miss~1', 30),
+    T('2026-12-01', 'mhd', 'next~1', 9), T('2026-12-01', 'mhs', 'image~1', 70), T('2026-12-01', 'l1n_ok', 'cat', 50),
+    T('2026-12-01', 'l1h', 'cat', 8), T('2026-12-01', 'kna', 'ok~1', 11)];
+  it('next = a missed word\'s next first try right (l1n_ok / ok+no, ~a only); back = devices; cards = a descriptor', () => {
+    expect(missCounts.toArmRows(t)).toEqual([
+      { unit: 'he', day: '2026-12-01', arm: 0, phase: 'post', n: 10, k: 5 },
+      { unit: 'he', day: '2026-12-01', arm: 1, phase: 'post', n: 10, k: 6 },
+    ]);
+    expect(missCounts.toArmRows(t, { metric: 'back' }).map((r) => [r.arm, r.n, r.k])).toEqual([[1, 30, 9]]);
+    expect(missCounts.toArmRows(t, { metric: 'cards' }).map((r) => [r.arm, r.n, r.k])).toEqual([[1, 30, 70]]);
+    expect(() => missCounts.toArmRows(t, { metric: 'gloss' })).toThrow();
+  });
+  it('totals per arm skip main\'s plain l1n / l1h and other splits\' events', () => {
+    const tot = missCounts.armTotals(t);
+    expect(tot[0]).toEqual({ next: { n: 10, k: 5 } });
+    expect(tot[1]).toEqual({ next: { n: 10, k: 6 }, back: { n: 30, k: 9 }, cards: { n: 30, k: 70 } });
   });
 });
 

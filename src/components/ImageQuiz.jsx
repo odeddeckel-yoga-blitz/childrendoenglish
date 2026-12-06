@@ -3,7 +3,7 @@ import { Check, X as XIcon } from 'lucide-react';
 import useQuizState from '../hooks/useQuizState';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
-import L1Hint from './L1Hint';
+import MissHelp from './MissHelp';
 import { getImageUrl } from '../utils/images';
 import { t } from '../utils/i18n';
 
@@ -122,7 +122,7 @@ export default function ImageQuiz({ words, lang = 'en', wordProgress, soundEnabl
         })}
       </div>
 
-      <L1Hint hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
+      <MissHelp word={quiz.answered === 'wrong' ? quiz.currentWord : null} hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
 
       {!quiz.answered && (
         <button

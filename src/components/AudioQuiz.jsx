@@ -5,7 +5,7 @@ import useQuizState from '../hooks/useQuizState';
 import useSoundFallback from '../hooks/useSoundFallback';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
-import L1Hint from './L1Hint';
+import MissHelp from './MissHelp';
 import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable, isSlowAudio, setSlowAudio } from '../utils/sound';
 import { t } from '../utils/i18n';
@@ -172,7 +172,7 @@ export default function AudioQuiz({ words, lang = 'en', wordProgress, soundEnabl
         lang={lang}
       />
 
-      <L1Hint hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
+      <MissHelp word={quiz.answered === 'wrong' ? quiz.currentWord : null} hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
 
       {!quiz.answered && (
         <button

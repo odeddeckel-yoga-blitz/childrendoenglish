@@ -1,5 +1,6 @@
-// The visitor-arm splits by device in e2e: the ladder-next split (src/utils/ladderArm.js, salt 'ladder') and the
-// known-on-two-days split (src/utils/visitorArm.js, salt 'known'), kit infra/arm-bit.js.
+// The visitor-arm splits by device in e2e: the ladder-next split (src/utils/ladderArm.js, salt 'ladder'), the
+// known-on-two-days split and the miss help split (src/utils/visitorArm.js, salts 'known' / 'misshelp'), kit
+// infra/arm-bit.js.
 // Playwright runs with navigator.webdriver = true, so the kit gives every test page arm null = CONTROL (main's
 // behaviour) for every salt. A spec written for a TREATMENT forces it here; there is no query-string override in the app.
 
@@ -23,7 +24,7 @@ export const forceLadderArm = (page, arm) => forceArms(page, { ladder: arm });
  *  localStorage `kit_arm_<salt>` (< 0.5 → arm 0, ≥ 0.5 → arm 1). Beacons fire then, so the caller routes /api/**.
  *  units = { salt: u }; every other known salt is seeded 0.25 (a counted CONTROL device), so a test never draws a random
  *  arm for a split it isn't about. */
-export const ALL_SALTS = ['ladder', 'known', 'nosetup'];
+export const ALL_SALTS = ['ladder', 'known', 'misshelp', 'nosetup'];
 export async function realArms(page, units) {
   const m0 = Object.fromEntries(ALL_SALTS.map((s) => [s, 0.25]));
   await page.addInitScript((m) => {
@@ -34,5 +35,5 @@ export async function realArms(page, units) {
   }, { ...m0, ...units });
 }
 
-/** The real kit for the ladder split (e2e/ladder-arm.spec.js); the known split is seeded as a counted control. */
+/** The real kit for the ladder split (e2e/ladder-arm.spec.js); the other splits are seeded as counted controls. */
 export const realLadderArm = (page, u) => realArms(page, { ladder: u });

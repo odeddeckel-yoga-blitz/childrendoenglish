@@ -224,6 +224,27 @@ describe('api/land known-on-two-days split (salt known, src/utils/knownTally.js)
   });
 });
 
+describe('api/land miss help split (salt misshelp, src/utils/l1Hint.js + MissHelp.jsx)', () => {
+  it('keeps mhd / mhs with an arm, l1n_ok / l1n_no with or without one, in their pinned shapes', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const good = [['mhd', 'miss~0'], ['mhd', 'next~1'], ['mhs', 'image~1'], ['mhs', 'word~1'], ['mhs', 'audio~1'],
+      ['mhs', 'listen~1'], ['mhs', 'review~1'], ['mhs', 'today~1'], ['l1n_ok', 'classroom~0'], ['l1n_no', 'orange_color~1'],
+      ['l1n_ok', 'classroom'], ['l1n_no', 'ice-cream']]; // main's plain l1n items stay valid
+    const bad = [['mhd', 'miss'], ['mhs', 'image'], // arm required
+      ['mhd', 'seen~0'], ['mhs', 'lightning~1'], ['mhs', 'image~1~0'], ['l1n_ok', 'Cat~0'], ['l1n_no', 'a@b~1'], ['mhd', 'miss~2'], // pinned shapes
+      ['l1h', 'classroom~1'], ['ans_no', 'classroom~0']]; // the suffix stays off every other event (l1h is main's, plain)
+    const batch = [...good, ...bad].map(([e, i]) => ({ e, i }));
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'he' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    expect(written.sort()).toEqual(good.map((x) => x.join(':')).sort());
+  });
+});
+
 describe('api/land no-setup door split (salt nosetup, src/utils/noSetupGame.js + public/word-mem.js)', () => {
   it('keeps nsd / nsf with an arm in their pinned shapes, drops them without one', async () => {
     vi.resetModules();

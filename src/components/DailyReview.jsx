@@ -9,7 +9,7 @@ import { haptic } from '../utils/haptic';
 import { t } from '../utils/i18n';
 import { HINT_EXTRA_MS } from '../utils/l1Hint';
 import useL1Hint from '../hooks/useL1Hint';
-import L1Hint from './L1Hint';
+import MissHelp from './MissHelp';
 
 const MAX_REVIEW = 10;
 
@@ -28,7 +28,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
   const [phase, setPhase] = useState('quiz'); // 'quiz' | 'summary'
   const [wordProgress, setWordProgress] = useState(() => ({ ...stats.wordProgress }));
   const feedbackTimeout = useRef(null);
-  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
+  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang, 'review');
 
   const currentWord = reviewWords.current[currentIndex];
 
@@ -246,7 +246,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
         })}
       </div>
 
-      <L1Hint hint={answered === 'wrong' ? l1Hint : null} lang={lang} />
+      <MissHelp word={answered === 'wrong' ? currentWord : null} hint={answered === 'wrong' ? l1Hint : null} lang={lang} />
 
       {!answered && (
         <button

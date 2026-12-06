@@ -13,7 +13,8 @@ import { isSoundEnabled } from '../utils/storage';
 import useSoundFallback from '../hooks/useSoundFallback';
 import { HINT_EXTRA_MS } from '../utils/l1Hint';
 import useL1Hint from '../hooks/useL1Hint';
-import L1Hint from './L1Hint';
+import MissHelp from './MissHelp';
+import { treatFor } from '../utils/visitorArm';
 
 /**
  * "Today" run (roadmap M1): the day's ~12 words from pickTodayWords(), each
@@ -37,7 +38,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const [tries, setTries] = useState(0);
   const begun = useRef(false);
   const timer = useRef(null);
-  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
+  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang, 'today');
 
   const word = run.current[i];
   // The probe is fixed per word from the history at the START of the run.
@@ -194,7 +195,8 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
               </button>
             ))}
           </div>
-          {answered && <p className="text-center text-xl font-black" dir="ltr">{word.word}</p>}
+          {/* misshelp treatment: on a miss the card carries the word; main (control) shows it after any answer */}
+          {(answered === 'correct' || (answered && !treatFor('misshelp'))) && <p className="text-center text-xl font-black" dir="ltr">{word.word}</p>}
         </>
       )}
 
@@ -231,7 +233,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
         </>
       )}
 
-      <L1Hint hint={answered === 'wrong' ? l1Hint : null} lang={lang} />
+      <MissHelp word={answered === 'wrong' ? word : null} hint={answered === 'wrong' ? l1Hint : null} lang={lang} />
     </div>
   );
 }

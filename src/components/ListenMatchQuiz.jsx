@@ -3,7 +3,7 @@ import { Volume2, RefreshCw } from 'lucide-react';
 import useQuizState from '../hooks/useQuizState';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
-import L1Hint from './L1Hint';
+import MissHelp from './MissHelp';
 import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable } from '../utils/sound';
 import { t } from '../utils/i18n';
@@ -88,7 +88,7 @@ export default function ListenMatchQuiz({ words, lang = 'en', wordProgress, soun
         lang={lang}
       />
 
-      <L1Hint hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
+      <MissHelp word={quiz.answered === 'wrong' ? quiz.currentWord : null} hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
 
       {!quiz.answered && (
         <button
