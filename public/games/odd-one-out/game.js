@@ -206,6 +206,7 @@ function renderRound(){
     if(S.answered||!live()) return; S.answered=true;
     var ok=w===r.odd;
     beacon('oo',r.pair+'_'+(ok?'ok':'no'));
+    if(!ok&&LEVELS[S.lvl].id==='close') beacon('oow',r.pair+'_'+w+'_'+r.odd);
     var cards=grid.querySelectorAll('.oo-card');
     for(var i=0;i<cards.length;i++){
       var cw=cards[i].getAttribute('data-word'), isOdd=cw===r.odd;

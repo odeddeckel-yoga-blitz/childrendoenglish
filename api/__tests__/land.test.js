@@ -436,3 +436,21 @@ describe('api/land report token (audit 11-18: constant-time compare)', () => {
     expect(r.code).toBe(403);
   });
 });
+
+describe('api/land oow: Odd One Out wrong picks on the close level (A564)', () => {
+  it('keeps <pair>_<picked>_<odd> for the three close pairs only', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const good = ['toys-sports_doll_swimming', 'food-home_bread_lamp', 'clothing-school_sunglasses_calculator'];
+    const bad = ['animals-food_cat_apple', 'toys-sports_doll', 'toys-sports_Doll_kite', 'toys-sports_doll_kite~1', 'toys-sports_a_kite'];
+    const batch = [...good, ...bad].map((i) => ({ e: 'oow', i }));
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'en' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    for (const i of good) expect(written).toContain('oow:' + i);
+    for (const i of bad) expect(written).not.toContain('oow:' + i);
+  });
+});

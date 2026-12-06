@@ -82,7 +82,10 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // (ans saved an answer | ret came back to a word met on an earlier day), once per device per step; kna = ok | no of a
   // first try at a word last answered on an EARLIER local day (no word id); wkn = a word became known (treatment only),
   // item = the device's known-count bucket. Sent only with an arm, shapes pinned in EV_ITEM.
-  'knd', 'kna', 'wkn']);
+  'knd', 'kna', 'wkn',
+  // Odd One Out wrong picks on the close level (A564, 12-06): <pair>_<picked word>_<the odd word>, wrong answers only,
+  // pinned in EV_ITEM to the three close pairs. Counts only, no arm.
+  'oow']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
 // tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split); anywhere else the item
 // is rejected. cyd, knd, kna and wkn exist only for their split, so they must carry the arm.
@@ -125,6 +128,7 @@ const EV_ITEM = {
   kna: /^(ok|no)$/,
   wkn: /^n(1|2-5|6-10|11-25|26-50|51-100|101p)$/,
   sfb: /^(aq|lr|tr)_(fail|off|wait|replay)$/,
+  oow: /^(food-home|toys-sports|clothing-school)_[a-z-]{2,12}_[a-z-]{2,12}$/,
 };
 
 // Classify a DB failure so the function log names the REAL cause — the beacon
