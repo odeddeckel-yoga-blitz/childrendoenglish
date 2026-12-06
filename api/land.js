@@ -128,7 +128,7 @@ const EV_ITEM = {
   kna: /^(ok|no)$/,
   wkn: /^n(1|2-5|6-10|11-25|26-50|51-100|101p)$/,
   sfb: /^(aq|lr|tr)_(fail|off|wait|replay)$/,
-  oow: /^(food-home|toys-sports|clothing-school)_[a-z-]{2,12}_[a-z-]{2,12}$/,
+  oow: /^(food-home|toys-sports|clothing-school)_[a-z-]{2,14}_[a-z-]{2,14}$/,
 };
 
 // Classify a DB failure so the function log names the REAL cause — the beacon
