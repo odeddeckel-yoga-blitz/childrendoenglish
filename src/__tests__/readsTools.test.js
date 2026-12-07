@@ -8,6 +8,7 @@ import { toRows } from '../../tools/reads/counts.mjs';
 import { pageKey, fingerprint, changedUnits } from '../../tools/reads/locks.mjs';
 import { toArmRows, armTotals } from '../../tools/reads/ladder-arm-counts.mjs';
 import * as knownCounts from '../../tools/reads/known-arm-counts.mjs';
+import * as nosetupCounts from '../../tools/reads/nosetup-arm-counts.mjs';
 
 const read = { id: 'step4-prepost', units: ['vocabulary_word'], start: '2026-11-16' };
 
@@ -73,6 +74,29 @@ describe('known arm counts (split by device, salt known: tools/reads/known-arm-c
     const tot = knownCounts.armTotals(t);
     expect(tot[0]).toEqual({ acc: { n: 40, k: 30 } });
     expect(tot[1]).toEqual({ acc: { n: 40, k: 33 }, ret: { n: 50, k: 6 }, wkn: { n: 50, k: 7 } });
+  });
+});
+
+describe('nosetup arm counts (split by device, salt nosetup: tools/reads/nosetup-arm-counts.mjs)', () => {
+  const T = (day, ev, item, n, lang = 'en') => ({ day, ev, item, lang, n });
+  const t = [T('2026-12-08', 'nsd', 'land~0', 40), T('2026-12-08', 'nsd', 'land~1', 42), T('2026-12-08', 'nsd', 'tap~1', 15),
+    T('2026-12-08', 'nsf', 'app~0', 14), T('2026-12-08', 'nsf', 'page~0', 2), T('2026-12-08', 'nsf', 'app~1', 9),
+    T('2026-12-08', 'nsf', 'door~1', 12), T('2026-12-08', 'nsf', 'page~1', 1), T('2026-12-08', 'nsd', 'land', 99),
+    T('2026-12-08', 'knd', 'ans~1', 50)];
+  it('ans = landing devices with a first answer (nsf any / nsd land); tap and where per arm', () => {
+    expect(nosetupCounts.toArmRows(t)).toEqual([
+      { unit: 'en', day: '2026-12-08', arm: 0, phase: 'post', n: 40, k: 16 },
+      { unit: 'en', day: '2026-12-08', arm: 1, phase: 'post', n: 42, k: 22 },
+    ]);
+    expect(nosetupCounts.toArmRows(t, { metric: 'tap' }).map((r) => [r.arm, r.n, r.k])).toEqual([[0, 40, 0], [1, 42, 15]]);
+    expect(nosetupCounts.toArmRows(t, { metric: 'door' }).map((r) => [r.arm, r.n, r.k])).toEqual([[0, 40, 0], [1, 42, 12]]);
+    expect(nosetupCounts.toArmRows(t, { metric: 'app' }).map((r) => [r.arm, r.k])).toEqual([[0, 14], [1, 9]]);
+    expect(() => nosetupCounts.toArmRows(t, { metric: 'nope' })).toThrow();
+  });
+  it('totals per arm skip unsuffixed (uncounted) tallies and other splits\' events', () => {
+    const tot = nosetupCounts.armTotals(t);
+    expect(tot[0].ans).toEqual({ n: 40, k: 16 });
+    expect(tot[1]).toEqual({ ans: { n: 42, k: 22 }, tap: { n: 42, k: 15 }, app: { n: 42, k: 9 }, door: { n: 42, k: 12 }, page: { n: 42, k: 1 } });
   });
 });
 

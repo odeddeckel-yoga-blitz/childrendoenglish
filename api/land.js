@@ -85,13 +85,17 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   'knd', 'kna', 'wkn',
   // Odd One Out wrong picks on the close level (A564, 12-06): <pair>_<picked word>_<the odd word>, wrong answers only,
   // pinned in EV_ITEM to the three close pairs. Counts only, no arm.
-  'oow']);
+  'oow',
+  // No-setup arm (salt 'nosetup', src/utils/noSetupGame.js + public/word-mem.js), once per device each: nsd = the funnel
+  // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1); nsf = its first answered question
+  // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
+  'nsd', 'nsf']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
-// tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split); anywhere else the item
-// is rejected. cyd, knd, kna and wkn exist only for their split, so they must carry the arm.
-export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn']);
+// tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the no-setup split);
+// anywhere else the item is rejected. cyd, knd, kna, wkn, nsd and nsf exist only for their split, so they must carry the arm.
+export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
 const ARM_SUFFIX = /~[01]$/;
-const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn']);
+const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
 /** The item without its arm suffix, or null when the suffix isn't allowed here (or is missing where required). */
 export function baseItem(e, i) {
   if (typeof i !== 'string') return null;
@@ -129,6 +133,8 @@ const EV_ITEM = {
   wkn: /^n(1|2-5|6-10|11-25|26-50|51-100|101p)$/,
   sfb: /^(aq|lr|tr)_(fail|off|wait|replay)$/,
   oow: /^(food-home|toys-sports|clothing-school)_[a-z-]{2,14}_[a-z-]{2,14}$/,
+  nsd: /^(land|tap)$/,
+  nsf: /^(app|door|page)$/,
 };
 
 // Classify a DB failure so the function log names the REAL cause — the beacon

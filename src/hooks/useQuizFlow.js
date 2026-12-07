@@ -6,6 +6,7 @@ import { BADGES } from '../data/badges';
 import { playSound } from '../utils/sound';
 import { analytics } from '../utils/analytics';
 import { sendLearn, sendLearnBatch } from '../utils/learnBeacon';
+import { noteNoSetupAnswer } from '../utils/noSetupGame';
 import { applyQuiz, topicsJustMastered, todayKey } from '../utils/mastery';
 import { WORDS } from '../data/words';
 
@@ -124,6 +125,8 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
   // each first-quiz answer fires onb q1_a<n>_<ok|no|skip>.
   const handleQuizAnswer = useCallback((index, result) => {
     if (isFreshPlayer(stats)) sendLearn('onb', `q1_a${index + 1}_${result}`);
+    // no-setup arm (utils/noSetupGame.js, dark): nsf @ app~a = this device's first answer after the landing, once
+    if (result === 'ok' || result === 'no') noteNoSetupAnswer('app');
   }, [stats]);
 
   const handleQuizComplete = useCallback((results) => {

@@ -5,15 +5,36 @@
  *  directly. Word Zapper is the deepest game (15.8 level-ups per open).
  *
  *  SHIPPED DARK: NOSETUP_ON is false, so nothing changes for anyone. A tester switches it on per device with
- *  `?nosetup=1` (kept in sessionStorage for that tab). Switching it on for visitors (a kit arm, a read row and beacon
- *  words) is a separate push with its own owner OK. This module adds no beacon: the game page's own g_open / t1 counts apply.
+ *  `?nosetup=1` (kept in sessionStorage for that tab). The preview sends no beacon.
+ *
+ *  The A/B arm (12-07, salt 'nosetup', utils/visitorArm.js; DARK until NOSETUP_ARM_ON is switched on with its own owner OK):
+ *    arm 1 = the landing (no player yet on this device) shows the door; arm 0 = no door, main's landing byte for byte;
+ *    null  = crawlers, our harness, the owner's ?internal=1 device, blocked storage: no door, never counted.
+ *  With NOSETUP_ARM_ON false the arm is never read (no kit_arm_nosetup is stored) and nothing is sent.
+ *  Beacons (api/land.js, arm suffix REQUIRED, shapes pinned), all once per device:
+ *    nsd @ land~a  a counted device saw the first-visit landing (both arms: the read's denominator)
+ *    nsd @ tap~1   it tapped the door (arm 1 only)
+ *    nsf @ <where>~a  its FIRST answered question after that landing (both arms), where =
+ *                  app  a quiz answer in the app (useQuizFlow.handleQuizAnswer, ok | no; a skip is not an answer)
+ *                  door Word Zapper after a door tap (public/word-mem.js CDE_WORD)
+ *                  page any other page or game that records a word result (public/word-mem.js CDE_WORD)
+ *  nsf goes only from a device whose funnel (`cde_nosetup_fn`) has `land`, so it is a share of the landing devices.
+ *  Read: tools/reads/nosetup-arm-counts.mjs.
  */
 import { STARTER_IDS } from './learningCycle';
+import { armFor, tagFor, onceForDevice, sendArmOnce, fnKey } from './visitorArm';
+import { sendLearnBatch } from './learnBeacon';
 
 export const NOSETUP_ON = false;
+/** The visitor-arm test. false = dark: the arm is not read, the door stays preview-only, nothing is sent. */
+export const NOSETUP_ARM_ON = false;
+export const NOSETUP_SALT = 'nosetup';
+export const NOSETUP_FUNNEL_EV = 'nsd';
+export const NOSETUP_FIRST_EV = 'nsf';
+export const NOSETUP_WHERE = ['app', 'door', 'page'];
 const KEY = 'cde_nosetup_preview';
 
-/** True when the no-setup door should show on a first-visit landing. */
+/** True when the ?nosetup=1 preview is on for this tab (or the whole feature, NOSETUP_ON). */
 export function noSetupOn({ search = typeof location !== 'undefined' ? location.search : '', store } = {}) {
   if (NOSETUP_ON) return true;
   let s = store;
@@ -22,6 +43,52 @@ export function noSetupOn({ search = typeof location !== 'undefined' ? location.
     if (new URLSearchParams(search).get('nosetup') === '1') { try { s?.setItem(KEY, '1'); } catch { /* storage blocked */ } return true; }
     return s?.getItem(KEY) === '1';
   } catch { return false; }
+}
+
+/** This device's counted arm in the no-setup test: 0 | 1, or null (test off, or an uncounted device). Off → not read. */
+export function noSetupArm({ on = NOSETUP_ARM_ON, arm } = {}) {
+  if (!on) return null;
+  const a = arm === undefined ? armFor(NOSETUP_SALT) : arm;
+  return a === 0 || a === 1 ? a : null;
+}
+
+/** True when the first-visit landing shows the door: the tester preview, or arm 1 of the running test. */
+export function showNoSetupDoor({ on = NOSETUP_ARM_ON, arm, search, store } = {}) {
+  if (noSetupOn(search === undefined ? { store } : { search, store })) return true;
+  return noSetupArm({ on, arm }) === 1;
+}
+
+/** nsd @ land~a, once per device: the landing was shown to a counted device (both arms). */
+export function noteNoSetupLanding({ on = NOSETUP_ARM_ON, arm, send = sendLearnBatch, store } = {}) {
+  const a = noSetupArm({ on, arm });
+  if (a === null) return null;
+  return sendArmOnce(NOSETUP_FUNNEL_EV, NOSETUP_SALT, 'land', { arm: a, send, store });
+}
+
+/** nsd @ tap~1, once per device: the door was tapped (arm 1 only; a preview tap sends nothing). */
+export function noteNoSetupTap({ on = NOSETUP_ARM_ON, arm, send = sendLearnBatch, store } = {}) {
+  const a = noSetupArm({ on, arm });
+  if (a !== 1) return null;
+  return sendArmOnce(NOSETUP_FUNNEL_EV, NOSETUP_SALT, 'tap', { arm: a, send, store });
+}
+
+const funnelHas = (step, store) => {
+  try {
+    const s = store || globalThis.localStorage;
+    return (s?.getItem(fnKey(NOSETUP_SALT)) || '').split(',').includes(step);
+  } catch { return false; }
+};
+
+/** nsf @ <where>~a, once per device, only for a device that saw the landing in the test (its funnel has `land`).
+ *  The pages outside the app do the same in public/word-mem.js (same funnel key, same `ans` step). */
+export function noteNoSetupAnswer(where, { on = NOSETUP_ARM_ON, arm, send = sendLearnBatch, store } = {}) {
+  if (!NOSETUP_WHERE.includes(where)) return null;
+  const a = noSetupArm({ on, arm });
+  if (a === null || !funnelHas('land', store)) return null;
+  if (!onceForDevice(NOSETUP_SALT, 'ans', { arm: a, store })) return null;
+  const x = { e: NOSETUP_FIRST_EV, i: where + tagFor(NOSETUP_SALT, a) };
+  send([x]);
+  return x;
 }
 
 /** The game URL: Word Zapper on the ten starter words (easy, picturable), in the page's language. */

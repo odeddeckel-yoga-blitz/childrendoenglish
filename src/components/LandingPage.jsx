@@ -4,7 +4,7 @@ import { BookOpen, Layers, Play, BarChart2, ChevronDown, Brain, Tag, Gamepad2, L
 import SpotlightCards from './SpotlightCards';
 import ClassWeekCard from './ClassWeekCard';
 import { t, LANGS } from '../utils/i18n';
-import { noSetupOn, noSetupHref } from '../utils/noSetupGame';
+import { showNoSetupDoor, noSetupHref, noteNoSetupLanding, noteNoSetupTap } from '../utils/noSetupGame';
 import LanguagePicker from './LanguagePicker';
 
 const FEATURES = [
@@ -121,6 +121,8 @@ export default function LandingPage({ lang = 'en', onLanguageStart, onPrivacy, o
   // Browser-language suggestion: one-time, non-blocking, dismiss remembered.
   // navigator.language only (no geo-IP) — COPPA-simple.
   const [suggest, setSuggest] = useState(null);
+  // No-setup arm (utils/noSetupGame.js, salt 'nosetup', dark until NOSETUP_ARM_ON): nsd @ land~a once per counted device.
+  useEffect(() => { noteNoSetupLanding(); }, []);
   useEffect(() => {
     try {
       // ?lang= already chose the language: never ask again.
@@ -203,9 +205,10 @@ export default function LandingPage({ lang = 'en', onLanguageStart, onPrivacy, o
         >
           <Play className="w-5 h-5" aria-hidden="true" /> {t('landingStart', lang)}
         </button>
-        {noSetupOn() && (
+        {showNoSetupDoor() && (
           <a
             href={noSetupHref(lang)}
+            onClick={() => noteNoSetupTap()}
             data-testid="landing-nosetup"
             className="mx-auto flex items-center justify-center w-full max-w-xs min-h-[48px] px-4 rounded-2xl border-2 border-blue-600
                        text-blue-700 dark:text-blue-300 dark:border-blue-400 text-base font-bold"

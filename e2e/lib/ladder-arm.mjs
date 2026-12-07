@@ -23,7 +23,7 @@ export const forceLadderArm = (page, arm) => forceArms(page, { ladder: arm });
  *  localStorage `kit_arm_<salt>` (< 0.5 → arm 0, ≥ 0.5 → arm 1). Beacons fire then, so the caller routes /api/**.
  *  units = { salt: u }; every other known salt is seeded 0.25 (a counted CONTROL device), so a test never draws a random
  *  arm for a split it isn't about. */
-export const ALL_SALTS = ['ladder', 'known'];
+export const ALL_SALTS = ['ladder', 'known', 'nosetup'];
 export async function realArms(page, units) {
   const m0 = Object.fromEntries(ALL_SALTS.map((s) => [s, 0.25]));
   await page.addInitScript((m) => {

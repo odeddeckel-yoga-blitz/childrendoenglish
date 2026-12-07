@@ -224,6 +224,25 @@ describe('api/land known-on-two-days split (salt known, src/utils/knownTally.js)
   });
 });
 
+describe('api/land no-setup door split (salt nosetup, src/utils/noSetupGame.js + public/word-mem.js)', () => {
+  it('keeps nsd / nsf with an arm in their pinned shapes, drops them without one', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const good = [['nsd', 'land~0'], ['nsd', 'land~1'], ['nsd', 'tap~1'], ['nsf', 'app~0'], ['nsf', 'door~1'], ['nsf', 'page~0']];
+    const bad = [['nsd', 'land'], ['nsf', 'app'], // arm required
+      ['nsd', 'shown~1'], ['nsf', 'std~0'], ['nsf', 'banana~1'], ['nsd', 'land~2'], ['nsf', 'door~1~0'], // pinned shapes
+      ['onb', 'q1_done~1'], ['t1', 'app~0']]; // the suffix stays off every other event
+    const batch = [...good, ...bad].map(([e, i]) => ({ e, i }));
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'he' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    expect(written.sort()).toEqual(good.map((x) => x.join(':')).sort());
+  });
+});
+
 describe('api/land first-language hint events (11-21 #3b)', () => {
   it('records l1h / l1n_ok / l1n_no per word id with the UI language, drops a malformed item', async () => {
     vi.resetModules();

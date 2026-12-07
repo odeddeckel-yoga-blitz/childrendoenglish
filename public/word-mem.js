@@ -62,7 +62,24 @@
     var p = owner(); if (p) e.p = p;
     if (look) { e.ok = 0; e.k = 'look'; }
     var a = read(); a.push(e); write(a);
+    nosetupFirst();
   };
+
+  // No-setup arm (src/utils/noSetupGame.js, salt 'nosetup'): a device whose funnel `cde_nosetup_fn` has `land` (it saw the
+  // first-visit landing while the test ran; nothing else ever writes it) sends its FIRST answer once, here or in the app:
+  // nsf @ door~a (Word Zapper after a door tap) | page~a (any other page). Same `ans` step as the app, so once per device.
+  function nosetupFirst() {
+    try {
+      var FN = 'cde_nosetup_fn', have = (get(FN) || '').split(',').filter(Boolean);
+      if (have.indexOf('land') < 0 || have.indexOf('ans') >= 0) return;
+      if (!window.kitArm || !navigator.sendBeacon) return;
+      var arm = window.kitArm('nosetup'); if ((arm !== 0 && arm !== 1) || !window.kitArm.stable('nosetup')) return;
+      var where = source() === 'g-word-zapper' && have.indexOf('tap') >= 0 ? 'door' : 'page';
+      var next = have.concat('ans').join(',');
+      localStorage.setItem(FN, next); if (get(FN) !== next) return;
+      navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'nsf', i: where + '~' + arm }], l: langNow() }));
+    } catch (e) { /* never break the page for a tally */ }
+  }
 
   // Same fold as the app (src/utils/wordMemory.js applyInboxEntries + reviewTodayWords), reduced to
   // "is this word up for review now?". Kept in step by src/__tests__/wordMemory.test.js.
