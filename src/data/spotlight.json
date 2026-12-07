@@ -1,23 +1,23 @@
 {
-  "statsFrom": "2026-12-06T00:00:00.000Z",
+  "statsFrom": "2026-12-07T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
-    "id": "motorcycle",
-    "word": "motorcycle",
-    "category": "transport",
-    "he": "אופנוע",
-    "image": "/images/motorcycle.webp",
-    "ans": 21,
-    "ok": 17,
-    "since": "2026-12-03T02:05:54.026Z"
+    "id": "thumb",
+    "word": "thumb",
+    "category": "everyday",
+    "he": "אגודל",
+    "image": "/images/thumb.webp",
+    "ans": 0,
+    "ok": 0,
+    "since": "2026-12-07T13:12:38.232Z"
   },
   "game": {
     "id": "letter-twins",
     "name": "Letter Twins",
     "emoji": "🔤",
-    "opens": 28,
-    "lvl": 67,
-    "cmp": 13,
+    "opens": 42,
+    "lvl": 79,
+    "cmp": 15,
     "since": "2026-12-06T11:47:24.577Z"
   },
   "history": [
@@ -132,6 +132,13 @@
       "to": "letter-twins",
       "reason": "max tenure 14d",
       "at": "2026-12-06T11:47:24.577Z"
+    },
+    {
+      "lane": "word",
+      "from": "motorcycle",
+      "to": "thumb",
+      "reason": "graduated (ans≥30, acc≥0.7)",
+      "at": "2026-12-07T13:12:38.232Z"
     }
   ]
 }
