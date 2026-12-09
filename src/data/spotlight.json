@@ -1,5 +1,5 @@
 {
-  "statsFrom": "2026-12-08T00:00:00.000Z",
+  "statsFrom": "2026-12-09T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
     "id": "thumb",
@@ -7,17 +7,17 @@
     "category": "everyday",
     "he": "אגודל",
     "image": "/images/thumb.webp",
-    "ans": 17,
-    "ok": 12,
+    "ans": 24,
+    "ok": 19,
     "since": "2026-12-07T13:12:38.232Z"
   },
   "game": {
     "id": "letter-twins",
     "name": "Letter Twins",
     "emoji": "🔤",
-    "opens": 50,
-    "lvl": 93,
-    "cmp": 18,
+    "opens": 64,
+    "lvl": 126,
+    "cmp": 22,
     "since": "2026-12-06T11:47:24.577Z"
   },
   "history": [
