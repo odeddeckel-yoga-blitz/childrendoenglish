@@ -11,10 +11,9 @@ import { sendLearn } from '../utils/learnBeacon';
 import { probeFor, spellTiles } from '../utils/todayRun';
 import { isSoundEnabled } from '../utils/storage';
 import useSoundFallback from '../hooks/useSoundFallback';
-import { HINT_EXTRA_MS } from '../utils/l1Hint';
+import { HINT_EXTRA_MS, missHelpTreat } from '../utils/l1Hint';
 import useL1Hint from '../hooks/useL1Hint';
 import MissHelp from './MissHelp';
-import { treatFor } from '../utils/visitorArm';
 
 /**
  * "Today" run (roadmap M1): the day's ~12 words from pickTodayWords(), each
@@ -196,7 +195,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
             ))}
           </div>
           {/* misshelp treatment: on a miss the card carries the word; main (control) shows it after any answer */}
-          {(answered === 'correct' || (answered && !treatFor('misshelp'))) && <p className="text-center text-xl font-black" dir="ltr">{word.word}</p>}
+          {(answered === 'correct' || (answered && !missHelpTreat())) && <p className="text-center text-xl font-black" dir="ltr">{word.word}</p>}
         </>
       )}
 

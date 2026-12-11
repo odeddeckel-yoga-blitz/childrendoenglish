@@ -37,13 +37,16 @@ const others = WORDS.filter((w) => w.id !== 'classroom' && w.hebrewTranslation).
 const words = [classroom, ...others].map((w) => ({ ...w, _distractors: others.filter((d) => d.id !== w.id).slice(0, 3) }));
 const wrongOption = words[0]._distractors[0];
 
+// The split ships dark (MISSHELP_ARM_ON false, src/__tests__/missHelpFlag.test.jsx): turned ON here with the DEV-only
+// test override.
 beforeEach(() => {
+  window.__cdeArmOn = { misshelp: true };
   setArmForTests('misshelp', 1);
   localStorage.clear();
   vi.clearAllMocks();
   vi.useFakeTimers();
 });
-afterEach(() => { vi.useRealTimers(); setArmForTests(); });
+afterEach(() => { vi.useRealTimers(); setArmForTests(); delete window.__cdeArmOn; });
 
 const card = () => screen.queryByTestId('miss-help');
 const expectCardFor = (w) => {

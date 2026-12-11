@@ -17,6 +17,16 @@ export async function forceArms(page, arms) {
   }, arms);
 }
 
+/** TEST-ONLY: turn a dark visitor-arm test ON for every page of the test (salts = ['misshelp', ...]). The app reads
+ *  window.__cdeArmOn[salt] only under the Vite dev server (import.meta.env.DEV, src/utils/l1Hint.js missHelpOn); a
+ *  production build drops that code, so this can't turn a test on for a visitor. Without it the shipped flag decides
+ *  (MISSHELP_ARM_ON false = dark: the arm is not read, no card, nothing of the split sent). */
+export async function armOn(page, salts) {
+  await page.addInitScript((list) => {
+    window.__cdeArmOn = Object.assign({}, window.__cdeArmOn || {}, Object.fromEntries(list.map((s) => [s, true])));
+  }, salts);
+}
+
 /** Force this device's ladder arm on every page of the test (arm 0 | 1 | null); every other salt stays null. */
 export const forceLadderArm = (page, arm) => forceArms(page, { ladder: arm });
 

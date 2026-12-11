@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { forceArms } from './lib/ladder-arm.mjs';
+import { forceArms, armOn } from './lib/ladder-arm.mjs';
 import { WORDS } from '../src/data/words.js';
 
 // Written for the TREATMENT arm of the miss-help split (src/utils/visitorArm.js, salt 'misshelp'; re-land of d29b5301):
-// force arm 1 (Playwright's webdriver flag gives every page the control arm). The control: e2e/arm-misshelp.spec.js.
-test.beforeEach(async ({ page }) => { await forceArms(page, { misshelp: 1 }); });
+// the split ships dark (MISSHELP_ARM_ON false), so turn it on (armOn, dev-server-only override) and force arm 1
+// (Playwright's webdriver flag gives every page the control arm). The control and the dark default: e2e/arm-misshelp.spec.js.
+test.beforeEach(async ({ page }) => { await armOn(page, ['misshelp']); await forceArms(page, { misshelp: 1 }); });
 
 // Miss help (learn layer 11-27, design item 3): after a miss, the RIGHT answer's
 // picture + word shows under the options and the word's clip plays (only after the

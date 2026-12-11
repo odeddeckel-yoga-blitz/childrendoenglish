@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L1Hint from './L1Hint';
 import { getImageUrl } from '../utils/images';
 import { isRTL } from '../utils/i18n';
-import { treatFor } from '../utils/visitorArm';
+import { missHelpTreat } from '../utils/l1Hint';
 
 // Miss help split by device (utils/visitorArm.js, salt 'misshelp', 12-06; from feat/arm-misshelp-1127 d29b5301).
 //   control (arm 0 / uncounted): main's <L1Hint> with the same props, nothing else (the gloss after a repeat he/es miss).
@@ -10,8 +10,9 @@ import { treatFor } from '../utils/visitorArm';
 //   the word (each quiz already replays it after the child's own tap, through speakWord, silent when sound is off). On a
 //   repeat miss under he/es the word line becomes "word = gloss" (the same hint, now the card's second layer). The
 //   picture is the word's own licensed image (utils/images.js), no new art, empty alt (the word is next to it).
+// Dark until MISSHELP_ARM_ON (utils/l1Hint.js): off → every device gets the control, and the arm is not read.
 // Call sites pass word = the quiz word after a miss (else null) and hint = main's L1Hint prop.
-export default function MissHelp({ word, hint, lang, help = treatFor('misshelp') }) {
+export default function MissHelp({ word, hint, lang, help = missHelpTreat() }) {
   if (!help) return <L1Hint hint={hint} lang={lang} />;
   return <MissCard word={word} hint={hint} lang={lang} />;
 }

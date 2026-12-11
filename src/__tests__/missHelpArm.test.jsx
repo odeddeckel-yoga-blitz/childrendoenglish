@@ -124,8 +124,10 @@ function run(make, quizzes) {
   return out;
 }
 
-beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); vi.useFakeTimers(); });
-afterEach(() => { vi.useRealTimers(); setArmForTests(); });
+// The split ships dark (MISSHELP_ARM_ON false, src/__tests__/missHelpFlag.test.jsx); these tests turn it ON with the
+// DEV-only test override.
+beforeEach(() => { window.__cdeArmOn = { misshelp: true }; localStorage.clear(); vi.clearAllMocks(); vi.useFakeTimers(); });
+afterEach(() => { vi.useRealTimers(); setArmForTests(); delete window.__cdeArmOn; });
 
 describe('control parity: main\'s hint, events and list, byte for byte', () => {
   for (const arm of [0, null, 1]) {
