@@ -43,7 +43,7 @@ export default function useInstallPrompt({ gameState, totalQuizzes }) {
       setShowInstallBanner(false);
       return;
     }
-    if (gameState === 'menu' && totalQuizzes >= 1) {
+    if (gameState === 'parentDashboard' && totalQuizzes >= 1) {
       if (isIOS || deferredPrompt.current) {
         setShowInstallBanner(true);
       } else {

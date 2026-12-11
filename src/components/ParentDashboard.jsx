@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, Trophy, Flame, Target, Bell, BellOff } from 'lucide-react';
+import { ArrowLeft, BookOpen, Trophy, Flame, Target, Download, X } from 'lucide-react';
 import { loadStats } from '../utils/storage';
 import { WORDS } from '../data/words';
 import { filterByKnownLetters, letterCounts } from '../utils/letterFilter';
@@ -7,14 +7,12 @@ import { t } from '../utils/i18n';
 import { knownCount } from '../utils/spaced-repetition';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-import { isNotificationSupported, isNotificationEnabled, requestNotificationPermission, disableNotifications } from '../utils/notifications';
 
-export default function ParentDashboard({ players = [], lang = 'en', onUpdatePlayer, onBack }) {
+export default function ParentDashboard({ players = [], lang = 'en', onUpdatePlayer, onBack, showInstallBanner = false, isIOS = false, onInstall, onDismissInstall }) {
   const playerStats = useMemo(
     () => players.map(p => ({ ...p, stats: loadStats(p.id) })),
     [players]
   );
-  const [notifEnabled, setNotifEnabled] = useState(isNotificationEnabled);
   const [lettersOpenFor, setLettersOpenFor] = useState(null);
   const counts = useMemo(() => letterCounts(WORDS), []);
 
@@ -23,17 +21,6 @@ export default function ParentDashboard({ players = [], lang = 'en', onUpdatePla
     if (current.has(letter)) current.delete(letter); else current.add(letter);
     const next = [...current].sort();
     onUpdatePlayer?.(player.id, { knownLetters: next.length ? next : null });
-  };
-  const notifSupported = isNotificationSupported();
-
-  const handleToggleNotif = async () => {
-    if (notifEnabled) {
-      disableNotifications();
-      setNotifEnabled(false);
-    } else {
-      const granted = await requestNotificationPermission();
-      setNotifEnabled(granted);
-    }
   };
 
   return (
@@ -180,21 +167,25 @@ export default function ParentDashboard({ players = [], lang = 'en', onUpdatePla
         </div>
       )}
 
-      {/* Streak reminder notifications — parent-facing setting */}
-      {notifSupported && (
-        <button
-          onClick={handleToggleNotif}
-          className="w-full glass rounded-2xl p-4 flex items-center gap-3
-                     hover:shadow-md active:scale-[0.98] transition-all text-start"
-        >
-          {notifEnabled
-            ? <Bell className="w-5 h-5 text-blue-600 shrink-0" />
-            : <BellOff className="w-5 h-5 text-slate-400 shrink-0" />
-          }
-          <span className="flex-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
-            {notifEnabled ? t('disableReminders', lang) : t('enableReminders', lang)}
-          </span>
-        </button>
+      {/* PWA install banner: grown-ups only, shown once (dismiss is remembered), never on the child's menu */}
+      {showInstallBanner && (
+        <div className="glass rounded-2xl p-4 flex items-center gap-3 border border-blue-200 bg-blue-50/50">
+          <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
+            <Download className="w-5 h-5 text-blue-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t('installApp', lang)}</p>
+            <p className="text-xs text-slate-500">{isIOS ? t('installIOS', lang) : t('installDesc', lang)}</p>
+          </div>
+          {!isIOS && (
+            <button onClick={onInstall} className="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 active:scale-95 transition-all">
+              {t('install', lang)}
+            </button>
+          )}
+          <button onClick={onDismissInstall} className="p-1 rounded-lg hover:bg-slate-200 transition-colors" aria-label={t('dismissInstall', lang)}>
+            <X className="w-4 h-4 text-slate-400" />
+          </button>
+        </div>
       )}
 
     </div>

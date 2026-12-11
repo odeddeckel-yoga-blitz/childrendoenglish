@@ -12,7 +12,6 @@ import useQuizFlow from './hooks/useQuizFlow';
 import usePlayerManagement from './hooks/usePlayerManagement';
 import useInstallPrompt from './hooks/useInstallPrompt';
 import { analytics } from './utils/analytics';
-import { checkStreakReminder } from './utils/notifications';
 import { getDueWords, isKnownCard } from './utils/spaced-repetition';
 import { pickTodayWords, TODAY_SIZE } from './utils/todayRun';
 import { ladderTreat, sendCycle } from './utils/ladderArm';
@@ -357,9 +356,6 @@ export default function App() {
     window.addEventListener('storagefull', handleStorageFull);
     return () => window.removeEventListener('storagefull', handleStorageFull);
   }, []);
-
-  // Check streak reminder on mount
-  useEffect(() => { checkStreakReminder(stats, lang); }, [stats, lang]);
 
   // Persist stats to active player
   useEffect(() => {
@@ -874,12 +870,8 @@ export default function App() {
             lang={lang}
             activePlayer={activePlayer}
             playerCount={playerRegistry?.players.length || 0}
-            showInstallBanner={showInstallBanner}
-            isIOS={isIOS}
             dueCount={LADDER_TREAT ? reviewCount : getDueWords(WORDS, stats.wordProgress || {}).length}
             todayCount={TODAY_SIZE}
-            onInstall={handleInstall}
-            onDismissInstall={dismissInstall}
             onNavigate={navigate}
             onQuickStart={() => quizFlow.startQuiz('beginner', 'listen', null, 'quick')}
             onContinueCycle={() => openLadder(starterFirst ? 'starter' : 'batch', null, true)}
@@ -1260,6 +1252,10 @@ export default function App() {
             activePlayer={activePlayer}
             onUpdatePlayer={handleUpdatePlayer}
             lang={lang}
+            showInstallBanner={showInstallBanner}
+            isIOS={isIOS}
+            onInstall={handleInstall}
+            onDismissInstall={dismissInstall}
             onBack={() => navigate('menu', 'back')}
           />
         );

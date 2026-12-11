@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { sendLearn } from '../utils/learnBeacon';
-import { BookOpen, Layers, Play, Award, BarChart2, Sun, Moon, Volume2, VolumeX, ListChecks, Download, X, Users, Map, ShieldCheck, Gamepad2, Repeat, Sparkles, ChevronRight } from 'lucide-react';
+import { BookOpen, Layers, Play, Award, BarChart2, Sun, Moon, Volume2, VolumeX, ListChecks, Users, Map, ShieldCheck, Gamepad2, Repeat, Sparkles, ChevronRight } from 'lucide-react';
 import SpotlightCards from './SpotlightCards';
 import ClassWeekCard from './ClassWeekCard';
 import MasteryMap from './MasteryMap';
@@ -11,7 +11,7 @@ import LanguagePicker from './LanguagePicker';
 import ArcadeIcon from './ArcadeIcon';
 import Slots from './Slots';
 
-export default function Menu({ stats, darkMode, soundEnabled, lang = 'en', activePlayer, playerCount: _playerCount = 0, showInstallBanner, isIOS, dueCount: _dueCount = 0, todayCount = 0, onInstall, onDismissInstall, onNavigate, onQuickStart: _onQuickStart, onToggleDark, onToggleSound, onOpenProfilePicker, onSelectLanguage, onContinueCycle, cycleInfo, onOpenSpotlightWord, onPickTopic, homeNext = null }) {
+export default function Menu({ stats, darkMode, soundEnabled, lang = 'en', activePlayer, playerCount: _playerCount = 0, dueCount: _dueCount = 0, todayCount = 0, onNavigate, onQuickStart: _onQuickStart, onToggleDark, onToggleSound, onOpenProfilePicker, onSelectLanguage, onContinueCycle, cycleInfo, onOpenSpotlightWord, onPickTopic, homeNext = null }) {
   // homeNext (a RETURNING player, utils/homeNext.js; owner D4 11-26, no split): one smart Next card instead of
   // the Continue hero, "N words learned", a 6-item More. null = a first visit: the home below, unchanged.
   const hn = homeNext;
@@ -354,26 +354,6 @@ export default function Menu({ stats, darkMode, soundEnabled, lang = 'en', activ
       </nav>
 
 
-      {/* PWA install banner */}
-      {showInstallBanner && (
-        <div className="glass rounded-2xl p-4 flex items-center gap-3 border border-blue-200 bg-blue-50/50">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
-            <Download className="w-5 h-5 text-blue-600" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t('installApp', lang)}</p>
-            <p className="text-xs text-slate-500">{isIOS ? t('installIOS', lang) : t('installDesc', lang)}</p>
-          </div>
-          {!isIOS && (
-            <button onClick={onInstall} className="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 active:scale-95 transition-all">
-              {t('install', lang)}
-            </button>
-          )}
-          <button onClick={onDismissInstall} className="p-1 rounded-lg hover:bg-slate-200 transition-colors" aria-label={t('dismissInstall', lang)}>
-            <X className="w-4 h-4 text-slate-400" />
-          </button>
-        </div>
-      )}
 
       {/* For grown-ups — the parent area (always reachable, also before the first
           quiz) and the legal links, folded so the kid screen stays adult-free (P4). */}
