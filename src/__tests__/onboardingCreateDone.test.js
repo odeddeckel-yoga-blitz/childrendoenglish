@@ -18,4 +18,17 @@ describe('onb create_done', () => {
     act(() => { result.current.handleCreatePlayer('Noa', '🐱', true); });
     expect(sendLearn).not.toHaveBeenCalled();
   });
+
+  it('create_pre (B1 diagnostic): only for a FIRST player made with "can read" off', () => {
+    const { result } = renderHook(() => usePlayerManagement({ navigate: vi.fn(), setStats: vi.fn() }));
+    act(() => { result.current.handleCreatePlayer('Emma', '🦊', false); });
+    expect(sendLearn.mock.calls).toEqual([['onb', 'create_done'], ['onb', 'create_pre']]);
+    sendLearn.mockClear();
+    act(() => { result.current.handleCreatePlayer('Noa', '🐱', false); });
+    expect(sendLearn).not.toHaveBeenCalled();
+    localStorage.clear();
+    const r2 = renderHook(() => usePlayerManagement({ navigate: vi.fn(), setStats: vi.fn() }));
+    act(() => { r2.result.current.handleCreatePlayer('Ari', '🦊', true); });
+    expect(sendLearn.mock.calls).toEqual([['onb', 'create_done']]);
+  });
 });

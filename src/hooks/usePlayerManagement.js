@@ -14,7 +14,11 @@ export default function usePlayerManagement({ navigate, setStats }) {
   const handleCreatePlayer = useCallback((name, avatar, canRead, autoName = false) => {
     const id = addPlayer(name, avatar, canRead, autoName);
     const reg = loadPlayerRegistry();
-    if (reg.players.length === 1) sendLearn('onb', autoName ? 'create_noname' : 'create_done');
+    if (reg.players.length === 1) {
+      sendLearn('onb', autoName ? 'create_noname' : 'create_done');
+      // B1 diagnostic (12-12): create_pre = the first player was made with "can read" off (pre-reader share; a count only).
+      if (canRead === false) sendLearn('onb', 'create_pre');
+    }
     reg.activePlayerId = id;
     savePlayerRegistry(reg);
     setPlayerRegistry({ ...reg });

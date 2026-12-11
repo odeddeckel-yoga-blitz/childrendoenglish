@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import { sendLearn, sendLearnBatch } from '../utils/learnBeacon';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('../utils/sound', () => ({
   playSound: vi.fn(),
@@ -466,6 +466,45 @@ describe('useQuizFlow', () => {
         result.current.handleQuizAnswer(2, 'skip');
       });
       expect(onb()).toEqual(['q1_start', 'q1_v2', 'q1_a1_ok', 'q1_a2_no', 'q1_a3_skip']);
+    });
+
+    describe('B1 diagnostics q1_left / q1_restart', () => {
+      const vis = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
+      let state = 'visible';
+      const hide = () => { state = 'hidden'; document.dispatchEvent(new Event('visibilitychange')); state = 'visible'; };
+      beforeEach(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state }); });
+      afterEach(() => { delete document.visibilityState; if (vis) Object.defineProperty(Document.prototype, 'visibilityState', vis); });
+
+      it('q1_left once when the tab hides after a first-quiz start and before any answer', async () => {
+        const { result } = renderFlow();
+        hide(); // no quiz yet
+        await act(async () => { await result.current.startQuiz('beginner', 'image'); });
+        hide(); hide();
+        expect(onb()).toEqual(['q1_start', 'q1_v2', 'q1_left']);
+      });
+      it('no q1_left after the first answer, after the quiz ends, or for a player with history', async () => {
+        const a = renderFlow();
+        await act(async () => { await a.result.current.startQuiz('beginner', 'image'); });
+        act(() => { a.result.current.handleQuizAnswer(0, 'ok'); });
+        hide();
+        const b = renderFlow();
+        await act(async () => { await b.result.current.startQuiz('beginner', 'image'); });
+        act(() => { b.result.current.handleQuizComplete({ score: 0, total: 5, mode: 'image', answers: [], quit: true }); });
+        hide();
+        const c = renderFlow({ totalQuizzes: 2 });
+        await act(async () => { await c.result.current.startQuiz('beginner', 'image'); });
+        hide();
+        expect(onb()).not.toContain('q1_left');
+      });
+      it('q1_restart on the 2nd and later first-quiz starts in one page load, never on the first', async () => {
+        const { result } = renderFlow();
+        await act(async () => { await result.current.startQuiz('beginner', 'image'); });
+        expect(onb()).not.toContain('q1_restart');
+        await act(async () => { await result.current.startQuiz('beginner', 'image'); });
+        await act(async () => { await result.current.startQuiz('beginner', 'audio'); });
+        expect(onb().filter((x) => x === 'q1_restart')).toHaveLength(2);
+        expect(onb().filter((x) => x === 'q1_start')).toHaveLength(3);
+      });
     });
 
     it('player with history: answers send no onb events', async () => {

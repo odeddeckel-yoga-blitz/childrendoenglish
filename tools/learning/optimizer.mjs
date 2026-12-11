@@ -42,6 +42,7 @@
 import { neon } from '@neondatabase/serverless';
 import { WORDS } from '../../src/data/words.js';
 import { printPageDepth, printWordAb, DEPTH_SINCE } from './standing-sections.mjs';
+import { returnRates, returnRateLine } from './return-rate.mjs';
 import { wordPageUrls } from '../../src/data/wordPageVariant.js';
 import { PAGES_HOLD } from '../../src/data/pagesHold.js';
 import { dbUrl } from '../../scripts/db-url.mjs';
@@ -494,6 +495,17 @@ if (picks.length > 0) {
   } else {
     console.log('\n— return visits: no vis data yet (return bucket ships 2026-10-18)');
   }
+}
+
+// --- B1b site D1/D7 (vis h1 → fr1 | fr2-7, ships with B1 12-12; read-only) ---
+// h1 = a browser's first trusted play tap on its first-seen day (bot-free denominator); fr = its first return.
+// Lagged: D1 counts h1 days up to 2 days ago, D7 up to 8 days ago (tools/learning/return-rate.mjs).
+{
+  const [{ today }] = await q`SELECT CURRENT_DATE::text AS today`;
+  const rr = await q`SELECT day::text AS day, item, sum(n)::int AS n FROM cde_learn
+    WHERE ev = 'vis' AND item IN ('h1', 'fr1', 'fr2-7', 'fr8-30') AND day >= CURRENT_DATE - ${days}::int GROUP BY day, item`;
+  if (rr.length === 0) console.log('\n— site D1/D7 (h1 → first return): no h1 data yet (B1 return measurement)');
+  else console.log(`\n— site D1/D7 (h1 → first return, lagged): ${returnRateLine(returnRates(rr, { today, days }))}`);
 }
 
 // --- first-visit funnel (onb tallies; ships 2026-10-18) ---
