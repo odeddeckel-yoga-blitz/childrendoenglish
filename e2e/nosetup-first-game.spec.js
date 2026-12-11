@@ -26,16 +26,17 @@ test('?nosetup=1: door → Word Zapper starts on the starter words with no playe
   expect(await page.evaluate(() => localStorage.getItem('childrendoenglish-players'))).toBeNull();
 });
 
-// The arm (salt 'nosetup', 12-07) ships DARK: NOSETUP_ARM_ON false. A counted arm-1 device on the real kit path still sees
-// main's landing and sends no nsd / nsf.
-test('arm built dark: a counted arm-1 device gets no door and no nosetup beacon', async ({ page }) => {
-  await realArms(page, { nosetup: 0.75 });
-  const sent = [];
-  page.on('request', (r) => { if (r.url().includes('/api/land')) sent.push(r.postData() || ''); });
-  await page.goto('/');
-  await page.waitForSelector('[data-testid="landing-start"]');
-  await expect(page.getByTestId('landing-nosetup')).toHaveCount(0);
-  await page.waitForTimeout(500);
-  expect(sent.filter((b) => /"ns[df]"/.test(b))).toEqual([]);
-  expect(await page.evaluate(() => localStorage.getItem('cde_nosetup_fn'))).toBeNull();
-});
+// The arm (salt 'nosetup') launched 12-11: NOSETUP_ARM_ON true. A counted arm-1 device on the real kit path sees the door and
+// sends nsd land~1; a counted arm-0 device sees main's landing and sends nsd land~0.
+for (const [label, roll, door, tag] of [['arm 1', 0.75, 1, 'land~1'], ['arm 0', 0.25, 0, 'land~0']]) {
+  test(`arm live: a counted ${label} device ${door ? 'sees the door' : 'gets no door'} and sends nsd @ ${tag}`, async ({ page }) => {
+    await realArms(page, { nosetup: roll });
+    const sent = [];
+    page.on('request', (r) => { if (r.url().includes('/api/land')) sent.push(r.postData() || ''); });
+    await page.goto('/');
+    await page.waitForSelector('[data-testid="landing-start"]');
+    await expect(page.getByTestId('landing-nosetup')).toHaveCount(door);
+    await expect.poll(() => sent.some((b) => /"nsd"/.test(b) && b.includes(tag))).toBe(true);
+    expect(sent.filter((b) => /"nsf"/.test(b))).toEqual([]);
+  });
+}

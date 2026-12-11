@@ -23,35 +23,42 @@ const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.
 const sink = () => { const sent = []; const send = (ev) => sent.push(...ev); return { sent, send }; };
 const ON = { on: true };
 
-describe('no-setup arm: dark by default', () => {
+describe('no-setup arm: flag off (the rollback state)', () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); setArmForTests(); delete window.kitArm; });
   afterEach(() => { setArmForTests(); delete window.kitArm; });
 
-  it('ships off: the arm is not read (no kit_arm_nosetup stored), no door, nothing sent', () => {
-    expect(NOSETUP_ARM_ON).toBe(false);
+  it('launched: the flag is on (12-11); with it forced off the arm is not read (no kit_arm_nosetup stored), no door, nothing sent', () => {
+    expect(NOSETUP_ARM_ON).toBe(true);
+    const OFF = { on: false };
     loadKit();
     const spy = vi.spyOn(window, 'kitArm');
     const { sent, send } = sink();
-    expect(noSetupArm()).toBeNull();
-    expect(showNoSetupDoor({ search: '', store: mem() })).toBe(false);
-    expect(noteNoSetupLanding({ send })).toBeNull();
-    expect(noteNoSetupTap({ send })).toBeNull();
+    expect(noSetupArm(OFF)).toBeNull();
+    expect(showNoSetupDoor({ ...OFF, search: '', store: mem() })).toBe(false);
+    expect(noteNoSetupLanding({ ...OFF, send })).toBeNull();
+    expect(noteNoSetupTap({ ...OFF, send })).toBeNull();
     localStorage.setItem(fnKey(NOSETUP_SALT), 'land');
-    expect(noteNoSetupAnswer('app', { send })).toBeNull();
+    expect(noteNoSetupAnswer('app', { ...OFF, send })).toBeNull();
     expect(sent).toEqual([]);
     expect(spy).not.toHaveBeenCalled();
     expect(localStorage.getItem('kit_arm_nosetup')).toBeNull();
   });
 
-  it('flag off + a forced arm 1: the landing still has no door and sends nothing (main byte for byte)', () => {
-    setArmForTests(NOSETUP_SALT, 1);
+  it('flag on: a forced arm 1 landing shows the door and sends nsd land~1; a forced arm 0 landing has no door and sends nsd land~0', () => {
+    const props = { lang: 'en', onLanguageStart() {}, onPrivacy() {}, onTerms() {}, onOpenSpotlightWord() {} };
     const beacon = vi.fn(() => true);
     Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
-    const props = { lang: 'en', onLanguageStart() {}, onPrivacy() {}, onTerms() {}, onOpenSpotlightWord() {} };
+    const bodies = () => beacon.mock.calls.map(([, b]) => String(b)).filter((b) => /"nsd"/.test(b));
+    setArmForTests(NOSETUP_SALT, 1);
+    const one = render(<LandingPage {...props} />);
+    expect(screen.queryByTestId('landing-nosetup')).not.toBeNull();
+    one.unmount();
+    expect(bodies().some((b) => b.includes('land~1'))).toBe(true);
+    localStorage.clear(); beacon.mockClear();
+    setArmForTests(NOSETUP_SALT, 0);
     render(<LandingPage {...props} />);
     expect(screen.queryByTestId('landing-nosetup')).toBeNull();
-    expect(beacon.mock.calls.filter(([, b]) => /"ns[df]"/.test(String(b)))).toEqual([]);
-    expect(localStorage.getItem(fnKey(NOSETUP_SALT))).toBeNull();
+    expect(bodies().some((b) => b.includes('land~0'))).toBe(true);
     delete navigator.sendBeacon;
   });
 

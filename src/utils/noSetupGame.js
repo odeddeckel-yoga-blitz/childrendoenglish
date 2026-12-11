@@ -26,8 +26,8 @@ import { armFor, tagFor, onceForDevice, sendArmOnce, fnKey } from './visitorArm'
 import { sendLearnBatch } from './learnBeacon';
 
 export const NOSETUP_ON = false;
-/** The visitor-arm test. false = dark: the arm is not read, the door stays preview-only, nothing is sent. */
-export const NOSETUP_ARM_ON = false;
+/** The visitor-arm test. LAUNCHED 12-11 (owner OK, read arm-nosetup). false = dark: the arm is not read, the door stays preview-only, nothing is sent. */
+export const NOSETUP_ARM_ON = true;
 export const NOSETUP_SALT = 'nosetup';
 export const NOSETUP_FUNNEL_EV = 'nsd';
 export const NOSETUP_FIRST_EV = 'nsf';
