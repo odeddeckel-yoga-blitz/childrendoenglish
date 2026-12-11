@@ -3,6 +3,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import ES_GLOSSES from '../src/data/word-glosses-es.js';
 import { READING_UI } from '../src/data/readingUi.js';
+import { TNUFA6_HOLD, TNUFA_PATH, TNUFA_UI } from '../src/data/tnufa6.js';
 import { printQrBlock, PRINT_QR_CSS } from './qr-svg.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { withArticle, isPhoto, pictureClaim, truthfulPictureText, countWord } from './page-copy.mjs';
@@ -1942,7 +1943,8 @@ function buildHebrewLandingPage() {
       <div class="cat-grid">
         <a href="/units/" class="cat-item"><span class="cat-name">מילים לפי ספר ויחידה</span><span class="cat-count" dir="ltr">Jet 1 · Jet 2 · Fantastic Five</span></a>
         <a href="/band-1/" class="cat-item"><span class="cat-name">מילים לפי <span dir="ltr">Band I</span></span><span class="cat-count">לפי נושאים, עם הגייה ותרגול</span></a>
-        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${HE_SEASONAL.map((t) => `
+        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${TNUFA6_HOLD ? '' : `
+        <a href="${TNUFA_PATH}" class="cat-item"><span class="cat-name">${escapeHtml(TNUFA_UI.landingName)}</span><span class="cat-count">${escapeHtml(TNUFA_UI.homeCardSub)}</span></a>`}${HE_SEASONAL.map((t) => `
         <a href="/he/english-words/${t.slug}/" class="cat-item"><span class="cat-name">${escapeHtml(t.query)}</span><span class="cat-count" style="direction:rtl"><bdi dir="ltr">${t.words.length}</bdi> מילים לחג, עם הגייה ותרגול</span></a>`).join('')}
       </div>
     </div>
@@ -5408,7 +5410,8 @@ const { buildReadingPages } = await import(join(ROOT, 'scripts', 'build-reading-
 const { READINGS, READING_STAGES, READING_NAMES } = await import(join(ROOT, 'src', 'data', 'readings.js'));
 const { READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES } = await import(join(ROOT, 'src', 'data', 'readingGlosses.js'));
 console.log(`Reading pages (he /band-1/reading/ + es /es/lecturas/): ${buildReadingPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, READINGS, READING_STAGES, READING_NAMES, READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES })}`);
-// I482: Tnufa grade 6 English practice (/he/tnufa-6-english/ + 19 practice pages; scripts/build-tnufa6-pages.mjs)
+// I482: Tnufa grade 6 English practice (/he/tnufa-6-english/ + 19 practice pages; scripts/build-tnufa6-pages.mjs).
+// Held by TNUFA6_HOLD (src/data/tnufa6.js): noindex + no /he/ home card until the owner's Hebrew read and push OK.
 const { buildTnufa6Pages } = await import(join(ROOT, 'scripts', 'build-tnufa6-pages.mjs'));
 console.log(`Tnufa grade 6 practice (/he/tnufa-6-english/): ${buildTnufa6Pages({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml, WORDS, collides, BAND1_BY_ID })} page(s)`);
 // Printable week packs (audit 11-18 idea 6): /he/printables/ (units + grades 3–6) and /es/fichas/ (13 topics)
