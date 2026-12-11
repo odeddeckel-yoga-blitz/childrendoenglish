@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { TNUFA_WORD_CHECKS, TNUFA_READINGS, TNUFA_PHRASE_SETS, TNUFA_UI, TNUFA_SPEC_URL } from '../data/tnufa6';
+import { TNUFA6_HOLD, TNUFA_WORD_CHECKS, TNUFA_READINGS, TNUFA_PHRASE_SETS, TNUFA_UI, TNUFA_SPEC_URL } from '../data/tnufa6';
 import { WORDS } from '../data/words';
 import { BAND1_BY_ID } from '../data/band1';
 import { t6Validate, t6WordCount, t6Order, t6Practices } from '../../scripts/build-tnufa6-pages.mjs';
@@ -71,5 +71,28 @@ describe('Tnufa grade 6 practice data', () => {
     expect(copy).toContain('אינו קשור לראמ״ה');
     expect(copy).not.toMatch(/דובר שפת אם|native|נבדק על ידי|רשמי של|מטעם ראמ/);
     expect(TNUFA_SPEC_URL).toMatch(/^https:\/\/meyda\.education\.gov\.il\/files\/Rama\/Mifrat_Eng_LangH_6_2027\.pdf$/);
+  });
+
+  it('stays DARK (noindex, unlinked) until the owner reads the Hebrew and OKs the push: flip both in the ship commit', () => {
+    expect(TNUFA6_HOLD).toBe(true);
+  });
+
+  it('every reading ends with one short writing task and ONE short model answer, in English (owner 12-02)', () => {
+    for (const r of TNUFA_READINGS) {
+      expect(r.write, r.slug).toBeTruthy();
+      expect(typeof r.write.task).toBe('string');
+      expect(typeof r.write.model).toBe('string');
+      const words = r.write.model.split(/\s+/).filter(Boolean).length;
+      expect(words, r.slug).toBeGreaterThanOrEqual(5);
+      expect(words, r.slug).toBeLessThanOrEqual(25);
+      expect(HEB.test(r.write.task + r.write.model)).toBe(false);
+    }
+  });
+
+  it('says it covers MOST of the topics, not all, next to the not-affiliated line (owner 12-02)', () => {
+    expect(TNUFA_UI.coverLine).toContain('רוב הנושאים');
+    expect(TNUFA_UI.coverLine).toContain('לא את כולם');
+    expect(TNUFA_UI.coverLine).toContain('אינו קשור לראמ״ה');
+    expect(JSON.stringify(TNUFA_UI)).not.toMatch(/כל הנושאים|את כל החומר|כל המבחן/);
   });
 });

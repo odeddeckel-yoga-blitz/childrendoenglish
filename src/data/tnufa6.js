@@ -3,13 +3,18 @@
 // Everything here is OUR practice, written for CDE from the PUBLIC test specification
 // (TNUFA_SPEC_URL, checked 2026-11-27): about 30 questions; vocabulary ~15% (picture-word, sentence
 // completion, lexical chunks; Pre-Band I + Band I); reading ~65% (texts of 150-180 and 200-230 words,
-// many text types, literal + inference + integrating questions); writing ~20% (not covered here).
+// many text types, literal + inference + integrating questions); writing ~20% (one short task per reading,
+// with ONE short model answer after it: owner 12-02).
 // No test items are copied, and nothing claims RAMA / Ministry affiliation or a human review.
 // Word checks use OUR words (src/data/words.js) and their Band I level from the mapping (band1.js);
 // the Ministry list itself is never reproduced.
 
 export const TNUFA_SPEC_URL = 'https://meyda.education.gov.il/files/Rama/Mifrat_Eng_LangH_6_2027.pdf';
 export const TNUFA_PATH = '/he/tnufa-6-english/';
+// DARK until the owner has read the Hebrew AND given his per-push OK: while true every page is built
+// noindex,nofollow (generate-sitemap.js skips noindex pages) and nothing links in (the /he/ home card is off).
+// /he/ pages are read-locked to 12-12 (he-headterms). Flip to false only in the ship commit.
+export const TNUFA6_HOLD = true;
 
 // --- 8 word checks: 8 "which word is this picture?" items + 2 sentence completions each ---
 // pics: word ids from words.js (Band I, with a clear picture; the 3 options come from the same check).
@@ -86,6 +91,7 @@ export const TNUFA_WORD_CHECKS = [
 // Every question asks for inference or for putting two facts together: the right option is never a phrase
 // copied from the text (src/__tests__/tnufa6.test.js checks this).
 // text: one string per paragraph or line. type/typeHe: the text type (from the spec's list).
+// write: one short writing task (the spec's writing part: words and sentences) + ONE short model answer.
 export const TNUFA_READINGS = [
   {
     slug: 'reading-email-new-school', title: 'A New School', he: 'בית ספר חדש', type: 'email', typeHe: 'מייל',
@@ -99,6 +105,7 @@ export const TNUFA_READINGS = [
       'Love,',
       'Noa',
     ],
+    write: { task: 'Write to Noa: what can she show Grandpa when he visits? Write one or two sentences.', model: 'Noa can show Grandpa her new school and her friend Shira. They can also go to the beach together.' },
     questions: [
       { q: 'How did Noa feel at the end of her first week?', options: ['happier than on the first day', 'more nervous than on the first day', 'angry with Shira', 'sad about the homework'], answer: 0 },
       { q: 'Why do Noa and Shira walk to school together?', options: ['They live near each other.', 'Their mothers are friends.', 'Mr. Levi asked them to.', 'Shira is afraid to walk alone.'], answer: 0 },
@@ -118,6 +125,7 @@ export const TNUFA_READINGS = [
       'We came back to school at five. My legs hurt, but I want to go again next year.',
       'Ben',
     ],
+    write: { task: 'What was the best part of a trip you went on with your class? Write one or two sentences.', model: 'The best part was the boat on the lake. We saw big fish under the water.' },
     questions: [
       { q: 'Why was Ben hungry at ten o\'clock?', options: ['He finished his food before they got to the zoo.', 'He forgot his sandwich and his book at home that day.', 'The zoo had no food.', 'He gave his sandwich to Omer.'], answer: 0 },
       { q: "Why wasn't Omer happy?", options: ["The lions didn't do anything interesting.", 'The baby elephant got him and his friends wet.', 'He was hungry.', 'He was afraid of the birds.'], answer: 0 },
@@ -139,6 +147,7 @@ export const TNUFA_READINGS = [
       'Price: The first child in a family pays 400 shekels. A brother or sister pays only 300 shekels.',
       "There are only 20 places in each group, so don't wait! To join, write your name on the list at the library desk before 15 July.",
     ],
+    write: { task: 'Do you want to go to the Science Camp? Write one or two sentences and say why.', model: 'Yes, I want to go to the camp, because I want to build a robot with other kids.' },
     questions: [
       { q: 'Which child can join the camp?', options: ['Yael, who is 10 and loves robots', 'Tom, who is 7 and likes plants', 'Rina, who is 14 and likes the stars', 'Avi, who is 6 and likes games'], answer: 0 },
       { q: 'Why do children need to bring something to eat?', options: ["They can't buy food at the camp.", 'The kitchen at the library is closed in the summer.', 'They eat in the park every day.', 'The library sells only drinks.'], answer: 0 },
@@ -157,6 +166,7 @@ export const TNUFA_READINGS = [
       'In the desert in Israel, there are many animals of the night, like the fox and the hedgehog. People who go camping in the desert don\'t often see these animals. But in the morning, they can sometimes see where the animals walked in the sand.',
       'So the next time you go to bed, remember: for some animals, the day is just starting!',
     ],
+    write: { task: 'Choose one animal from the text. Write two things that it can do at night.', model: 'A bat can fly in the dark. It can find insects with sound.' },
     questions: [
       { q: 'What is the text mostly about?', options: ['animals that are busy when it is dark', 'the best birds in Israel', 'how to go camping in the desert with your family', 'why bats and birds are the same'], answer: 0 },
       { q: 'Why do some small animals look for food at night?', options: ['It is harder for other animals to see them.', "They can't see anything when there is a lot of light.", 'They like to be cold.', 'There is more food at night.'], answer: 0 },
@@ -175,6 +185,7 @@ export const TNUFA_READINGS = [
       '"Come in, Yoni," she said with a smile. "Your mom gave me a key to your home last year, just in case." She made him hot chocolate, and they played cards until his mother came home.',
       'The next morning, Yoni ran to the basketball court before school. His key was there, on the grass. That afternoon, he bought a long red string and tied the key to his bag.',
     ],
+    write: { task: 'Write one more idea for Yoni: how can he keep his key safe?', model: 'Yoni can put the key in his shoe. He can also check his bag before he goes home.' },
     questions: [
       { q: 'Why does Yoni need a key?', options: ['Nobody is at home when he comes back from school.', 'He wants to open his school bag.', 'His door is always open.', 'Mrs. Cohen asks him to come in and feed her big gray cat.'], answer: 0 },
       { q: "Why didn't Yoni call his mother?", options: ['He thought she would be angry.', 'She was sitting next to him.', 'She told him to go to Mrs. Cohen.', 'She was already at home.'], answer: 0 },
@@ -198,6 +209,7 @@ export const TNUFA_READINGS = [
       'Q: Do you have any advice for kids who want to cook?',
       'Lia: Start with something easy, like a sandwich or a salad. And always ask an adult before you use a knife or the oven.',
     ],
+    write: { task: 'Write one more question for Lia.', model: 'What is your favorite dish from your grandmother?' },
     questions: [
       { q: 'Who taught Lia to cook?', options: ['her grandmother', 'her mother', 'a famous cook on TV', 'her teacher'], answer: 0 },
       { q: "What does the story about Lia's brother tell us?", options: ["Even people who don't like vegetables enjoy her soup.", 'Her brother cooks better than Lia.', 'Lia makes soup only in the summer.', 'Her brother helps her to cut the vegetables in the kitchen.'], answer: 0 },
@@ -218,6 +230,7 @@ export const TNUFA_READINGS = [
       '★★☆☆☆ Ron, 12: The story was OK, but it was too easy for me. I knew the end from the middle of the book. Maybe it is better for younger kids.',
       'You can borrow it from your school library.',
     ],
+    write: { task: 'Write about a book that you like, like Gal and Ron did. Write one or two sentences.', model: 'I like a book about a girl and her dog. It is funny, and the end is a little sad.' },
     questions: [
       { q: 'What is the problem in the story?', options: ['The children are in danger at sea.', 'Their uncle loses his boat and his old map.', 'Ella is sick.', 'The map is in a museum.'], answer: 0 },
       { q: 'Why is the island special?', options: ['Nobody knows about it.', 'It has a big library.', 'Their uncle lives there.', 'It is near the beach.'], answer: 0 },
@@ -246,6 +259,7 @@ export const TNUFA_READINGS = [
       'Thank you,',
       'Ms. Avraham, class 6 teacher',
     ],
+    write: { task: 'Write a short message to Ms. Avraham: you can\'t come to Sports Day. Say why.', model: 'Dear Ms. Avraham, I can\'t come to Sports Day on Friday because I am sick. Sorry! Dana' },
     questions: [
       { q: 'Why did Ms. Avraham write this letter?', options: ['to tell parents about a special day and what to send', 'to ask parents to come to the town pool and swim with the class', 'to ask parents for money', 'to tell parents that the school is closed'], answer: 0 },
       { q: 'Dana does not want to swim. What will she probably do at 11:30?', options: ['She will help a teacher next to the water.', 'She will go home.', 'She will eat lunch.', 'She will play basketball with the other children.'], answer: 0 },
@@ -313,7 +327,19 @@ export const TNUFA_UI = {
   landingTitle: 'מבחן תנופה באנגלית כיתה ו׳ 2027 — תרגול חינם: מילים, קטעי קריאה וביטויים',
   landingDesc: 'תרגול חינם למבחן תנופה באנגלית לכיתה ו׳ (5 במאי 2027): 8 בדיקות מילים עם תמונות, 8 קטעי קריאה באורך של המבחן עם שאלות הסקה, ו-3 סטים של ביטויים. בלי הרשמה.',
   landingH1: 'תרגול למבחן תנופה באנגלית לכיתה ו׳',
-  landingAnswer: 'המבחן הארצי באנגלית לכיתה ו׳ (תנופה) מתוכנן ליום רביעי, 5 במאי 2027, בשעה 10:00. כאן יש תרגול חינם שכתבנו לפי המפרט הפומבי של המבחן: 8 בדיקות מילים עם תמונות, 8 קטעי קריאה באורך של המבחן ו-3 סטים של ביטויים. כל תרגול לוקח כ-10 דקות.',
+  landingAnswer: 'המבחן הארצי באנגלית לכיתה ו׳ (תנופה) מתוכנן ליום רביעי, 5 במאי 2027, בשעה 10:00. כאן יש תרגול חינם שכתבנו לפי המפרט הפומבי של המבחן: 8 בדיקות מילים עם תמונות, 8 קטעי קריאה באורך של המבחן ו-3 סטים של ביטויים. כל תרגול נמשך כ-10 דקות.',
+  coverLine: 'התרגול כאן מכסה את רוב הנושאים של המבחן, לא את כולם. האתר אינו קשור לראמ״ה או למשרד החינוך.',
+  verbsH: 'גם פעלים',
+  verbsIntro: 'במבחן יש גם פעלים. אפשר לתרגל פעלים של תנועה, כמו run, swim ו-wave, במשחק Simon Says או בדף עבודה להדפסה.',
+  verbsGame: 'למשחק Simon Says ←',
+  verbsSheet: 'לדף העבודה עם הפעלים ←',
+  homeCardSub: 'מילים, קטעי קריאה, ביטויים וכתיבה',
+  writeH: 'כתיבה',
+  writeIntro: 'משימה קצרה, כמו בחלק הכתיבה של המבחן. כתבו באנגלית משפט אחד או שניים, ואז פתחו את התשובה לדוגמה. מה שכותבים כאן לא נשמר ולא נשלח.',
+  writeLabel: 'התשובה שלכם',
+  modelBtn: 'תשובה לדוגמה',
+  modelNote: 'זו רק דוגמה אחת. גם תשובה אחרת יכולה להיות נכונה, אם היא עונה על המשימה.',
+  printWrite: 'כתבו באנגלית משפט אחד או שניים:',
   weakLine: 'כדאי לחזור על: {name}',
   doneLine: 'סיימתם {n} מתוך {total} תרגולים במכשיר הזה.',
   specH: 'מה יש במבחן?',
@@ -322,7 +348,7 @@ export const TNUFA_UI = {
     'כ-30 שאלות: בערך חצי שאלות אמריקאיות וחצי שאלות פתוחות.',
     'אוצר מילים (כ-15%): 8 עד 10 שאלות, למשל מילה שמתאימה לתמונה או השלמת משפט, ממילים של Pre-Band I ושל Band I, כולל ביטויים קבועים.',
     'הבנת הנקרא (כ-65%): טקסטים מסוגים שונים, כמו מייל, יומן, מודעה, ראיון ולוח זמנים, באורך של משפט, פסקה, 150-180 מילים או 200-230 מילים. השאלות בודקות הבנה של מה שכתוב, הסקת מסקנות וחיבור בין חלקים בטקסט.',
-    'כתיבה (כ-20%): כתיבת מילים ומשפטים. את החלק הזה אין כאן.',
+    'כתיבה (כ-20%): כתיבת מילים ומשפטים. כאן יש משימת כתיבה קצרה בסוף כל קטע קריאה, עם תשובה לדוגמה.',
     'המבחן נמשך 90 דקות, ותלמידים שצריכים יכולים לקבל עוד 30 דקות.',
   ],
   specLink: 'המפרט המלא של ראמ״ה (PDF, באנגלית)',
@@ -353,7 +379,7 @@ export const TNUFA_UI = {
   readingName: 'קטע קריאה: {title}',
   readingTitle: 'מבחן תנופה באנגלית כיתה ו׳: קטע קריאה — {title} ({tr})',
   readingDesc: 'קטע קריאה באנגלית לתרגול למבחן תנופה בכיתה ו׳: {type} של {w} מילים ו-5 שאלות הבנה והסקה. חינם, בלי הרשמה.',
-  readingAnswer: '{type} באנגלית, {w} מילים. קוראים את כל הקטע בשקט, כמו במבחן, ואז עונים על 5 שאלות. רוב התשובות לא כתובות בקטע באותן מילים: צריך להבין ולהסיק.',
+  readingAnswer: '{type} באנגלית, {w} מילים. קוראים את כל הקטע בשקט, כמו במבחן, ואז עונים על 5 שאלות. רוב התשובות לא כתובות בקטע באותן מילים: צריך להבין ולהסיק. בסוף יש משימת כתיבה קצרה.',
   phrasesName: 'ביטויים: {name}',
   phrasesTitle: 'מבחן תנופה באנגלית כיתה ו׳: ביטויים — {name}',
   phrasesDesc: 'תרגול ביטויים קבועים באנגלית למבחן תנופה בכיתה ו׳: 10 שיחות קצרות ומשפטים עם מקום ריק, {name}. חינם, בלי הרשמה.',
@@ -377,7 +403,7 @@ export const TNUFA_UI = {
     ['מתי המבחן?', 'לפי המפרט של ראמ״ה, מבחן תנופה באנגלית לכיתה ו׳ מתוכנן ליום רביעי, 5 במאי 2027, בשעה 10:00. המבחן נמשך 90 דקות, ותלמידים שצריכים יכולים לקבל עוד 30 דקות.'],
     ['האם הילד מקבל ציון במבחן?', 'לפי המפרט, ראמ״ה לא מוסרת ציון לתלמיד, לכיתה או לבית הספר. בית הספר מקבל דוח על החוזקות והחולשות שלו. לכן אין סיבה ללחץ: התרגול כאן הוא כדי להכיר את סוגי השאלות ולהרגיש בטוחים.'],
     ['האם אלה שאלות מהמבחן?', 'לא. כתבנו את כל השאלות והקטעים בעצמנו, לפי המפרט הפומבי של המבחן. האתר אינו קשור לראמ״ה או למשרד החינוך.'],
-    ['מה עם חלק הכתיבה?', 'חלק הכתיבה (כ-20% מהמבחן) לא נמצא כאן. כאן מתרגלים אוצר מילים, ביטויים והבנת הנקרא.'],
+    ['מה עם חלק הכתיבה?', 'חלק הכתיבה הוא כ-20% מהמבחן. בסוף כל קטע קריאה יש כאן משימת כתיבה קצרה ותשובה אחת לדוגמה. האתר לא בודק את מה שכותבים: משווים לבד לדוגמה.'],
     ['כמה זה עולה?', 'חינם. בלי הרשמה, בלי פרסומות ובלי להוריד אפליקציה. עובד בדפדפן בטלפון, בטאבלט ובמחשב.'],
   ],
   footerNote: 'התרגול נכתב על ידי Children Do English לפי המפרט הפומבי של המבחן. האתר אינו קשור לראמ״ה או למשרד החינוך ואינו מטעמם, והשאלות אינן שאלות מהמבחן.',
