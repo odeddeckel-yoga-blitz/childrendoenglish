@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { sendLearn } from '../utils/learnBeacon';
 import { BookOpen, Layers, Play, Award, BarChart2, Sun, Moon, Volume2, VolumeX, ListChecks, Users, Map, ShieldCheck, Gamepad2, Repeat, Sparkles, ChevronRight } from 'lucide-react';
 import SpotlightCards from './SpotlightCards';
@@ -28,6 +28,20 @@ export default function Menu({ stats, darkMode, soundEnabled, lang = 'en', activ
     if (!isNewUser) return;
     try { if (sessionStorage.getItem('cde-m1')) return; sessionStorage.setItem('cde-m1', 'view'); } catch { return; }
     sendLearn('onb', 'm1_view');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // B1 diagnostic (12-12): m1_left = the tab hid while the first menu view still had no tap (once per menu view, in
+  // memory; the existing cde-m1 tab note decides, and is not changed, so a later tap still counts as m1_<target>).
+  const m1Left = useRef(false);
+  useEffect(() => {
+    if (!isNewUser) return undefined;
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden' || m1Left.current) return;
+      try { if (sessionStorage.getItem('cde-m1') !== 'view') return; } catch { return; }
+      m1Left.current = true;
+      sendLearn('onb', 'm1_left');
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const firstTap = (e) => {
     const target = e.target.closest?.('[data-m1]')?.getAttribute('data-m1');

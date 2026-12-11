@@ -1,8 +1,8 @@
 /* Cookieless no-PII landing beacon — one aggregate ping per page load with
  * {page-class, source-class} only. Independent of the analytics consent gate
  * by design: it is a turnstile count, not tracking (no cookie, no identifier;
- * the only storage is the last-visit DATE for the return bucket below, plus a tab-scoped
- * sessionStorage list of activities opened, for the movement tallies; neither is sent). See /api/land. */
+ * the only storage is the last-visit DATE for the return bucket below, the cde_ret first-return flags (no date, no id),
+ * plus a tab-scoped sessionStorage list of activities opened, for the movement tallies; none is sent). See /api/land. */
 (function () {
   // Page class of a path (the landing tally's page field; also the class of a referrer page for vp).
   function pageClass(path) {
@@ -24,6 +24,18 @@
   // Once per page load even when a page includes this file twice (the flashcard maker did until 11-08: every tally ×2).
   if (window.__cdeLand) return;
   window.__cdeLand = true;
+  // B1 return measurement (12-12): flags waiting for a browser's FIRST return, in ONE key (cde_ret, a comma list, no
+  // date, no id): n = first seen today, no play tap yet · h = h1 sent · l0 / l1 = a no-setup landing device of that arm.
+  // Every flag is dropped on the browser's next new day (sent or not), so none outlives the visit gap it measures
+  // (and a gap over 30 days sends nothing). Delete All Data removes it (cde_*).
+  var RET_KEY = 'cde_ret';
+  // Mirrors NOSETUP_ARM_ON in src/utils/noSetupGame.js (src/__tests__/returnMeasure.test.js keeps them equal): nsd ret
+  // items are sent only while the no-setup arm runs.
+  var NOSETUP_RET_ON = true;
+  function ymdLocal() {
+    var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
   try {
     // Owner opt-out: visiting any page once with ?internal=1 marks THIS browser
     // as internal traffic forever (localStorage write is the owner's own choice,
@@ -209,7 +221,18 @@
         } else if (t.closest('.mq-opt, .practice, #practice, [data-reading]')) item = 'pg-' + g;
         if (!item) return;
         t1done = true;
-        navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 't1', i: item }], l: l }));
+        var tb = [{ e: 't1', i: item }];
+        // B1b h1 (12-12): this browser's first trusted play tap on its FIRST-SEEN day (cde_ret 'n', set by the vis block
+        // below when the day's bucket was new) → vis @ h1 once per browser, the bot-free denominator of site D1/D7.
+        try {
+          var rf = (localStorage.getItem(RET_KEY) || '').split(',').filter(Boolean);
+          if (rf.indexOf('n') >= 0 && localStorage.getItem('cde_seen') === ymdLocal()) {
+            var rn = rf.map(function (x) { return x === 'n' ? 'h' : x; }).join(',');
+            localStorage.setItem(RET_KEY, rn);
+            if (localStorage.getItem(RET_KEY) === rn) tb.push({ e: 'vis', i: 'h1' });
+          }
+        } catch (e) { /* storage blocked: no h1 */ }
+        navigator.sendBeacon('/api/land', JSON.stringify({ batch: tb, l: l }));
       };
       document.addEventListener('pointerdown', onInput, true);
       document.addEventListener('keydown', function (ev) { if (ev.key !== 'Tab' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) onInput(ev); }, true);
@@ -237,8 +260,29 @@
             if (lk.indexOf('childrendoenglish-') === 0 || lk === 'cde_lang' || lk === 'cde-lang-suggest-done') { b = 'rpre'; break; }
           }
         }
+        // B1 (12-12): the FIRST new day after a flag was set is that cohort's first return, and its gap since the last
+        // visit IS the gap since the flag's day (cde_seen is rewritten every visit day), so no new date is kept.
+        //   h  → vis @ fr1 | fr2-7 | fr8-30 (site D1/D7 = fr ÷ h1) · l<a> → nsd @ ret1~a (next day) | ret7~a (day 2-7)
+        // All flags are dropped here whatever the gap; a new browser starts with n. Dropped BEFORE sending: once only.
+        var out = [{ e: 'vis', i: b }];
+        try {
+          var rflags = (localStorage.getItem(RET_KEY) || '').split(',').filter(Boolean), rx = [];
+          if (rflags.length || b === 'new') {
+            if (rflags.indexOf('h') >= 0) {
+              var fr = b === 'r1' ? 'fr1' : b === 'r2-7' ? 'fr2-7' : b === 'r8-30' ? 'fr8-30' : '';
+              if (fr) rx.push({ e: 'vis', i: fr });
+            }
+            var rt = b === 'r1' ? 'ret1' : b === 'r2-7' ? 'ret7' : '';
+            if (NOSETUP_RET_ON && rt) {
+              if (rflags.indexOf('l0') >= 0) rx.push({ e: 'nsd', i: rt + '~0' });
+              else if (rflags.indexOf('l1') >= 0) rx.push({ e: 'nsd', i: rt + '~1' });
+            }
+            if (b === 'new') localStorage.setItem(RET_KEY, 'n'); else localStorage.removeItem(RET_KEY);
+            if ((localStorage.getItem(RET_KEY) || '') === (b === 'new' ? 'n' : '')) out = out.concat(rx);
+          }
+        } catch (e) { /* storage blocked: no B1 items */ }
         localStorage.setItem('cde_seen', today);
-        navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'vis', i: b }], l: l }));
+        navigator.sendBeacon('/api/land', JSON.stringify({ batch: out, l: l }));
         // Which surface a RETURNING day starts on (kit 1.59 "returning players"): rets @ surface, same once-a-day gate.
         if (b !== 'new' && b !== 'rpre') navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'rets', i: surface() }], l: l }));
       }

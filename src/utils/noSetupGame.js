@@ -14,6 +14,8 @@
  *  Beacons (api/land.js, arm suffix REQUIRED, shapes pinned), all once per device:
  *    nsd @ land~a  a counted device saw the first-visit landing (both arms: the read's denominator)
  *    nsd @ tap~1   it tapped the door (arm 1 only)
+ *    nsd @ ret1~a | ret7~a  B1a (12-12): its FIRST return came on the next local day | on day 2-7 (both arms; sent by
+ *                  public/land-beacon.js from the `l<a>` flag in cde_ret that watchLandingReturn sets at the landing)
  *    nsf @ <where>~a  its FIRST answered question after that landing (both arms), where =
  *                  app  a quiz answer in the app (useQuizFlow.handleQuizAnswer, ok | no; a skip is not an answer)
  *                  door Word Zapper after a door tap (public/word-mem.js CDE_WORD)
@@ -59,10 +61,33 @@ export function showNoSetupDoor({ on = NOSETUP_ARM_ON, arm, search, store } = {}
 }
 
 /** nsd @ land~a, once per device: the landing was shown to a counted device (both arms). */
-export function noteNoSetupLanding({ on = NOSETUP_ARM_ON, arm, send = sendLearnBatch, store } = {}) {
+export function noteNoSetupLanding({ on = NOSETUP_ARM_ON, arm, send = sendLearnBatch, store, now } = {}) {
   const a = noSetupArm({ on, arm });
   if (a === null) return null;
-  return sendArmOnce(NOSETUP_FUNNEL_EV, NOSETUP_SALT, 'land', { arm: a, send, store });
+  const x = sendArmOnce(NOSETUP_FUNNEL_EV, NOSETUP_SALT, 'land', { arm: a, send, store });
+  if (x) watchLandingReturn(a, { store, now });
+  return x;
+}
+
+export const RET_KEY = 'cde_ret';
+const ymdLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** B1a (12-12): flag this landing device (`l<arm>` in cde_ret, a flag only: no date, no id) so public/land-beacon.js sends
+ *  nsd @ ret1~a | ret7~a on its FIRST later day. Set only when today's vis bucket was already taken (cde_seen = today): then
+ *  the next new day's gap since cde_seen is the gap since this landing. Devices that landed before 12-12 have no flag and
+ *  are never counted. Returns true when the flag was stored. */
+export function watchLandingReturn(arm, { store, now = new Date() } = {}) {
+  if (arm !== 0 && arm !== 1) return false;
+  try {
+    const s = store || globalThis.localStorage;
+    if (!s || s.getItem('cde_seen') !== ymdLocal(now)) return false;
+    const have = (s.getItem(RET_KEY) || '').split(',').filter((f) => f && f !== 'l0' && f !== 'l1');
+    const next = [...have, `l${arm}`].join(',');
+    s.setItem(RET_KEY, next);
+    return s.getItem(RET_KEY) === next;
+  } catch {
+    return false;
+  }
 }
 
 /** nsd @ tap~1, once per device: the door was tapped (arm 1 only; a preview tap sends nothing). */

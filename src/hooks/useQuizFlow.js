@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { selectQuizWords, updateWordSR } from '../utils/spaced-repetition';
 import { preloadImages } from '../utils/images';
 import { updateStreak, updateDailyGoal } from '../utils/storage';
@@ -32,6 +32,20 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
   // Where the running quiz was started from (qs learn event): menu | ladder |
   // shared | letter | mywords | learn | again | quick | other. A retry keeps the original.
   const srcRef = useRef('other');
+  // B1 diagnostics (12-12), in memory only: q1Starts = first-quiz starts in this page load (a 2nd+ also sends
+  // onb q1_restart, so q1_start can be read as devices); q1Open = a first quiz started with no answer yet (the tab
+  // hiding then sends onb q1_left once: "left the tab" vs "sat stuck" before Q1).
+  const q1Starts = useRef(0);
+  const q1Open = useRef(false);
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden' || !q1Open.current) return;
+      q1Open.current = false;
+      sendLearn('onb', 'q1_left');
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
 
   const startQuiz = useCallback(async (level, mode, words = null, src) => {
     if (src) srcRef.current = src;
@@ -115,7 +129,11 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
     sendLearn('qs', `${isFreshPlayer(stats) ? 'new-' : ''}${srcRef.current}_start`);
     // q1_v2 (11-20): this first quiz has the 11-20 rules (best-answered words; an audio
     // quiz also shows the word). Counts next to q1_start, which keeps its meaning.
-    if (isFreshPlayer(stats)) { sendLearn('onb', 'q1_start'); sendLearn('onb', 'q1_v2'); }
+    if (isFreshPlayer(stats)) {
+      sendLearn('onb', 'q1_start'); sendLearn('onb', 'q1_v2');
+      if (q1Starts.current++ > 0) sendLearn('onb', 'q1_restart');
+      q1Open.current = true;
+    }
     const stateMap = { image: 'imageQuiz', word: 'wordQuiz', audio: 'audioQuiz', listen: 'listenMatchQuiz' };
     navigate(stateMap[mode] || 'imageQuiz');
   }, [navigate, stats, knownLetters]);
@@ -124,6 +142,7 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
   // can't tell (2026-10-25: 16 of 34 first quizzes ended with neither), so
   // each first-quiz answer fires onb q1_a<n>_<ok|no|skip>.
   const handleQuizAnswer = useCallback((index, result) => {
+    q1Open.current = false;
     if (isFreshPlayer(stats)) sendLearn('onb', `q1_a${index + 1}_${result}`);
     // no-setup arm (utils/noSetupGame.js, dark): nsf @ app~a = this device's first answer after the landing, once
     if (result === 'ok' || result === 'no') noteNoSetupAnswer('app');
@@ -259,6 +278,7 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
 
     setStats(prev => completeQuiz(prev).updated);
     setQuizResults({ ...results, arcadeNewBest });
+    q1Open.current = false;
     if (isFreshPlayer(stats)) sendLearn('onb', quit ? 'q1_quit' : 'q1_done');
     sendLearn('qs', `${isFreshPlayer(stats) ? 'new-' : ''}${srcRef.current}_${quit ? 'quit' : 'done'}`);
     if (quit) {

@@ -264,6 +264,29 @@ describe('api/land no-setup door split (salt nosetup, src/utils/noSetupGame.js +
   });
 });
 
+describe('api/land B1 return measurement (12-12): nsd ret1/ret7 with an arm, vis h1/fr pinned', () => {
+  it('keeps the return items in their pinned shapes and drops everything else', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const good = [['nsd', 'ret1~0'], ['nsd', 'ret1~1'], ['nsd', 'ret7~0'], ['nsd', 'ret7~1'],
+      ['vis', 'h1'], ['vis', 'fr1'], ['vis', 'fr2-7'], ['vis', 'fr8-30'],
+      ...['new', 'r1', 'r2-7', 'r8-30', 'r31p', 'rpre'].map((b) => ['vis', b])]; // the existing buckets still pass
+    const bad = [['nsd', 'ret1'], ['nsd', 'ret7'], // arm required
+      ['nsd', 'ret2~1'], ['nsd', 'ret30~0'], ['nsd', 'ret1~2'], // pinned shapes
+      ['vis', 'h1~1'], ['vis', 'fr1~0'], // no arm on vis
+      ['vis', 'd3'], ['vis', 'fr31p'], ['vis', 'h2'], ['vis', 'fr0'], ['vis', '2026-12-12'], ['vis', 'x']]; // nothing else
+    const batch = [...good, ...bad].map(([e, i]) => ({ e, i }));
+    expect(batch.length).toBeLessThanOrEqual(30);
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'en' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    expect(written.sort()).toEqual(good.map((x) => x.join(':')).sort());
+  });
+});
+
 describe('api/land first-language hint events (11-21 #3b)', () => {
   it('records l1h / l1n_ok / l1n_no per word id with the UI language, drops a malformed item', async () => {
     vi.resetModules();

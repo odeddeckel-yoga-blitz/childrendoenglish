@@ -24,7 +24,8 @@ const HUM_SRC = /^hum@(direct|seo|ai|internal|external)$/;
 // game page open per game id; g_start = a run actually started (spelling-forge); spot = a home-spotlight card click (w_<word>|g_<game>);
 // ansm_ok/ansm_no = an answer split by probe (<word>@aud|img|txt) so the asset at
 // fault is identifiable; wfb = explicit word feedback tap (<word>@img|aud|hard|ok);
-// vis = once-per-day return bucket (new|r1|r2-7|r8-30|r31p|rpre — public/land-beacon.js);
+// vis = once-per-day return bucket (new|r1|r2-7|r8-30|r31p|rpre — public/land-beacon.js), plus once per browser h1 |
+//   fr1 | fr2-7 | fr8-30 (B1b return measurement, 12-12; pinned in EV_ITEM);
 // ansx = a wrong quiz answer's pick (<target>@<chosen word id>);
 // fcr = ladder flashcards reach (c1..c10|done) — where in the deck kids leave;
 // pg/cta/mq = a static page's view / click into the app or a game / first
@@ -92,7 +93,8 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // sends l1n_ok / l1n_no @ <word id>~a (every missed word's next first try); the plain l1h / l1n_* above are unchanged.
   'mhd', 'mhs',
   // No-setup arm (salt 'nosetup', src/utils/noSetupGame.js + public/word-mem.js), once per device each: nsd = the funnel
-  // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1); nsf = its first answered question
+  // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1 | ret1 / ret7 its first return came
+  // the next local day / on day 2-7, B1a 12-12, public/land-beacon.js); nsf = its first answered question
   // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
   'nsd', 'nsf']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
@@ -147,7 +149,11 @@ const EV_ITEM = {
   mhs: /^(image|word|audio|listen|review|today)$/,
   l1n_ok: WORD_ID,
   l1n_no: WORD_ID,
-  nsd: /^(land|tap)$/,
+  // B1a (12-12): ret1 / ret7 = a landing device's FIRST return came on the next local day / on day 2-7 (land-beacon.js).
+  nsd: /^(land|tap|ret1|ret7)$/,
+  // vis: the once-a-day return bucket, plus B1b (12-12) once per browser: h1 = first trusted play tap on its first-seen
+  // day; fr<gap> = that browser's first return, by days since that day. Site D1/D7 = fr ÷ h1 (optimizer.mjs).
+  vis: /^(new|r1|r2-7|r8-30|r31p|rpre|h1|fr1|fr2-7|fr8-30)$/,
   nsf: /^(app|door|page)$/,
 };
 
