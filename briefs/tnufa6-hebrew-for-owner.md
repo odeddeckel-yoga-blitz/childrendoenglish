@@ -113,3 +113,12 @@ Branch feat/he-tnufa6-1127. Source of truth: src/data/tnufa6.js (TNUFA_UI + the 
 - Word-table labels (same as the unit pages): תמונה · עברית · "השמעה: <word>" · section heading "שאלות נפוצות"
 - (The link on /he/grade-6/ comes after 12-12: that page is a holdout of the head-terms read. Same Hebrew line: תרגול למבחן תנופה באנגלית)
 - Band I chips, breadcrumb "עברית", header, footer and crawl mesh: existing site strings, unchanged.
+
+## Added 12-11 (owner's 12-02 answers): 16 new or changed lines
+
+Owner read everything above on 12-02: "fine as written". The 12-11 additions are listed for reading in
+~/Desktop/hebrew-for-owner-1211/ (10-line sample first, then 6). New keys in TNUFA_UI: coverLine, verbsH, verbsIntro,
+verbsGame, verbsSheet, homeCardSub, writeH, writeIntro, writeLabel, modelBtn, modelNote, printWrite. Changed:
+specItems[3] (writing is now covered), the writing FAQ answer, readingAnswer (+ the writing task), landingAnswer
+(לוקח → נמשך, a he-scan review flag). English: one writing task + one model answer per reading (TNUFA_READINGS[].write).
+All 20 pages are held by TNUFA6_HOLD (noindex, no sitemap, no /he/ home card) until the read and a per-push OK.

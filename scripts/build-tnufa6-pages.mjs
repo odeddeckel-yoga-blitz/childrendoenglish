@@ -2,7 +2,9 @@
 //   /he/tnufa-6-english/                 landing: what the test has (from the public spec), the 19 practices,
 //                                        and this device's first-try score per practice (public/tnufa6.js)
 //   /he/tnufa-6-english/words-<topic>/   8 picture → word items + 2 sentence gaps, our Band I words (word list after)
-//   /he/tnufa-6-english/reading-<…>/     a 150-230-word text + 5 inference questions, printable with a key
+//   /he/tnufa-6-english/reading-<…>/     a 150-230-word text + 5 inference questions + a short writing task with
+//                                        one model answer (owner 12-02), printable with a key
+// Held (TNUFA6_HOLD): every page noindex,nofollow and linked from nowhere until the owner's Hebrew read + push OK.
 //   /he/tnufa-6-english/phrases-<…>/     10 lexical-chunk gaps
 // Data and every Hebrew line: src/data/tnufa6.js. Questions run on public/reading.js (the graded readers'
 // runtime: wrong picks stay marked, the score counts first tries); data-keep="t6" makes it remember the score.
@@ -13,7 +15,7 @@ import { wordSetKit, heBidi, audioKey } from './build-unit-pages.mjs';
 import { READING_CSS } from './build-reading-pages.mjs';
 import { BAND_CHIPS } from './build-band1-pages.mjs';
 import { printQrBlock } from './qr-svg.mjs';
-import { TNUFA_PATH, TNUFA_SPEC_URL, TNUFA_WORD_CHECKS, TNUFA_READINGS, TNUFA_PHRASE_SETS, TNUFA_UI as U } from '../src/data/tnufa6.js';
+import { TNUFA6_HOLD, TNUFA_PATH, TNUFA_SPEC_URL, TNUFA_WORD_CHECKS, TNUFA_READINGS, TNUFA_PHRASE_SETS, TNUFA_UI as U } from '../src/data/tnufa6.js';
 
 const hashOf = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const fill = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
@@ -88,7 +90,7 @@ export function buildTnufa6Pages({ SITE, distDir, publicDir, writePage, escapeHt
   const write = (p, { title, description, body, css = '' }) => {
     mkdirSync(join(distDir, ...p.path.split('/').filter(Boolean)), { recursive: true });
     writePage(join(distDir, ...p.path.split('/').filter(Boolean), 'index.html'), kit.shell({
-      path: p.path, test: false, footerNote: U.footerNote, title, description, css: T6_CSS + css,
+      path: p.path, test: TNUFA6_HOLD, footerNote: U.footerNote, title, description, css: T6_CSS + css,
       schemas: [kit.crumbs([landingCrumb, [U.landingName, TNUFA_PATH], [p.name, p.path]])],
       body,
     }));
@@ -173,6 +175,17 @@ export function buildTnufa6Pages({ SITE, distDir, publicDir, writePage, escapeHt
     <h2 class="section-title">${he(U.questionsH)}</h2>
     <ol class="qs">${qs}</ol>
     ${scoreLine}
+    <section class="t6-write" aria-labelledby="t6-write-h">
+      <h2 id="t6-write-h" class="section-title">${he(U.writeH)}</h2>
+      <p class="t6-intro">${he(U.writeIntro)}</p>
+      <p class="qt" lang="en" dir="ltr">${escapeHtml(r.write.task)}</p>
+      <label class="sr" for="t6-w">${escapeHtml(U.writeLabel)}</label>
+      <textarea id="t6-w" lang="en" dir="ltr" rows="3" autocomplete="off" spellcheck="false"></textarea>
+      <details class="t6-model"><summary>${he(U.modelBtn)}</summary>
+        <p class="qt" lang="en" dir="ltr">${escapeHtml(r.write.model)}</p>
+        <p class="t6-note">${he(U.modelNote)}</p>
+      </details>
+    </section>
     <p class="center"><button type="button" class="print-btn" data-print>${icon('printer')} ${he(U.printBtn)}</button></p>
     <p class="center">${nextLink(i)}</p>
   </section></main>
@@ -182,9 +195,12 @@ export function buildTnufa6Pages({ SITE, distDir, publicDir, writePage, escapeHt
       <div lang="en" dir="ltr"><h2>${escapeHtml(r.title)}</h2><div class="ptext">${paras}</div></div>
       <p class="task" dir="rtl">${he(U.printTask)}</p>
       <ol class="pq" lang="en" dir="ltr">${pq}</ol>
+      <p class="task" dir="rtl">${he(U.printWrite)}</p>
+      <p lang="en" dir="ltr"><b>${escapeHtml(r.write.task)}</b></p>
+      <div class="wlines" aria-hidden="true"><span></span><span></span></div>
       ${printQrBlock(`${SITE}${p.path}`, he(U.printQr), 'rtl')}
     </section>
-    <section class="sheet psheet key"><h2 dir="rtl">${he(U.answerKey)}: ${en(r.title)}</h2><ol lang="en" dir="ltr">${pkey}</ol></section>
+    <section class="sheet psheet key"><h2 dir="rtl">${he(U.answerKey)}: ${en(r.title)}</h2><ol lang="en" dir="ltr">${pkey}</ol><p dir="rtl"><b>${he(U.modelBtn)}:</b> ${en(r.write.model)}</p></section>
   </div>
   <script src="/reading.js" defer></script>
   <script src="/print-btn.js" defer></script>`,
@@ -225,14 +241,15 @@ export function buildTnufa6Pages({ SITE, distDir, publicDir, writePage, escapeHt
   const li = (xs) => xs.map((x) => `<li>${he(x)}</li>`).join('');
   mkdirSync(join(distDir, ...TNUFA_PATH.split('/').filter(Boolean)), { recursive: true });
   writePage(join(distDir, ...TNUFA_PATH.split('/').filter(Boolean), 'index.html'), kit.shell({
-    path: TNUFA_PATH, test: false, footerNote: U.footerNote, css: T6_CSS,
+    path: TNUFA_PATH, test: TNUFA6_HOLD, footerNote: U.footerNote, css: T6_CSS,
     title: U.landingTitle,
     description: U.landingDesc,
     schemas: [kit.crumbs([landingCrumb, [U.landingName, TNUFA_PATH]]), kit.faq(U.faq)],
     body: `
   <nav class="breadcrumb" aria-label="breadcrumb"><a href="/he/">${U.crumbHe}</a> › ${he(U.landingName)}</nav>
   <header class="hero"><h1>${he(U.landingH1)}</h1>
-    <p class="answer">${he(U.landingAnswer)}</p></header>
+    <p class="answer">${he(U.landingAnswer)}</p>
+    <p class="t6-cover">${he(U.coverLine)}</p></header>
   <main class="container">
   <p class="center t6-status" id="t6-status" data-t-done="${escapeHtml(U.doneLine)}" data-t-weak="${escapeHtml(U.weakLine)}" hidden></p>
   <section class="section" aria-labelledby="t6-words-h">
@@ -252,6 +269,11 @@ export function buildTnufa6Pages({ SITE, distDir, publicDir, writePage, escapeHt
     <p class="t6-intro">${he(U.phrasesIntro)}</p>
     <div class="unit-grid">${cards.phrases}
     </div>
+  </section>
+  <section class="section t6-box" aria-labelledby="t6-verbs-h">
+    <h2 id="t6-verbs-h" class="section-title">${he(U.verbsH)}</h2>
+    <p>${he(U.verbsIntro)}</p>
+    <p class="center"><a class="cta alt" href="/games/simon-says/">${he(U.verbsGame)}</a> <a class="cta alt" href="/printable-worksheets/action-verbs/">${he(U.verbsSheet)}</a></p>
   </section>
   <section class="section t6-box" aria-labelledby="t6-spec-h">
     <h2 id="t6-spec-h" class="section-title">${he(U.specH)}</h2>
@@ -308,4 +330,12 @@ const T6_CSS = `
   .t6-box ul { background: #fff; border-radius: .9rem; padding: 1rem 2.2rem 1rem 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .t6-box li { margin-bottom: .45rem; }
   .t6-box > p { text-align: center; margin-bottom: .6rem; }
+  .t6-cover { font-size: .95rem; color: #334155; margin-top: .5rem; }
+  .t6-write { max-width: 640px; margin: 1.5rem auto 0; }
+  .t6-write textarea { width: 100%; font: inherit; font-size: 1.1rem; padding: .6rem .8rem; border: 2px solid #cbd5e1; border-radius: .7rem; background: #fff; color: #1e293b; }
+  .t6-write textarea:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .t6-model { margin-top: .7rem; background: #fff; border-radius: .9rem; padding: .7rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .t6-model summary { font-weight: 800; color: #1e40af; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .t6-note { color: #475569; font-size: .95rem; }
+  .wlines span { display: block; border-bottom: 1px solid #94a3b8; height: 2.2em; }
 `;

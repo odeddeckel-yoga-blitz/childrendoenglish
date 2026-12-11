@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { TNUFA_WORD_CHECKS, TNUFA_READINGS, TNUFA_PHRASE_SETS } from '../src/data/tnufa6.js';
+import { TNUFA6_HOLD, TNUFA_WORD_CHECKS, TNUFA_READINGS, TNUFA_PHRASE_SETS } from '../src/data/tnufa6.js';
 
 // I482: the Tnufa grade 6 practice (/he/tnufa-6-english/, scripts/build-tnufa6-pages.mjs). Static pages built into
 // dist/ by `npm run build` (vite dev doesn't serve them): served from dist/, like printables-es.spec.
@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const path of PAGES) {
-  test(`${path}: Hebrew RTL, self canonical, indexable, pictures load, no sideways scroll, taps >= 44 px`, async ({ page }) => {
+  test(`${path}: Hebrew RTL, self canonical, noindex while held, pictures load, no sideways scroll, taps >= 44 px`, async ({ page }) => {
     const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
     await page.setViewportSize({ width: 390, height: 844 });
@@ -31,7 +31,8 @@ for (const path of PAGES) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'he');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://childrendoenglish.com${path}`);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
+    // held (TNUFA6_HOLD): noindex,nofollow until the owner's Hebrew read + push OK; indexable after the ship commit
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', TNUFA6_HOLD ? /^noindex/ : /^index/);
     await expect(page.locator('.not-affiliated')).toContainText('אינו קשור');
     await page.evaluate(() => { document.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; }); });
     await page.evaluate(() => Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))));
@@ -89,6 +90,25 @@ test('a reading: 5 questions with 4 options; print shows only the sheet and a ke
   await expect(page.locator('.hero')).toBeHidden();
   await expect(page.locator('.psheet')).toHaveCount(2);
   await expect(page.locator('.psheet').first()).toBeVisible();
+});
+
+test('a reading ends with a writing task; its one model answer stays closed until asked for, and prints in the key', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}reading-story-lost-key/`);
+  const r = TNUFA_READINGS.find((x) => x.slug === 'reading-story-lost-key');
+  await expect(page.locator('.t6-write .qt').first()).toHaveText(r.write.task);
+  await page.locator('#t6-w').fill('He can put it on a string.');
+  const model = page.locator('.t6-model .qt');
+  await expect(model).toBeHidden();
+  await page.locator('.t6-model summary').click();
+  await expect(model).toHaveText(r.write.model);
+  await expect(page.locator('.key')).toContainText(r.write.model);
+});
+
+test('the /he/ home links the landing only once the hold is off', async () => {
+  test.skip(!existsSync(join(DIST, 'he', 'index.html')), 'run npm run build first');
+  const html = readFileSync(join(DIST, 'he', 'index.html'), 'utf-8');
+  expect(html.includes(`href="${BASE}"`)).toBe(!TNUFA6_HOLD);
 });
 
 // the /he/grade-6/ link is added after the he-headterms read closes (12-12); grade-6 is a holdout page
