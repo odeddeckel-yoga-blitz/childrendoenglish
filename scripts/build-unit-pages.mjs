@@ -35,6 +35,10 @@ const LATIN_RUN = /[A-Za-z](?:[A-Za-z0-9'’-]|[ ,.:·/&+](?=[ ,.:·/&+]*[A-Za-z
 // Lucide check from the icon sprite; answer text carries \u0001 where it belongs (heBidi escapes markup).
 const CHECK_ICON = '<svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-check"/></svg>';
 export const ltrRun =(html) => `<bdi lang="en" dir="ltr">${html}</bdi>`;
+
+// The "next unit" link at the end of a live unit page (teacher track T2). Pure, so a test can pin it.
+export const nextUnitLink = (book, unit) =>
+  `<p class="center next-unit"><a href="/units/${book}/unit-${unit}/?utm_source=seo&amp;utm_medium=next_unit">היחידה הבאה: ${ltrRun(`Unit ${unit}`)} ←</a></p>`;
 export function heBidi(text) {
   const s = String(text);
   let out = '', at = 0;
@@ -317,6 +321,11 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
   // --- unit pages ---
   const books = Object.keys(BOOKS);
   const liveUnitsOf = (b) => UNITS.filter((u) => u.book === b && !isTest(u));
+  // T2 (teacher track 12-12): weekly return follows the teacher's pacing, so a live unit page ends with a link to the book's next live unit.
+  const nextUnitFor = (u, test) => {
+    const nx = liveUnitsOf(u.book).filter((x) => x.unit > u.unit).sort((a, c) => a.unit - c.unit)[0];
+    return nx && !test ? nextUnitLink(u.book, nx.unit) : '';
+  };
   for (const u of UNITS) {
     const book = BOOKS[u.book];
     const test = isTest(u);
@@ -334,7 +343,7 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
       answer: `כל ${u.words.length} המילים של היחידה עם הגייה באנגלית ותרגום לעברית${u.grade ? ` (כיתה ${u.grade})` : ''}. לוחצים על כפתור ההשמעה כדי לשמוע, ואז מתרגלים למטה.`,
       listHeading: 'המילים של היחידה',
       words: u.words.map((w) => ({ ...w, chip: chipFor(w) })),
-      afterTable: u.source ? `<p class="aligned">הרשימה תואמת לרשימת המילים של <span lang="en" dir="ltr">${escapeHtml(unitName)}</span>. התרגום לעברית, משפטי הדוגמה, ההשמעות והתמונות הם של <span lang="en" dir="ltr">Children Do English</span>.</p>` : '',
+      afterTable: (u.source ? `<p class="aligned">הרשימה תואמת לרשימת המילים של <span lang="en" dir="ltr">${escapeHtml(unitName)}</span>. התרגום לעברית, משפטי הדוגמה, ההשמעות והתמונות הם של <span lang="en" dir="ltr">Children Do English</span>.</p>` : '') + nextUnitFor(u, test),
       practiceKey: `${u.book}-${u.unit}`,
       faqPairs: [
         [`אילו מילים יש ב-${unitName}?`, `ב-${unitName} יש ${u.words.length} מילים, למשל: ${u.words.slice(0, 8).map((w) => `${w.en} (${w.he})`).join(', ')}. הרשימה המלאה עם הגייה ותרגום נמצאת בטבלה בעמוד.`],
