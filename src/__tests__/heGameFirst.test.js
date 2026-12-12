@@ -1,6 +1,6 @@
 // A884 (12-01): /he/ grade and topic-word pages sent ~1% of visitors to a game: the first game link sat at 46% (grade-3) to 95% (months)
-// of the page. They now carry the unit pages' Hebrew "play with these words" card at the top of <main>, except the pages whose
-// he-headterms title test is still reading (scripts/he-gamefirst-hold.mjs, until 12-12).
+// of the page. They now carry the unit pages' Hebrew "play with these words" card at the top of <main>, and, since the he-headterms read closed 12-12,
+// no page is held back (scripts/he-gamefirst-hold.mjs is an empty set).
 import { describe, it, expect, beforeAll } from 'vitest';
 import { execFileSync } from 'child_process';
 import process from 'process';
@@ -26,7 +26,7 @@ beforeAll(() => { pages = build({}); open = build({ CDE_GAMEFIRST_NOHOLD: '1' })
 const target = (p) => /^\/he\/grade-\d\/$/.test(p) || (/^\/he\/english-words\/[^/]+\/$/.test(p));
 
 describe('he game-first card', () => {
-  it('with the hold lifted (12-13), every /he/ grade and topic page has the game within the first 15% of the page, before the word table', () => {
+  it('every /he/ grade and topic page has the game within the first 15% of the page, before the word table', () => {
     const paths = [...open.keys()].filter(target);
     expect(paths.length).toBeGreaterThan(0);
     for (const p of paths) {
