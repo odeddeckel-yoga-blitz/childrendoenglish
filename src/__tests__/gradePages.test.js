@@ -1,6 +1,7 @@
 // Grade pages /he/grade-1/ … /he/grade-6/: our words mapped by Band I level,
 // units by their grade, and every page reachable from the others.
 import { describe, it, expect } from 'vitest';
+import process from 'node:process';
 import { mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -15,7 +16,7 @@ const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 describe('grade pages', () => {
   const pages = new Map();
   const dist = mkdtempSync(join(tmpdir(), 'grades-'));
-  const n = buildGradePages({ SITE: 'https://childrendoenglish.com', distDir: dist, escapeHtml, WORDS, collides, BAND1_BY_ID, BAND_CHIPS, UNITS, BOOKS,
+  const n = buildGradePages({ SITE: 'https://childrendoenglish.com', distDir: dist, escapeHtml, WORDS, collides, BAND1_BY_ID, BAND_CHIPS, UNITS, BOOKS, root: process.cwd(), // jsdom turns the builder's import.meta.url root into '/', so say where the repo is
     writePage: (p, html) => pages.set(p.slice(dist.length).replace(/index\.html$/, ''), html) });
   const html = (g) => pages.get(`/he/grade-${g}/`);
   const data = (g) => JSON.parse(html(g).match(/id="unit-data">(.*?)<\/script>/s)[1]);
