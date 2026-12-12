@@ -159,3 +159,9 @@
 {"id":"errors-check","at":"2026-12-06T05:33:07.178Z","result":"ok","note":"2026-12-06 auto(due-runner): errors (12 h): 0"}
 {"id":"index-coverage","at":"2026-12-06T05:35:25.309Z","result":"ok","note":"2026-12-06 auto(due-runner):   unknown to Google: /games/sound-pairs/, /he/printables/fantastic-five-unit-1/"}
 {"id":"credential-health","at":"2026-12-06T05:35:27.102Z","result":"ok","note":"2026-12-06 auto(due-runner): cred-health cde: all readable"}
+{"id":"data-silence","at":"2026-12-11T05:01:05.638Z","result":"found","note":"2026-12-11 auto:     at async file:///Users/odeddeckelbaum/projects/childrendoenglish/scripts/data-silence.mjs:8:11 { | 0 flag(s)"}
+{"id":"spotlight-review","at":"2026-12-11T05:32:49.210Z","result":"found","note":"2026-12-11 auto(due-runner): ERROR: fetch failed"}
+{"id":"gsc-weekly-pull","at":"2026-12-11T05:33:19.638Z","result":"ok","note":"2026-12-11 auto(due-runner):   fix: ~/.config/searchconsole/venv/bin/python ~/.config/searchconsole/reauth.py"}
+{"id":"data-silence","at":"2026-12-12T05:01:13.684Z","result":"ok","note":"2026-12-12 auto: data-silence (21 d to 2026-12-11 Fri): ok — no silent days, no >50% drops vs the same weekday · yesterday loads 227, game opens 66, quizzes 30"}
+{"id":"spotlight-review","at":"2026-12-12T05:42:15.278Z","result":"found","note":"2026-12-12 auto(due-runner): ERROR: Authentication timed out after 60 seconds"}
+{"id":"data-silence","at":"2026-12-12T13:58:59.443Z","result":"ok","note":"2026-12-12 auto: data-silence (21 d to 2026-12-11 Fri): ok — no silent days, no >50% drops vs the same weekday · yesterday loads 227, game opens 66, quizzes 30"}
