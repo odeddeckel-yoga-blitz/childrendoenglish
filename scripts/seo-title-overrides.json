@@ -51,10 +51,11 @@
   },
   "/he/english-words/numbers-1-100/": {
     "test": "he-headterms",
-    "arm": "holdout",
-    "proposed_title": "מספרים באנגלית: איך אומרים וכותבים | Children Do English",
-    "proposed_description": "איך אומרים 19, 50 או שמונה באנגלית? המספרים באנגלית מאפס עד עשרים והעשרות עד מאה, עם הגייה, תרגום לעברית ותרגול. חינם, בלי הרשמה.",
-    "note": "he-headterms 2026-10-15..2026-11-12: 353 imp; top queries מספרים באנגלית (17); 19 באנגלית (11); 11 באנגלית (7)"
+    "arm": "test",
+    "title": "מספרים באנגלית: איך אומרים וכותבים | Children Do English",
+    "description": "איך אומרים 19, 50 או שמונה באנגלית? המספרים באנגלית מאפס עד עשרים והעשרות עד מאה, עם הגייה, תרגום לעברית ותרגול. חינם, בלי הרשמה.",
+    "note": "he-headterms 2026-10-15..2026-11-12: 353 imp; top queries מספרים באנגלית (17); 19 באנגלית (11); 11 באנגלית (7). Moved from holdout to the title (A024, 12-12) after the he-headterms read closed.",
+    "added": "2026-12-12"
   },
   "/he/english-games/colors/": {
     "test": "he-headterms",

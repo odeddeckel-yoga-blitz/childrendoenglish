@@ -13,6 +13,15 @@ const ROOT = new URL('..', import.meta.url).pathname;
 // the same Hebrew 'play with these words' card the unit pages carry; none on pages whose title test is still reading (see the hold file)
 const gameFirstFor = (path, ids, content) => HE_GAMEFIRST_HOLD.has(path) && process.env.CDE_GAMEFIRST_NOHOLD !== '1' ? '' : gameFirstCard(gameForWordIds(ROOT, ids.filter(Boolean)), { lang: 'he', scope: 'category', content });
 
+// A024 (12-12): the page listed 29 numbers while people search for 11, 19, 50: a compact 1-100 grid (digits + English words), no new Hebrew beyond its heading.
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+export const numberWord = (n) => (n === 100 ? 'one hundred' : n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''));
+export function numbersGrid() {
+  const items = Array.from({ length: 100 }, (_, i) => i + 1).map((n) => `<li><span class="num" dir="ltr">${n}</span> <span lang="en" dir="ltr">${numberWord(n)}</span></li>`).join('');
+  return `<section class="aligned numbers-grid"><h2>כל המספרים מ-1 עד 100 באנגלית</h2><ol class="numbers-100" style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.35rem .75rem">${items}</ol></section>`;
+}
+
 export function heTopicWords(topic, byId) {
   return topic.words.map((w) => {
     const base = w.wordId ? byId.get(w.wordId) : null;
@@ -55,9 +64,9 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
       answer: `${t.intro} לוחצים על כפתור ההשמעה כדי לשמוע, ומתרגלים למטה.`,
       listHeading: `${t.name} באנגלית: ${words.length} מילים`,
       words,
-      afterTable: t.games?.length
+      afterTable: (t.slug === 'numbers-1-100' ? numbersGrid(escapeHtml) : '') + (t.games?.length
         ? `<div class="aligned grade-more"><p><strong>עוד משחקים לחופשה:</strong> ${t.games.map(([href, label]) => `<a href="${href}">${ltrNames(escapeHtml, label)}</a>`).join(' · ')}</p></div>`
-        : '',
+        : ''),
       gameFirst: gameFirstFor(path, words.map((w) => w.wordId), `he_${t.slug}`),
       practiceKey: `he-${t.slug}`,
       faqPairs: [
