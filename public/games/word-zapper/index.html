@@ -72,6 +72,11 @@
     pointer-events:none;z-index:25;white-space:nowrap;}
   #flash{position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none;z-index:15;transition:opacity .35s;}
   /* ---- menu / game over ---- */
+  /* the fixed home pill sits at top:12px and is 44px tall: keep the title below it on a short phone (12-12 sweep: it covered 'WORD') */
+  /* content taller than a short phone overflowed a centred column equally at both ends, so padding alone did not help: start at the top, auto margins keep it centred when there is room, and scroll when there is not */
+  #menu{padding-top:68px;justify-content:flex-start;overflow-y:auto;}
+  #menu>:first-child{margin-top:auto;}
+  #menu>:last-child{margin-bottom:auto;}
   #menu h1{font-size:clamp(38px,9vw,76px);margin:0;letter-spacing:2px;font-weight:900;
     background:linear-gradient(90deg,var(--blue),var(--indigo),#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;}
   #menu .sub{font-size:clamp(16px,3.6vw,22px);font-weight:700;color:var(--ink);max-width:620px;line-height:1.5;}
