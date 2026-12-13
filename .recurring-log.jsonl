@@ -187,3 +187,4 @@
 {"id":"spotlight-review","at":"2026-12-13T05:33:20.198Z","result":"found","note":"2026-12-13 auto(due-runner): ERROR: Authentication timed out after 60 seconds"}
 {"id":"bing-webmaster-pull","at":"2026-12-13T05:33:23.883Z","result":"ok","note":"2026-12-13 auto(due-runner): https://childrendoenglish.com/vocabulary/feeli     67    2   3.0%  5.7"}
 {"id":"geo-audit","at":"2026-12-13T05:33:27.283Z","result":"found","note":"2026-12-13 auto(due-runner):       lead: \"לחצו על מילה כדי לראות אותה בעברית\""}
+{"id":"site-tap-check","at":"2026-12-13T19:34:57.667Z","result":"ok","note":"2026-12-13 live @390+@320 via browser-slot: all pages pass (/ /games/ /he/ /es/ /vocabulary/ /units/ /printable-flashcards/), no covered or dead controls"}
