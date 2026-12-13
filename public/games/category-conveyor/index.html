@@ -68,6 +68,10 @@
     text-align:center;gap:14px;padding:22px;background:linear-gradient(180deg,rgba(239,246,255,.97),rgba(219,234,254,.97));
     overflow:auto;}
   .overlay.show{display:flex;}
+  /* the home pill sits at top:10px (about 33px tall) under this overlay and showed through the title on a short phone (12-13 catalogue check): start at the top below it, auto margins keep the column centred when there is room, scroll when there is not */
+  .overlay{padding-top:56px;justify-content:flex-start;}
+  .overlay>:first-child{margin-top:auto;}
+  .overlay>:last-child{margin-bottom:auto;}
   /* menu / game-over overlays cover the HUD: hide it there rather than show buttons that cannot be tapped */
   body:has(.overlay.show) #hud{visibility:hidden;}
   .overlay h1,.overlay h2{margin:0;font-size:clamp(30px,7vw,58px);letter-spacing:1px;color:var(--blue2);
