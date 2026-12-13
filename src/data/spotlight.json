@@ -1,23 +1,23 @@
 {
-  "statsFrom": "2026-12-12T00:00:00.000Z",
+  "statsFrom": "2026-12-13T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
-    "id": "snow",
-    "word": "snow",
-    "category": "nature",
-    "he": "שלג",
-    "image": "/images/snow.webp",
-    "ans": 5,
-    "ok": 4,
-    "since": "2026-12-10T18:02:01.111Z"
+    "id": "pirate",
+    "word": "pirate",
+    "category": "toys",
+    "he": "שודד ים",
+    "image": "/images/pirate.webp",
+    "ans": 0,
+    "ok": 0,
+    "since": "2026-12-13T17:31:16.087Z"
   },
   "game": {
     "id": "letter-twins",
     "name": "Letter Twins",
     "emoji": "🔤",
-    "opens": 80,
-    "lvl": 137,
-    "cmp": 23,
+    "opens": 91,
+    "lvl": 156,
+    "cmp": 27,
     "since": "2026-12-06T11:47:24.577Z"
   },
   "history": [
@@ -146,6 +146,13 @@
       "to": "snow",
       "reason": "graduated (ans≥30, acc≥0.7)",
       "at": "2026-12-10T18:02:01.111Z"
+    },
+    {
+      "lane": "word",
+      "from": "snow",
+      "to": "pirate",
+      "reason": "graduated (ans≥30, acc≥0.7)",
+      "at": "2026-12-13T17:31:16.087Z"
     }
   ]
 }
