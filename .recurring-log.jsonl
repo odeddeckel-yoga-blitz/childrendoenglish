@@ -169,3 +169,21 @@
 {"id":"claude-spend-read","at":"2026-12-13T10:17:49.043Z","result":"ok","note":"12-13: kit meter 7 d (since 12-07) 0.00 USD over 0 calls: the meter does not see Agent subagent tokens (12-11/12-12 research ~3 USD est); usage-screen figure A1217 still owner-owed."}
 {"id":"credential-health","at":"2026-12-13T10:17:49.124Z","result":"ok","note":"12-13: GSC OAuth OK, Bing key OK, all readable."}
 {"id":"he-scan","at":"2026-12-13T10:17:49.206Z","result":"ok","note":"12-13: he-scan --gate exit 0 on card branch 03e8334e and numbers branch d1a4cb20 (review items are old readingGlosses lines)."}
+{"id":"deploy-smoke","at":"2026-11-20T14:08:00.720Z","result":"ok","note":"4767bfa (battle hardening + trust copy) READY; smoke 11/11; /battle/ no COPPA-safe, lock/manage UI live; /privacy/ new deletion wording; /api/live GET ok"}
+{"id":"ci-health","at":"2026-11-20T14:08:00.921Z","result":"ok","note":"4767bfa CI green"}
+{"id":"geo-audit","at":"2026-11-21T09:04:57.144Z","result":"found","note":"11-21 sample 40: 5 no structured data + home 2 h1 (fixed on fix/geo-jsonld-1121, ships 11-25); 24/40 titles >65 chars (backlog, one family at a time after the title test)"}
+{"id":"browser-slot-health","at":"2026-11-21T09:04:57.221Z","result":"found","note":"11-21: slot 0 free, load 3.3, max-load 16; 5 browser scripts don't use browser-slot (component-inventory, focus-check, app-he-scan, cde-persona, sweep-all): wrap them on the next tooling branch"}
+{"id":"claude-spend-read","at":"2026-11-21T09:04:57.299Z","result":"found","note":"11-21: 7 d $36.83 / 331 calls, all consensus; opus adjudication $21.88 (59%) for 70 calls, sonnet compare $13.44, haiku $1.51. Lever: adjudicate fewer disputes (judges flip-flopped on es 'road'); today $3.40"}
+{"id":"locale-health-read","at":"2026-11-21T09:04:57.376Z","result":"found","note":"11-21 (optimizer 7 d to 11-20): returning en 18% / he 27% / es 26%; first quiz finished en 8/16, he 25/45, es 1/4 (since 10-22: es 12/20); script errors mostly component-clicks ES2020 across all three (fix ships 11-24); he pg-hebrew 5 jserr 11-19"}
+{"id":"data-silence","at":"2026-12-07T05:00:20.658Z","result":"found","note":"2026-12-07 auto: data-silence (21 d to 2026-12-06 Sun): 1 flag(s) · yesterday loads 218, game opens 40, quizzes 56 | 1 flag(s)"}
+{"id":"spotlight-review","at":"2026-12-07T05:31:54.752Z","result":"found","note":"2026-12-07 auto(due-runner): ERROR: Authentication timed out after 60 seconds"}
+{"id":"data-silence","at":"2026-12-08T05:00:35.973Z","result":"found","note":"2026-12-08 auto:     at async file:///Users/odeddeckelbaum/projects/childrendoenglish/scripts/data-silence.mjs:8:11 { | 0 flag(s)"}
+{"id":"spotlight-review","at":"2026-12-08T05:30:10.904Z","result":"found","note":"2026-12-08 auto(due-runner): ERROR: fetch failed"}
+{"id":"data-silence","at":"2026-12-09T05:01:05.219Z","result":"found","note":"2026-12-09 auto:     at async file:///Users/odeddeckelbaum/projects/childrendoenglish/scripts/data-silence.mjs:8:11 { | 0 flag(s)"}
+{"id":"spotlight-review","at":"2026-12-09T05:31:17.089Z","result":"found","note":"2026-12-09 auto(due-runner): ERROR: fetch failed"}
+{"id":"data-silence","at":"2026-12-10T05:00:05.669Z","result":"found","note":"2026-12-10 auto:     at async file:///Users/odeddeckelbaum/projects/childrendoenglish/scripts/data-silence.mjs:8:11 { | 0 flag(s)"}
+{"id":"spotlight-review","at":"2026-12-10T05:30:06.638Z","result":"found","note":"2026-12-10 auto(due-runner): ERROR: fetch failed"}
+{"id":"data-silence","at":"2026-12-13T05:00:22.388Z","result":"ok","note":"2026-12-13 auto: data-silence (21 d to 2026-12-12 Sat): ok — no silent days, no >50% drops vs the same weekday · yesterday loads 290, game opens 51, quizzes 139"}
+{"id":"spotlight-review","at":"2026-12-13T05:33:20.198Z","result":"found","note":"2026-12-13 auto(due-runner): ERROR: Authentication timed out after 60 seconds"}
+{"id":"bing-webmaster-pull","at":"2026-12-13T05:33:23.883Z","result":"ok","note":"2026-12-13 auto(due-runner): https://childrendoenglish.com/vocabulary/feeli     67    2   3.0%  5.7"}
+{"id":"geo-audit","at":"2026-12-13T05:33:27.283Z","result":"found","note":"2026-12-13 auto(due-runner):       lead: \"לחצו על מילה כדי לראות אותה בעברית\""}
