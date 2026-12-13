@@ -32,7 +32,7 @@ const ROOT = join(__dirname, '..');
 // Same fix that took kidsdomath from 11 to 67 indexed pages.
 function writePage(path, html) {
   // + kit component clicks (public/cc-init.js: dead-component detection on navigation pages; leaf pages excluded).
-  let out = html.replace('</head>', '  <script defer src="/land-beacon.js"></script>\n  <script type="module" src="/cc-init.js"></script>\n</head>');
+  let out = html.replace('</head>', '  <script defer src="/land-beacon.js"></script>\n  <script defer src="/back-strip.js"></script>\n  <script type="module" src="/cc-init.js"></script>\n</head>');
   if (out.includes('class="print-qr"')) out = out.replace('</head>', `  <style>${PRINT_QR_CSS}</style>\n</head>`);
   // Match the element, not the word: unit/Band I pages name .crawl-mesh in their
   // print CSS, which used to skip their mesh entirely.
