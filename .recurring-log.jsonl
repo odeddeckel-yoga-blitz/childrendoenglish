@@ -165,3 +165,7 @@
 {"id":"data-silence","at":"2026-12-12T05:01:13.684Z","result":"ok","note":"2026-12-12 auto: data-silence (21 d to 2026-12-11 Fri): ok — no silent days, no >50% drops vs the same weekday · yesterday loads 227, game opens 66, quizzes 30"}
 {"id":"spotlight-review","at":"2026-12-12T05:42:15.278Z","result":"found","note":"2026-12-12 auto(due-runner): ERROR: Authentication timed out after 60 seconds"}
 {"id":"data-silence","at":"2026-12-12T13:58:59.443Z","result":"ok","note":"2026-12-12 auto: data-silence (21 d to 2026-12-11 Fri): ok — no silent days, no >50% drops vs the same weekday · yesterday loads 227, game opens 66, quizzes 30"}
+{"id":"arm-balance","at":"2026-12-13T10:17:48.961Z","result":"found","note":"12-13: nosetup ctrl 9 / treat 10 devices (full days 12-11..12-12, ok), ladder start1 21/19 (ok), known ret ctrl 37 / treat 22 = 63/37 on n=59 (z~2, outside 45-55 but small n: watch, recheck 12-14; no 0-row arm). Counts too small to read any arm effect."}
+{"id":"claude-spend-read","at":"2026-12-13T10:17:49.043Z","result":"ok","note":"12-13: kit meter 7 d (since 12-07) 0.00 USD over 0 calls: the meter does not see Agent subagent tokens (12-11/12-12 research ~3 USD est); usage-screen figure A1217 still owner-owed."}
+{"id":"credential-health","at":"2026-12-13T10:17:49.124Z","result":"ok","note":"12-13: GSC OAuth OK, Bing key OK, all readable."}
+{"id":"he-scan","at":"2026-12-13T10:17:49.206Z","result":"ok","note":"12-13: he-scan --gate exit 0 on card branch 03e8334e and numbers branch d1a4cb20 (review items are old readingGlosses lines)."}
