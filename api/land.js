@@ -28,7 +28,7 @@ const HUM_SRC = /^hum@(direct|seo|ai|internal|external)$/;
 // ansx = a wrong quiz answer's pick (<target>@<chosen word id>);
 // fcr = ladder flashcards reach (c1..c10|done) — where in the deck kids leave;
 // pg/cta/mq = a static page's view / click into the app or a game / first
-// mini-quiz tap, item = page-path key (public/land-beacon.js) → click-to-play rate;
+// mini-quiz tap, item = page-path key (public/land-beacon.js) → click-to-play rate; cta @ share-<wa|gc|teams|copy> = a unit-page share tap;
 // onb = first-visit funnel step (create_view|create_done|q1_start|q1_done|q1_quit; q1_v2 = a first quiz under the 11-20 rules);
 // qs = quiz start-source funnel: [new-]<menu|ladder|shared|letter|mywords|learn|again|quick|topic|map|missed|other>_<start|done|quit> (useQuizFlow;
 //   missed = the missed-word re-quiz from the home Next card);
@@ -120,6 +120,9 @@ const EV_ITEM = {
   jserx: new RegExp(`^${SURF}$`),
   cwv: new RegExp(`^(lcp|cls|inp)_(good|ni|poor)@${SURF}$`),
   ...Object.fromEntries(['mqv', 's15', 'prc', 'bpr', 'fmb', 'act'].map((e) => [e, PAGE_KEY])),
+  // cta = a play click (item = page key) or a unit-page share tap (share-wa|gc|teams|copy, Factory idea #4 12-14);
+  // pinned to the page-key shape: no @, no ~.
+  cta: PAGE_KEY,
   jserrsig: /^[a-z0-9-]{1,24}_\d{1,5}_(type|ref|range|syntax|other)$/,
   ld: /^l[1-3]_(word|miss|over)$/,
   sl: /^n[2-4]_(ok|no)$/,

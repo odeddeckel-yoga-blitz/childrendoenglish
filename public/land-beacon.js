@@ -138,10 +138,18 @@
         };
         send('pg');
         var PLAY = /^\/(app|play|learn|quiz|flashcards|new-player|players|my-words|letters|path|daily-review|battle|games\/[a-z0-9-]+)?\/?$/;
-        var clicked = false, tapped = false;
+        var clicked = false, tapped = false, shared = {};
         document.addEventListener('click', function (ev) {
           var t = ev.target;
           if (!t || !t.closest) return;
+          // Share taps (Factory idea #4, 12-14): the unit pages' share block ([data-share] = wa | gc | teams | copy) →
+          // cta @ share-<channel>, once per channel per page view. The channel word only: no page, no link, no visitor
+          // data. Not an act and not a play click (the page key's cta stays play-clicks only).
+          var sh = t.closest('[data-share]'), ch = sh && sh.getAttribute('data-share');
+          if (ch && /^(wa|gc|teams|copy)$/.test(ch)) {
+            if (!shared[ch]) { shared[ch] = true; navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'cta', i: 'share-' + ch }], l: l })); }
+            return;
+          }
           if (!tapped && t.closest('.mq-opt')) { tapped = true; send('mq'); return; }
           var a = t.closest('a[href]');
           if (!a || clicked) return;

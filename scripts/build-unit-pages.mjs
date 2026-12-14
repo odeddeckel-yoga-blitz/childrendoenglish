@@ -255,10 +255,10 @@ ${body}
       <p class="center sheet-hint">המורה פותח/ת חדר על המקרן, והילדים מצטרפים מהטלפון או מהטאבלט עם קוד.</p>
       <p class="center"><a href="${battleHref.replace('/battle/', '/projector/')}&amp;lang=he"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-projector"/></svg> או בלי מכשירים: מצב מקרן, כל הכיתה עונה יחד בקול</a></p>` : ''}
       <p class="center">
-        <a class="share-btn" href="https://wa.me/?text=${shareText}%20${pageUrl}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
-        <a class="share-btn" href="https://classroom.google.com/share?url=${pageUrl}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Google Classroom')}</a>
-        <a class="share-btn" href="https://teams.microsoft.com/share?href=${pageUrl}&amp;msgText=${shareText}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Teams')}</a>
-        <button type="button" class="share-btn" data-copy="${SITE}${path}">העתקת קישור</button>
+        <a class="share-btn" data-share="wa" href="https://wa.me/?text=${shareText}%20${pageUrl}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
+        <a class="share-btn" data-share="gc" href="https://classroom.google.com/share?url=${pageUrl}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Google Classroom')}</a>
+        <a class="share-btn" data-share="teams" href="https://teams.microsoft.com/share?href=${pageUrl}&amp;msgText=${shareText}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Teams')}</a>
+        <button type="button" class="share-btn" data-share="copy" data-copy="${SITE}${path}">העתקת קישור</button>
         <button type="button" class="share-btn" data-copy-list><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-clipboard-list"/></svg> העתקת הרשימה (אנגלית ⇥ עברית)</button>
       </p>
       <p class="center sheet-hint">${heBidi('"העתקת הרשימה" מעתיקה את המילים בשתי עמודות (אנגלית, עברית) — מדביקים ב-Google Sheets, ב-Excel, או ב-Quizlet ובכלים דומים דרך "ייבוא".')}</p>
