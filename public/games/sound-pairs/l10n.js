@@ -15,3 +15,10 @@ window.CDE_STRINGS={
       levelDone:'¡Nivel completado!',nextLevel:'Siguiente nivel '+IC("arrow-right"),retry:IC("rotate-ccw")+' Repetir este nivel',allDone:IC("trophy")+' ¡Súper oídos!',hardest:'El sonido más difícil para ti:',
       allRight:'¡Acertaste todos los sonidos!',playAgain:IC("rotate-ccw")+' Jugar otra vez',moreGames:IC("gamepad-2")+' Más juegos',tip:'Consejo: escucha el primer sonido, o la vocal del medio.'}
 };
+/* SP v2 teach step (dark: game.js joins these into CDE_STRINGS only when SP_V2_ON).
+   he + es are MACHINE DRAFT, not reviewed; es must not go live before 12-31. */
+window.CDE_STRINGS_SP_V2={
+  en:{teachTitle:'Two sounds. Listen!'},
+  he:{teachTitle:'שני צלילים. הקשיבו!'},
+  es:{teachTitle:'Dos sonidos. ¡Escucha!'}
+};
