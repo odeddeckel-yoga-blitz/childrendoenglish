@@ -31,9 +31,9 @@ describe('ProgressDashboard', () => {
     expect(defaultProps.onBack).toHaveBeenCalled();
   });
 
-  it('shows stats: streak, words seen, mastered', () => {
+  it('shows stats: days played, words seen, mastered', () => {
     render(<ProgressDashboard {...defaultProps} />);
-    expect(screen.getByText('3')).toBeInTheDocument(); // currentStreak
+    expect(screen.getByText('Days Played').previousSibling).toHaveTextContent('7'); // an older player starts from the longest streak
     expect(screen.getByText('2')).toBeInTheDocument(); // wordsLearned
     expect(screen.getByText('1')).toBeInTheDocument(); // wordsMastered (cat interval >= 14)
   });

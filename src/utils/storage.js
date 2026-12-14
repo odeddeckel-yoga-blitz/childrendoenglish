@@ -1,6 +1,7 @@
 /** @module storage — localStorage persistence for user stats, player profiles, and preferences */
 import { migrateWordProgress, WP_V } from './spaced-repetition';
 import { treatFor } from './visitorArm';
+import { DAYS_PLAYED_ON, bumpDaysPlayed } from './daysPlayed';
 
 const LEGACY_STATS_KEY = 'childrendoenglish-stats';
 const PLAYERS_KEY = 'childrendoenglish-players';
@@ -398,8 +399,9 @@ export const updateStreak = (stats) => {
   const frozen = !consecutive && stats.lastActiveDate === twoDaysAgo && !stats.streakFreezeUsed;
   const newStreak = consecutive || frozen ? stats.currentStreak + 1 : 1;
 
+  const counted = DAYS_PLAYED_ON ? bumpDaysPlayed(stats, today) : stats; // adds daysPlayed only when on
   return {
-    ...stats,
+    ...counted,
     streakFreezeUsed: frozen ? true : (consecutive ? false : stats.streakFreezeUsed),
     currentStreak: newStreak,
     longestStreak: Math.max(newStreak, stats.longestStreak),

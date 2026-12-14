@@ -1,6 +1,7 @@
 import { ArrowLeft, Flame, BookOpen, Trophy, Target } from 'lucide-react';
 import { WORDS } from '../data/words';
 import { t } from '../utils/i18n';
+import { DAYS_PLAYED_ON, daysPlayedCount } from '../utils/daysPlayed';
 import { knownCount } from '../utils/spaced-repetition';
 
 export default function ProgressDashboard({ stats, lang = 'en', onBack }) {
@@ -28,9 +29,18 @@ export default function ProgressDashboard({ stats, lang = 'en', onBack }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="glass rounded-2xl p-4 text-center space-y-1">
           <Flame className="w-6 h-6 text-amber-500 mx-auto" />
-          <p className="text-3xl font-black text-amber-600">{stats.currentStreak}</p>
-          <p className="text-xs text-slate-500">{t('dayStreakLabel', lang)}</p>
-          <p className="text-xs text-slate-500">{t('bestStreak', lang, { count: stats.longestStreak })}</p>
+          {DAYS_PLAYED_ON ? (
+            <>
+              <p className="text-3xl font-black text-amber-600">{daysPlayedCount(stats)}</p>
+              <p className="text-xs text-slate-500">{t('daysPlayedLabel', lang)}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-3xl font-black text-amber-600">{stats.currentStreak}</p>
+              <p className="text-xs text-slate-500">{t('dayStreakLabel', lang)}</p>
+              <p className="text-xs text-slate-500">{t('bestStreak', lang, { count: stats.longestStreak })}</p>
+            </>
+          )}
         </div>
         <div className="glass rounded-2xl p-4 text-center space-y-1">
           <BookOpen className="w-6 h-6 text-blue-500 mx-auto" />

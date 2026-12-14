@@ -4553,8 +4553,8 @@ const GUIDES = [
         h2: 'Track Progress and Celebrate',
         content: `<p>Kids are motivated by visible progress. Use tools that show:</p>
 <ul>
-  <li><strong>Streak tracking</strong> &mdash; How many days in a row they've practiced</li>
-  <li><strong>Badges and achievements</strong> &mdash; Milestones like "first quiz," "50 words learned," "7-day streak"</li><!-- persona-ok: badge threshold -->
+  <li><strong>Days played</strong> &mdash; How many days they've practiced so far; a missed day takes nothing away</li>
+  <li><strong>Badges and achievements</strong> &mdash; Milestones like "first quiz," "50 words learned," "played on 7 different days"</li><!-- persona-ok: badge threshold -->
   <li><strong>Vocabulary mastery</strong> &mdash; See which words they've mastered vs. which need more practice</li>
 </ul>
 <p><a href="/">Children Do English</a> includes all of these features to keep kids motivated and give parents visibility into their child's progress.</p>`,
@@ -4890,7 +4890,7 @@ const GUIDE_GEO = {
     faq: [
       { q: 'What is the best English learning activity for young kids?', a: 'Picture-word matching. When a child matches a picture of a cat to the word "cat", the word is stored both visually and verbally, which is one of the fastest ways to learn vocabulary.' },
       { q: 'How long should a daily English routine be for a child?', a: 'About 10 minutes: 2 minutes reviewing due words, 3 minutes learning 3-5 new words from one category, and 5 minutes of a quiz or game. Consistency matters more than session length.' },
-      { q: 'How do I keep my child motivated to learn English words?', a: 'Make progress visible: day streaks, badges for milestones like a first quiz or 50 words learned, and a growing list of mastered words. Kids are motivated by seeing what they have already done.' }, // persona-ok: badge threshold
+      { q: 'How do I keep my child motivated to learn English words?', a: 'Make progress visible: days played, badges for milestones like a first quiz or 50 words learned, and a growing list of mastered words. Kids are motivated by seeing what they have already done.' }, // persona-ok: badge threshold
     ],
   },
   'best-english-learning-apps-for-kids': {
