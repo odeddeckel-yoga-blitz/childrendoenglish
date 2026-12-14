@@ -1,5 +1,5 @@
 {
-  "statsFrom": "2026-12-13T00:00:00.000Z",
+  "statsFrom": "2026-12-14T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
     "id": "pirate",
@@ -15,9 +15,9 @@
     "id": "letter-twins",
     "name": "Letter Twins",
     "emoji": "🔤",
-    "opens": 91,
-    "lvl": 156,
-    "cmp": 27,
+    "opens": 100,
+    "lvl": 188,
+    "cmp": 30,
     "since": "2026-12-06T11:47:24.577Z"
   },
   "history": [
