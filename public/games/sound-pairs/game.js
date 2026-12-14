@@ -10,6 +10,10 @@
    g_start / g_lvl / g_cmp @ sound-pairs, and mp @ <contrast>_<ok|no>. */
 (function(){
 'use strict';
+// SP v2 (idea run 8, CDE #1), shipped DARK: a teach step before each contrast's
+// first round, a Spanish-speaker level set, and the level order per interface
+// language. false = the game is exactly as before (levels, order, audio, beacons).
+var SP_V2_ON=false;
 var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var LANG=window.CDE_LANG||'en';
 
@@ -40,6 +44,51 @@ var LEVELS=[
   {id:'v-w', label:{en:'v (vest) or w (west)?',he:'v (vest) או w (west)',es:'¿v (vest) o w (west)?'}, pairs:[['vest','west'],['vet','wet'],['vent','went']]}
 ];
 var ROUNDS=8;
+
+/* SP v2 data, one table (used only when SP_V2_ON):
+   teach = the two sounds of each contrast + one example word each (the first
+           pair of the level, so it is a clip that level already plays);
+   es    = contrasts Spanish speakers merge (sh/ch, short e/i). Their clips are
+           /audio/cvc/ (Read It!), where each pair below was whisper-checked as a
+           neighbour of the other (shown together in a Read It! hear triple).
+           b/v, j/y and s+consonant were dropped: no pair with clips for both words.
+           Pairs are 'a/b' strings so the /audio/pairs/ coverage regex skips them.
+   order = levels easiest first per interface language. Evidence: he-UI accuracy
+           ee-i 45%, a-u 55% (the two measured, the hardest) go last; the rest are
+           a priori (consonants Hebrew/Spanish have, then the ones they lack, then
+           vowels) until per-contrast data says otherwise.
+   Labels and glosses below are MACHINE DRAFT for he/es (not reviewed). */
+var SP_V2={
+  // '<sound>/<word> <sound>/<word>'
+  teach:{'p-b':'p/pear b/bear','a-u':'a/cat u/cut','e-a':'e/pen a/pan','th':'th/three t/tree','th-d':'th/they d/day',
+    'ee-i':'ee/sheep i/ship','v-w':'v/vest w/west','sh-ch':'sh/ship ch/chip','e-i':'e/pen i/pin'},
+  es:[
+    {id:'sh-ch', dir:'cvc', label:{en:'sh (ship) or ch (chip)?',he:'sh (ship) או ch (chip)',es:'¿sh (ship) o ch (chip)?'},
+     pairs:'ship/chip shop/chop sheep/cheap dish/ditch cash/catch'},
+    {id:'e-i', dir:'cvc', label:{en:'e (pen) or i (pin)?',he:'e (pen) או i (pin)',es:'¿e (pen) o i (pin)?'},
+     pairs:'pen/pin ten/tin pet/pit set/sit let/lit peg/pig'}
+  ],
+  // [word, he, es] for the es-set words W lacks (MACHINE DRAFT)
+  gloss:{chip:['צ׳יפס','papa frita'],shop:['חנות','tienda'],chop:['לקצוץ','picar'],cheap:['זול','barato'],
+    dish:['צלחת','plato'],ditch:['תעלה','zanja'],cash:['מזומן','efectivo'],catch:['לתפוס','atrapar'],
+    pin:['סיכה','alfiler'],pit:['בור','hoyo'],set:['ערכה','conjunto'],let:['להרשות','dejar'],lit:['דלוק','encendido'],peg:['אטב','pinza']},
+  order:{
+    he:['p-b','th','th-d','v-w','e-a','a-u','ee-i'],
+    en:['p-b','th','th-d','v-w','e-a','a-u','ee-i'],
+    es:['p-b','sh-ch','th','v-w','th-d','e-i','e-a','a-u','ee-i']
+  }
+};
+if(SP_V2_ON){
+  var byId={};
+  LEVELS.concat(SP_V2.es.map(function(l){
+    return {id:l.id, dir:l.dir, label:l.label, pairs:l.pairs.split(' ').map(function(p){ return p.split('/'); })};
+  })).forEach(function(l){ byId[l.id]=l; });
+  LEVELS=(SP_V2.order[LANG]||SP_V2.order.en).map(function(id){ return byId[id]; });
+  Object.keys(SP_V2.gloss).forEach(function(k){ if(!W[k]) W[k]=SP_V2.gloss[k]; });
+  // draft interface strings live apart in l10n.js and join only here
+  var X=window.CDE_STRINGS_SP_V2, D=window.CDE_STRINGS;
+  if(X&&D) Object.keys(X).forEach(function(l){ if(D[l]) Object.keys(X[l]).forEach(function(k){ if(D[l][k]==null) D[l][k]=X[l][k]; }); });
+}
 window.SP_LEVELS=LEVELS; // read by the audio-coverage test harness
 
 function beacon(ev,item){
@@ -53,11 +102,11 @@ function beacon(ev,item){
 }
 beacon('g_open','sound-pairs');
 
-var clip=null;
+var clip=null, clipDir='pairs'; // clipDir: the level's audio set (v2 es levels use 'cvc')
 function play(word, done){
   try{
     if(clip){ clip.onended=null; clip.pause(); }
-    clip=new Audio('/audio/pairs/'+word+'.mp3');
+    clip=new Audio('/audio/'+clipDir+'/'+word+'.mp3');
     if(done) clip.onended=done;
     var p=clip.play(); if(p&&p.catch) p.catch(function(){ if(done) done(); });
   }catch(e){ if(done) done(); }
@@ -82,7 +131,59 @@ function plan(level){
 
 function startLevel(i){
   S.lvl=i; S.round=0; S.score=0; S.rounds=plan(LEVELS[i]);
+  if(SP_V2_ON){
+    clipDir=LEVELS[i].dir||'pairs';
+    if(!taught[LEVELS[i].id]) return renderTeach();
+  }
   renderRound();
+}
+
+// v2 teach step: once per contrast per visit (a retry goes straight to play).
+// The two sounds, one example word each, played in turn; tap a card to hear it again.
+var taught={};
+function renderTeach(){
+  var lv=LEVELS[S.lvl], my=++roundId;
+  var live=function(){ return my===roundId; };
+  var ex=SP_V2.teach[lv.id].split(' ').map(function(s){ return s.split('/'); });
+  app.textContent='';
+  app.appendChild(header());
+  var h=elh('p','teach-h',IC('ear')+' '); h.appendChild(document.createTextNode(T('teachTitle')));
+  app.appendChild(h);
+  var opts=el('div','opts teach'), cards=[];
+  ex.forEach(function(e){
+    var snd=e[0], w=e[1], at=w.indexOf(snd);
+    var b=el('button','opt'); b.type='button'; b.setAttribute('data-word',w); b.setAttribute('aria-label',w);
+    b.appendChild(el('span','teach-snd',snd)).setAttribute('dir','ltr');
+    var word=el('span','opt-en');
+    if(at<0) word.textContent=w;
+    else { word.appendChild(document.createTextNode(w.slice(0,at))); word.appendChild(el('b','teach-mark',snd)); word.appendChild(document.createTextNode(w.slice(at+snd.length))); }
+    b.appendChild(word);
+    var g=gloss(w); if(g) b.appendChild(el('span','opt-gl',g));
+    b.addEventListener('click',function(){ play(w); });
+    opts.appendChild(b); cards.push(b);
+  });
+  app.appendChild(opts);
+  var demo=function(){
+    if(!live()) return;
+    cards[0].classList.add('pulse');
+    play(ex[0][1],function(){
+      cards[0].classList.remove('pulse');
+      if(!live()) return;
+      cards[1].classList.add('pulse');
+      setTimeout(function(){ if(live()) play(ex[1][1],function(){ cards[1].classList.remove('pulse'); }); },350);
+    });
+  };
+  var row=el('div','row'); row.style.marginTop='16px';
+  var both=elh('button','ghost',T('listenBoth')); both.type='button'; both.addEventListener('click',demo);
+  var go=elh('button','next',T('next')); go.type='button'; go.id='teachGo';
+  go.addEventListener('click',function(){
+    taught[lv.id]=true; roundId++;
+    if(clip){ clip.onended=null; clip.pause(); }
+    renderRound();
+  });
+  row.appendChild(both); row.appendChild(go);
+  app.appendChild(row);
+  setTimeout(demo, 400);
 }
 
 function header(){
@@ -117,7 +218,7 @@ function renderRound(){
     b.addEventListener('click',function(){
       if(answered) return; answered=true;
       var ok=w===r.target;
-      beacon('mp',lv.id+'_'+(ok?'ok':'no'));
+      if(!lv.dir) beacon('mp',lv.id+'_'+(ok?'ok':'no')); // v2 es levels: no mp item until its shape is approved
       if(ok){
         S.score++; b.classList.add('ok');
         fb.innerHTML=T('right');
