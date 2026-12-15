@@ -28,7 +28,7 @@ const PLAY = {
     }
   },
   async 'spelling-forge'(p) {
-    for (let i = 0; i < 200 && !(await vis(p, '#win')); i++) {
+    for (let i = 0; i < 700 && !(await vis(p, '#win')); i++) {
       await p.evaluate(() => { if (window.SF?.dbg?.word && !SF.state.locked) { SF.dbg.solveForTest(); SF.forge(); } });
       await p.waitForTimeout(250);
     }
