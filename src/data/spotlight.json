@@ -1,23 +1,23 @@
 {
-  "statsFrom": "2026-12-15T00:00:00.000Z",
+  "statsFrom": "2026-12-16T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
-    "id": "pirate",
-    "word": "pirate",
-    "category": "toys",
-    "he": "שודד ים",
-    "image": "/images/pirate.webp",
-    "ans": 29,
-    "ok": 24,
-    "since": "2026-12-13T17:31:16.087Z"
+    "id": "pretzel",
+    "word": "pretzel",
+    "category": "food",
+    "he": "בייגלה",
+    "image": "/images/pretzel.webp",
+    "ans": 0,
+    "ok": 0,
+    "since": "2026-12-16T14:16:19.000Z"
   },
   "game": {
     "id": "letter-twins",
     "name": "Letter Twins",
     "emoji": "🔤",
-    "opens": 110,
-    "lvl": 196,
-    "cmp": 31,
+    "opens": 114,
+    "lvl": 197,
+    "cmp": 30,
     "since": "2026-12-06T11:47:24.577Z"
   },
   "history": [
@@ -153,6 +153,13 @@
       "to": "pirate",
       "reason": "graduated (ans≥30, acc≥0.7)",
       "at": "2026-12-13T17:31:16.087Z"
+    },
+    {
+      "lane": "word",
+      "from": "pirate",
+      "to": "pretzel",
+      "reason": "graduated (ans≥30, acc≥0.7)",
+      "at": "2026-12-16T14:16:19.000Z"
     }
   ]
 }
