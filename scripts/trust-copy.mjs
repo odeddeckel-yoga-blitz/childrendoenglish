@@ -22,6 +22,9 @@ export const ABOUT = {
     privacyTitle: 'Privacy',
     privacyText: 'There are no accounts and no sign-up, and we collect nothing personal. Learning progress stays on the device. We count visits with cookieless Vercel Web Analytics and an anonymous counter of our own that keeps only daily totals, and error reports help us fix bugs. [[/privacy/|Read the full privacy policy]]',
     cta: 'Start learning',
+    supportTitle: 'Support the site',
+    supportText: 'Children Do English stays free and ad-free. If it helps your family and you would like to chip in toward the running costs, you can do so on Buy Me a Coffee. It is optional and the site works the same either way.',
+    supportLink: 'Support the site on Buy Me a Coffee',
   },
   he: {
     title: 'אודות Children Do English | מי בונה את האתר ולמה',
@@ -38,6 +41,9 @@ export const ABOUT = {
     privacyTitle: 'פרטיות',
     privacyText: 'אין חשבונות ואין הרשמה, ואנחנו לא אוספים שום מידע אישי. ההתקדמות בלמידה נשארת במכשיר. אנחנו סופרים כניסות עם Vercel Web Analytics, שפועל בלי עוגיות, ועם מונה אנונימי משלנו ששומר רק סיכומים יומיים, ודוחות שגיאה עוזרים לנו לתקן תקלות. [[/he/privacy/|למדיניות הפרטיות המלאה]]',
     cta: 'להתחיל ללמוד',
+    supportTitle: 'תמיכה באתר',
+    supportText: 'Children Do English נשאר חינמי וללא פרסומות. אם האתר עוזר למשפחה שלכם ואתם רוצים לתרום משהו לעלויות ההפעלה, אפשר לעשות זאת ב־Buy Me a Coffee. זה לא חובה, והאתר עובד אותו דבר גם בלי.',
+    supportLink: 'תמיכה באתר ב־Buy Me a Coffee',
   },
   es: {
     title: 'Acerca de Children Do English | Quién lo hace y por qué',

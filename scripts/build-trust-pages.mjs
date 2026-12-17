@@ -177,8 +177,10 @@ function aboutPage({ SITE, lang, facts, extraEn }) {
     (lang === 'en' ? '\n      <p style="font-size:0.9rem;color:#4b5a6e">Also from me: <a href="https://www.kidsdomath.com" rel="me">KidsDoMath</a> &mdash; free math and science games for kids, built on the same no-ads, privacy-first principles.</p>' : ''), 'section maker');
   const factsHtml = `    <section class="section" id="facts">\n      <h2>${plain(A.factsTitle, lang)}</h2>\n      <ul>${facts.map((f) => `\n        <li>${plain(f, lang)}</li>`).join('')}\n      </ul>\n    </section>`;
   const privacy = section(plain(A.privacyTitle, lang), paras([A.privacyText], lang));
+  // Support link (owner 12-17, A1826): adult-facing About page only, en/he for now (es after 12-31). A plain outbound link: no script, no embed.
+  const support = A.supportText ? section(plain(A.supportTitle, lang), paras([A.supportText], lang) + `\n      <p><a href="https://buymeacoffee.com/odeddeckelbaumapps" rel="noopener noreferrer">${plain(A.supportLink, lang)}</a></p>`) : '';
   const cta = `    <div class="cta"><a href="${HOME[lang]}?utm_source=seo&amp;utm_medium=cta&amp;utm_content=about">${plain(A.cta, lang)} ${lang === 'he' ? '&larr;' : '&rarr;'}</a></div>`;
-  const body = [maker, lang === 'en' ? extraEn : '', factsHtml, privacy, cta].filter(Boolean).join('\n');
+  const body = [maker, lang === 'en' ? extraEn : '', factsHtml, privacy, support, cta].filter(Boolean).join('\n');
   const person = { '@context': 'https://schema.org', '@type': 'Person', name: 'Oded Deckelbaum', jobTitle: 'Creator of Children Do English', url: `${SITE}${legalHref('about', lang)}`, email: `mailto:${EMAIL}` };
   const faq = lang === 'en' ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: ABOUT_FAQ_EN.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [];
   return shell({ SITE, lang, page: 'about', title: A.title, description: A.description, h1: A.h1, sub: A.sub,
