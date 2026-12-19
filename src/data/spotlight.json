@@ -1,5 +1,5 @@
 {
-  "statsFrom": "2026-12-18T00:00:00.000Z",
+  "statsFrom": "2026-12-19T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
     "id": "pretzel",
@@ -7,16 +7,16 @@
     "category": "food",
     "he": "בייגלה",
     "image": "/images/pretzel.webp",
-    "ans": 10,
-    "ok": 7,
+    "ans": 12,
+    "ok": 8,
     "since": "2026-12-16T14:16:19.000Z"
   },
   "game": {
     "id": "letter-twins",
     "name": "Letter Twins",
     "emoji": "🔤",
-    "opens": 133,
-    "lvl": 225,
+    "opens": 139,
+    "lvl": 234,
     "cmp": 34,
     "since": "2026-12-06T11:47:24.577Z"
   },
