@@ -1,12 +1,15 @@
-// Hebrew "בוחן קצר" short-check sheet (public/unit-sheets.js), dark behind CHECK_SHEET_ON.
+// Hebrew "בוחן קצר" short-check sheet (public/unit-sheets.js), on the textbook unit pages since 12-22 (owner).
 /* global process */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { JSDOM } from 'jsdom';
+import { UNITS } from '../data/units';
+import { testReady } from '../../scripts/build-unit-pages.mjs';
 
 const SRC = readFileSync(join(process.cwd(), 'public/unit-sheets.js'), 'utf8');
-const ON = SRC.replace('var CHECK_SHEET_ON = false;', 'var CHECK_SHEET_ON = true;');
+const ON = SRC;
+const OFF = SRC.replace('var CHECK_SHEET_ON = true;', 'var CHECK_SHEET_ON = false;');
 const WORDS = ['cat', 'dog', 'bird', 'fish', 'horse', 'sheep', 'tiger', 'zebra', 'lion', 'monkey', 'rabbit', 'mouse', 'duck', 'frog']
   .map((en, i) => ({ en, he: 'עב' + 'אבגדהוזחטיכלמנ'[i] + i }));
 
@@ -14,9 +17,10 @@ function seeded(seed) {
   let s = seed >>> 0;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
-function page(code, { lang = 'he', seed = 1 } = {}) {
+function page(code, { lang = 'he', seed = 1, button = true } = {}) {
   const dom = new JSDOM(`<body><section class="sheets"><p class="sheet-row"><button data-sheet="bingo"></button></p>
     <p class="sheet-row"><button data-sheet="cross"></button></p><p class="sheet-hint"></p></section>
+    ${button ? '<section><button data-sheet="check"></button></section>' : ''}
     <div id="sheets-out" data-name="Unit 2" data-lang="${lang}"></div>
     <script type="application/json" id="unit-data">${JSON.stringify(WORDS)}</script></body>`, { runScripts: 'outside-only', url: 'https://example.test/units/x/' });
   const w = dom.window;
@@ -38,17 +42,39 @@ async function printCheck(w) {
 }
 
 describe('short check sheet', () => {
-  it('flag off ships nothing: no button, no style, flag literal is false', () => {
-    expect(SRC).toMatch(/var CHECK_SHEET_ON = false;/);
-    const w = page(SRC);
-    expect(btn(w)).toBeNull();
+  it('the switch turns the whole sheet off: the button then does nothing', async () => {
+    expect(OFF).not.toBe(SRC);
+    const w = page(OFF);
+    await printCheck(w);
+    expect(w.__prints).toBe(0);
     expect(w.document.querySelectorAll('style').length).toBe(0);
-    expect(w.document.querySelectorAll('.sheet-row').length).toBe(2);
   });
 
-  it('flag on adds one check button on Hebrew pages only, nothing on English pages', () => {
-    expect(btn(page(ON))).not.toBeNull();
-    expect(btn(page(ON, { lang: 'en' }))).toBeNull();
+  it('works only where the page has its button, never on an English page, and adds no button itself', async () => {
+    const bare = page(ON, { button: false });
+    expect([btn(bare), bare.document.querySelectorAll('style').length]).toEqual([null, 0]);
+    const en = page(ON, { lang: 'en' });
+    await printCheck(en);
+    expect(en.__prints).toBe(0);
+  });
+
+  it('every textbook unit page has one section, button and FAQ entry, and says it is not the school\'s test', () => {
+    const books = 'dist/units';
+    if (!existsSync(books)) return;
+    const pages = UNITS.filter((u) => !u.test).map((u) => `${books}/${u.book}/unit-${u.unit}/index.html`);
+    expect(pages.length).toBeGreaterThan(10);
+    for (const p of pages) {
+      const h = readFileSync(p, 'utf8');
+      expect(h.split('data-sheet="check"').length - 1, p).toBe(1);
+      expect(h, p).toContain('זה תרגול שלנו, לא המבחן של בית הספר או של הספר.');
+      expect(h.split('איך מתכוננים למבחן באנגלית על').length - 1, p).toBeGreaterThan(0);
+    }
+  });
+
+  it('a unit with too few usable words gets no section', () => {
+    expect(testReady(WORDS)).toBe(true);
+    expect(testReady(WORDS.slice(0, 13))).toBe(false);
+    expect(testReady(WORDS.map((w) => ({ ...w, en: w.en + ' x' })))).toBe(false); // phrases don't fit the lines
   });
 
   it('gives 10 numbered items: 4 write, 3 circle (3 options each), 3 dictated blanks', async () => {

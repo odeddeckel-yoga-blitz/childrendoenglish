@@ -106,6 +106,21 @@ export function sheetData(words, { def = false } = {}) {
   return `<script type="application/json" id="sheet-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
+// "Practice for the test" on a unit page (owner 12-22: people search "מבחן באנגלית לכיתה ה fantastic five unit 1"): our own
+// 10-question check, new questions on every print, answers on a separate page (public/unit-sheets.js, kind = check).
+// Only for a unit whose words can fill it: 10 questions plus wrong options, single words of 3-10 letters.
+export function testReady(words) {
+  return new Set(words.filter((w) => /^[a-z]{3,10}$/i.test(w.en) && w.he).map((w) => w.he)).size >= 14;
+}
+export const testFaq = (unitName, grade) => [`איך מתכוננים למבחן באנגלית על ${unitName}${grade ? ` (כיתה ${grade})` : ''}?`,
+  'שומעים את המילים בטבלה, מתרגלים "כותבים מה ששומעים" ו"הכתבה", ואז מדפיסים בוחן קצר עם 10 שאלות ובודקים מול דף התשובות. הבוחן הוא תרגול שלנו, לא המבחן של בית הספר.'];
+export const testSection = (unitName) => `<section class="section no-print" aria-labelledby="test-h">
+      <h2 id="test-h" class="section-title">${heBidi(`מתכוננים למבחן: ${unitName}`)}</h2>
+      <p class="center">בוחן קצר עם <bdi dir="ltr">10</bdi> שאלות מהמילים של היחידה: כותבים באנגלית, מקיפים את המילה הנכונה, והכתבה קצרה. בכל הדפסה יוצאות שאלות אחרות, ודף התשובות נפרד.</p>
+      <p class="center"><button type="button" class="print-btn" data-sheet="check"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-printer"/></svg> הדפסת בוחן קצר (עם דף תשובות)</button></p>
+      <p class="center sheet-hint">זה תרגול שלנו, לא המבחן של בית הספר או של הספר.</p>
+    </section>`;
+
 export function wordSetKit({ SITE, writePage, escapeHtml, WORDS, collides }) {
   const byId = new Map(WORDS.map((w) => [w.id, w]));
   // Set words as word-like objects so collides() (same English, same/prefix
@@ -348,9 +363,11 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
       faqPairs: [
         [`אילו מילים יש ב-${unitName}?`, `ב-${unitName} יש ${u.words.length} מילים, למשל: ${u.words.slice(0, 8).map((w) => `${w.en} (${w.he})`).join(', ')}. הרשימה המלאה עם הגייה ותרגום נמצאת בטבלה בעמוד.`],
         ['איך מתרגלים את המילים?', 'לוחצים על כפתור ההשמעה כדי לשמוע כל מילה, ואז בוחרים תרגול: "שומעים ובוחרים" — שומעים מילה באנגלית ובוחרים את הפירוש בעברית; "כותבים מה ששומעים" — מאייתים את המילה; ו"הכתבה" — 10 מילים בקול, כותבים במחברת ובודקים מול הרשימה. אפשר גם להדפיס כרטיסיות.'],
+        ...(testReady(u.words) ? [testFaq(unitName, u.grade)] : []),
         ['האם זה בחינם?', 'כן. בלי הרשמה, בלי פרסומות ובלי להוריד אפליקציה — עובד בדפדפן במחשב, בטאבלט ובטלפון.'],
         [`האם האתר קשור להוצאת ${book.publisher}?`, `לא. Children Do English אינו קשור להוצאה. אנחנו מציגים רק את רשימת המילים לתרגול, בלי תרגילים, קטעים או מבחנים מהספר.`],
       ],
+      afterPractice: testReady(u.words) ? testSection(unitName) : '',
       sheetsName: unitName,
       shareTitle: `${unitName} — מילים באנגלית עם הגייה ותרגול`,
       ctaUtm: `utm_medium=unit&amp;utm_content=${u.book}-${u.unit}`,

@@ -14,7 +14,7 @@
  * afterprint clears it. Use is counted as a cookieless aggregate (sheet @ kind). */
 // Dark flag (owner-approved 12-19; turning it on is a separate per-push OK). Off = this file does
 // nothing new: no button, no style, no sheet.
-var CHECK_SHEET_ON = false;
+var CHECK_SHEET_ON = true;   // on since the unit pages carry its button (owner 12-22)
 (function () {
   'use strict';
   var out = document.getElementById('sheets-out');
@@ -270,7 +270,7 @@ var CHECK_SHEET_ON = false;
   // 10 fresh words per print: 4 × Hebrew gloss -> write the English, 3 × circle the right word
   // of 3, 3 × dictated spelling (blanks, the teacher reads the words from the key page).
   // Nothing is stored, no name line; the print is counted by the existing sheet beacon (i = check).
-  var CHECK = { btn: 'הדפסת בוחן קצר (עם דף תשובות)', title: 'בוחן קצר · ', key: 'דף תשובות · ',
+  var CHECK = { title: 'בוחן קצר · ', key: 'דף תשובות · ',
     a: 'א. כתבו באנגלית', b: 'ב. הקיפו את המילה הנכונה', c: 'ג. המורה מקריאה — כתבו את המילה', dictate: 'מקריאים' };
   function checkItems() {
     var seen = {};
@@ -345,7 +345,7 @@ var CHECK_SHEET_ON = false;
     return true;
   }
   function checkSetup() {
-    if (!CHECK_SHEET_ON || EN) return;
+    if (!CHECK_SHEET_ON || EN || !document.querySelector('[data-sheet="check"]')) return;   // the page has the button (unit pages)
     var st = document.createElement('style');
     st.textContent = '@media print{.chk-page,.chk-key{direction:rtl;text-align:right;font-size:13pt}' +
       '.chk-h{font-size:13pt;margin:0.5cm 0 0.25cm}.chk-row{display:flex;align-items:baseline;gap:0.3cm;margin-bottom:0.45cm;break-inside:avoid}' +
@@ -353,14 +353,6 @@ var CHECK_SHEET_ON = false;
       '.chk-opts{display:flex;gap:0.8cm;direction:ltr}.chk-opt{font-weight:700}' +
       '.chk-blanks{direction:ltr;letter-spacing:0.15cm;font:700 15pt ui-monospace,Menlo,monospace}.chk-en{direction:ltr;font-weight:700;min-width:4cm}}';
     document.head.appendChild(st);
-    var rows = document.querySelectorAll('.sheets .sheet-row');
-    var last = rows[rows.length - 1];
-    if (!last) return;
-    var p = el('p', 'center sheet-row');
-    var b = el('button', 'print-btn', CHECK.btn);
-    b.type = 'button'; b.setAttribute('data-sheet', 'check');
-    p.appendChild(b);
-    last.parentNode.insertBefore(p, last.nextSibling);
   }
   checkSetup();
 
