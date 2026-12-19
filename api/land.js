@@ -32,7 +32,7 @@ const HUM_SRC = /^hum@(direct|seo|ai|internal|external)$/;
 // mini-quiz tap, item = page-path key (public/land-beacon.js) → click-to-play rate; cta @ share-<wa|gc|teams|copy> = a unit-page share tap;
 // onb = first-visit funnel step (create_view|create_done|q1_start|q1_done|q1_quit; q1_v2 = a first quiz under the 11-20 rules);
 // qs = quiz start-source funnel: [new-]<menu|ladder|shared|letter|mywords|learn|again|quick|topic|map|missed|other>_<start|done|quit> (useQuizFlow;
-//   missed = the missed-word re-quiz from the home Next card);
+//   missed = the missed-word re-quiz from the home Next card); plus <map|letter>_a<1-10> (12-19 trace, pinned in EV_ITEM);
 // hn = the returning home's Next card: see_<mreq|path|game> (once per device-day) / next_<kind> (tapped);
 //   mreq_notme = "Not me" on its missed-words card (src/utils/homeNext.js);
 // aie/aiv = AI attribution v1 (kit land-beacon.md): item = engine (chatgpt|perplexity|copilot|
@@ -155,6 +155,12 @@ const EV_ITEM = {
   // day; fr<gap> = that browser's first return, by days since that day. Site D1/D7 = fr ÷ h1 (optimizer.mjs).
   vis: /^(new|r1|r2-7|r8-30|r31p|rpre|h1|fr1|fr2-7|fr8-30)$/,
   nsf: /^(app|door|page)$/,
+  // qs: the start-source funnel [new-]<source>_<start|done|quit> (source = one lowercase word), plus the map/letter
+  // answer counter <map|letter>_a<1-10> (12-19, owner OK as a branch build): which first-try answer a quiz started from
+  // the topic map or the letter path reached — the trace for why ~35% of map starts and ~12% of letter starts never
+  // finish. Daily totals only: no result, no word, no identifier. Any other _a item (another source, n > 10) is dropped.
+  // REMOVE the _a branch on 2027-02-28 (with its sender in src/hooks/useQuizFlow.js handleQuizAnswer): a temporary trace.
+  qs: /^((new-)?[a-z]{1,12}_(start|done|quit)|(map|letter)_a([1-9]|10))$/,
 };
 
 // Classify a DB failure so the function log names the REAL cause — the beacon

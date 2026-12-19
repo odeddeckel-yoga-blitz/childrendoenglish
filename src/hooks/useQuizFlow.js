@@ -21,6 +21,10 @@ const isFreshPlayer = (s) => !s?.totalQuizzes && !Object.keys(s?.wordProgress ||
 export const FIRST_QUIZ_LEN = 5;
 export const QUIZ_LEN = 10;
 
+// Quiz sources whose answers are counted one by one (qs <src>_a<n>, see handleQuizAnswer); n is capped here.
+const QS_ANSWER_SRCS = new Set(['map', 'letter']);
+const QS_ANSWER_CAP = 10;
+
 export default function useQuizFlow({ stats, setStats, navigate, knownLetters = null }) {
   const [selectedLevel, setSelectedLevel] = useState(null);
   const [selectedMode, setSelectedMode] = useState(null);
@@ -144,6 +148,12 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
   const handleQuizAnswer = useCallback((index, result) => {
     q1Open.current = false;
     if (isFreshPlayer(stats)) sendLearn('onb', `q1_a${index + 1}_${result}`);
+    // Map/letter answer counter (12-19 trace; REMOVE 2027-02-28 with its api/land.js pin): qs <map|letter>_a<n> = a quiz
+    // started from the topic map or the letter path reached first-try answer n (1-10). Daily totals only: no result,
+    // no word, no identifier; nothing stored on the device. Why do ~35% of map and ~12% of letter starts never finish?
+    if (QS_ANSWER_SRCS.has(srcRef.current) && Number.isInteger(index) && index >= 0) {
+      sendLearn('qs', `${srcRef.current}_a${Math.min(index + 1, QS_ANSWER_CAP)}`);
+    }
     // no-setup arm (utils/noSetupGame.js, dark): nsf @ app~a = this device's first answer after the landing, once
     if (result === 'ok' || result === 'no') noteNoSetupAnswer('app');
   }, [stats]);
