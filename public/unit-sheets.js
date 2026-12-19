@@ -5,12 +5,16 @@
  *   bingo  — N different 4×4 cards (2 per page) + a teacher call list
  *   search — a word search (11×11, right / down / diagonal only, for grades 3–6)
  *            + an answer-key page
+ *   check  — (flag CHECK_SHEET_ON, Hebrew only) a 10-item short check + a separate answer-key page
  *   cross  — a crossword (public/crossword.js): picture + meaning clues, English
  *            answers, numbered grid + an answer-key page
  * #sheets-out data-lang="he" (default) or "en" picks the sheet text.
  * Printing: body.printing-sheets shows only #sheets-out (moved to the end of <body>
  * first, so it is a direct child even where the page wraps content in <main>);
  * afterprint clears it. Use is counted as a cookieless aggregate (sheet @ kind). */
+// Dark flag (owner-approved 12-19; turning it on is a separate per-push OK). Off = this file does
+// nothing new: no button, no style, no sheet.
+var CHECK_SHEET_ON = false;
 (function () {
   'use strict';
   var out = document.getElementById('sheets-out');
@@ -262,6 +266,104 @@
     return true;
   }
 
+  // --- short check (flag CHECK_SHEET_ON, Hebrew pages only) ---
+  // 10 fresh words per print: 4 × Hebrew gloss -> write the English, 3 × circle the right word
+  // of 3, 3 × dictated spelling (blanks, the teacher reads the words from the key page).
+  // Nothing is stored, no name line; the print is counted by the existing sheet beacon (i = check).
+  var CHECK = { btn: 'הדפסת בוחן קצר (עם דף תשובות)', title: 'בוחן קצר · ', key: 'דף תשובות · ',
+    a: 'א. כתבו באנגלית', b: 'ב. הקיפו את המילה הנכונה', c: 'ג. המורה מקריאה — כתבו את המילה', dictate: 'מקריאים' };
+  function checkItems() {
+    var seen = {};
+    var pool = shuffle(words.filter(function (w) {
+      if (!/^[a-z]{3,10}$/i.test(w.en) || !w.he || seen[w.he]) return false;
+      seen[w.he] = 1;
+      return true;
+    }));
+    if (pool.length < 10) return null;
+    var picks = pool.slice(0, 10);
+    var circle = picks.slice(4, 7).map(function (w) {
+      var others = pool.slice(10).filter(function (o) {
+        // distractors come from words NOT in the 10, so they never give away another item
+        return o !== w && o.he !== w.he && !(it_x(w).indexOf(o.en) >= 0) && !(it_x(o).indexOf(w.en) >= 0);
+      });
+      var opts = shuffle([w].concat(shuffle(others).slice(0, 2)));
+      return { w: w, opts: opts };
+    });
+    if (circle.some(function (c) { return c.opts.length < 3; })) return null;
+    return { write: picks.slice(0, 4), circle: circle, dict: picks.slice(7, 10) };
+  }
+  function it_x(w) {
+    for (var i = 0; i < items.length; i++) if (items[i].en === w.en) return items[i].x || [];
+    return [];
+  }
+  function check() {
+    out.textContent = '';
+    var s = checkItems();
+    if (!s) return false;
+    var n = 0;
+    var p = page(CHECK.title + unitName);
+    p.classList.add('chk-page');
+    p.appendChild(el('h3', 'chk-h', CHECK.a));
+    s.write.forEach(function (w) {
+      var row = el('div', 'chk-row');
+      row.appendChild(el('span', 'chk-n', String(++n) + '.'));
+      row.appendChild(el('span', 'chk-he', w.he));
+      row.appendChild(el('span', 'chk-line'));
+      p.appendChild(row);
+    });
+    p.appendChild(el('h3', 'chk-h', CHECK.b));
+    s.circle.forEach(function (c) {
+      var row = el('div', 'chk-row');
+      row.appendChild(el('span', 'chk-n', String(++n) + '.'));
+      row.appendChild(el('span', 'chk-he', c.w.he));
+      var o = el('span', 'chk-opts');
+      c.opts.forEach(function (x) { o.appendChild(el('span', 'chk-opt', x.en)); });
+      row.appendChild(o);
+      p.appendChild(row);
+    });
+    p.appendChild(el('h3', 'chk-h', CHECK.c));
+    s.dict.forEach(function (w) {
+      var row = el('div', 'chk-row');
+      row.appendChild(el('span', 'chk-n', String(++n) + '.'));
+      row.appendChild(el('span', 'chk-blanks', w.en.split('').map(function () { return '_'; }).join(' ')));
+      p.appendChild(row);
+    });
+    // the answer key: its own page, never on the question page
+    var k = page(CHECK.key + CHECK.title + unitName);
+    k.classList.add('chk-key');
+    var m = 0;
+    var all = s.write.map(function (w) { return { w: w, a: w.en }; })
+      .concat(s.circle.map(function (c) { return { w: c.w, a: c.w.en }; }))
+      .concat(s.dict.map(function (w) { return { w: w, a: w.en, d: 1 }; }));
+    all.forEach(function (x) {
+      var row = el('div', 'chk-row');
+      row.appendChild(el('span', 'chk-n', String(++m) + '.'));
+      row.appendChild(el('span', 'chk-en', x.a));
+      row.appendChild(el('span', 'chk-he', x.d ? CHECK.dictate : x.w.he));
+      k.appendChild(row);
+    });
+    return true;
+  }
+  function checkSetup() {
+    if (!CHECK_SHEET_ON || EN) return;
+    var st = document.createElement('style');
+    st.textContent = '@media print{.chk-page,.chk-key{direction:rtl;text-align:right;font-size:13pt}' +
+      '.chk-h{font-size:13pt;margin:0.5cm 0 0.25cm}.chk-row{display:flex;align-items:baseline;gap:0.3cm;margin-bottom:0.45cm;break-inside:avoid}' +
+      '.chk-n{font-weight:700;min-width:0.9cm}.chk-he{min-width:3.5cm}.chk-line{flex:1;border-bottom:1px solid #000;height:0.7cm}' +
+      '.chk-opts{display:flex;gap:0.8cm;direction:ltr}.chk-opt{font-weight:700}' +
+      '.chk-blanks{direction:ltr;letter-spacing:0.15cm;font:700 15pt ui-monospace,Menlo,monospace}.chk-en{direction:ltr;font-weight:700;min-width:4cm}}';
+    document.head.appendChild(st);
+    var rows = document.querySelectorAll('.sheets .sheet-row');
+    var last = rows[rows.length - 1];
+    if (!last) return;
+    var p = el('p', 'center sheet-row');
+    var b = el('button', 'print-btn', CHECK.btn);
+    b.type = 'button'; b.setAttribute('data-sheet', 'check');
+    p.appendChild(b);
+    last.parentNode.insertBefore(p, last.nextSibling);
+  }
+  checkSetup();
+
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-sheet]');
     if (!b) return;
@@ -274,6 +376,8 @@
       done = search();
     } else if (kind === 'cross') {
       done = cross();
+    } else if (kind === 'check' && CHECK_SHEET_ON && !EN) {
+      done = check();
     }
     if (done) print(kind);
   });
