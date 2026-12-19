@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import process from 'node:process';
 
 const read = (f) => readFileSync(join(process.cwd(), 'src/utils', f), 'utf8');
 describe('privacy copy for return counting (B1)', () => {
