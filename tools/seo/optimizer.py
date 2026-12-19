@@ -25,7 +25,7 @@ Sections:
 Operating loop: run weekly → ALSO run bing_query.py alongside (Bing is invisible
 to GSC and has been the larger search referrer on kidsdomath — judge CTR levers
 on both engines) → write overrides (WITH "added" dates) for section-1/2
-winners → rebuild + deploy → tools/seo/push-index.py <urls> → judge in section 5.
+winners → rebuild + deploy → (no Indexing API push: owner stopped push-index.py 12-19) → judge in section 5.
 When CONTENT IS REMOVED (a vocabulary word's page, a retired game): ship a
 vercel.json 301 alongside the removal — section 7's ghost list flags stragglers
 (pages Google still shows that no longer exist in the sitemap).

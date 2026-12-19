@@ -21,8 +21,8 @@ deploys on every push to main. Audit history: LEARN.md.
   >=3 h after the last one (owner 11-05; was 2 h) and <=4 per UTC day (docs-only and branch pushes don't count;
   hooks install from origin/main into .git/kit-hooks: `sh scripts/install-hooks.sh` once per clone; post-merge and the kit sync refresh it, kit PATTERNS §8f(e)). Batch commits. Broken live page:
   `CDE_PUSH_NOW=1 git push`.
-- After a push: check live with `vercel curl`, then ping new/changed URLs:
-  `~/.config/searchconsole/venv/bin/python tools/seo/push-index.py <urls.txt>`.
+- After a push: check live with `vercel curl`. Do NOT run `tools/seo/push-index.py` (Google Indexing API): owner stopped it 12-19
+  for general pages; the sitemap and the approved IndexNow deploy job stay.
 - Server/DB changes: push a preview branch first and run `.image-work/battle-e2e.mjs`
   against it (preview uses its own Neon branch). Never probe prod with test writes.
 - Before any risky DB change (migration, bulk delete/update, schema change, credential rotation), take a
