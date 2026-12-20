@@ -170,7 +170,9 @@
   function usable(it) { return !!it.ex && it.ex.trim().split(/\s+/).length <= SENT_MAX && wordRe(it.en).test(it.ex); }
   function start(m) {
     mode = m; order = shuffle(items); pos = 0; score = 0; begun = false;
-    if (m === 'dict') order = order.slice(0, DICT_N);
+    // A1121/A2023 (B7, 12-19): hear and spell used to run through ALL the unit's words (35-99), so almost nobody reached
+    // the end screen. Every round is now 10 words; "עוד סיבוב" reshuffles to others.
+    if (m === 'dict' || m === 'hear' || m === 'spell') order = order.slice(0, DICT_N);
     if (m === 'gap' || m === 'build') order = shuffle(items.filter(usable)).slice(0, SENT_N);
     var btns = document.querySelectorAll('.mode');
     for (var i = 0; i < btns.length; i++) {
