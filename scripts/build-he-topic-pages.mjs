@@ -65,7 +65,7 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
       listHeading: `${t.name} באנגלית: ${words.length} מילים`,
       words,
       afterTable: (t.slug === 'numbers-1-100' ? numbersGrid(escapeHtml) : '') + (t.games?.length
-        ? `<div class="aligned grade-more"><p><strong>עוד משחקים לחופשה:</strong> ${t.games.map(([href, label]) => `<a href="${href}">${ltrNames(escapeHtml, label)}</a>`).join(' · ')}</p></div>`
+        ? `<div class="aligned grade-more"><p><strong>${t.gamesLabel || 'עוד משחקים לחופשה'}:</strong> ${t.games.map(([href, label]) => `<a href="${href}">${ltrNames(escapeHtml, label)}</a>`).join(' · ')}</p></div>`
         : ''),
       gameFirst: gameFirstFor(path, words.map((w) => w.wordId), `he_${t.slug}`),
       practiceKey: `he-${t.slug}`,
