@@ -152,6 +152,7 @@ export default {
   preparingQuiz: 'מכינים את החידון שלכם...',
   takingLonger: 'לוקח יותר מהצפוי. בדקו את החיבור שלכם.',
   retry: 'נסו שוב',
+  photosFailed: 'התמונות לא נטענו. בדקו את החיבור לאינטרנט ונסו שוב.',
   loadingQuiz: 'טוען חידון',
 
   // Multi-player

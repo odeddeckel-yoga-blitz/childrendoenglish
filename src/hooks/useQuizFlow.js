@@ -20,6 +20,8 @@ const isFreshPlayer = (s) => !s?.totalQuizzes && !Object.keys(s?.wordProgress ||
 // the ladder's later steps revisit the same words anyway.
 export const FIRST_QUIZ_LEN = 5;
 export const QUIZ_LEN = 10;
+// Photos of question 1 that hang (15 s each, utils/images.js) are tried for this long before the loading screen gives up.
+const FIRST_PHOTOS_MAX_MS = 20000;
 
 // Quiz sources whose answers are counted one by one (qs <src>_a<n>, see handleQuizAnswer); n is capped here.
 const QS_ANSWER_SRCS = new Set(['map', 'letter']);
@@ -32,6 +34,10 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
   const [quizResults, setQuizResults] = useState(null);
   const [customWords, setCustomWords] = useState(null);
   const [loadingProgress, setLoadingProgress] = useState(0);
+  // No question could start because its photos did not load: the loading screen says so and offers a retry.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const lastStart = useRef([]); // the retry repeats this exact start (a ladder or shared set is not in customWords)
+  const photoRun = useRef(0); // the newest start owns the photo loading; a new start or the end of the quiz stops it
 
   // Where the running quiz was started from (qs learn event): menu | ladder |
   // shared | letter | mywords | learn | again | quick | other. A retry keeps the original.
@@ -59,6 +65,9 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
     if (mode) analytics.quizFunnelMode(mode);
     navigate('loading');
     setLoadingProgress(0);
+    setLoadFailed(false);
+    lastStart.current = [level, mode, words];
+    const run = ++photoRun.current;
 
     const { getWordsByLevel, getDistractors, WORDS } = await import('../data/words');
     const { filterByKnownLetters } = await import('../utils/letterFilter');
@@ -89,35 +98,36 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
     }
 
     // Pre-assign distractors so the same ones are used during preload and display
-    const wordDistractions = new Map();
-    const allWordsNeeded = new Set();
-    selected.forEach(w => {
-      const distractors = getDistractors(w, 3, restrict, glossOf);
-      wordDistractions.set(w.id, distractors);
-      allWordsNeeded.add(w);
-      distractors.forEach(d => allWordsNeeded.add(d));
-    });
+    const wordDistractions = new Map(selected.map(w => [w.id, getDistractors(w, 3, restrict, glossOf)]));
 
-    const { missing } = await preloadImages([...allWordsNeeded], (progress) => {
-      setLoadingProgress(progress * 100);
-    });
+    // The photos one question shows. In picture mode the wrong answers are words, so only its own.
+    const photosOf = (w) => (mode === 'image' ? [w] : [w, ...wordDistractions.get(w.id)]);
+    const photosLoad = async (w) => {
+      const { missing } = await preloadImages(photosOf(w), (progress) => {
+        if (run === photoRun.current) setLoadingProgress(progress * 100);
+      });
+      return missing.length === 0;
+    };
 
-    // Filter out quiz words whose images (or distractors' images) failed to load
-    const missingIds = new Set(missing.map(m => m.id));
-    const validWords = selected.filter(w => {
-      if (missingIds.has(w.id)) return false;
-      // Replace any distractors whose images failed
-      const distractors = wordDistractions.get(w.id).filter(d => !missingIds.has(d.id));
-      if (distractors.length < 3) return false; // not enough valid distractors
-      wordDistractions.set(w.id, distractors.slice(0, 3));
-      return true;
-    });
-    if (import.meta.env.DEV && missing.length > 0) {
-      console.warn('Skipping words with missing images:', [...missingIds]);
+    // Start as soon as the first question has its photos (12-22: all of them, 1.2-1.6 MB, took 7 s at 1.6 Mbps and
+    // 15 s on 3G). A question whose photos fail here is dropped and the next one leads.
+    let validWords = [];
+    if (navigator.onLine === false) {
+      // Offline a photo that is not on the device can't arrive later: keep only the questions that have theirs.
+      const ok = await Promise.all(selected.map(photosLoad));
+      validWords = selected.filter((_, i) => ok[i]);
+    } else {
+      const since = Date.now();
+      for (let i = 0; i < selected.length && validWords.length === 0 && run === photoRun.current; i++) {
+        setLoadingProgress(0);
+        if (await photosLoad(selected[i])) validWords = selected.slice(i);
+        else if (Date.now() - since > FIRST_PHOTOS_MAX_MS) break;
+      }
     }
+    if (run !== photoRun.current) return; // a retry or another quiz took over meanwhile
 
     if (validWords.length === 0) {
-      navigate('menu');
+      setLoadFailed(true);
       return;
     }
 
@@ -140,7 +150,19 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
     }
     const stateMap = { image: 'imageQuiz', word: 'wordQuiz', audio: 'audioQuiz', listen: 'listenMatchQuiz' };
     navigate(stateMap[mode] || 'imageQuiz');
+
+    // The rest in the background, in question order and one at a time, so the spoken word and the question on screen
+    // keep most of a slow line. A photo that fails or is late here is safe: the quiz screens ask for it again and
+    // fall back to the word or its meaning (quizLatePhoto.test.jsx).
+    (async () => {
+      for (const photo of new Set(validWords.slice(1).flatMap(photosOf))) {
+        if (run !== photoRun.current) return;
+        await preloadImages([photo], () => {});
+      }
+    })();
   }, [navigate, stats, knownLetters]);
+
+  const retryQuiz = useCallback(() => startQuiz(...lastStart.current), [startQuiz]);
 
   // Where in the first quiz does a brand-new player stop? q1_start/done/quit
   // can't tell (2026-10-25: 16 of 34 first quizzes ended with neither), so
@@ -160,6 +182,7 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
 
   const handleQuizComplete = useCallback((results) => {
     const { score, total, answers, mode, quit } = results;
+    photoRun.current++; // stop loading photos for a quiz that is over
 
     // Per-word learning tallies → one batched cookieless beacon per quiz
     // (feeds the Word Learning Optimizer's hardest-words ranking).
@@ -314,7 +337,9 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
     quizResults,
     customWords,
     loadingProgress,
+    loadFailed,
     startQuiz,
+    retryQuiz,
     handleQuizAnswer,
     handleQuizComplete,
     handleStartPersonalQuiz,

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { t } from '../utils/i18n';
 
-export default function LoadingScreen({ progress = 0, lang = 'en', onRetry, onCancel }) {
+export default function LoadingScreen({ progress = 0, lang = 'en', failed = false, onRetry, onCancel }) {
   const circumference = 2 * Math.PI * 80;
   const offset = circumference - (circumference * progress) / 100;
   const [timedOut, setTimedOut] = useState(false);
@@ -15,6 +15,37 @@ export default function LoadingScreen({ progress = 0, lang = 'en', onRetry, onCa
   useEffect(() => {
     setTimedOut(false);
   }, [progress]);
+
+  const actions = (
+    <div className="flex gap-3 justify-center">
+      {onRetry && (
+        <button
+          onClick={onRetry}
+          className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 active:scale-95 transition-all"
+        >
+          {t('retry', lang)}
+        </button>
+      )}
+      {onCancel && (
+        <button
+          onClick={onCancel}
+          className="px-4 py-2 glass rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:shadow-md active:scale-95 transition-all"
+        >
+          {t('backToMenuBtn', lang)}
+        </button>
+      )}
+    </div>
+  );
+
+  // No question has its photos (useQuizFlow loadFailed): say so instead of going back to the menu without a word.
+  if (failed) {
+    return (
+      <div className="text-center space-y-6 py-12 animate-fade-in" role="alert">
+        <p className="text-lg font-semibold text-slate-700 dark:text-slate-200">{t('photosFailed', lang)}</p>
+        {actions}
+      </div>
+    );
+  }
 
   return (
     <div className="text-center space-y-6 animate-fade-in">
@@ -51,24 +82,7 @@ export default function LoadingScreen({ progress = 0, lang = 'en', onRetry, onCa
       {timedOut && progress < 100 ? (
         <div className="space-y-3">
           <p className="text-slate-500 text-sm">{t('takingLonger', lang)}</p>
-          <div className="flex gap-3 justify-center">
-            {onRetry && (
-              <button
-                onClick={onRetry}
-                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 active:scale-95 transition-all"
-              >
-                {t('retry', lang)}
-              </button>
-            )}
-            {onCancel && (
-              <button
-                onClick={onCancel}
-                className="px-4 py-2 glass rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:shadow-md active:scale-95 transition-all"
-              >
-                {t('backToMenuBtn', lang)}
-              </button>
-            )}
-          </div>
+          {actions}
         </div>
       ) : (
         <p className="text-slate-500 text-sm">{t('preparingQuiz', lang)}</p>
