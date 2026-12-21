@@ -168,11 +168,13 @@ const S={
 
 function setStatus(msg,col,key){ S.statusKey=key||''; const e=$('statusLine'); e.innerHTML=msg; e.style.color=col||'var(--dim)'; }
 function updateHUD(){
-  $('levelPill').innerHTML=CDE_IC('hammer')+' LV '+S.level;
+  $('levelPill').innerHTML=CDE_IC('hammer')+' '+L10N('lv','LV ')+S.level;
   $('wordPill').innerHTML=CDE_IC('scroll')+' '+(S.wordIdx+1)+'/'+WORDS_PER_LEVEL;
-  $('scorePill').innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?' · best '+S.best:'');
+  $('scorePill').innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?' · '+L10N('lbBest','best')+' '+S.best:'');
   $('streakPill').innerHTML=CDE_IC('flame')+' '+S.streak;
 }
+/* Hebrew sentences and counters read right to left (the page itself stays ltr) */
+if(window.CDE_LANG==='he') ['statusLine','combo','levelPill','scorePill'].forEach(id=>{ $(id).dir='rtl'; });
 let toastT=null;
 function toast(msg){ const e=$('combo'); e.innerHTML=msg; e.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>{ e.style.opacity=0; },1100); }
 
@@ -202,7 +204,7 @@ function buildRound(){
   $('heWord').textContent=(window.CDE_GLOSS?CDE_GLOSS(S.word):'');
   $('heWord').style.display=(listenOnly||!$('heWord').textContent)?'none':'';
   renderSlots(); renderPad(); refreshForge();
-  setStatus(listenOnly?CDE_IC('headphones')+' Listen closely, then forge the word — the photo is your reward!':'Tap the letter tiles to spell what you see and hear!');
+  setStatus(listenOnly?CDE_IC('headphones')+' '+L10N('listenForge'):L10N('tapTiles'));
   updateHUD();
   setTimeout(()=>{ if(S.screen==='play') say(S.word.en); },350);
 }
@@ -352,8 +354,8 @@ function forgeSuccess(){
   $('heWord').style.display=$('heWord').textContent?'':'none';
   say(S.word.en);
   const gloss=$('heWord').textContent;
-  setStatus(CDE_IC('hammer')+' CLANG! <b style="color:var(--grn)">'+S.word.en.toUpperCase()+'</b> '+L10N('forged','forged!')+(gloss?' · <span dir="rtl">'+gloss+'</span>':'')+' · +'+pts,'var(--grn)');
-  if(S.streak>=3) toast(CDE_IC('flame')+' COMBO ×'+S.streak);
+  setStatus(CDE_IC('hammer')+' '+L10N('clang')+' <bdi dir="ltr" lang="en"><b style="color:var(--grn)">'+S.word.en.toUpperCase()+'</b></bdi> '+L10N('forged','forged!')+(gloss?' · <span dir="rtl">'+gloss+'</span>':'')+' · <bdi dir="ltr">+'+pts+'</bdi>','var(--grn)');
+  if(S.streak>=3) toast(CDE_IC('flame')+' '+L10N('combo')+' <bdi dir="ltr">×'+S.streak+'</bdi>');
   updateHUD();
   track('word_forged',{word:S.word.en,level:S.level,streak:S.streak});
   setTimeout(()=>{ if(window.cdeSayDone) window.cdeSayDone(1800,nextWord); else nextWord(); },1600);
@@ -367,7 +369,7 @@ function forgeWrong(){
   const slotEls=$('slots').children;
   wrong.forEach(i=>{ if(slotEls[i]) slotEls[i].classList.add('bad'); });
   const missN=wrong.length;
-  setStatus(CDE_IC('circle-x')+' '+missN+(missN===1?' letter is':' letters are')+' in the wrong place — they pop back. The green-ringed ones are right!','var(--red)');
+  setStatus(CDE_IC('circle-x')+' '+L10N(missN===1?'wrongOne':'wrongMany').replace('{n}',missN),'var(--red)');
   updateHUD();
   S.locked=true; // freeze taps during the shake
   setTimeout(()=>{
