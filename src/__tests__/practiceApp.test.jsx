@@ -256,6 +256,42 @@ describe('resetting and deleting a player', () => {
   });
 });
 
+describe('a step is named as the step that opens', () => {
+  it('the Next button after a newcomer\'s first quiz names Flashcards, the step it opens', async () => {
+    seed({ totalQuizzes: 0, wordProgress: {}, wordMap: {} }, [player('p1', { createdAt: new Date().toISOString() })]);
+    await boot('/app');
+    const { WORDS } = await import('../data/words');
+    await tap(() => $('[data-m1="continue"]'));
+    for (let q = 0; q < 5; q++) {
+      const shown = () => $('[data-quiz-prompt] h2')?.textContent;
+      await until(() => inQuiz() && shown());
+      const word = shown();
+      const asked = WORDS.find((w) => w.word === word);
+      const file = `/${asked.imageUrl.split('/').pop()}`;
+      await tap(() => [...document.querySelectorAll('.grid.grid-cols-2 button')].find((b) => b.querySelector('img')?.src.includes(file)));
+      await until(() => view() === 'finished' || shown() !== word);
+    }
+    await until(() => $('[data-kdm-primary]'));
+    const next = $('[data-kdm-primary]');
+    expect(next.textContent).toContain('Flashcards');
+    await click(next);
+    await until(() => view() !== 'finished');
+    expect(view()).toBe('flashcards');
+  });
+
+  it('the home card shows its step in Hebrew once the strings load, and names the quiz a newcomer starts with', async () => {
+    seed({ uiLanguage: 'he' });
+    await boot('/app');
+    await until(() => /כרטיסיות/.test($('[data-testid="next-card"]').textContent));
+    expect($('[data-testid="next-card"]').textContent).not.toMatch(/Flashcards/);
+    seed({ totalQuizzes: 0, wordProgress: {}, wordMap: {} });
+    await boot('/app');
+    expect($('[data-testid="next-card"]').textContent).toContain('Listen & Pick');
+    await click($('[data-testid="next-card"]'));
+    await until(() => view() === 'audioQuiz');
+  });
+});
+
 describe('Next quiz / Play again', () => {
   const quitAndPlayAgain = async () => {
     await tap(() => button(/Quit quiz/i));

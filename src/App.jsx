@@ -159,6 +159,10 @@ const KNOWN_WORD_IDS = new Set(WORDS.map((w) => w.id));
 const LADDER_TREAT = ladderTreat();
 // The known split by device (utils/visitorArm.js, salt 'known'): true = known on two days (wpV 2); false = main's rule.
 const KNOWN_TREAT = treatFor('known');
+// The step Continue opens. 11-02 read: with flashcards first, new players' first quiz fell from 27 done (10-27..30)
+// to 2 (10-31..11-01). A brand-new player's first Continue opens the first quiz; the flashcard step (still current)
+// follows it. The home card names this same step.
+const launchIdx = (steps, idx, fresh) => (fresh && idx === 0 && steps[0]?.key === 'fc' && steps[1]?.kind === 'quiz' ? 1 : idx);
 // Screens with a run on them: another tab's save waits until the child leaves (usePlayerStats).
 const RUN_STATES = new Set(['loading', 'imageQuiz', 'wordQuiz', 'audioQuiz', 'listenMatchQuiz', 'lightning', 'flashcards',
   'letterFix', 'sentenceGap', 'today', 'dailyReview']);
@@ -387,7 +391,8 @@ export default function App() {
   const canReadNow = activePlayer?.canRead ?? true;
   // R2C4: a brand-new player with the Hebrew interface starts on the loanword set
   // ("You already know these!"); any progress at all → the normal batch path.
-  const starterFirst = lang === 'he' && !(stats.totalQuizzes || 0) && !Object.keys(stats.wordProgress || {}).length;
+  const isFresh = !(stats.totalQuizzes || 0) && !Object.keys(stats.wordProgress || {}).length;
+  const starterFirst = lang === 'he' && isFresh;
   const klNow = activePlayer?.knownLetters;
 
   // The active set: the player's saved set, else the current cycle batch.
@@ -535,16 +540,12 @@ export default function App() {
   useEffect(() => {
     if (!pendingStart) return;
     setPendingStart(false);
-    // 11-02 read: with flashcards first, new players' first quiz fell from 27 done (10-27..30)
-    // to 2 (10-31..11-01). A brand-new player's first Continue opens the first quiz; the
-    // flashcard step (still current) follows it.
-    const quizFirst = !(stats.totalQuizzes || 0) && !Object.keys(stats.wordProgress || {}).length
-      && ladderPos.doneKeys.length === 0 && ladderPos.currentKey === 'fc'
-      && ladderSteps[1]?.kind === 'quiz';
-    if (quizFirst) startLadderStep(ladderSteps[1].key, null, true);
+    const idx = ladderSteps.findIndex((st) => st.key === ladderPos.currentKey);
+    const at = launchIdx(ladderSteps, idx, isFresh && ladderPos.doneKeys.length === 0);
+    if (at !== idx) startLadderStep(ladderSteps[at].key, null, true);
     else if (ladderPos.currentKey) startLadderStep(ladderPos.currentKey);
     else navigate('ladder');
-  }, [pendingStart, ladderPos, ladderSteps, stats, startLadderStep, navigate]);
+  }, [pendingStart, ladderPos, ladderSteps, isFresh, startLadderStep, navigate]);
 
   // Carry a topic page's topic into the first quiz once the child reaches the menu
   // (after create-player, or at once for a returning child).
@@ -576,8 +577,6 @@ export default function App() {
     saveWordInbox(keep);
     return next;
   }, [activeId, playerRegistry, setStats]);
-
-  const isFresh = !(stats.totalQuizzes || 0) && !Object.keys(stats.wordProgress || {}).length;
 
   // The short review: up to 10 of today's words. Readers get Daily Review (picture →
   // word); a pre-reader gets the same words as a listening run (TodayRun asks
@@ -788,7 +787,7 @@ export default function App() {
     const { batch, stage } = cycleState(stats, canReadNow, words);
     const pathDone = batch >= batchCount(klNow);
     const steps = midSet ? midSet.steps : stepsFor(canReadNow, words);
-    const idx = midSet ? midSet.idx : Math.min(stage, steps.length - 1);
+    const idx = launchIdx(steps, midSet ? midSet.idx : Math.min(stage, steps.length - 1), isFresh);
     const doneToday = stats.cycle?.doneDay === formatLocalDate(new Date()) && !nextGameTappedToday();
     const missed = missedWords(stats.wordProgress, WORDS, visitStart.current);
     const newGame = nextNewGame(playedGames(), canReadNow);
@@ -801,10 +800,11 @@ export default function App() {
       isNew: next.kind === 'path' && (stats.totalQuizzes || 0) === 0 && batch === 0 && stage === 0 && !midSet?.idx,
       path: {
         num: batch + 1, label: batchLabel(batch, klNow, order), step: idx + 1, total: steps.length,
-        mode: steps[idx] ? t(steps[idx].labelKey, lang) : '', setKey: midSet?.set.labelKey || (starterFirst ? 'ladderSetStarter' : ''),
+        // keys, not text: the he/es strings load after this memo
+        modeKey: steps[idx]?.labelKey, setKey: midSet?.set.labelKey || (starterFirst ? 'ladderSetStarter' : ''),
       },
     };
-  }, [returningHome, onMenu, stats, klNow, canReadNow, activePlayer, lang, starterFirst, midSet]);
+  }, [returningHome, onMenu, stats, klNow, canReadNow, activePlayer, isFresh, starterFirst, midSet]);
   const nextKind = homeNext?.next.kind;
   useEffect(() => { if (nextKind) nextTally(`see_${nextKind}`, { once: true }); }, [nextKind]);
   const homeNextActions = homeNext && {
@@ -1042,10 +1042,9 @@ export default function App() {
               if (findStep(ladderStepKey)?.bonus) {
                 return { label: t('ladderStepDone', lang), icon: 'check', onClick: () => completeLadderStep(ladderStepKey) };
               }
-              const isCurrent = ladderStepKey === ladderPos.currentKey;
-              const nextIdx = ladderSteps.findIndex((st) => st.key === ladderStepKey) + 1;
-              const willFinish = isCurrent && nextIdx >= ladderSteps.length && activeSet.source === 'batch';
-              const nextStep = ladderSteps[nextIdx];
+              // the step completeLadderStep opens next: the first one not done once this one is
+              const nextStep = ladderSteps.find((st) => st.key !== ladderStepKey && !ladderPos.doneKeys.includes(st.key));
+              const willFinish = !nextStep && activeSet.source === 'batch';
               const label = willFinish ? t('cycleFinishBatch', lang)
                 : nextStep ? t('cycleNextStage', lang, { mode: t(nextStep.labelKey, lang) })
                 : t('ladderStepDone', lang);

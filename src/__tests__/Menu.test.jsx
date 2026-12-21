@@ -93,7 +93,7 @@ describe('Menu', () => {
   describe('returning home (homeNext prop; owner D4 11-26: every returning player, no split)', () => {
     const base = {
       learned: 12, name: 'Maya', gameName: '', isNew: false,
-      path: { num: 2, label: 'B', step: 2, total: 5, mode: 'Listen & Pick' },
+      path: { num: 2, label: 'B', step: 2, total: 5, modeKey: 'stepAudio' },
       onNext: vi.fn(), onNotMe: vi.fn(), onOpenPath: vi.fn(),
     };
     const mreq = { ...base, next: { kind: 'mreq', words: [{ id: 'cat' }, { id: 'dog' }, { id: 'sun' }] } };
@@ -164,7 +164,7 @@ describe('Menu', () => {
     expect(screen.queryByText(/Word batch 1 — letter/)).not.toBeInTheDocument();
     unmount();
     render(<Menu {...defaultProps} homeNext={{ learned: 0, name: 'Maya', gameName: '', isNew: false, next: { kind: 'path' },
-      path: { num: 3, label: '', step: 1, total: 5, mode: 'Flashcards' }, onNext: vi.fn(), onNotMe: vi.fn(), onOpenPath: vi.fn() }} />);
+      path: { num: 3, label: '', step: 1, total: 5, modeKey: 'stepFlashcards' }, onNext: vi.fn(), onNotMe: vi.fn(), onOpenPath: vi.fn() }} />);
     expect(screen.getByTestId('next-card').textContent).toContain('Word batch 3');
     expect(screen.getByTestId('next-card').textContent).not.toContain('letter');
   });

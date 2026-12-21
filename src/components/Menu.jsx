@@ -467,7 +467,7 @@ function NextCard({ hn, lang }) {
         <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
         <span>{p.setKey ? t(p.setKey, lang) : <Slots text={t(p.label ? 'cycleBatchTitle' : 'cycleBatchTitleNum', lang)} vals={p.label ? { num: p.num ?? 1, label: p.label } : { num: p.num ?? 1 }} />}</span>
       </p>
-      <p className="text-sm text-blue-100 mt-1"><Slots text={t('hnPathDesc', lang)} vals={{ step: p.step ?? 1, total: p.total ?? 5, mode: p.mode || '' }} /></p>
+      <p className="text-sm text-blue-100 mt-1"><Slots text={t('hnPathDesc', lang)} vals={{ step: p.step ?? 1, total: p.total ?? 5, mode: p.modeKey ? t(p.modeKey, lang) : '' }} /></p>
       <div className="mt-2 h-2 rounded-full bg-white/25 overflow-hidden" aria-hidden="true">
         <div className="h-full bg-emerald-300 rounded-full transition-all" style={{ width: `${Math.round(100 * Math.min(1, ((p.step ?? 1) - 1) / (p.total || 5)))}%` }} />
       </div>
