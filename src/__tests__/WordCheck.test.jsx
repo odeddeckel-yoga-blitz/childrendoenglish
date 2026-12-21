@@ -38,6 +38,22 @@ describe('WordCheck', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
+  it('English interface: the meaning options and the result are English definitions, never Hebrew', async () => {
+    render(<WordCheck word={word} lang="en" canRead onDone={() => {}} />);
+    for (let k = 0; k < 2; k++) { pick('cat'); await act(async () => { vi.advanceTimersByTime(800); }); }
+    const options = [...document.querySelectorAll('button[data-opt]')];
+    expect(options.map((b) => b.textContent)).toEqual(options.map((b) => getWordById(b.dataset.opt).definition));
+    pick('cat');
+    await act(async () => { vi.advanceTimersByTime(800); });
+    expect(screen.getByText(word.definition)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/[\u0590-\u05FF]/);
+  });
+
+  it('English interface: no meaning question when the definition says the word (orange)', () => {
+    render(<WordCheck word={getWordById('orange')} lang="en" canRead onDone={() => {}} />);
+    expect(screen.getByText('1/2')).toBeInTheDocument();
+  });
+
   it('pre-readers get only the listening probe, and Hebrew UI renders Hebrew', async () => {
     render(<WordCheck word={word} lang="en" canRead={false} onDone={() => {}} />);
     expect(screen.getByText('1/1')).toBeInTheDocument();
