@@ -3,10 +3,13 @@
 // flagged, ~10% non-Band-I bonus words per topic are visibly chipped, the
 // coverage counts only real Band I words, and nothing is in Ministry order.
 import { describe, it, expect } from 'vitest';
-import { WORDS } from '../data/words';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { WORDS, collides } from '../data/words';
 import { UNITS } from '../data/units';
 import { BAND1_BY_ID, BAND1_BY_TEXT, BAND1_TOTAL } from '../data/band1';
-import { band1Topics, band1Path, PATH_SETS } from '../../scripts/build-band1-pages.mjs';
+import { band1Topics, band1Path, buildBand1Pages, PATH_SETS } from '../../scripts/build-band1-pages.mjs';
 
 const HE = { animals: 'חיות', food: 'אוכל ושתייה' };
 
@@ -50,6 +53,22 @@ describe('Band I topics', () => {
 
   it('every page word has audio-ready data (gloss + example sentence)', () => {
     for (const t of topics) for (const w of t.words) { expect(w.he).toBeTruthy(); expect(w.ex).toBeTruthy(); }
+  });
+});
+
+describe('Band I topic page copy', () => {
+  it('one bonus word is singular: "ועוד מילת בונוס אחת", never "1 מילות" (12-22 review)', () => {
+    const pages = new Map();
+    const dist = mkdtempSync(join(tmpdir(), 'band1-'));
+    const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    buildBand1Pages({ SITE: 'https://childrendoenglish.com', distDir: dist, escapeHtml, WORDS, collides, BAND1_BY_ID, BAND1_TOTAL, CATEGORY_NAMES_HE: HE,
+      writePage: (p, html) => pages.set(p.slice(dist.length), html) });
+    rmSync(dist, { recursive: true, force: true });
+    const text = [...pages].map(([p, h]) => [p, h.replace(/<[^>]+>/g, '')]);
+    expect(text.length).toBeGreaterThan(PATH_SETS);
+    for (const [p, t] of text) expect(t, p).not.toMatch(/(^|\D)1 מילות/);
+    expect(text.some(([, t]) => t.includes('ועוד מילת בונוס אחת מחוץ לרשימה'))).toBe(true);
+    expect(text.some(([, t]) => /ועוד \d+ מילות בונוס מחוץ לרשימה/.test(t))).toBe(true);
   });
 });
 
