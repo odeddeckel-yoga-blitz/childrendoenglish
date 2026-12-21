@@ -13,6 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:stamp": "sh $HOME/projects/shared/game-kit/tools/e2e-stamp/run.sh cde full",
+    "test:e2e:changed": "sh $HOME/projects/shared/game-kit/tools/e2e-stamp/run.sh cde changed",
     "lint": "eslint .",
     "format": "prettier --write src/",
     "build-data": "node scripts/build-word-data.js",
