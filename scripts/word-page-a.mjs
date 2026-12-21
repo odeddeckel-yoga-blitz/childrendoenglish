@@ -190,7 +190,8 @@ export function buildWordPageABody({ word, categorySlug, categoryDisplayName, ca
   const credit = `${cred.label}: ${cred.href ? `<a href="${esc(cred.href)}" rel="nofollow noopener">${esc(cred.text)}</a>` : esc(cred.text)}`;
   const def = /[.!?]$/.test(word.definition.trim()) ? word.definition.trim() : `${word.definition.trim()}.`;
   const round = pickQuizRound(word, categoryWords, allWords);
-  const opts = round.map((w) => `<button class="mq-opt" data-k="${w.id}" aria-label="picture option"><img src="/images/${w.id}.webp" alt="" width="120" height="120" loading="eager" decoding="async" /></button>`).join('\n          ');
+  // lazy + low priority: the quiz sits under the main photo, which must arrive first (12-22: they shared a slow line)
+  const opts = round.map((w) => `<button class="mq-opt" data-k="${w.id}" aria-label="picture option"><img src="/images/${w.id}.webp" alt="" width="120" height="120" loading="lazy" fetchpriority="low" decoding="async" /></button>`).join('\n          ');
   const playHref = `/new-player?topic=${categorySlug}&utm_source=seo`;
   const related = categoryWords.filter((w) => w.id !== word.id).slice(0, 6).map((w) => `
       <a href="/vocabulary/${categorySlug}/${w.id}/" class="related-card"><img src="/images/${w.id}.webp" alt="" class="related-img" loading="lazy" width="120" height="120" /><div class="related-word">${esc(w.word)}</div></a>`).join('');

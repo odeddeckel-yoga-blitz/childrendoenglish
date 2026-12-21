@@ -959,7 +959,8 @@ export default function App() {
           <LoadingScreen
             progress={quizFlow.loadingProgress}
             lang={lang}
-            onRetry={() => quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, quizFlow.customWords)}
+            failed={quizFlow.loadFailed}
+            onRetry={quizFlow.retryQuiz}
             onCancel={resetToMenu}
           />
         );

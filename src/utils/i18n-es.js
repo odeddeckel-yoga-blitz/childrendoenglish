@@ -152,6 +152,7 @@ export default {
   preparingQuiz: 'Preparando tu quiz...',
   takingLonger: 'Está tardando más de lo esperado. Revisa tu conexión.',
   retry: 'Reintentar',
+  photosFailed: 'Las imágenes no se cargaron. Revisa tu conexión a internet e inténtalo de nuevo.',
   loadingQuiz: 'Cargando quiz',
 
   // Multi-player
