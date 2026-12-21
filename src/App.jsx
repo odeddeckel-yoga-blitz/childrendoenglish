@@ -4,10 +4,11 @@ import LoadingScreen from './components/LoadingScreen';
 import Menu from './components/Menu';
 import LandingPage from './components/LandingPage';
 import Confetti from './components/Confetti';
-import { loadStats, saveStats, isDarkMode, saveDarkMode, isSoundEnabled, saveSoundEnabled, loadPlayerRegistry, updateStreak, updateDailyGoal, touchLastActive, shouldResumeActivePlayer, formatLocalDate, loadWordInbox, saveWordInbox, WORD_INBOX_KEY } from './utils/storage';
+import { loadStats, statsKey, isDarkMode, saveDarkMode, isSoundEnabled, saveSoundEnabled, loadPlayerRegistry, updateStreak, updateDailyGoal, touchLastActive, shouldResumeActivePlayer, formatLocalDate, loadWordInbox, saveWordInbox, WORD_INBOX_KEY } from './utils/storage';
 import { applyInboxEntries, splitInbox, reviewTodayWords, reviewTodayCount, REVIEW_MAX } from './utils/wordMemory';
 import { initTTS, installAudioUnlock } from './utils/sound';
 import { isRTL, t, loadLocale } from './utils/i18n';
+import usePlayerStats from './hooks/usePlayerStats';
 import useQuizFlow from './hooks/useQuizFlow';
 import usePlayerManagement from './hooks/usePlayerManagement';
 import useInstallPrompt from './hooks/useInstallPrompt';
@@ -158,6 +159,9 @@ const KNOWN_WORD_IDS = new Set(WORDS.map((w) => w.id));
 const LADDER_TREAT = ladderTreat();
 // The known split by device (utils/visitorArm.js, salt 'known'): true = known on two days (wpV 2); false = main's rule.
 const KNOWN_TREAT = treatFor('known');
+// Screens with a run on them: another tab's save waits until the child leaves (usePlayerStats).
+const RUN_STATES = new Set(['loading', 'imageQuiz', 'wordQuiz', 'audioQuiz', 'listenMatchQuiz', 'lightning', 'flashcards',
+  'letterFix', 'sentenceGap', 'today', 'dailyReview']);
 // Screens where nobody is known to be playing yet: the inbox waits.
 const NO_FOLD_STATES = new Set(['landing', 'playerSelect', 'playerCreate', 'onboarding', 'privacy', 'terms', 'admin']);
 
@@ -166,7 +170,7 @@ export default function App() {
   const pendingTopic = useRef(initialTopic());
   const pendingReview = useRef(initialReview());
 
-  const [stats, setStats] = useState(() => initial.current.stats || loadStats());
+  const { stats, setStats, syncStats, adopted } = usePlayerStats(initial.current.stats, initial.current.registry?.activePlayerId);
   const [gameState, setGameState] = useState(() => initial.current.gameState);
   // The day's "Today" words are picked once per visit to the screen (picking
   // is random — a re-render must not swap the words mid-run).
@@ -351,10 +355,16 @@ export default function App() {
     return () => window.removeEventListener('storagefull', handleStorageFull);
   }, []);
 
-  // Persist stats to active player
+  // Another tab saved this player: show its version when this tab is idle. During a run nothing moves under the child;
+  // the run's own saves go on top of the other tab's version (hooks/usePlayerStats.js), and leaving the run syncs.
   useEffect(() => {
-    saveStats(stats, playerRegistry?.activePlayerId);
-  }, [stats, playerRegistry?.activePlayerId]);
+    const sync = () => { if (document.visibilityState !== 'hidden' && !RUN_STATES.has(gameStateRef.current)) syncStats(); };
+    sync();
+    const onStorage = (e) => { if (e.key === statsKey(playerRegistry?.activePlayerId)) sync(); };
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', sync);
+    return () => { window.removeEventListener('storage', onStorage); document.removeEventListener('visibilitychange', sync); };
+  }, [gameState, playerRegistry?.activePlayerId, syncStats]);
 
   // The known split's beacons (src/utils/knownTally.js, salt 'known'): both arms = later-day first-try answers (kna) +
   // the knd device funnel, from the change between two saves of the SAME player (a player switch only re-bases);
@@ -365,10 +375,12 @@ export default function App() {
     const pid = playerRegistry?.activePlayerId || null;
     const wp = stats.wordProgress;
     const prev = knownPrev.current;
+    // answers taken over from another tab were counted there: start from that version
+    if (adopted.current) { prev.wp = adopted.current.wordProgress; adopted.current = null; }
     if (prev.pid === pid && prev.wp) noteKnownAnswers(prev.wp, wp);
     knownPrev.current = { pid, wp };
     noteKnownWords(wp, pid);
-  }, [stats.wordProgress, playerRegistry?.activePlayerId]);
+  }, [stats.wordProgress, playerRegistry?.activePlayerId, adopted]);
 
   const quizFlow = useQuizFlow({ stats, setStats, navigate, knownLetters: activePlayer?.knownLetters });
 
@@ -413,7 +425,7 @@ export default function App() {
     setStats((prev) => (prev.cycle && prev.cycle.v !== CYCLE_V
       ? { ...prev, cycle: migrateCycle(prev.cycle, canReadNow, batchWords(prev.cycle.batch ?? 0, klNow)) }
       : prev));
-  }, [stats.cycle, canReadNow, klNow]);
+  }, [stats.cycle, canReadNow, klNow, setStats]);
 
   const openLadder = useCallback((source = 'batch', letters = null, start = false) => {
     if (source === 'batch') {
@@ -492,10 +504,10 @@ export default function App() {
         // doneDay: the home Next card suggests a new game after a batch finished today
         const doneDay = LADDER_TREAT && next.batchDone ? { doneDay: formatLocalDate(new Date()) } : {};
         const cycle = { batch: next.batch, stage: next.stage, ...v, ...ord, ...doneDay };
-        setStats((prev) => ({ ...prev, cycle }));
-        // An arcade step leaves the SPA right after this (full navigation): the save effect would run too late
-        // when the launch came from Continue (an effect, not a tap), so the step was never kept. Save now.
-        if (leaving) saveStats({ ...stats, cycle }, playerRegistry?.activePlayerId);
+        // Saved at once (an arcade step leaves the SPA right after this). Another tab that got further keeps its place.
+        const ahead = (c) => c && c !== stats.cycle && c.v === cycle.v
+          && (c.batch > cycle.batch || (c.batch === cycle.batch && c.stage > cycle.stage));
+        setStats((prev) => (ahead(prev.cycle) ? prev : { ...prev, cycle }));
         if (next.batchDone) {
           sendCycle('cyc_done', activeSet.token);
           setExtraDone([]);
@@ -514,7 +526,7 @@ export default function App() {
     if (done.length >= ladderSteps.length) { sendCycle('cyc_done', activeSet.token); navigate('ladder'); return; }
     if (!leaving) setPendingStart(true);
    
-  }, [activeSet, ladderPos, stats, canReadNow, adhocPos, ladderSteps, extraDone, navigate, setStats, playerRegistry?.activePlayerId]);
+  }, [activeSet, ladderPos, stats, canReadNow, adhocPos, ladderSteps, extraDone, navigate, setStats]);
 
   useEffect(() => {
     if (!pendingStart) return;
@@ -555,12 +567,11 @@ export default function App() {
     const { mine, keep } = splitInbox(inbox, { activeId, playerIds: (playerRegistry?.players || []).map((p) => p.id), allowGuest });
     if (keep.length === inbox.length) return null;
     const fold = (wp) => applyInboxEntries(wp || {}, mine, { knownIds: KNOWN_WORD_IDS });
-    const next = { ...stats, wordProgress: fold(stats.wordProgress) };
-    saveStats(next, activeId); // the record first, then the inbox: a closed tab can't lose answers
+    // the record first (saved at once), then the inbox: a closed tab can't lose answers
+    const next = setStats((prev) => ({ ...prev, wordProgress: fold(prev.wordProgress) }));
     saveWordInbox(keep);
-    setStats((prev) => ({ ...prev, wordProgress: fold(prev.wordProgress) }));
     return next;
-  }, [activeId, playerRegistry, stats, setStats]);
+  }, [activeId, playerRegistry, setStats]);
 
   const isFresh = !(stats.totalQuizzes || 0) && !Object.keys(stats.wordProgress || {}).length;
 
@@ -597,11 +608,14 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameState, activeId]);
 
-  // Another tab (a game left open) wrote the inbox: fold it here too.
+  // Another tab (a game left open) wrote the inbox: fold it here too. A hidden tab waits until it is looked at, so two
+  // open app tabs don't both add the same answers.
   useEffect(() => {
-    const onStorage = (e) => { if (e.key === WORD_INBOX_KEY && !NO_FOLD_STATES.has(gameStateRef.current)) foldWordInbox(!isFresh); };
+    const fold = () => { if (document.visibilityState !== 'hidden' && !NO_FOLD_STATES.has(gameStateRef.current)) foldWordInbox(!isFresh); };
+    const onStorage = (e) => { if (e.key === WORD_INBOX_KEY) fold(); };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', fold);
+    return () => { window.removeEventListener('storage', onStorage); document.removeEventListener('visibilitychange', fold); };
   }, [foldWordInbox, isFresh]);
 
   useEffect(() => {
@@ -652,7 +666,7 @@ export default function App() {
       return { ...prev, arcade };
     });
     analytics.featureUse('lightning_round');
-  }, [quizFlow.selectedMode]);
+  }, [quizFlow.selectedMode, setStats]);
 
   const { cancelStart } = quizFlow;
   const resetToMenu = useCallback(() => {
@@ -681,11 +695,11 @@ export default function App() {
     });
     analytics.onboardingComplete();
     navigate('menu');
-  }, [navigate]);
+  }, [navigate, setStats]);
 
   const handleLanguageSelect = useCallback((lang) => {
     setStats(prev => ({ ...prev, uiLanguage: lang }));
-  }, []);
+  }, [setStats]);
 
   // The browser's Back during a run = the in-app quit: the answers so far are saved, a loading quiz never opens.
   const quizQuit = useRef(null); // the running quiz's own quit (hooks/useQuizState.js)

@@ -34,11 +34,11 @@ function seed(stats = {}, players = [player('p1')]) {
 }
 
 /** Load the page fresh (a new module graph = a new page load). arm = the ladder-next arm (0 control, 1 treatment). */
-async function boot(url = '/app', { arm = 1, state = null } = {}) {
+async function boot(url = '/app', { arm = 1, known = null, state = null } = {}) {
   cleanup();
   document.documentElement.removeAttribute('data-view');
   vi.resetModules();
-  window.kitArm = Object.assign((salt) => (salt === 'ladder' ? arm : null), { stable: () => true });
+  window.kitArm = Object.assign((salt) => ({ ladder: arm, known }[salt] ?? null), { stable: () => true });
   window.history.replaceState(state, '', url);
   const { default: App } = await import('../App');
   render(<App />);
@@ -224,5 +224,70 @@ describe('browser Back in a run', () => {
     await back();
     await wait(200);
     expect(view()).toBe('menu');
+  });
+});
+
+describe('a second tab', () => {
+  // another tab saved the player: its version in storage, then the storage event this tab gets
+  const otherTab = async (change, { event = true } = {}) => {
+    const next = change(saved());
+    localStorage.setItem(KEY + 'p1', JSON.stringify(next));
+    if (event) await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: KEY + 'p1' })); });
+  };
+  const addDog = (s) => ({ ...s, totalQuizzes: 9, wordProgress: { ...s.wordProgress, dog: { lastSeen: Date.now(), interval: 3, correct: 1, wrong: 0 } } });
+
+  it("an idle tab shows the other tab's progress and does not overwrite it", async () => {
+    seed();
+    await boot('/app');
+    await otherTab(addDog);
+    expect($('[data-testid="words-learned"]').textContent).toMatch(/2 words/);
+    await click(button(/dark mode/i)); // any re-render
+    await tap(() => [...document.querySelectorAll('button')].find((b) => /^Flashcards/.test(b.textContent)));
+    await tap(() => button(/Show the word/i));
+    await tap(() => button(/Know it/i));
+    expect(saved().totalQuizzes).toBe(9);
+    expect(saved().wordProgress.dog).toBeTruthy();
+  });
+
+  it("a quiz running here keeps its screen, and its save goes on top of the other tab's newer answers", async () => {
+    seed();
+    await boot('/app');
+    await tap(() => $('[data-topic]'));
+    await until(inQuiz);
+    await click($('.grid.grid-cols-2 button'));
+    await otherTab(addDog, { event: false }); // even with no event (a sleeping tab)
+    expect(view()).toMatch(/Quiz$/);
+    const mine = answersIn(saved());
+    await back();
+    expect(saved().totalQuizzes).toBe(9);
+    expect(saved().wordProgress.dog).toBeTruthy();
+    expect(answersIn(saved())).toBe(mine + 1);
+  });
+
+  it("the other tab's answers are not counted a second time in the known split's tallies", async () => {
+    seed();
+    await boot('/app', { known: 0 });
+    await otherTab((s) => ({ ...s, wordProgress: { cat: { ...s.wordProgress.cat, lastSeen: Date.now(), correct: 2, interval: 3 } } }));
+    expect(saved().wordProgress.cat.correct).toBe(2);
+    expect((await beacons()).filter((x) => /^(kna|knd):/.test(x))).toEqual([]);
+  });
+
+  it('a tab playing as another child never writes into this child, and becoming visible refreshes', async () => {
+    seed({}, [player('p1'), player('p2')]);
+    localStorage.setItem('childrendoenglish-last-active', String(Date.now()));
+    await boot('/app');
+    // the other tab switches the stored active player to p2, then this tab renames p1
+    const reg = JSON.parse(localStorage.getItem('childrendoenglish-players'));
+    localStorage.setItem('childrendoenglish-players', JSON.stringify({ ...reg, activePlayerId: 'p2' }));
+    localStorage.setItem(KEY + 'p2', JSON.stringify({ totalQuizzes: 42, wordProgress: {}, badges: [], hasSeenOnboarding: true }));
+    await otherTab(addDog, { event: false });
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect($('[data-testid="words-learned"]').textContent).toMatch(/2 words/);
+    await tap(() => $('[data-topic]'));
+    await until(inQuiz);
+    await click($('.grid.grid-cols-2 button'));
+    await back();
+    expect(saved('p2').totalQuizzes).toBe(42);
+    expect(saved('p2').wordProgress).toEqual({});
   });
 });

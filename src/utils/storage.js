@@ -193,6 +193,11 @@ export const updatePlayerProfile = (id, updates) => {
 // which would otherwise hide an old blob from the migration).
 const withDefaults = (saved) => ({ ...getDefaultStats(), ...migrateWordProgress(saved) });
 
+/** The storage key of a player's record (no id: the pre-player record). */
+export const statsKey = (id) => (id ? PLAYER_PREFIX + id : LEGACY_STATS_KEY);
+/** The record's stored text as it is now, null when there is none or storage is blocked. */
+export const statsRaw = (id) => { try { return localStorage.getItem(statsKey(id)); } catch { return null; } };
+
 /** Load stats for a player. Defaults to active player if no id given. */
 export const loadStats = (playerId) => {
   const id = playerId || loadPlayerRegistry()?.activePlayerId;

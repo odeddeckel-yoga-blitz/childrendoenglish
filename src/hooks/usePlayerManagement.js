@@ -3,6 +3,9 @@ import { loadStats, loadPlayerRegistry, savePlayerRegistry, addPlayer, removePla
 import { analytics } from '../utils/analytics';
 import { sendLearn } from '../utils/learnBeacon';
 
+// The stored registry's active player is whoever was picked LAST in any tab; this tab keeps playing as its own.
+const keepOwn = (reg, own) => (reg?.players?.some((p) => p.id === own) ? { ...reg, activePlayerId: own } : { ...reg });
+
 export default function usePlayerManagement({ navigate, setStats }) {
   const [playerRegistry, setPlayerRegistry] = useState(() => {
     const reg = loadPlayerRegistry();
@@ -24,7 +27,7 @@ export default function usePlayerManagement({ navigate, setStats }) {
     setPlayerRegistry({ ...reg });
     const newStats = loadStats(id);
     // Preserve language preference selected before player creation
-    setStats(prev => ({ ...newStats, uiLanguage: prev.uiLanguage || newStats.uiLanguage, hasSeenOnboarding: true }));
+    setStats(prev => ({ ...newStats, uiLanguage: prev.uiLanguage || newStats.uiLanguage, hasSeenOnboarding: true }), id);
     analytics.playerCreate();
     navigate('menu');
   }, [navigate, setStats]);
@@ -36,7 +39,7 @@ export default function usePlayerManagement({ navigate, setStats }) {
     savePlayerRegistry(reg);
     setPlayerRegistry({ ...reg });
     const playerStats = loadStats(playerId);
-    setStats(playerStats);
+    setStats(playerStats, playerId);
     if (!playerStats.hasSeenOnboarding && playerStats.totalQuizzes === 0) {
       navigate('onboarding');
     } else {
@@ -46,26 +49,26 @@ export default function usePlayerManagement({ navigate, setStats }) {
 
   const handleUpdatePlayer = useCallback((id, updates) => {
     updatePlayerProfile(id, updates);
-    setPlayerRegistry({ ...loadPlayerRegistry() });
+    setPlayerRegistry((cur) => keepOwn(loadPlayerRegistry(), cur?.activePlayerId));
   }, []);
 
   const handleResetPlayer = useCallback((id) => {
     resetPlayerProgress(id);
     if (playerRegistry?.activePlayerId === id) {
-      setStats(loadStats(id));
+      setStats(loadStats(id), id);
     }
   }, [playerRegistry?.activePlayerId, setStats]);
 
   const handleDeletePlayer = useCallback((id) => {
     removePlayer(id);
     const reg = loadPlayerRegistry();
-    setPlayerRegistry(reg ? { ...reg } : null);
+    setPlayerRegistry((cur) => (reg ? keepOwn(reg, cur?.activePlayerId) : null));
     if (!reg || reg.players.length === 0) {
       navigate('playerCreate');
       return;
     }
     if (playerRegistry?.activePlayerId === id && reg?.activePlayerId) {
-      setStats(loadStats(reg.activePlayerId));
+      setStats(loadStats(reg.activePlayerId), reg.activePlayerId);
     }
   }, [playerRegistry?.activePlayerId, navigate, setStats]);
 
