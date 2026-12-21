@@ -203,7 +203,7 @@ export default function PersonalWordList({ lang = 'en', onStartQuiz, onLearn, on
                         <span className="text-slate-400 ms-2">{gloss(word, lang)}</span>
                       )}
                     </div>
-                    <span className="text-xs text-slate-400 shrink-0">{word.category}</span>
+                    <span className="text-xs text-slate-400 shrink-0">{t(`cat_${word.category}`, lang)}</span>
                   </li>
                 ))}
               </ul>

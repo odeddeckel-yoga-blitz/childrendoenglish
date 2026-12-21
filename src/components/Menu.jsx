@@ -207,7 +207,7 @@ export default function Menu({ stats, darkMode, soundEnabled, lang = 'en', activ
         >
           <div className="shrink-0">
             <div className="w-12 h-12 rounded-xl bg-linear-to-br from-purple-500 to-purple-600
-                            flex items-center justify-center font-black text-white text-lg" aria-hidden="true">
+                            flex items-center justify-center font-black text-white text-lg" aria-hidden="true" dir="ltr">
               A<span className="text-purple-200">b</span>
             </div>
           </div>

@@ -9,7 +9,7 @@ import SentenceGap from '../components/SentenceGap';
 import LearnMode from '../components/LearnMode';
 import FlashcardMode from '../components/FlashcardMode';
 import { WORDS } from '../data/words';
-import { loadHebrew } from '../utils/i18n';
+import { loadHebrew, t } from '../utils/i18n';
 
 vi.mock('../utils/sound', () => ({ speakWord: vi.fn(), playSound: vi.fn(), stopWordAudio: vi.fn(), whenWordAudioDone: (_ms, cb) => cb(), isTTSAvailable: () => true, initTTS: vi.fn() }));
 vi.mock('../utils/haptic', () => ({ haptic: vi.fn() }));
@@ -42,6 +42,9 @@ describe('counts keep their order in Hebrew', () => {
       for (const [text, dir] of found) expect(dir, `"${text}"`).toBe('ltr');
     });
   }
+  it('Learning Path progress has no spaces around the slash ("3/8" is one left-to-right number, "3 / 8" flips)', () => {
+    expect(t('lessonProgress', 'he', { done: 3, total: 8 })).toMatch(/^3\/8 /);
+  });
   it('the score and the total share one left-to-right row', () => {
     const { getByText } = render(cases.ResultScreen());
     expect(getByText('3').parentElement).toBe(getByText('/ 5').parentElement);
