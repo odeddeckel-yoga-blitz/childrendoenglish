@@ -113,6 +113,34 @@ describe('useQuizFlow', () => {
       })
     );
 
+  // "Next quiz" = App's onPlayAgain: startQuiz(selectedLevel, selectedMode, customWords, 'again')
+  const nextQuiz = (r) => act(async () => { const q = r.current; await q.startQuiz(q.selectedLevel, q.selectedMode, q.customWords, 'again'); });
+  const setOf = (ids) => ids.map((k) => ({ id: `word_${k}`, word: `Word${k}`, level: k < 7 ? 'beginner' : 'intermediate', category: 'food', imageUrl: '' }));
+
+  it.each(['map', 'missed', 'shared', 'topic', 'letter', 'mywords', 'ladder'])('Next quiz after a %s quiz draws from the same words', async (src) => {
+    const { result } = renderFlow({ totalQuizzes: 3 });
+    const words = setOf([0, 1, 2, 3, 4, 8, 9]);
+    await act(async () => { await result.current.startQuiz(null, 'audio', words, src); });
+    await nextQuiz(result);
+    expect(navigate).toHaveBeenLastCalledWith('audioQuiz');
+    const ids = new Set(words.map((w) => w.id));
+    expect(result.current.quizWords.length).toBeGreaterThan(0);
+    expect(result.current.quizWords.every((w) => ids.has(w.id))).toBe(true);
+  });
+
+  it('Next quiz after a level quiz stays in the level, whatever quiz came before it, also after "same words"', async () => {
+    const { result } = renderFlow({ totalQuizzes: 3 });
+    await act(async () => { await result.current.handleStartPersonalQuiz(setOf([0, 1, 2, 3, 4]), 'listen', 'letter'); });
+    await act(async () => { await result.current.startQuiz('intermediate', 'image', null, 'menu'); });
+    await nextQuiz(result);
+    expect(new Set(result.current.quizWords.map((w) => w.level))).toEqual(new Set(['intermediate']));
+    const same = result.current.quizWords.slice(0, 4);
+    await act(async () => { await result.current.startQuiz('intermediate', 'image', same, undefined, result.current.customWords); });
+    expect(result.current.quizWords).toHaveLength(4);
+    await nextQuiz(result);
+    expect(result.current.quizWords).toHaveLength(7); // the whole mock level again, not only the 4 repeated
+  });
+
   it('initializes with null selections', () => {
     const { result } = renderFlow();
     expect(result.current.selectedLevel).toBeNull();

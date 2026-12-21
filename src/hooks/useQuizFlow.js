@@ -26,11 +26,12 @@ const QS_ANSWER_SRCS = new Set(['map', 'letter']);
 const QS_ANSWER_CAP = 10;
 
 export default function useQuizFlow({ stats, setStats, navigate, knownLetters = null }) {
-  const [selectedLevel, setSelectedLevel] = useState(null);
-  const [selectedMode, setSelectedMode] = useState(null);
+  // The current run, set in one place by startQuiz: its level, mode and the word pool it draws from (null = the level's
+  // words). "Next quiz" and Retry read it, so they can't mix one quiz's level with another one's words.
+  const [run, setRun] = useState({ level: null, mode: null, words: null });
+  const { level: selectedLevel, mode: selectedMode, words: customWords } = run;
   const [quizWords, setQuizWords] = useState([]);
   const [quizResults, setQuizResults] = useState(null);
-  const [customWords, setCustomWords] = useState(null);
   const [loadingProgress, setLoadingProgress] = useState(0);
 
   // Where the running quiz was started from (qs learn event): menu | ladder |
@@ -56,11 +57,11 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
   const startToken = useRef(0);
   const cancelStart = useCallback(() => { startToken.current++; }, []);
 
-  const startQuiz = useCallback(async (level, mode, words = null, src) => {
+  // runWords = the run's pool when this quiz replays only some of it ("same words again").
+  const startQuiz = useCallback(async (level, mode, words = null, src, runWords = words) => {
     const token = ++startToken.current;
     if (src) srcRef.current = src;
-    setSelectedLevel(level);
-    setSelectedMode(mode);
+    setRun({ level, mode, words: runWords });
     if (level) analytics.quizFunnelLevel(level);
     if (mode) analytics.quizFunnelMode(mode);
     navigate('loading');
@@ -311,8 +312,6 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
   }, [selectedLevel, navigate, setStats, stats, quizWords]);
 
   const handleStartPersonalQuiz = useCallback((words, mode, src = 'personal') => {
-    setCustomWords(words);
-    setSelectedMode(mode);
     startQuiz(null, mode, words, src);
   }, [startQuiz]);
 

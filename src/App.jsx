@@ -457,7 +457,7 @@ export default function App() {
     if (step.kind === 'quiz') {
       const mode = canReadNow ? step.mode : (step.preReaderMode || step.mode);
       setCycleRun(true);
-      quizFlow.startQuiz(null, mode, words, 'ladder');
+      quizFlow.startQuiz(null, mode, words, 'ladder', activeSet.words);
       return;
     }
     if (step.kind === 'flashcards') {
@@ -1061,7 +1061,7 @@ export default function App() {
             onRetrySame={quizFlow.quizWords.length > 0 && !quizFlow.quizResults?.quit ? () => {
               const same = quizFlow.quizWords.map(({ _distractors, ...w }) => w);
               if (cycleRun && ladderStepKey) startLadderStep(ladderStepKey, same);
-              else quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, same);
+              else quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, same, undefined, quizFlow.customWords);
             } : undefined}
             onMenu={() => { if (cycleRun) { setCycleRun(false); setFocusedWords(null); navigate('menu', 'back'); } else leaveScreen(); }}
             onLightning={quizFlow.quizWords.length > 0 ? () => navigate('lightning') : undefined}

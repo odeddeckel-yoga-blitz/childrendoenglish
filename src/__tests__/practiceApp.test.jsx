@@ -228,6 +228,32 @@ describe('browser Back in a run', () => {
   });
 });
 
+describe('Next quiz / Play again', () => {
+  const quitAndPlayAgain = async () => {
+    await tap(() => button(/Quit quiz/i));
+    await tap(() => button(/End Quiz/i));
+    await until(() => view() === 'finished');
+    await tap(() => $('[data-kdm-primary]'));
+    await until(() => view() !== 'finished' && view() !== 'loading');
+  };
+  const MISSED = Object.fromEntries(['cat', 'dog', 'fish', 'bird'].map((id) => [id, card({ correct: 0, wrong: 1, lastSeen: Date.now() - DAY })]));
+
+  it.each([
+    ['a topic from the word map', '/app', {}, () => $('[data-topic]')],
+    ['the missed-words card', '/app', { wordProgress: MISSED }, () => $('[data-testid="next-card"] button')],
+    ['a shared #quiz link', '/app#quiz/image/cat,dog,fish,bird', {}, null],
+    ['a topic page link', '/app?topic=food', {}, null],
+    ['the practice ladder', '/app', { cycle: { batch: 0, stage: 1, v: 2, ord: 'mix' } }, () => $('[data-testid="next-card"]')],
+  ])('after %s opens another quiz, not the menu', async (_name, url, stats, open) => {
+    seed(stats);
+    await boot(url);
+    if (open) await tap(open);
+    await until(inQuiz);
+    await quitAndPlayAgain();
+    expect(view()).toMatch(/Quiz$/);
+  });
+});
+
 describe('a second tab', () => {
   // another tab saved the player: its version in storage, then the storage event this tab gets
   const otherTab = async (change, { event = true } = {}) => {
