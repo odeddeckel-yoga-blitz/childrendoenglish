@@ -12,7 +12,15 @@ const PLACEHOLDER_COLORS = ['bg-blue-200', 'bg-emerald-200', 'bg-amber-200', 'bg
 // is always playable.
 const IMAGE_STALL_MS = 7000;
 
-export default function QuizOptionGrid({ quiz, loadedImages, onImageLoad, lang }) {
+// One grid per question and option set. The key matters twice (12-22): a picture that two questions in a row share kept
+// its <img>, which never fires onLoad again, so the card stayed blank; and the stall timer below was armed before the
+// question's options were set, so it watched the previous question's cards and never the ones on screen.
+export default function QuizOptionGrid(props) {
+  const { currentWord, options } = props.quiz;
+  return <Grid key={`${currentWord?.id}:${options.map((o) => o.id).join()}`} {...props} />;
+}
+
+function Grid({ quiz, loadedImages, onImageLoad, lang }) {
   const [failedImages, setFailedImages] = useState(new Set());
 
   // Ref mirror so the stall timer reads the CURRENT loaded set when it fires
@@ -21,7 +29,6 @@ export default function QuizOptionGrid({ quiz, loadedImages, onImageLoad, lang }
   const loadedRef = useRef(loadedImages);
   loadedRef.current = loadedImages;
 
-  const questionId = quiz.currentWord?.id;
   useEffect(() => {
     const optionIds = quiz.options.map((o) => o.id);
     const timer = setTimeout(() => {
@@ -35,7 +42,7 @@ export default function QuizOptionGrid({ quiz, loadedImages, onImageLoad, lang }
     }, IMAGE_STALL_MS);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questionId]);
+  }, []);
 
   return (
     <div className="grid grid-cols-2 gap-3 landscape:gap-2 landscape:max-w-sm landscape:mx-auto">
