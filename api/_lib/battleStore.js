@@ -397,8 +397,11 @@ class PgBattleStore {
     let createId = null;
     if (creator) {
       createId = randomKey();
+      // The whole minute only: the exact time would match this row to its room (cde_battle_rooms.created_at). Rounded down,
+      // so the row never outlives CREATE_WINDOW_MS; a client's wait can end up to a minute early.
+      const createdMin = Math.floor(now / 60000) * 60000;
       await sql`DELETE FROM cde_battle_creates WHERE created_at <= ${now - CREATE_WINDOW_MS}`;
-      await sql`INSERT INTO cde_battle_creates (id, bucket, created_at) VALUES (${createId}, ${creator}, ${now})`;
+      await sql`INSERT INTO cde_battle_creates (id, bucket, created_at) VALUES (${createId}, ${creator}, ${createdMin})`;
       const [{ count: mine }] = await sql`
         SELECT COUNT(*)::int AS count FROM cde_battle_creates WHERE bucket = ${creator} AND created_at > ${now - CREATE_WINDOW_MS}`;
       if (mine > MAX_CREATES_PER_CLIENT) {

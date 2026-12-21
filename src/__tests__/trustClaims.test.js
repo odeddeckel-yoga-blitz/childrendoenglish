@@ -9,7 +9,7 @@ import { buildLlmsTxt, legalLinks, addLegalRow, rich } from '../../scripts/build
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const TEXT = new Set(['.html', '.txt', '.js', '.json', '.md', '.xml', '.webmanifest', '.mjs', '.css']);
-const BANNED = /no[\s-]+data[\s-]+collection|zero[\s-]+data/i;
+const BANNED = /no[\s-]+data[\s-]+collection|zero[\s-]+data|(בלי|ללא) איסוף (מידע|נתונים)|sin (recopilar|recogida de) datos/i;
 
 function textFiles(dir, out = []) {
   for (const f of readdirSync(dir)) {

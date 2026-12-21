@@ -121,6 +121,8 @@ describe('battle rules', () => {
     expect(isValidCategory('mix')).toBe(true);
     expect(isValidCategory('multiplication')).toBe(false);
     expect(isValidCategory('')).toBe(false);
+    expect(isValidCategory('u-fantastic-five-1')).toBe(true);
+    expect(isValidCategory(`u-${'a'.repeat(200)}-9`)).toBe(false); // no unbounded text in a room row
   });
 
   it('server category ids match battle-words categories + mix (drift guard)', () => {

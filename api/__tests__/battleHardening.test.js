@@ -274,11 +274,13 @@ describe.each(['memory', 'pg'])('battle store hardening (%s)', (kind) => {
     // ...does not extend the wait: the first create ages out at CREATE_WINDOW_MS after it
     vi.advanceTimersByTime(CREATE_WINDOW_MS - MAX_CREATES_PER_CLIENT * 1000);
     expect((await mk('aaaa')).code).toBeTruthy();
-    expect(await mk('aaaa')).toEqual({ error: 'too_many_creates' });
+    if (kind !== 'pg') expect(await mk('aaaa')).toEqual({ error: 'too_many_creates' }); // pg frees a whole minute at once (rounded times)
     if (kind === 'pg') {
+      // the time is a whole minute, so it cannot be matched to a room's exact created_at (review 12-22)
+      for (const c of db.creates.values()) expect(c.created_at % 60000).toBe(0);
       // the log holds no IP and no room code, and refused attempts left no row
       for (const c of db.creates.values()) expect(Object.keys(c).sort()).toEqual(['bucket', 'created_at', 'id']);
-      expect([...db.creates.values()].filter((c) => c.bucket === 'aaaa').length).toBe(MAX_CREATES_PER_CLIENT);
+      expect([...db.creates.values()].filter((c) => c.bucket === 'aaaa').length).toBeLessThanOrEqual(MAX_CREATES_PER_CLIENT);
     }
   });
 
