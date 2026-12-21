@@ -8,7 +8,7 @@ import { speakWord, stopWordAudio } from '../utils/sound';
 import { haptic } from '../utils/haptic';
 import { t, gloss } from '../utils/i18n';
 
-export default function FlashcardMode({ stats, lang = 'en', canRead = true, words: customWords, knownLetters = null, onUpdateStats, onBack, onComplete, onReach }) {
+export default function FlashcardMode({ stats, lang = 'en', words: customWords, knownLetters = null, onUpdateStats, onBack, onComplete, onReach }) {
   const sorted = spacedRepetitionSort(customWords || filterByKnownLetters(WORDS, knownLetters), stats.wordProgress || {});
   const [cards] = useState(sorted);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -33,13 +33,14 @@ export default function FlashcardMode({ stats, lang = 'en', canRead = true, word
   // A new card stops the last card's word (11-07 speech-sync: a quick "Know it" left ~0.6 s of it over the next picture)
   useEffect(() => stopWordAudio, [currentIdx]);
 
-  // Auto-TTS for pre-readers when card flips to back (reveals word)
+  // The word is spoken each time the card flips to its word side, for readers too: a flashcard is where a child hears a new
+  // word for the first time (speakWord follows the sound switch)
   useEffect(() => {
-    if (!canRead && flipped && currentCard) {
+    if (flipped && currentCard) {
       const timer = setTimeout(() => speakWord(currentCard.word), 200);
       return () => clearTimeout(timer);
     }
-  }, [canRead, flipped, currentCard]);
+  }, [flipped, currentCard]);
 
   const handleKnow = useCallback(() => {
     if (swiping.current || !currentCard) return;

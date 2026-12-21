@@ -79,7 +79,7 @@ function LetterFixRound({ words = [], mode = 'easy', lang = 'en', onResult, onCo
         <button onClick={onBack} className="p-2.5 rounded-xl hover:bg-slate-100 transition-colors" aria-label={t('backToMenu', lang)}>
           <ArrowLeft className="w-5 h-5 text-slate-600 dark:text-slate-300 rtl:rotate-180" />
         </button>
-        <p className="text-sm font-bold text-slate-400">{idx + 1} / {words.length}</p>
+        <p className="text-sm font-bold text-slate-400" dir="ltr">{idx + 1} / {words.length}</p>
       </div>
 
       <div className="glass rounded-2xl overflow-hidden">

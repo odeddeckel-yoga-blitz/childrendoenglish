@@ -36,6 +36,11 @@ describe('grade pages', () => {
     const all = [1, 2, 3, 4, 5, 6].flatMap((g) => data(g).map((w) => w.id));
     expect(new Set(all).size).toBe(all.length);
   });
+  it('grades 1-2 never lead with a spelling game (12-22 review: grade 1 says no reading is needed and led with Spelling Forge)', () => {
+    const lead = (g) => html(g).match(/data-game-first="([a-z-]+)"/)[1];
+    for (const g of [1, 2]) expect(lead(g), `grade ${g}`).not.toBe('spelling-forge');
+    for (const g of [3, 4, 5, 6]) expect(lead(g)).toBeTruthy();
+  });
   it('each grade lists the live units tagged with it', () => {
     for (const u of UNITS.filter((x) => !x.test)) {
       const g = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'].indexOf(u.grade) + 1;

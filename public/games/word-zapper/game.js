@@ -304,7 +304,7 @@ function zap(sp){
   burst(sp.x,sp.y,12,'#f59e0b',4,0.7);
   S.parts.push({txt:'+'+pts,x:sp.x,y:sp.y-sp.size/2-8,vx:0,vy:-46,life:0.9,max:0.9,color:'#f59e0b'});
   chord(523); shakeIt(Math.min(4+S.combo,12));
-  if(S.combo>=5&&S.combo%5===0){ toast('◈ COMBO ×'+S.combo+' ◈'); }
+  if(S.combo>=5&&S.combo%5===0){ toast('◈ '+L10N('combo')+' <bdi dir="ltr">×'+S.combo+'</bdi> ◈'); }
   if(fast){ S.fastStreak++; if(S.fastStreak>=4){ S.fastStreak=0; tierUp(); } } else S.fastStreak=0;
   updateHUD();
   newRound();
@@ -482,8 +482,8 @@ function loop(ts){
 function updateHUD(){
   const sp=$('shieldPill'), sc=$('scorePill'), tp=$('tierPill');
   if(sp){ const k=Math.max(0,S.shields); sp.innerHTML=CDE_IC('shield')+' '+(k>0?'●'.repeat(k):'')+'○'.repeat(Math.max(0,3-k)); }
-  if(sc) sc.innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?' · best '+S.best:'');
-  if(tp) tp.innerHTML=CDE_IC('zap')+' LV '+S.tier;
+  if(sc) sc.innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?' · '+L10N('lbBest','best')+' '+S.best:'');
+  if(tp) tp.innerHTML=CDE_IC('zap')+' '+L10N('lv','LV ')+S.tier;
 }
 let toastT=null;
 function toast(msg){ const e=$('combo'); if(!e) return; e.innerHTML=msg; e.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>{ e.style.opacity=0; },900); }
@@ -516,7 +516,7 @@ function gameOver(){
   const c=$('overCard');
   if(c) c.innerHTML=L10N('lbScore',CDE_IC('star')+' Score')+' <b>'+S.score+'</b>'
     +(isBest?' · <span class="newbest">'+L10N('lbNewBest',CDE_IC('star')+' NEW BEST!')+'</span>':' · '+L10N('lbBest','best')+' <b>'+S.best+'</b>')
-    +'<br>'+L10N('lbReached',CDE_IC('zap')+' Reached')+' <b><bdi>LV '+S.tier+'</bdi></b> · <span style="white-space:nowrap">'+L10N('lbZapped','zapped')+' <b>'+S.zapped+'</b>'+(window.CDE_LANG&&window.CDE_LANG!=='en'?'':' word'+(S.zapped===1?'':'s'))+'</span>';
+    +'<br>'+L10N('lbReached',CDE_IC('zap')+' Reached')+' <b><bdi>'+L10N('lvEnd','LV ')+S.tier+'</bdi></b> · <span style="white-space:nowrap">'+L10N('lbZapped','zapped')+' <b>'+S.zapped+'</b>'+(window.CDE_LANG&&window.CDE_LANG!=='en'?'':' word'+(S.zapped===1?'':'s'))+'</span>';
   show('over');
   // a good run (level 3+ or a new best) → the next game leads; else play again
   if(window.CDE_END) CDE_END({game:'word-zapper',again:$('againBtn'),good:S.tier>=3||isBest,hide:[$('overHome')]});
@@ -551,6 +551,8 @@ const WZ={
 };
 window.WZ=WZ;
 
+/* Hebrew counters read right to left (the page itself stays ltr) */
+if(window.CDE_LANG==='he') ['scorePill','tierPill','combo'].forEach(id=>{ const e=$(id); if(e) e.dir='rtl'; });
 updateHUD(); resize(); initClouds(); requestAnimationFrame(loop);
 
 /* ---------------- DOM wiring (CSP-safe: no inline handlers) ---------------- */

@@ -67,9 +67,10 @@ export function gameForCategory(root, slug, words) {
 }
 
 // unit pages: the ?words= game that knows the most of the unit's CDE words (ties → Zapper, the most played)
-export function gameForWordIds(root, ids) {
+// spelling: false leaves out the game that asks the child to spell (grades 1-2 are not reading yet)
+export function gameForWordIds(root, ids, { spelling = true } = {}) {
   let best = null;
-  for (const g of ['word-zapper', 'category-conveyor', 'spelling-forge']) {
+  for (const g of ['word-zapper', 'category-conveyor', ...(spelling ? ['spelling-forge'] : [])]) {
     const hit = wordsFor(root, g, ids);
     if (hit && (!best || hit.length > best.hit.length)) best = { g, hit };
   }

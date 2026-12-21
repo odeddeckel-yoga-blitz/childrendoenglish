@@ -37,7 +37,7 @@ export default function BadgesView({ stats, lang = 'en', onBack }) {
           <ArrowLeft className="w-5 h-5 text-slate-600 dark:text-slate-300" />
         </button>
         <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">{t('badgesTitle', lang)}</h2>
-        <span className="text-sm text-slate-500 ml-auto">
+        <span className="text-sm text-slate-500 ml-auto" dir="ltr">
           {stats.badges?.length || 0} / {BADGES.length}
         </span>
       </div>

@@ -50,7 +50,7 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
       {/* Score */}
       <div className="glass rounded-3xl p-6 text-center space-y-3">
         <p className={`text-2xl font-black ${headlineColor}`}>{headline}</p>
-        <div className="flex items-baseline justify-center gap-1">
+        <div className="flex items-baseline justify-center gap-1" dir="ltr">
           <span className="text-5xl font-black text-blue-600">{score}</span>
           <span className="text-2xl text-slate-400 font-bold">/ {total}</span>
         </div>

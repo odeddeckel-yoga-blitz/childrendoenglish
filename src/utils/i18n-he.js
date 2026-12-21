@@ -207,7 +207,7 @@ export default {
   // Learning path
   learningPath: 'מסלול למידה',
   learningPathDesc: 'עקבו אחרי שיעורים נושאיים צעד אחר צעד',
-  lessonProgress: '{{done}} / {{total}} נלמדו היטב',
+  lessonProgress: '{{done}}/{{total}} נלמדו היטב',
 
   // Parent dashboard
   parentDashboard: 'אזור הורים',
