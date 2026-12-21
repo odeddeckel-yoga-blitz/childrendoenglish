@@ -228,6 +228,34 @@ describe('browser Back in a run', () => {
   });
 });
 
+describe('resetting and deleting a player', () => {
+  it('a reset clears the progress and keeps the interface language', async () => {
+    const { resetPlayerProgress, loadStats } = await import('../utils/storage');
+    seed({ uiLanguage: 'he' });
+    resetPlayerProgress('p1');
+    expect(saved()).toMatchObject({ uiLanguage: 'he', totalQuizzes: 0, wordProgress: {} });
+    expect(loadStats('p1').uiLanguage).toBe('he');
+  });
+
+  // The Delete button is off for an only player today, so this one runs on the hook.
+  it('deleting the only player leaves none of their answers behind (record, backup, game answers, this tab)', async () => {
+    const [{ renderHook }, { default: usePlayerManagement }] = await Promise.all([
+      import('@testing-library/react'), import('../hooks/usePlayerManagement'),
+    ]);
+    seed({ totalQuizzes: 9, uiLanguage: 'he' });
+    localStorage.setItem('childrendoenglish-stats', localStorage.getItem(KEY + 'p1')); // a migrated family's backup
+    localStorage.setItem('childrendoenglish-word-inbox', JSON.stringify([{ w: 'dog', ok: 1, t: Date.now(), s: 'g', p: 'p1' }]));
+    let stats = saved();
+    const setStats = (u) => { stats = typeof u === 'function' ? u(stats) : u; };
+    const navigate = vi.fn();
+    const { result } = renderHook(() => usePlayerManagement({ navigate, setStats }));
+    act(() => { result.current.handleDeletePlayer('p1'); });
+    expect(navigate).toHaveBeenCalledWith('playerCreate');
+    expect(stats).toMatchObject({ totalQuizzes: 0, wordProgress: {}, uiLanguage: 'he' });
+    expect([KEY + 'p1', 'childrendoenglish-word-inbox', 'childrendoenglish-stats'].map((k) => localStorage.getItem(k))).toEqual([null, null, null]);
+  });
+});
+
 describe('Next quiz / Play again', () => {
   const quitAndPlayAgain = async () => {
     await tap(() => button(/Quit quiz/i));

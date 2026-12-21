@@ -154,7 +154,13 @@ export const removePlayer = (id) => {
   const registry = loadPlayerRegistry();
   if (!registry) return;
   registry.players = registry.players.filter(p => p.id !== id);
-  try { localStorage.removeItem(PLAYER_PREFIX + id); } catch { /* ignore */ }
+  delete memStats[id];
+  try {
+    localStorage.removeItem(PLAYER_PREFIX + id);
+    // the last player gone: the pre-player record (the backup of a migrated player) goes too
+    if (!registry.players.length) localStorage.removeItem(LEGACY_STATS_KEY);
+  } catch { /* ignore */ }
+  saveWordInbox(loadWordInbox().filter((e) => e.p !== id));
   if (registry.activePlayerId === id) {
     registry.activePlayerId = registry.players[0]?.id || null;
   }
@@ -162,8 +168,11 @@ export const removePlayer = (id) => {
 };
 
 export const resetPlayerProgress = (id) => {
+  // a reset clears the learning, not the interface language
+  const fresh = { ...getDefaultStats(), uiLanguage: loadStats(id).uiLanguage };
+  memStats[id] = fresh;
   try {
-    localStorage.setItem(PLAYER_PREFIX + id, JSON.stringify(getDefaultStats()));
+    localStorage.setItem(PLAYER_PREFIX + id, JSON.stringify(fresh));
   } catch (e) {
     console.warn('Failed to reset player progress:', e);
   }

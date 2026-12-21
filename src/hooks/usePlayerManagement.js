@@ -64,6 +64,8 @@ export default function usePlayerManagement({ navigate, setStats }) {
     const reg = loadPlayerRegistry();
     setPlayerRegistry((cur) => (reg ? keepOwn(reg, cur?.activePlayerId) : null));
     if (!reg || reg.players.length === 0) {
+      // nobody left: this tab must not hold (and save again) the deleted player's record; the language stays
+      setStats((prev) => ({ ...loadStats(), uiLanguage: prev.uiLanguage }), null);
       navigate('playerCreate');
       return;
     }
