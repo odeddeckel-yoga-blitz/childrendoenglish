@@ -267,7 +267,7 @@ const translations = {
 
     // Privacy policy
     privacyTitle: 'Privacy Policy',
-    privacyUpdated: "Last updated: November 22, 2026",
+    privacyUpdated: "Last updated: December 21, 2026",
     privacyDataTitle: 'What data we collect',
     privacyDataDesc: "There are no accounts and no sign-up. To keep siblings' progress apart on one device you can type a player name (optional for the first player). The name stays in this browser's local storage and is never sent to us. We do not ask for an email address or any other contact details.",
     privacyCookieTitle: 'Cookies & tracking',
@@ -275,7 +275,7 @@ const translations = {
     privacyStorageTitle: 'What is stored on your device',
     privacyStorageDesc: "Player names, all learning progress (scores, word progress, streak, badges) and settings (sound, dark mode, slow audio, language) are saved only in your browser's local storage and are not sent to us. We also save the date of your last visit so we can count return visits: only a rough bucket (for example \"came back within a week\") is counted, never the date itself. If you switch on reminders, your browser shows them itself; nothing is registered with a server.",
     privacyBattleTitle: "Class Battle",
-    privacyBattleDesc: "In Class Battle, students join with a room code and pick a nickname from a ready-made list; nobody types a name. A room stores only those nicknames, the scores and answer counts, the word category and the times, and the whole room is deleted within an hour: 30 minutes after it is created, or 10 minutes after the game ends if that is later.",
+    privacyBattleDesc: "In Class Battle, students join with a room code and pick a nickname from a ready-made list; nobody types a name. A room stores only those nicknames, the scores and answer counts, the word category and the times, and the whole room is deleted within an hour: 30 minutes after it is created, or 10 minutes after the game ends if that is later. To stop abuse, creating a room also keeps a scrambled (hashed) form of the creator's network address for 10 minutes. It is not linked to the room or to any name, and the address itself is never stored.",
     privacyThirdPartyTitle: 'Third-party services',
     privacyThirdPartyDesc: "Vercel Web Analytics (cookieless, no identifiers) counts page visits. If something breaks, an error report (what went wrong, the page, the browser type, its language and time-zone settings, and the steps just before the error) goes to Sentry so we can fix it (see sentry.io/privacy); there is no session recording. Word audio is a sound file from our own site or, if that fails, your device's built-in speech voice. We load no advertising or tracking scripts.",
     privacyChildrenTitle: 'Children\'s privacy',

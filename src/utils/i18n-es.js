@@ -265,7 +265,7 @@ export default {
 
   // Privacy policy
   privacyTitle: 'Política de Privacidad',
-  privacyUpdated: "Última actualización: 22 de noviembre de 2026",
+  privacyUpdated: "Última actualización: 21 de diciembre de 2026",
   privacyDataTitle: 'Qué datos recopilamos',
   privacyDataDesc: "No hay cuentas ni registro. Para separar el progreso de hermanos en un mismo dispositivo puedes escribir un nombre de jugador (opcional para el primer jugador). El nombre se queda en el almacenamiento local de este navegador y nunca se nos envía. No pedimos correo electrónico ni otros datos de contacto.",
   privacyCookieTitle: 'Cookies y rastreo',
@@ -273,7 +273,7 @@ export default {
   privacyStorageTitle: 'Qué se guarda en tu dispositivo',
   privacyStorageDesc: "Los nombres de los jugadores, todo el progreso (puntuaciones, progreso por palabra, racha, insignias) y los ajustes (sonido, modo oscuro, audio lento, idioma) se guardan solo en el almacenamiento local de tu navegador y no se nos envían. También guardamos la fecha de tu última visita para contar las visitas que vuelven: solo se cuenta un rango aproximado (por ejemplo, \"volvió en una semana\"), nunca la fecha. Si activas los recordatorios, los muestra tu navegador; nada se registra en un servidor.",
   privacyBattleTitle: "Class Battle",
-  privacyBattleDesc: "En Class Battle, los alumnos entran con un código de sala y eligen un apodo de una lista ya preparada; nadie escribe su nombre. Una sala guarda solo esos apodos, las puntuaciones y el número de respuestas, la categoría de palabras y los tiempos, y toda la sala se borra en menos de una hora: 30 minutos después de crearse, o 10 minutos después de que termine el juego si eso es más tarde.",
+  privacyBattleDesc: "En Class Battle, los alumnos entran con un código de sala y eligen un apodo de una lista ya preparada; nadie escribe su nombre. Una sala guarda solo esos apodos, las puntuaciones y el número de respuestas, la categoría de palabras y los tiempos, y toda la sala se borra en menos de una hora: 30 minutos después de crearse, o 10 minutos después de que termine el juego si eso es más tarde. Para evitar abusos, al crear una sala también se guarda durante 10 minutos una versión codificada (hash) de la dirección de red de quien la crea. No está vinculada a la sala ni a ningún nombre, y la dirección en sí nunca se guarda.",
   privacyThirdPartyTitle: 'Servicios de terceros',
   privacyThirdPartyDesc: "Vercel Web Analytics (sin cookies ni identificadores) cuenta las visitas. Si algo falla, un informe de error (qué falló, la página, el tipo de navegador, su idioma y zona horaria, y los pasos justo antes del error) va a Sentry para que podamos arreglarlo (ver sentry.io/privacy); no hay grabación de sesiones. El audio de las palabras es un archivo de sonido de nuestro sitio o, si falla, la voz integrada de tu dispositivo. No cargamos scripts de publicidad ni de seguimiento.",
   privacyChildrenTitle: 'Privacidad de los niños',
