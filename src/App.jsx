@@ -24,7 +24,7 @@ import { noteAppActivity } from './utils/activityFlow';
 import { writeScreen, startHistory, renameScreen, ownPop, clearHash, leaveDeadEntry, screenBelow } from './utils/appHistory';
 import { showsHomeNext, nextTally, missedWords, pickNext, learnedCount, playedGames, nextNewGame, noteGameLaunch, gameName, nextGameTappedToday, noteNextGameTap } from './utils/homeNext';
 import { WORDS, CATEGORIES } from './data/words';
-import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, repeatSet, masteredCount } from './utils/learningCycle';
+import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, packSet, savedSet, openSet, repeatSet, masteredCount } from './utils/learningCycle';
 import LadderMap from './components/LadderMap';
 import LadderStrip from './components/LadderStrip';
 
@@ -186,8 +186,8 @@ export default function App() {
   const [checkWord, setCheckWord] = useState(null); // word-of-the-day check target
   const [sharedWords, setSharedWords] = useState(null);
   const [focusedWords, setFocusedWords] = useState(null);
-  // Practice ladder: ladderSet is the active word set ({source, words, token,
-  // label}); batch sets track position in stats.cycle, ad-hoc sets in adhocPos.
+  // Practice ladder: the active word set is the cycle batch (position in stats.cycle)
+  // or another set (words + done steps in stats.set, learningCycle.js packSet).
   // cycleRun marks an in-flight quiz as a ladder step; ladderStepKey = which.
   const [cycleRun, setCycleRun] = useState(false);
   // Returning home (utils/homeNext.js; owner D4 11-26: every returning player): the app opened with a player created
@@ -200,12 +200,10 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { noteAppActivity(gameState, cycleRun ? 'ladder' : 'menu'); }, [gameState]);
   const [batchDoneNum, setBatchDoneNum] = useState(null);
-  const [ladderSet, setLadderSet] = useState(null);
   const [ladderStepKey, setLadderStepKey] = useState(null);
   // Start/Continue launch the next step directly (persona P2); the step map is a
   // side door. Set → the effect below starts the current step once state settles.
   const [pendingStart, setPendingStart] = useState(false);
-  const [adhocPos, setAdhocPos] = useState({ done: [] });
   const [extraDone, setExtraDone] = useState([]); // batch steps completed out of order
   const [bonusDone, setBonusDone] = useState([]); // optional bonus steps finished this session
   const sessionSeed = useMemo(() => Math.floor(Date.now() / 3600000), []);
@@ -392,28 +390,29 @@ export default function App() {
   const starterFirst = lang === 'he' && !(stats.totalQuizzes || 0) && !Object.keys(stats.wordProgress || {}).length;
   const klNow = activePlayer?.knownLetters;
 
-  // The active set: explicit ladderSet, else the current cycle batch.
+  // The active set: the player's saved set, else the current cycle batch.
   const activeSet = useMemo(() => {
-    if (ladderSet) return ladderSet;
+    const picked = savedSet(stats);
+    if (picked) return picked;
     const { batch } = cycleState(stats);
     const built = buildSet('batch', { stats, knownLetters: klNow });
     // labelParts, not a baked string: lazy-loaded locale strings arrive after
     // this memo, so the render site translates (LadderMap re-renders then).
     return { ...built, source: 'batch', labelParts: { num: batch + 1, label: batchLabel(batch, klNow, cycleOrder(stats)) } };
-  }, [ladderSet, stats, klNow]);
+  }, [stats, klNow]);
 
   const ladderSteps = useMemo(() => stepsFor(canReadNow, activeSet.words), [canReadNow, activeSet]);
 
-  // Position: batch sets derive from stats.cycle.stage; ad-hoc sets from adhocPos.
+  // Position: batch sets derive from stats.cycle.stage; other sets from stats.set.done.
   const ladderPos = useMemo(() => {
     if (activeSet.source === 'batch') {
       const { stage } = cycleState(stats, canReadNow, activeSet.words);
       const idx = Math.min(stage, ladderSteps.length - 1);
       return { currentKey: ladderSteps[idx]?.key, doneKeys: [...ladderSteps.slice(0, idx).map((st) => st.key), ...extraDone] };
     }
-    const remaining = ladderSteps.find((st) => !adhocPos.done.includes(st.key));
-    return { currentKey: remaining?.key, doneKeys: adhocPos.done };
-  }, [activeSet, stats, ladderSteps, adhocPos, extraDone, canReadNow]);
+    const remaining = ladderSteps.find((st) => !activeSet.done.includes(st.key));
+    return { currentKey: remaining?.key, doneKeys: activeSet.done };
+  }, [activeSet, stats, ladderSteps, extraDone, canReadNow]);
   const bonusSteps = useMemo(() => bonusFor(canReadNow, activeSet.words), [canReadNow, activeSet]);
 
   // 11-18 ladder cut (11 → 5 steps): a stored v1 position is mapped forward once
@@ -428,19 +427,23 @@ export default function App() {
   }, [stats.cycle, canReadNow, klNow, setStats]);
 
   const openLadder = useCallback((source = 'batch', letters = null, start = false) => {
-    if (source === 'batch') {
-      setLadderSet(null);
-    } else {
-      const built = buildSet(source, { stats, knownLetters: klNow, letters, seed: sessionSeed });
-      const labels = { letters: t('ladderSetLetters', lang), surprise: t('ladderSetSurprise', lang), fresh: t('ladderSetFresh', lang), starter: t('ladderSetStarter', lang) };
-      setLadderSet({ ...built, source, label: labels[source] || '' });
-      setAdhocPos({ done: [] });
-    }
+    const set = source === 'batch' ? null
+      : packSet(source, buildSet(source, { stats, knownLetters: klNow, letters, seed: sessionSeed }));
+    setStats((prev) => { const { set: old, ...rest } = prev; return set ? { ...rest, set } : old ? rest : prev; });
     setExtraDone([]);
     setBonusDone([]);
     if (start) setPendingStart(true);
     else navigate('ladder');
-  }, [stats, klNow, sessionSeed, lang, navigate]);
+  }, [stats, klNow, sessionSeed, navigate, setStats]);
+
+  // Continue: a set the child is in the middle of goes on where it stopped (also after a reload or a game step);
+  // otherwise the starter set (a Hebrew newcomer) or the cycle batch.
+  const midSet = useMemo(() => openSet(stats, canReadNow), [stats, canReadNow]);
+  const continueLadder = useCallback((start) => {
+    if (!midSet) { openLadder(starterFirst ? 'starter' : 'batch', null, start); return; }
+    setBonusDone([]);
+    if (start) setPendingStart(true); else navigate('ladder');
+  }, [midSet, openLadder, starterFirst, navigate]);
 
   // Launch a step (any step — free navigation). Fires cyc_start on a set's first step.
   const startLadderStep = useCallback((stepKey, wordsOverride = null, setStart = false) => {
@@ -521,12 +524,13 @@ export default function App() {
       if (!leaving) setPendingStart(true);
       return;
     }
-    const done = adhocPos.done.includes(stepKey) ? adhocPos.done : [...adhocPos.done, stepKey];
-    setAdhocPos({ done });
-    if (done.length >= ladderSteps.length) { sendCycle('cyc_done', activeSet.token); navigate('ladder'); return; }
+    const done = [...new Set([...activeSet.done, stepKey])];
+    const mine = (s) => s && s.ids.join() === activeSet.words.map((w) => w.id).join(); // not a set picked in another tab since
+    setStats((prev) => (mine(prev.set) ? { ...prev, set: { ...prev.set, done } } : prev));
+    if (ladderSteps.every((st) => done.includes(st.key))) { sendCycle('cyc_done', activeSet.token); navigate('ladder'); return; }
     if (!leaving) setPendingStart(true);
    
-  }, [activeSet, ladderPos, stats, canReadNow, adhocPos, ladderSteps, extraDone, navigate, setStats]);
+  }, [activeSet, ladderPos, stats, canReadNow, ladderSteps, extraDone, navigate, setStats]);
 
   useEffect(() => {
     if (!pendingStart) return;
@@ -783,8 +787,8 @@ export default function App() {
     const words = batchWords(stats.cycle?.batch ?? 0, klNow, order);
     const { batch, stage } = cycleState(stats, canReadNow, words);
     const pathDone = batch >= batchCount(klNow);
-    const steps = stepsFor(canReadNow, words);
-    const idx = Math.min(stage, steps.length - 1);
+    const steps = midSet ? midSet.steps : stepsFor(canReadNow, words);
+    const idx = midSet ? midSet.idx : Math.min(stage, steps.length - 1);
     const doneToday = stats.cycle?.doneDay === formatLocalDate(new Date()) && !nextGameTappedToday();
     const missed = missedWords(stats.wordProgress, WORDS, visitStart.current);
     const newGame = nextNewGame(playedGames(), canReadNow);
@@ -794,13 +798,13 @@ export default function App() {
       learned: learnedCount(stats),
       name: activePlayer?.name || '',
       gameName: next.kind === 'game' ? gameName(next.game) : '',
-      isNew: next.kind === 'path' && (stats.totalQuizzes || 0) === 0 && batch === 0 && stage === 0,
+      isNew: next.kind === 'path' && (stats.totalQuizzes || 0) === 0 && batch === 0 && stage === 0 && !midSet?.idx,
       path: {
         num: batch + 1, label: batchLabel(batch, klNow, order), step: idx + 1, total: steps.length,
-        mode: steps[idx] ? t(steps[idx].labelKey, lang) : '', starter: starterFirst,
+        mode: steps[idx] ? t(steps[idx].labelKey, lang) : '', setKey: midSet?.set.labelKey || (starterFirst ? 'ladderSetStarter' : ''),
       },
     };
-  }, [returningHome, onMenu, stats, klNow, canReadNow, activePlayer, lang, starterFirst]);
+  }, [returningHome, onMenu, stats, klNow, canReadNow, activePlayer, lang, starterFirst, midSet]);
   const nextKind = homeNext?.next.kind;
   useEffect(() => { if (nextKind) nextTally(`see_${nextKind}`, { once: true }); }, [nextKind]);
   const homeNextActions = homeNext && {
@@ -810,10 +814,10 @@ export default function App() {
       nextTally(`next_${next.kind}`);
       if (next.kind === 'mreq') quizFlow.startQuiz(null, canReadNow ? 'audio' : 'listen', next.words, 'missed');
       else if (next.kind === 'game') noteNextGameTap(next.game); // the card is a link to the game page
-      else openLadder(starterFirst ? 'starter' : 'batch', null, true);
+      else continueLadder(true);
     },
     onNotMe: () => { sendLearn('mreq_notme', 'tap'); setShowProfilePicker(true); },
-    onOpenPath: () => openLadder(starterFirst ? 'starter' : 'batch'),
+    onOpenPath: () => continueLadder(false),
   };
 
   const renderState = () => {
@@ -905,7 +909,7 @@ export default function App() {
             todayCount={TODAY_SIZE}
             onNavigate={navigate}
             onQuickStart={() => quizFlow.startQuiz('beginner', 'listen', null, 'quick')}
-            onContinueCycle={() => openLadder(starterFirst ? 'starter' : 'batch', null, true)}
+            onContinueCycle={() => continueLadder(true)}
             homeNext={homeNextActions}
             onPickTopic={(topic) => {
               // a topic from the mastery map: its words not yet known first (the quiz picks 10 by spaced repetition)
@@ -918,13 +922,13 @@ export default function App() {
               const order = cycleOrder(stats);
               const { batch, stage } = cycleState(stats, canReadNow, batchWords(stats.cycle?.batch ?? 0, kl, order));
               return {
-                batch, stage,
+                batch, stage: midSet ? midSet.idx : stage,
                 label: batchLabel(batch, kl, order),
-                stages: ladderSteps.length,
+                stages: midSet ? midSet.steps.length : ladderSteps.length,
                 mastered: masteredCount(stats),
                 totalBatches: batchCount(kl),
-                isNew: (stats.totalQuizzes || 0) === 0 && batch === 0 && stage === 0,
-                starter: starterFirst,
+                isNew: (stats.totalQuizzes || 0) === 0 && batch === 0 && stage === 0 && !midSet?.idx,
+                setKey: midSet?.set.labelKey || (starterFirst ? 'ladderSetStarter' : ''),
               };
             })()}
             onToggleDark={toggleDarkMode}
@@ -1073,7 +1077,7 @@ export default function App() {
             lang={lang}
             canRead={canReadNow}
             setWords={activeSet.words}
-            setLabel={activeSet.labelParts ? t(activeSet.labelParts.label ? 'cycleBatchTitle' : 'cycleBatchTitleNum', lang, activeSet.labelParts) : activeSet.label}
+            setLabel={activeSet.labelParts ? t(activeSet.labelParts.label ? 'cycleBatchTitle' : 'cycleBatchTitleNum', lang, activeSet.labelParts) : t(activeSet.labelKey, lang)}
             currentStepKey={ladderPos.currentKey}
             doneKeys={ladderPos.doneKeys}
             bonusSteps={bonusSteps}

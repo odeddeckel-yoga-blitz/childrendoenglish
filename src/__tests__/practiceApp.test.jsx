@@ -38,6 +38,7 @@ async function boot(url = '/app', { arm = 1, known = null, state = null } = {}) 
   cleanup();
   document.documentElement.removeAttribute('data-view');
   vi.resetModules();
+  vi.clearAllMocks(); // beacons() = this page load only
   window.kitArm = Object.assign((salt) => ({ ladder: arm, known }[salt] ?? null), { stable: () => true });
   window.history.replaceState(state, '', url);
   const { default: App } = await import('../App');
@@ -289,5 +290,77 @@ describe('a second tab', () => {
     await back();
     expect(saved('p2').totalQuizzes).toBe(42);
     expect(saved('p2').wordProgress).toEqual({});
+  });
+});
+
+describe.each([[0, 'control'], [1, 'treatment']])('a practice set that is not the batch survives leaving the page (ladder arm %i, %s)', (arm) => {
+  const STARTER = 'מילים שאתם כבר מכירים!';
+  const cont = () => $('[data-testid="next-card"]') || $('[data-m1="continue"]');
+  // same sitting, so both arms show the Continue card
+  const kid = () => [player('p1', { createdAt: new Date().toISOString() })];
+  const openMap = async () => {
+    await tap(cont);
+    await tap(() => $('[data-testid="ladder-strip"]'));
+    await until(() => view() === 'ladder');
+  };
+  const quietNav = () => vi.spyOn(console, 'error').mockImplementation(() => {}); // jsdom: no real page navigation
+
+  it('Hebrew starter set: still the set after a first quiz and a reload, then after a game step', async () => {
+    quietNav();
+    seed({ totalQuizzes: 0, wordProgress: {}, wordMap: {}, uiLanguage: 'he' }, kid());
+    await boot('/app', { arm });
+    await until(() => cont()?.textContent.includes(STARTER));
+    await tap(cont);
+    await until(inQuiz);
+    const words = saved().set.ids;
+    expect(words).toContain('pizza');
+    await click($('.grid.grid-cols-2 button'));
+    await back();
+    expect(answersIn(saved())).toBe(1);
+
+    await boot('/app', { arm });
+    await until(() => cont()?.textContent.includes(STARTER));
+    await openMap();
+    expect($('main').textContent).toContain(STARTER);
+    await tap(() => [...document.querySelectorAll('main button')].find((b) => /Word Zapper|זאפר/i.test(b.textContent)));
+    expect(saved().set).toEqual({ src: 'starter', ids: words, done: ['zap'] });
+    expect(await beacons()).toContain(`cyc_stage:starter_zap~${arm}`);
+
+    await boot('/app', { arm });
+    await openMap();
+    expect($('main').textContent).toContain(STARTER);
+    expect(saved().set.done).toEqual(['zap']);
+  });
+
+  it('finishing the set reports cyc_done once and Continue goes back to the batch; a reset forgets the set', async () => {
+    quietNav();
+    const { stepsFor, savedSet } = await import('../utils/learningCycle');
+    const set = { src: 'surprise', ids: ['cat', 'dog', 'apple', 'bus', 'sun', 'milk'], done: [] };
+    set.done = stepsFor(true, savedSet({ set }).words, !!arm).map((s) => s.key).filter((k) => k !== 'zap');
+    seed({ set }, kid());
+    await boot('/app', { arm });
+    await until(() => cont()?.textContent.includes('Surprise me'));
+    await tap(cont); // the one step left is the game
+    await wait(60);
+    expect(saved().set.done).toContain('zap');
+    expect((await beacons()).filter((x) => x.startsWith('cyc_done:'))).toEqual([`cyc_done:adhoc~${arm}`]);
+    await boot('/app', { arm });
+    await until(() => cont()?.textContent.includes('Word batch 1'));
+    await tap(cont);
+    await wait(60);
+    expect(saved().set).toBeUndefined();
+
+    seed({ set }, kid());
+    const { resetPlayerProgress } = await import('../utils/storage');
+    resetPlayerProgress('p1');
+    expect(saved().set).toBeUndefined();
+  });
+
+  it('a record with no set, or with a broken one, opens the batch', async () => {
+    for (const set of [undefined, null, { src: 'starter' }, { src: 'nope', ids: ['cat', 'dog', 'sun', 'bus'] }, { src: 'surprise', ids: ['gone1', 'cat'] }]) {
+      seed({ set }, kid());
+      await boot('/app', { arm });
+      expect(cont().textContent).toContain('Word batch 1');
+    }
   });
 });

@@ -276,6 +276,33 @@ export function buildSet(source, opts = {}) {
   throw new Error('unknown set source: ' + source);
 }
 
+// The title of a set that is not the cycle batch (i18n key, translated where it is shown).
+const SET_LABELS = { starter: 'ladderSetStarter', letters: 'ladderSetLetters', surprise: 'ladderSetSurprise', fresh: 'ladderSetFresh' };
+const MIN_SET = 4; // a saved set with fewer words left than this (words removed from the app) is dropped
+
+/** A set other than the cycle batch (starter, letters, surprise, fresh) lives in the player's record as
+ *  stats.set = { src, ids, done } until another set is picked, so a reload or a game step (a separate page)
+ *  resumes it. No `set` = the cycle batch, as in every record saved before 12-22. */
+export const packSet = (source, built) => ({ src: source, ids: built.words.map((w) => w.id), done: [] });
+
+/** The saved set as { source, words, token, labelKey, done }, or null (none, malformed, or its words are gone). */
+export function savedSet(stats) {
+  const s = stats?.set;
+  if (!s || !SET_LABELS[s.src] || !Array.isArray(s.ids)) return null;
+  const words = s.ids.map((id) => WORDS.find((w) => w.id === id)).filter(Boolean);
+  if (words.length < MIN_SET) return null;
+  return { source: s.src, words, token: s.src === 'starter' ? 'starter' : 'adhoc', labelKey: SET_LABELS[s.src], done: Array.isArray(s.done) ? s.done : [] };
+}
+
+/** The first step of the saved set not done yet, as { set, steps, idx }; null when there is no set or it is finished. */
+export function openSet(stats, canRead, treat = ladderTreat()) {
+  const set = savedSet(stats);
+  if (!set) return null;
+  const steps = stepsFor(canRead, set.words, treat);
+  const idx = steps.findIndex((s) => !set.done.includes(s.key));
+  return idx < 0 ? null : { set, steps, idx };
+}
+
 /** Repeat draws for "again with different/more words" on a step.
  *  different → a fresh surprise-style draw of the same size from the source pool;
  *  more → current set + the next `size` words of the source (capped 2×BATCH). */
