@@ -1,4 +1,3 @@
-// @vitest-environment node
 // 12-22 review: the picture for "brown" was #8B6914, an olive-mustard next to "golden" and "green"; a child could not name it brown.
 import { it, expect } from 'vitest';
 import { join } from 'node:path';
