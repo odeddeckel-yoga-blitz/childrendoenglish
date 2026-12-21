@@ -1,24 +1,24 @@
 {
-  "statsFrom": "2026-12-20T00:00:00.000Z",
+  "statsFrom": "2026-12-21T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
-    "id": "pretzel",
-    "word": "pretzel",
-    "category": "food",
-    "he": "בייגלה",
-    "image": "/images/pretzel.webp",
-    "ans": 24,
-    "ok": 18,
-    "since": "2026-12-16T14:16:19.000Z"
+    "id": "fishing",
+    "word": "fishing",
+    "category": "sports",
+    "he": "דיג",
+    "image": "/images/fishing.webp",
+    "ans": 0,
+    "ok": 0,
+    "since": "2026-12-21T10:26:55.153Z"
   },
   "game": {
-    "id": "letter-twins",
-    "name": "Letter Twins",
-    "emoji": "🔤",
-    "opens": 149,
-    "lvl": 244,
-    "cmp": 35,
-    "since": "2026-12-06T11:47:24.577Z"
+    "id": "sound-pairs",
+    "name": "Sound Pairs",
+    "emoji": "👂",
+    "opens": 51,
+    "lvl": 93,
+    "cmp": 6,
+    "since": "2026-12-21T10:26:55.153Z"
   },
   "history": [
     {
@@ -160,6 +160,20 @@
       "to": "pretzel",
       "reason": "graduated (ans≥30, acc≥0.7)",
       "at": "2026-12-16T14:16:19.000Z"
+    },
+    {
+      "lane": "word",
+      "from": "pretzel",
+      "to": "fishing",
+      "reason": "graduated (ans≥30, acc≥0.7)",
+      "at": "2026-12-21T10:26:55.153Z"
+    },
+    {
+      "lane": "game",
+      "from": "letter-twins",
+      "to": "sound-pairs",
+      "reason": "max tenure 14d",
+      "at": "2026-12-21T10:26:55.153Z"
     }
   ]
 }
