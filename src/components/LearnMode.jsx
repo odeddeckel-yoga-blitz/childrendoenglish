@@ -250,7 +250,7 @@ export default function LearnMode({ stats, lang = 'en', canRead = true, words: c
                 <Grid3X3 className="w-4 h-4" />
                 {t('backToList', lang)}
               </button>
-              <span className="text-sm text-slate-500">{detailIndex + 1} / {filtered.length}</span>
+              <span className="text-sm text-slate-500" dir="ltr">{detailIndex + 1} / {filtered.length}</span>
             </div>
             <button
               onClick={goNext}
