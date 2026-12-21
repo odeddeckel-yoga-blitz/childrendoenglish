@@ -10,7 +10,7 @@ import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable, isSlowAudio, setSlowAudio } from '../utils/sound';
 import { t } from '../utils/i18n';
 
-export default function AudioQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit, firstQuiz = false }) {
+export default function AudioQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, quitRef, firstQuiz = false }) {
   // A new player's FIRST question (11-07 read: en 71 first quizzes started → 32 answered Q1; this is the listening quiz,
   // so it needs sound on screen one). onb q1_audio_ok | q1_audio_blocked (autoplay refused) | q1_audio_none (no speech)
   // and q1_hear_tap (tapped the pulsing speaker) split "couldn't hear it" from "left anyway". Once per quiz.
@@ -34,6 +34,7 @@ export default function AudioQuiz({ words, lang = 'en', wordProgress, soundEnabl
     wordProgress,
     onComplete,
     onAnswer,
+    quitRef,
     speakOnCorrect: false,
     speakDelay: 600,
   });

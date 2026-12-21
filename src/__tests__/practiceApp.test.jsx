@@ -19,6 +19,8 @@ const view = () => document.documentElement.getAttribute('data-view');
 const $ = (sel) => document.querySelector(sel);
 const button = (re) => [...document.querySelectorAll('button')].find((b) => re.test(b.textContent) || re.test(b.getAttribute('aria-label') || ''));
 const click = async (el) => { expect(el).toBeTruthy(); await act(async () => { fireEvent.click(el); }); };
+/** Wait for the element (screens load lazily), then tap it. */
+const tap = async (find) => { await until(find); await click(find()); };
 const saved = (id = 'p1') => JSON.parse(localStorage.getItem(KEY + id));
 const player = (id, over = {}) => ({ id, name: `Kid ${id}`, avatar: '🦊', canRead: true, createdAt: '2026-12-01T00:00:00Z', ...over });
 const card = (over = {}) => ({ lastSeen: Date.now() - 3 * DAY, interval: 1, correct: 1, wrong: 0, ...over });
@@ -26,7 +28,7 @@ const card = (over = {}) => ({ lastSeen: Date.now() - 3 * DAY, interval: 1, corr
 function seed(stats = {}, players = [player('p1')]) {
   localStorage.setItem('childrendoenglish-players', JSON.stringify({ schemaVersion: 2, activePlayerId: 'p1', players }));
   localStorage.setItem(KEY + 'p1', JSON.stringify({
-    totalQuizzes: 5, bestScores: {}, badges: [], unlockedLevels: ['beginner'], wordProgress: { cat: card() },
+    totalQuizzes: 5, bestScores: {}, badges: [], unlockedLevels: ['beginner'], wordProgress: { cat: card() }, wordMap: { cat: { s: 1, d: '2026-12-01' } },
     dailyGoal: { date: null, wordsReviewed: 0 }, hasSeenOnboarding: true, uiLanguage: 'en', quizHistory: [], ...stats,
   }));
 }
@@ -34,6 +36,7 @@ function seed(stats = {}, players = [player('p1')]) {
 /** Load the page fresh (a new module graph = a new page load). arm = the ladder-next arm (0 control, 1 treatment). */
 async function boot(url = '/app', { arm = 1, state = null } = {}) {
   cleanup();
+  document.documentElement.removeAttribute('data-view');
   vi.resetModules();
   window.kitArm = Object.assign((salt) => (salt === 'ladder' ? arm : null), { stable: () => true });
   window.history.replaceState(state, '', url);
@@ -54,7 +57,7 @@ describe('the short review and Today save what was answered', () => {
     seed();
     await boot('/app?review=1');
     await until(() => view() === 'dailyReview' && $('[data-option="cat"]'));
-    await click($('[data-option="cat"]'));
+    await tap(() => $('[data-option="cat"]'));
     await until(() => button(/Back to Menu/i) && !$('[data-option="cat"]'));
     expect(saved().wordProgress.cat).toMatchObject({ correct: 2, interval: 3 });
   });
@@ -63,7 +66,7 @@ describe('the short review and Today save what was answered', () => {
   const answerReview = async () => {
     // any option: right or wrong, the asked word is the one whose count moves
     const before = saved().wordProgress;
-    await click($('[data-option]'));
+    await tap(() => $('[data-option]'));
     const moved = Object.keys(DUE).filter((id) => JSON.stringify(saved().wordProgress[id]) !== JSON.stringify(before[id]));
     return moved;
   };
@@ -73,7 +76,7 @@ describe('the short review and Today save what was answered', () => {
     await boot('/app?review=1');
     await until(() => $('[data-option]'));
     expect(await answerReview()).toHaveLength(1);
-    await click(button(/Back to menu/i));
+    await tap(() => button(/Back to menu/i));
     await until(() => view() === 'menu');
     const total = Object.values(saved().wordProgress).reduce((n, c) => n + c.correct + c.wrong, 0);
     expect(total).toBe(4); // 3 seeded + the 1 answer
@@ -86,7 +89,7 @@ describe('the short review and Today save what was answered', () => {
     await boot('/app?review=1');
     for (let k = 0; k < 3; k++) {
       await until(() => $('[data-option]:not([disabled])'));
-      await click($('[data-option]'));
+      await tap(() => $('[data-option]'));
       if (k === 0) { // a game left open in another tab writes the inbox
         localStorage.setItem('childrendoenglish-word-inbox', JSON.stringify([{ w: 'sun', ok: 1, t: Date.now(), s: 'g', p: 'p1' }]));
         await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: 'childrendoenglish-word-inbox' })); });
@@ -105,16 +108,121 @@ describe('the short review and Today save what was answered', () => {
   it('leaving Today early keeps the answers given, and the question type stays the one the run started with', async () => {
     seed({ wordProgress: { cat: card({ correct: 1 }) } });
     await boot('/app');
-    await click($('[data-testid="today-card"]'));
+    await tap(() => $('[data-testid="today-card"]'));
     await until(() => $('[data-testid="today-run"]'));
     const probe = $('[data-testid="today-run"]').dataset.probe;
-    await click($('[data-word]'));
+    await tap(() => $('[data-word]'));
     expect($('[data-testid="today-run"]').dataset.probe).toBe(probe);
     const answers = (s) => Object.values(s.wordProgress).reduce((n, c) => n + c.correct + c.wrong, 0);
     expect(answers(saved())).toBe(2);
-    await click(button(/Back to menu/i));
+    await tap(() => button(/Back to menu/i));
     await until(() => view() === 'menu');
     expect(answers(saved())).toBe(2);
     expect(saved().dailyGoal.wordsReviewed).toBe(0);
+  });
+});
+
+const back = async () => { await act(async () => { window.history.back(); await new Promise((r) => { setTimeout(r, 60); }); }); };
+const forward = async () => { await act(async () => { window.history.forward(); await new Promise((r) => { setTimeout(r, 60); }); }); };
+const inQuiz = () => /Quiz$/.test(view()) && $('.grid.grid-cols-2 button:not([disabled])');
+const answersIn = (s) => Object.values(s.wordProgress).reduce((n, c) => n + c.correct + c.wrong, 0);
+
+describe('browser Back in a run', () => {
+  it('a new child: Back in the first quiz lands on the menu with the answers saved, not on Create player', async () => {
+    await boot('/');
+    await tap(() => $('[data-testid="landing-start"]') || button(/start|play/i));
+    await until(() => view() === 'playerCreate');
+    await tap(() => button(/Start playing/i));
+    await until(() => view() === 'menu');
+    await tap(() => $('[data-m1="continue"]'));
+    await until(inQuiz);
+    await tap(() => $('.grid.grid-cols-2 button'));
+    await back();
+    expect(view()).toBe('menu');
+    const id = JSON.parse(localStorage.getItem('childrendoenglish-players')).activePlayerId;
+    expect(answersIn(saved(id))).toBe(1);
+    expect(saved(id).totalQuizzes).toBe(0); // a quit, not a finished quiz
+    const sent = await beacons();
+    expect(sent.filter((x) => /^quiz_(quit|done):/.test(x))).toHaveLength(1);
+    expect(sent.some((x) => x.startsWith('quiz_quit:'))).toBe(true);
+    expect(sent).toContain('qs:new-ladder_quit');
+    // Forward can't reopen the quiz that ended
+    await forward(); await wait(60);
+    expect(view()).toBe('menu');
+  });
+
+  it('no extra Back press after a quiz ends: after quiz → result → menu, one Back leaves the menu', async () => {
+    seed();
+    window.history.replaceState(null, '', '/badges'); // the page before the app, for the check at the end
+    window.history.pushState(null, '', '/app');
+    await boot('/app');
+    await tap(() => $('[data-topic]'));
+    await until(inQuiz);
+    await tap(() => button(/Quit quiz/i));
+    await tap(() => button(/End Quiz/i));
+    await until(() => view() === 'finished');
+    await tap(() => button(/Back to Menu/i));
+    await wait(80);
+    expect(view()).toBe('menu');
+    await back();
+    expect(view()).toBe('badges');
+  });
+
+  it('Back on the loading screen cancels the quiz; Back on the result screen goes to the menu', async () => {
+    seed();
+    await boot('/app');
+    const { preloadImages } = await import('../utils/images');
+    let open;
+    preloadImages.mockImplementationOnce(() => new Promise((r) => { open = () => r({ missing: [] }); }));
+    await tap(() => $('[data-topic]'));
+    await until(() => open);
+    expect(view()).toBe('loading');
+    await back();
+    await act(async () => { open(); });
+    await wait(60);
+    expect(view()).toBe('menu');
+    await tap(() => $('[data-topic]'));
+    await until(inQuiz);
+    await tap(() => button(/Quit quiz/i));
+    await tap(() => button(/End Quiz/i));
+    await back();
+    expect(view()).toBe('menu');
+  });
+
+  it('screens with their own URL keep their Back, and a quiz opened from one returns to it', async () => {
+    seed();
+    await boot('/app');
+    await tap(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Letter by Letter')));
+    await until(() => view() === 'letterPath');
+    expect(window.location.pathname).toBe('/letters');
+    await back();
+    expect(view()).toBe('menu');
+    expect(window.location.pathname).toBe('/app');
+  });
+
+  it('a reload inside a quiz opens the menu with no copy of it below', async () => {
+    seed();
+    await boot('/app', { state: { gameState: 'menu', trail: [] } });
+    window.history.pushState({ gameState: 'audioQuiz', trail: ['menu'] }, '');
+    const { default: App } = await import('../App');
+    cleanup();
+    render(<App />);
+    await wait(150);
+    expect(view()).toBe('menu');
+    expect(window.history.state).toMatchObject({ gameState: 'menu', trail: [] });
+  });
+
+  it('#words and #quiz links still open; Back does not open the link again', async () => {
+    seed();
+    await boot('/app#words/cat,dog,fish,bird');
+    await until(() => view() === 'personalList');
+    await until(() => /cat/.test($('main').textContent) && button(/quiz/i));
+    expect(window.location.hash).toBe('');
+    await boot('/app#quiz/image/cat,dog,fish,bird');
+    await until(() => view() === 'imageQuiz' && inQuiz());
+    expect((await beacons()).filter((x) => x === 'qs:shared_start')).toHaveLength(1);
+    await back();
+    await wait(200);
+    expect(view()).toBe('menu');
   });
 });

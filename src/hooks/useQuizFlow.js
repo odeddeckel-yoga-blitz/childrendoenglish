@@ -307,7 +307,7 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
       analytics.quizComplete(mode, selectedLevel, score, total);
       sendLearn('quiz_done', mode || 'unknown');
     }
-    navigate('finished');
+    if (!results.leave) navigate('finished'); // leave = browser Back: already on the screen below
   }, [selectedLevel, navigate, setStats, stats, quizWords]);
 
   const handleStartPersonalQuiz = useCallback((words, mode, src = 'personal') => {

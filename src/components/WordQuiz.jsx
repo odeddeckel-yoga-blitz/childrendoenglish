@@ -8,10 +8,10 @@ import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord } from '../utils/sound';
 import { t } from '../utils/i18n';
 
-export default function WordQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
+export default function WordQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, quitRef }) {
   const [loadedImages, setLoadedImages] = useState(new Set());
 
-  const quiz = useQuizState({ words, mode: 'word', lang, wordProgress, onComplete, onAnswer, speakOnCorrect: true });
+  const quiz = useQuizState({ words, mode: 'word', lang, wordProgress, onComplete, onAnswer, quitRef, speakOnCorrect: true });
 
   // Reset loaded images when question changes
   const [prevIndex, setPrevIndex] = useState(0);

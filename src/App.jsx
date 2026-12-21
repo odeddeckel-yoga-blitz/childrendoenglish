@@ -20,6 +20,7 @@ import { noteKnownAnswers, noteKnownWords } from './utils/knownTally';
 import { filterByKnownLetters } from './utils/letterFilter';
 import { sendLearn } from './utils/learnBeacon';
 import { noteAppActivity } from './utils/activityFlow';
+import { writeScreen, startHistory, renameScreen, ownPop, clearHash, leaveDeadEntry, screenBelow } from './utils/appHistory';
 import { showsHomeNext, nextTally, missedWords, pickNext, learnedCount, playedGames, nextNewGame, noteGameLaunch, gameName, nextGameTappedToday, noteNextGameTap } from './utils/homeNext';
 import { WORDS, CATEGORIES } from './data/words';
 import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, repeatSet, masteredCount } from './utils/learningCycle';
@@ -65,7 +66,7 @@ const LightningRound = lazy(() => import('./components/LightningRound'));
 const LetterPath = lazy(() => import('./components/LetterPath'));
 const WordCheck = lazy(() => import('./components/WordCheck'));
 
-// State-to-path mapping for browser history (top-level screens only)
+// State-to-path mapping for browser history (top-level screens only; the play screens share one entry, utils/appHistory.js)
 const STATE_TO_PATH = {
   landing: '/',
   menu: '/app',
@@ -231,14 +232,7 @@ export default function App() {
     gameStateRef.current = newState;
     setGameState(newState);
     touchLastActive();
-    const path = STATE_TO_PATH[newState];
-    if (path) {
-      if (direction === 'back') {
-        history.replaceState({ gameState: newState }, '', path);
-      } else {
-        history.pushState({ gameState: newState }, '', path);
-      }
-    }
+    writeScreen(newState, STATE_TO_PATH[newState], direction);
     analytics.screenView(newState);
     const features = ['landing', 'learning', 'flashcards', 'badges', 'progress', 'personalList', 'learningPath', 'letterPath', 'parentDashboard', 'dailyReview'];
     if (features.includes(newState)) analytics.featureUse(newState);
@@ -617,10 +611,10 @@ export default function App() {
   // control arm: no review card (0) and main's due count / Daily Review words (getDueWords)
   const reviewCount = LADDER_TREAT ? reviewTodayCount(WORDS, stats.wordProgress || {}) : 0;
 
-  // Reaching the menu by any route (bottom nav, browser back) ends a ladder run.
+  // Reaching the menu by any route (bottom nav, browser back) ends a ladder run or a word-list run.
   useEffect(() => {
-    if (gameState === 'menu' && cycleRun) { setCycleRun(false); setFocusedWords(null); }
-  }, [gameState, cycleRun]);
+    if (gameState === 'menu' && (cycleRun || focusedWords)) { setCycleRun(false); setFocusedWords(null); }
+  }, [gameState, cycleRun, focusedWords]);
 
   // Back/quit from a step. A ladder step returns to the ladder: focusedWords is
   // also the personal-list marker, so a stale ladder set used to send kids to
@@ -693,17 +687,26 @@ export default function App() {
     setStats(prev => ({ ...prev, uiLanguage: lang }));
   }, []);
 
+  // The browser's Back during a run = the in-app quit: the answers so far are saved, a loading quiz never opens.
+  const quizQuit = useRef(null); // the running quiz's own quit (hooks/useQuizState.js)
+  const leaveRun = useRef(null);
+  leaveRun.current = () => {
+    cancelStart();
+    quizQuit.current?.();
+    setCycleRun(false);
+  };
+
   // Detect hash routes: #quiz/{mode}/{ids}, #words/{ids} (#admin removed 11-22, audit A090)
   useEffect(() => {
     const checkHash = async () => {
       const hash = window.location.hash;
       const quizMatch = hash.match(/^#quiz\/(image|word)\/(.+)$/);
       if (quizMatch) {
+        clearHash();
         const mode = quizMatch[1];
         const ids = quizMatch[2].split(',');
         const { getWordById } = await import('./data/words');
         const words = ids.map(id => getWordById(id)).filter(Boolean);
-        window.location.hash = '';
         if (words.length >= 4) {
           setFocusedWords(words);
           quizFlow.startQuiz(null, mode, words, 'shared');
@@ -712,14 +715,15 @@ export default function App() {
       }
       const wordsMatch = hash.match(/^#words\/(.+)$/);
       if (wordsMatch) {
+        clearHash();
         const ids = wordsMatch[1].split(',');
         const { getWordById } = await import('./data/words');
         const words = ids.map(id => getWordById(id)).filter(Boolean);
-        window.location.hash = '';
         if (words.length > 0) {
           setSharedWords(words);
           setFocusedWords(words);
           setGameState('personalList');
+          renameScreen('personalList', STATE_TO_PATH.personalList);
         }
       }
     };
@@ -731,22 +735,24 @@ export default function App() {
   // Browser history: popstate listener + initial state
   useEffect(() => {
     // Set initial URL to match current state
-    const initialPath = STATE_TO_PATH[gameState];
-    if (initialPath && window.location.pathname !== initialPath) {
-      history.replaceState({ gameState }, '', initialPath);
-    }
+    startHistory(gameState, STATE_TO_PATH[gameState]);
 
     const handlePopState = (e) => {
-      const state = e.state?.gameState;
-      if (state) {
-        setGameState(state);
-        return;
+      if (ownPop()) return; // our own step back: the screen is already the right one
+      leaveRun.current();
+      let to = e.state?.gameState;
+      if (!to) {
+        // An entry the app didn't write: derive the screen from the URL path
+        to = PATH_TO_STATE[window.location.pathname];
+        if (!to) return;
+        renameScreen(to);
+      } else if (!STATE_TO_PATH[to]) {
+        // Forward into a run that is over: stay on the screen it was opened from
+        to = screenBelow() || 'menu';
+        leaveDeadEntry();
       }
-      // Derive from URL path
-      const mapped = PATH_TO_STATE[window.location.pathname];
-      if (mapped) {
-        setGameState(mapped);
-      }
+      gameStateRef.current = to;
+      setGameState(to);
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -950,7 +956,7 @@ export default function App() {
             onToggleSound={toggleSound}
             onComplete={quizFlow.handleQuizComplete}
             onAnswer={quizFlow.handleQuizAnswer}
-            onQuit={leaveScreen}
+            quitRef={quizQuit}
           />
         );
 
@@ -964,7 +970,7 @@ export default function App() {
             onToggleSound={toggleSound}
             onComplete={quizFlow.handleQuizComplete}
             onAnswer={quizFlow.handleQuizAnswer}
-            onQuit={leaveScreen}
+            quitRef={quizQuit}
           />
         );
 
@@ -979,7 +985,7 @@ export default function App() {
             onToggleSound={toggleSound}
             onComplete={quizFlow.handleQuizComplete}
             onAnswer={quizFlow.handleQuizAnswer}
-            onQuit={leaveScreen}
+            quitRef={quizQuit}
           />
         );
 
@@ -993,7 +999,7 @@ export default function App() {
             onToggleSound={toggleSound}
             onComplete={quizFlow.handleQuizComplete}
             onAnswer={quizFlow.handleQuizAnswer}
-            onQuit={leaveScreen}
+            quitRef={quizQuit}
           />
         );
 
@@ -1081,7 +1087,8 @@ export default function App() {
             mode={lfStep?.mode || 'easy'}
             lang={lang}
             onResult={handleSpellingResult}
-            onComplete={() => completeLadderStep(ladderStepKey)}
+            // its timer can fire just after the child left (Back on the last word): not a finished step then
+            onComplete={() => { if (gameStateRef.current === gameState) completeLadderStep(ladderStepKey); }}
             onBack={() => navigate('ladder', 'back')}
           />
         );
@@ -1093,7 +1100,8 @@ export default function App() {
             words={activeSet.words}
             lang={lang}
             onResult={handleSpellingResult}
-            onComplete={() => completeLadderStep(ladderStepKey)}
+            // its timer can fire just after the child left (Back on the last word): not a finished step then
+            onComplete={() => { if (gameStateRef.current === gameState) completeLadderStep(ladderStepKey); }}
             onBack={() => navigate('ladder', 'back')}
           />
         );
@@ -1283,7 +1291,8 @@ export default function App() {
       {/* No confetti over a low score (a badge can land on a 2/10 quiz). */}
       <Confetti active={showConfetti && !(gameState === 'finished' && quizFlow.quizResults?.total > 0
         && quizFlow.quizResults.score / quizFlow.quizResults.total < 0.5)} />
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold">
+      <a href="#main-content" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); /* no history entry: it read as Back */ }}
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold">
         {t('skipToContent', lang)}
       </a>
       {isOffline && (
