@@ -46,19 +46,20 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
   // Cleanup on unmount
   useEffect(() => () => clearTimeout(feedbackTimeout.current), []);
 
-  const advance = useCallback((newResults, newScore) => {
+  // wp = the word map WITH the answer just given (a map read from state here is one answer old).
+  const advance = useCallback((newResults, newScore, wp) => {
     if (currentIndex + 1 >= total) {
       setPhase('summary');
       onComplete({
         score: newScore,
         total,
         answers: newResults,
-        wordProgress,
+        wordProgress: wp,
       });
     } else {
       setCurrentIndex(i => i + 1);
     }
-  }, [currentIndex, total, onComplete, wordProgress]);
+  }, [currentIndex, total, onComplete]);
 
   const handleAnswer = useCallback((option) => {
     if (answered) return;
@@ -72,7 +73,8 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     const newScore = score + (correct ? 1 : 0);
 
     // Update SRS data immediately
-    setWordProgress(prev => updateWordSR(prev, currentWord.id, correct));
+    const wp = updateWordSR(wordProgress, currentWord.id, correct);
+    setWordProgress(wp);
     const hint = noteL1(currentWord, correct);
 
     if (correct) {
@@ -87,9 +89,9 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     }
 
     feedbackTimeout.current = setTimeout(() => {
-      advance(newResults, newScore);
+      advance(newResults, newScore, wp);
     }, 1200 + (hint ? HINT_EXTRA_MS : 0));
-  }, [answered, currentWord, results, score, advance, noteL1]);
+  }, [answered, currentWord, results, score, wordProgress, advance, noteL1]);
 
   const handleSkip = useCallback(() => {
     if (answered) return;
@@ -100,13 +102,14 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     speakWord(currentWord.word);
 
     // Update SRS data — skipped counts as wrong
-    setWordProgress(prev => updateWordSR(prev, currentWord.id, false));
+    const wp = updateWordSR(wordProgress, currentWord.id, false);
+    setWordProgress(wp);
     const hint = noteL1(currentWord, false);
 
     feedbackTimeout.current = setTimeout(() => {
-      advance(newResults, score);
+      advance(newResults, score, wp);
     }, 1200 + (hint ? HINT_EXTRA_MS : 0));
-  }, [answered, currentWord, results, score, advance, noteL1]);
+  }, [answered, currentWord, results, score, wordProgress, advance, noteL1]);
 
   // Summary phase
   if (phase === 'summary') {
