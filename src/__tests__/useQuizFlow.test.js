@@ -83,6 +83,27 @@ describe('useQuizFlow', () => {
     });
   });
 
+  it('a cancelled start never opens its quiz, and a newer start wins over an older one', async () => {
+    const { preloadImages } = await import('../utils/images');
+    const gates = [];
+    const slow = () => new Promise((resolve) => { gates.push(() => resolve({ missing: [] })); });
+    preloadImages.mockImplementationOnce(slow).mockImplementationOnce(slow);
+    const { result } = renderFlow({ totalQuizzes: 1 });
+    let first;
+    await act(async () => { first = result.current.startQuiz('beginner', 'image', null, 'menu'); await vi.waitFor(() => expect(gates).toHaveLength(1)); });
+    act(() => { result.current.cancelStart?.(); });
+    await act(async () => { gates[0](); await first; });
+    expect(navigate.mock.calls.map((c) => c[0])).toEqual(['loading']);
+    expect(sendLearn).not.toHaveBeenCalledWith('quiz_start', 'image');
+
+    let older;
+    await act(async () => { older = result.current.startQuiz('beginner', 'image', null, 'menu'); await vi.waitFor(() => expect(gates).toHaveLength(2)); });
+    await act(async () => { await result.current.startQuiz('beginner', 'word', null, 'menu'); });
+    await act(async () => { gates[1](); await older; });
+    expect(navigate).toHaveBeenLastCalledWith('wordQuiz');
+    expect(sendLearn).toHaveBeenCalledTimes(2); // quiz_start + qs, for the newer quiz only
+  });
+
   const renderFlow = (statsOverride = {}) =>
     renderHook(() =>
       useQuizFlow({

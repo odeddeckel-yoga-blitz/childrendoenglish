@@ -51,7 +51,13 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
     return () => document.removeEventListener('visibilitychange', onHide);
   }, []);
 
+  // One token per start: cancelling the loading screen, or starting another quiz, retires the older start, so it can't
+  // open its quiz seconds later over whatever the child is doing by then.
+  const startToken = useRef(0);
+  const cancelStart = useCallback(() => { startToken.current++; }, []);
+
   const startQuiz = useCallback(async (level, mode, words = null, src) => {
+    const token = ++startToken.current;
     if (src) srcRef.current = src;
     setSelectedLevel(level);
     setSelectedMode(mode);
@@ -83,6 +89,7 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
       selected = easyFirstQuiz(selected, pool, cdeStats.words);
     }
 
+    if (token !== startToken.current) return;
     if (selected.length === 0) {
       navigate('menu');
       return;
@@ -99,8 +106,10 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
     });
 
     const { missing } = await preloadImages([...allWordsNeeded], (progress) => {
-      setLoadingProgress(progress * 100);
+      if (token === startToken.current) setLoadingProgress(progress * 100);
     });
+
+    if (token !== startToken.current) return;
 
     // Filter out quiz words whose images (or distractors' images) failed to load
     const missingIds = new Set(missing.map(m => m.id));
@@ -315,6 +324,7 @@ export default function useQuizFlow({ stats, setStats, navigate, knownLetters = 
     customWords,
     loadingProgress,
     startQuiz,
+    cancelStart,
     handleQuizAnswer,
     handleQuizComplete,
     handleStartPersonalQuiz,

@@ -660,9 +660,11 @@ export default function App() {
     analytics.featureUse('lightning_round');
   }, [quizFlow.selectedMode]);
 
+  const { cancelStart } = quizFlow;
   const resetToMenu = useCallback(() => {
+    cancelStart(); // the loading screen's Cancel: the quiz must not open later
     navigate('menu', 'back');
-  }, [navigate]);
+  }, [navigate, cancelStart]);
 
   const toggleDarkMode = useCallback(() => {
     setDarkMode(d => {
