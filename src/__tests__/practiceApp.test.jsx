@@ -58,4 +58,63 @@ describe('the short review and Today save what was answered', () => {
     await until(() => button(/Back to Menu/i) && !$('[data-option="cat"]'));
     expect(saved().wordProgress.cat).toMatchObject({ correct: 2, interval: 3 });
   });
+
+  const DUE = { cat: card(), dog: card(), fish: card() };
+  const answerReview = async () => {
+    // any option: right or wrong, the asked word is the one whose count moves
+    const before = saved().wordProgress;
+    await click($('[data-option]'));
+    const moved = Object.keys(DUE).filter((id) => JSON.stringify(saved().wordProgress[id]) !== JSON.stringify(before[id]));
+    return moved;
+  };
+
+  it('leaving a Daily Review early keeps the answers given; no goal or streak for an unfinished run', async () => {
+    seed({ wordProgress: DUE });
+    await boot('/app?review=1');
+    await until(() => $('[data-option]'));
+    expect(await answerReview()).toHaveLength(1);
+    await click(button(/Back to menu/i));
+    await until(() => view() === 'menu');
+    const total = Object.values(saved().wordProgress).reduce((n, c) => n + c.correct + c.wrong, 0);
+    expect(total).toBe(4); // 3 seeded + the 1 answer
+    expect(saved().dailyGoal.wordsReviewed).toBe(0);
+    expect(saved().currentStreak || 0).toBe(0);
+  });
+
+  it('a finished review counts each word once, the goal and the streak once, and keeps a game answer folded in mid-run', async () => {
+    seed({ wordProgress: DUE });
+    await boot('/app?review=1');
+    for (let k = 0; k < 3; k++) {
+      await until(() => $('[data-option]:not([disabled])'));
+      await click($('[data-option]'));
+      if (k === 0) { // a game left open in another tab writes the inbox
+        localStorage.setItem('childrendoenglish-word-inbox', JSON.stringify([{ w: 'sun', ok: 1, t: Date.now(), s: 'g', p: 'p1' }]));
+        await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: 'childrendoenglish-word-inbox' })); });
+        expect(saved().wordProgress.sun).toBeTruthy();
+      }
+      await until(() => !$('[data-option][disabled]'));
+    }
+    await until(() => button(/Back to Menu/i) && !$('[data-option]'));
+    const { sun, ...rest } = saved().wordProgress;
+    expect(sun).toMatchObject({ correct: 1 });
+    expect(Object.values(rest).map((c) => c.correct + c.wrong)).toEqual([2, 2, 2]);
+    expect(saved().dailyGoal.wordsReviewed).toBe(3);
+    expect(saved().currentStreak).toBe(1);
+  });
+
+  it('leaving Today early keeps the answers given, and the question type stays the one the run started with', async () => {
+    seed({ wordProgress: { cat: card({ correct: 1 }) } });
+    await boot('/app');
+    await click($('[data-testid="today-card"]'));
+    await until(() => $('[data-testid="today-run"]'));
+    const probe = $('[data-testid="today-run"]').dataset.probe;
+    await click($('[data-word]'));
+    expect($('[data-testid="today-run"]').dataset.probe).toBe(probe);
+    const answers = (s) => Object.values(s.wordProgress).reduce((n, c) => n + c.correct + c.wrong, 0);
+    expect(answers(saved())).toBe(2);
+    await click(button(/Back to menu/i));
+    await until(() => view() === 'menu');
+    expect(answers(saved())).toBe(2);
+    expect(saved().dailyGoal.wordsReviewed).toBe(0);
+  });
 });

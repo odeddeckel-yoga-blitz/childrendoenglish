@@ -3,7 +3,6 @@ import { Check, X as XIcon, ArrowLeft, RotateCcw, Trophy } from 'lucide-react';
 import { getDistractors } from '../data/words';
 import { fisherYatesShuffle } from '../utils/shuffle';
 import { getImageUrl } from '../utils/images';
-import { updateWordSR } from '../utils/spaced-repetition';
 import { playSound, speakWord } from '../utils/sound';
 import { haptic } from '../utils/haptic';
 import { t } from '../utils/i18n';
@@ -13,7 +12,9 @@ import MissHelp from './MissHelp';
 
 const MAX_REVIEW = 10;
 
-export default function DailyReview({ words, stats, lang = 'en', canRead: _canRead = true, onComplete, onBack }) {
+// onAnswer(wordId, correct) saves each answer the moment it is given, so leaving early (or a closed tab) keeps it;
+// onComplete({ score, total, answers }) only marks the run finished.
+export default function DailyReview({ words, stats, lang = 'en', canRead: _canRead = true, onAnswer, onComplete, onBack }) {
   // Take at most MAX_REVIEW words
   const reviewWords = useRef(words.slice(0, MAX_REVIEW));
   const total = reviewWords.current.length;
@@ -26,7 +27,6 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
   const [results, setResults] = useState([]);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [phase, setPhase] = useState('quiz'); // 'quiz' | 'summary'
-  const [wordProgress, setWordProgress] = useState(() => ({ ...stats.wordProgress }));
   const feedbackTimeout = useRef(null);
   const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang, 'review');
 
@@ -46,15 +46,13 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
   // Cleanup on unmount
   useEffect(() => () => clearTimeout(feedbackTimeout.current), []);
 
-  // wp = the word map WITH the answer just given (a map read from state here is one answer old).
-  const advance = useCallback((newResults, newScore, wp) => {
+  const advance = useCallback((newResults, newScore) => {
     if (currentIndex + 1 >= total) {
       setPhase('summary');
       onComplete({
         score: newScore,
         total,
         answers: newResults,
-        wordProgress: wp,
       });
     } else {
       setCurrentIndex(i => i + 1);
@@ -72,9 +70,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     setResults(newResults);
     const newScore = score + (correct ? 1 : 0);
 
-    // Update SRS data immediately
-    const wp = updateWordSR(wordProgress, currentWord.id, correct);
-    setWordProgress(wp);
+    onAnswer?.(currentWord.id, correct);
     const hint = noteL1(currentWord, correct);
 
     if (correct) {
@@ -89,9 +85,9 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     }
 
     feedbackTimeout.current = setTimeout(() => {
-      advance(newResults, newScore, wp);
+      advance(newResults, newScore);
     }, 1200 + (hint ? HINT_EXTRA_MS : 0));
-  }, [answered, currentWord, results, score, wordProgress, advance, noteL1]);
+  }, [answered, currentWord, results, score, onAnswer, advance, noteL1]);
 
   const handleSkip = useCallback(() => {
     if (answered) return;
@@ -101,15 +97,13 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     setResults(newResults);
     speakWord(currentWord.word);
 
-    // Update SRS data — skipped counts as wrong
-    const wp = updateWordSR(wordProgress, currentWord.id, false);
-    setWordProgress(wp);
+    onAnswer?.(currentWord.id, false); // skipped counts as wrong
     const hint = noteL1(currentWord, false);
 
     feedbackTimeout.current = setTimeout(() => {
-      advance(newResults, score, wp);
+      advance(newResults, score);
     }, 1200 + (hint ? HINT_EXTRA_MS : 0));
-  }, [answered, currentWord, results, score, wordProgress, advance, noteL1]);
+  }, [answered, currentWord, results, score, onAnswer, advance, noteL1]);
 
   // Summary phase
   if (phase === 'summary') {

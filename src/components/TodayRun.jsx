@@ -3,7 +3,6 @@ import { Check, X as XIcon, ArrowLeft, Sun, Trophy, Volume2, Delete } from 'luci
 import { getDistractors } from '../data/words';
 import { fisherYatesShuffle } from '../utils/shuffle';
 import { getImageUrl } from '../utils/images';
-import { updateWordSR } from '../utils/spaced-repetition';
 import { playSound, speakWord } from '../utils/sound';
 import { haptic } from '../utils/haptic';
 import { t, gloss } from '../utils/i18n';
@@ -18,12 +17,12 @@ import MissHelp from './MissHelp';
 /**
  * "Today" run (roadmap M1): the day's ~12 words from pickTodayWords(), each
  * asked in the form its history calls for (utils/todayRun.js probeFor):
- * picture → word, hear → picture, or spell from tiles. Same SR update and
- * completion contract as DailyReview (onComplete({ score, total, answers,
- * wordProgress })). Beacons: quiz_start/quiz_done @ today, ans_ok/ans_no @ word,
+ * picture → word, hear → picture, or spell from tiles. Same contract as
+ * DailyReview: onAnswer(wordId, correct, { firstTry }) saves each answer as it is
+ * given, onComplete({ score, total, answers }) ends the run. Beacons: quiz_start/quiz_done @ today, ans_ok/ans_no @ word,
  * and qs @ today_<start|done|quit> for the quiz-source funnel.
  */
-export default function TodayRun({ words, stats, lang = 'en', canRead = true, onComplete, onBack }) {
+export default function TodayRun({ words, stats, lang = 'en', canRead = true, onAnswer, onComplete, onBack }) {
   const run = useRef(words);
   const total = run.current.length;
   const [i, setI] = useState(0);
@@ -32,7 +31,6 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const [picked, setPicked] = useState(null);
   const [results, setResults] = useState([]);
   const [phase, setPhase] = useState('quiz');
-  const [wordProgress, setWordProgress] = useState(() => ({ ...stats.wordProgress }));
   const [typed, setTyped] = useState([]); // spell: tile ids in order
   const [tries, setTries] = useState(0);
   const begun = useRef(false);
@@ -40,8 +38,8 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang, 'today');
 
   const word = run.current[i];
-  // The probe is fixed per word from the history at the START of the run.
-  const probes = useMemo(() => run.current.map((w) => probeFor(w, stats.wordProgress || {}, canRead)), [stats.wordProgress, canRead]);
+  // The probe is fixed per word from the history at the START of the run (stats move with every answer).
+  const [probes] = useState(() => run.current.map((w) => probeFor(w, stats.wordProgress || {}, canRead)));
   const probe = probes[i];
   const glossOf = useMemo(() => (lang === 'en' ? null : (x) => gloss(x, lang)), [lang]);
   const options = useMemo(() => (word && probe !== 'spell' ? fisherYatesShuffle([word, ...getDistractors(word, 3, null, glossOf)]) : []), [word, probe, glossOf]);
@@ -61,11 +59,11 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const finish = useCallback((newResults, newScore, wp) => {
+  const finish = useCallback((newResults, newScore) => {
     setPhase('summary');
     sendLearn('quiz_done', 'today');
     sendLearn('qs', 'today_done');
-    onComplete({ score: newScore, total, answers: newResults, wordProgress: wp });
+    onComplete({ score: newScore, total, answers: newResults });
   }, [onComplete, total]);
 
   const record = useCallback((correct, selected, firstTry = true) => {
@@ -73,17 +71,17 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
     sendLearn(correct ? 'ans_ok' : 'ans_no', word.id);
     const newResults = [...results, { wordId: word.id, correct, selected, probe }];
     const newScore = score + (correct ? 1 : 0);
-    const wp = updateWordSR(wordProgress, word.id, correct, { firstTry });
-    setResults(newResults); setScore(newScore); setWordProgress(wp);
+    onAnswer?.(word.id, correct, { firstTry });
+    setResults(newResults); setScore(newScore);
     setAnswered(correct ? 'correct' : 'wrong');
     const hint = noteL1(word, correct);
     if (correct) { playSound('correct'); haptic('success'); speakWord(word.word); }
     else { playSound('wrong'); haptic('error'); setTimeout(() => speakWord(word.word), 600); }
     timer.current = setTimeout(() => {
-      if (i + 1 >= total) finish(newResults, newScore, wp);
+      if (i + 1 >= total) finish(newResults, newScore);
       else setI(i + 1);
     }, correct ? 1200 : 2200 + (hint ? HINT_EXTRA_MS : 0));
-  }, [word, results, score, wordProgress, probe, i, total, finish, noteL1]);
+  }, [word, results, score, onAnswer, probe, i, total, finish, noteL1]);
 
   const choose = (opt) => { if (answered) return; setPicked(opt.id); record(opt.id === word.id, opt.id); };
 

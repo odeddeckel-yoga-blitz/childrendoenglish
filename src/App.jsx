@@ -12,7 +12,7 @@ import useQuizFlow from './hooks/useQuizFlow';
 import usePlayerManagement from './hooks/usePlayerManagement';
 import useInstallPrompt from './hooks/useInstallPrompt';
 import { analytics } from './utils/analytics';
-import { getDueWords, isKnownCard } from './utils/spaced-repetition';
+import { getDueWords, isKnownCard, updateWordSR } from './utils/spaced-repetition';
 import { pickTodayWords, TODAY_SIZE } from './utils/todayRun';
 import { ladderTreat, sendCycle } from './utils/ladderArm';
 import { treatFor } from './utils/visitorArm';
@@ -584,6 +584,15 @@ export default function App() {
     navigate('today');
     return true;
   }, [stats.wordProgress, canReadNow, navigate]);
+
+  // Today and the short review: each answer goes into the record as it is given (leaving early keeps it, and a game
+  // answer folded in mid-run is never overwritten). Finishing the run adds only the streak and the daily goal.
+  const saveRunAnswer = useCallback((wordId, correct, opts) => {
+    setStats((prev) => ({ ...prev, wordProgress: updateWordSR(prev.wordProgress || {}, wordId, correct, opts) }));
+  }, [setStats]);
+  const finishRun = useCallback((results) => {
+    setStats((prev) => updateDailyGoal(updateStreak(prev), results.answers?.length || results.total));
+  }, [setStats]);
 
   useEffect(() => {
     if (!LADDER_TREAT || !activeId || NO_FOLD_STATES.has(gameState)) return;
@@ -1212,14 +1221,10 @@ export default function App() {
             stats={stats}
             lang={lang}
             canRead={activePlayer?.canRead ?? true}
+            onAnswer={saveRunAnswer}
             onComplete={(results) => {
               if (reviewRun.current) sendLearn('rvw', 'done'); // a pre-reader's review run
-              setStats(prev => {
-                let updated = { ...prev, wordProgress: results.wordProgress };
-                updated = updateStreak(updated);
-                updated = updateDailyGoal(updated, results.answers?.length || results.total);
-                return updated;
-              });
+              finishRun(results);
             }}
             onBack={() => navigate('menu', 'back')}
           />
@@ -1232,14 +1237,10 @@ export default function App() {
             stats={stats}
             lang={lang}
             canRead={activePlayer?.canRead ?? true}
+            onAnswer={saveRunAnswer}
             onComplete={(results) => {
               if (LADDER_TREAT) sendLearn('rvw', 'done');
-              setStats(prev => {
-                let updated = { ...prev, wordProgress: results.wordProgress };
-                updated = updateStreak(updated);
-                updated = updateDailyGoal(updated, results.answers?.length || results.total);
-                return updated;
-              });
+              finishRun(results);
             }}
             onBack={() => navigate('menu', 'back')}
           />
