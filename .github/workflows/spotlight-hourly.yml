@@ -42,7 +42,12 @@ jobs:
         run: |
           # Commit (= a Vercel production build) only when the PICKS changed. 30 d to 11-07: 21 of 55 bot commits
           # changed only the stats snapshot, which the next real build refreshes anyway (cost plan, owner 11-07).
-          if git diff --quiet -- src/data/spotlight.json; then echo "picks unchanged: no commit, no build"; exit 0; fi
+          # 12-22: compare the two pick ids. The file also holds counts and dates, so the whole-file check still committed
+          # (and deployed) on days when neither pick changed.
+          ids() { node -e "let t='';process.stdin.on('data',(d)=>t+=d).on('end',()=>{const s=JSON.parse(t);console.log(s.word?.id,s.game?.id)})"; }
+          before="$(git show HEAD:src/data/spotlight.json | ids)"
+          after="$(ids < src/data/spotlight.json)"
+          if [ "$before" = "$after" ]; then echo "picks unchanged ($after): no commit, no build"; exit 0; fi
           git add -A -- src/data/spotlight.json src/data/cde-stats.json tools/spotlight/
           git config user.name "spotlight-bot"
           git config user.email "spotlight-bot@users.noreply.github.com"

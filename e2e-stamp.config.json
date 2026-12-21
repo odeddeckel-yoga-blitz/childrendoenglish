@@ -1,0 +1,6 @@
+{
+  "testDir": "e2e",
+  "specGlobs": ["e2e/**/*.spec.js"],
+  "areas": [],
+  "alwaysSpecs": []
+}
