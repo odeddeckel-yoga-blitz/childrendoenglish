@@ -34,7 +34,8 @@ beforeEach(() => { localStorage.clear(); mount(); });
 describe('unit practice: what is still missed', () => {
   it('misses are kept on the device, a right answer takes a word off, and nothing goes to the shared word memory', () => {
     const asked = round((i) => i < 3);
-    expect(stored()).toEqual({ 'jet-1/unit-1': asked.slice(0, 3) });
+    expect(Object.keys(stored())).toEqual(['jet-1/unit-1']);
+    expect([...stored()['jet-1/unit-1']].sort()).toEqual(asked.slice(0, 3).sort()); // the order they are kept in does not matter
     expect($('[data-redo]').textContent).toContain('3');
     $('[data-redo]').click();
     expect(round().sort()).toEqual(asked.slice(0, 3).sort());
