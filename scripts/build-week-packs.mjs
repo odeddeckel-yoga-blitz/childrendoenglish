@@ -202,6 +202,8 @@ export function packPage(kit, escapeHtml, SITE, p) {
   const d = packData(p.id, p.items);
   const en = (s) => `<bdi lang="en" dir="ltr">${escapeHtml(s)}</bdi>`;
   const label = he ? heBidi(p.label) : escapeHtml(p.label);
+  // Hebrew: the dot outside the number's own LTR box, or it lands on the wrong side (".2 התאמה", seen in print 12-22)
+  const num = (n) => (he ? `<bdi dir="ltr">${n}</bdi>.` : `<bdi dir="ltr">${n}.</bdi>`);
   const head = (h, task, first = false) => `<div class="pk-head"><span class="pk-label">${label}</span><span lang="en" dir="ltr">childrendoenglish.com</span></div>
     ${first ? '' : `<div class="pk-name"><span>${t.name}</span><span>${t.date}</span></div>`}
     <h2>${h}</h2><p class="pk-task">${task}</p>`;
@@ -219,28 +221,28 @@ export function packPage(kit, escapeHtml, SITE, p) {
   const keyLetters = d.letters.map((it) => `<li>${en(it.en.toLowerCase())}</li>`).join('');
 
   const sheets = `
-    <section class="pk-sheet first" id="pk-cards">${head(`<bdi dir="ltr">1.</bdi> ${t.cardsH}`, t.cardsTask, true)}
+    <section class="pk-sheet first" id="pk-cards">${head(`${num(1)} ${t.cardsH}`, t.cardsTask, true)}
       ${printQrBlock(`${SITE}${p.backHref}`, t.qr, he ? 'rtl' : 'ltr')}
       <div class="pk-cards">${cards}</div>
       <p class="pk-credit">${t.credit}</p>
     </section>
-    <section class="pk-sheet" id="pk-match">${head(`<bdi dir="ltr">2.</bdi> ${t.matchH}`, t.matchTask)}
+    <section class="pk-sheet" id="pk-match">${head(`${num(2)} ${t.matchH}`, t.matchTask)}
       <div class="pk-cols"><div class="pk-col l">${left}</div><div class="pk-col r">${right}</div></div>
-      <h2><bdi dir="ltr">3.</bdi> ${t.lettersH}</h2><p class="pk-task">${t.lettersTask}</p>
+      <h2>${num(3)} ${t.lettersH}</h2><p class="pk-task">${t.lettersTask}</p>
       <div class="pk-letters">${letters}</div>
     </section>
-    <section class="pk-sheet" id="pk-search">${head(`<bdi dir="ltr">4.</bdi> ${t.searchH}`, t.searchTask)}
+    <section class="pk-sheet" id="pk-search">${head(`${num(4)} ${t.searchH}`, t.searchTask)}
       ${gridHtml(false)}${find}
     </section>
-    <section class="pk-sheet" id="pk-draw">${head(`<bdi dir="ltr">5.</bdi> ${t.drawH}`, t.drawTask)}
+    <section class="pk-sheet" id="pk-draw">${head(`${num(5)} ${t.drawH}`, t.drawTask)}
       <div class="pk-draw">${draw}</div>
     </section>
     <section class="pk-sheet pk-key" id="pk-key"><div class="pk-head"><span class="pk-label">${label}</span><span lang="en" dir="ltr">childrendoenglish.com</span></div>
       <h2>${t.keyH}</h2>
-      <h3><bdi dir="ltr">2.</bdi> ${t.matchH}</h3><ol>${keyMatch}</ol>
-      <h3><bdi dir="ltr">3.</bdi> ${t.lettersH}</h3><ol>${keyLetters}</ol>
-      <h3><bdi dir="ltr">4.</bdi> ${t.searchH}</h3>${gridHtml(true)}
-      <h3><bdi dir="ltr">5.</bdi> ${t.drawH}</h3><p>${t.keyDraw}</p>
+      <h3>${num(2)} ${t.matchH}</h3><ol>${keyMatch}</ol>
+      <h3>${num(3)} ${t.lettersH}</h3><ol>${keyLetters}</ol>
+      <h3>${num(4)} ${t.searchH}</h3>${gridHtml(true)}
+      <h3>${num(5)} ${t.drawH}</h3><p>${t.keyDraw}</p>
     </section>`;
 
   const body = `

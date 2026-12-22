@@ -200,6 +200,7 @@ const LETTER_CSS = `
     .lk-item { display: flex; align-items: center; gap: 0.6rem; font: 800 1.8rem/1.2 ui-rounded, system-ui, sans-serif; }
     .lk-dot { width: 12px; height: 12px; border-radius: 50%; background: #1e293b; flex: none; }
     .lk-rows { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.3rem; }
+    .lk-key ul.lk-kc { list-style: none; padding: 0; } .lk-kc li { display: flex; align-items: center; gap: 1rem; }
     .lk-crow { display: flex; align-items: center; gap: 0.5rem; direction: ltr; flex-wrap: wrap; }
     .lk-crow .lk-t { font: 800 1.45rem ui-rounded, system-ui, sans-serif; color: #1e40af; min-width: 2.2rem; border-inline-end: 2px solid #94a3b8; }
     .lk-crow span.c { font: 700 1.35rem ui-monospace, Menlo, monospace; width: 1.7rem; text-align: center; }
@@ -249,7 +250,7 @@ ${sheets}
 const sheetHead = (labelHtml, h, task, first = false) => `<div class="pk-head"><span class="pk-label">${labelHtml}</span><span lang="en" dir="ltr">childrendoenglish.com</span></div>
     ${first ? '' : `<div class="pk-name"><span>${W2.name}</span><span>${W2.date}</span></div>`}
     <h2>${h}</h2><p class="pk-task">${task}</p>`;
-const num = (n) => `<bdi dir="ltr">${n}.</bdi>`;
+const num = (n) => `<bdi dir="ltr">${n}</bdi>.`; // the dot stays outside, or it lands on the wrong side of the number
 
 function earlyPage(kit, escapeHtml, SITE, p, grade) {
   const t = W2.early, d = earlyPackData(p.id, p.items, grade);
