@@ -57,6 +57,15 @@ fi
 # Sitemap dates (12-22): a warning only; a page newer than the record just gets no date.
 (cd "$(git rev-parse --show-toplevel)" && [ -d dist ] && node scripts/page-dates.mjs check) >&2 || echo "🗓️  page dates not updated (not blocking): npm run build && npm run page-dates -- update" >&2
 
+# Known high/critical holes in what visitors get (A2513, 12-22). Offline or a registry error: warn and go on.
+#   Skip once, with a reason in the commit: CDE_SKIP_AUDIT=1 git push
+if [ "${CDE_SKIP_AUDIT:-0}" != "1" ]; then
+  audit=$(cd "$(git rev-parse --show-toplevel)" && npm audit --omit=dev --audit-level=high --json 2>/dev/null); arc=$?
+  if printf '%s' "$audit" | grep -q '"auditReportVersion"'; then
+    [ "$arc" = 0 ] || { echo "🔒 push blocked: npm audit finds a high or critical problem in a production package (npm audit --omit=dev). Upgrade it, or CDE_SKIP_AUDIT=1 git push." >&2; exit 1; }
+  else echo "⚠ npm audit could not run (offline?): not checked." >&2; fi
+fi
+
 # Kit drift: a warning only, the kit moves daily. Until 12-22 it ran in CI, which has no kit to compare with.
 (cd "$(git rev-parse --show-toplevel)" && node scripts/sync-game-kit.mjs --check) >&2 || echo "🧰 kit files drifted (not blocking): node scripts/sync-game-kit.mjs --from-origin" >&2
 
