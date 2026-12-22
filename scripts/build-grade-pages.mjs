@@ -7,7 +7,7 @@
 import { wordSetKit } from './build-unit-pages.mjs';
 import { join } from 'path';
 import process from 'process';
-import { gameForWordIds, gameFirstCard } from './game-first.mjs';
+import { gameForWordIds, gameFirstCard, gradeShelf, GRADE_SHELF_CSS } from './game-first.mjs';
 import { HE_GAMEFIRST_HOLD } from './he-gamefirst-hold.mjs';
 import { TNUFA6_HOLD, TNUFA_PATH } from '../src/data/tnufa6.js';
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -74,7 +74,7 @@ export function buildGradePages({ SITE, distDir, writePage, escapeHtml, WORDS, c
         <p><strong>עוד לכיתה ${g.he}:</strong> ${more.join(' · ')} · <a href="/he/english-games/${g.age}/">משחקים לפי גיל</a></p>
         <p class="grade-nav">${GRADES.map((x) => x.n === g.n ? `<strong>כיתה ${x.he}</strong>` : `<a href="/he/grade-${x.n}/">כיתה ${x.he}</a>`).join(' · ')}</p>
       </div>`,
-      gameFirst: gameFirstFor(path, set.map((w) => w.wordId), `grade_${g.n}`, root, { spelling: g.n > 2 }), // grade 1 says "no reading needed"
+      gameFirst: gameFirstFor(path, set.map((w) => w.wordId), `grade_${g.n}`, root, { spelling: g.n > 2 }) + (g.n > 2 ? `<style>${GRADE_SHELF_CSS}</style>${gradeShelf(g.n, g.he)}` : ''), // grade 1 says "no reading needed"
       practiceKey: `grade-${g.n}`,
       faqPairs: [
         [`מה לומדים באנגלית בכיתה ${g.he}?`, g.note],
