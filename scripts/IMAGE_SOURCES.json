@@ -276,12 +276,11 @@
  },
  "bee": {
   "source": "wikimedia-commons",
-  "title": "File:Berteroa incana - Syrphus ribesii - Tallinn.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Berteroa_incana_-_Syrphus_ribesii_-_Tallinn.jpg",
-  "author": "Ivar Leidus",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "match": 0.986
+  "title": "File:Macrobee (189934259).jpeg",
+  "url": "https://commons.wikimedia.org/wiki/File:Macrobee_(189934259).jpeg",
+  "author": "Filip Trefil",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
  "beetle": {
   "source": "wikimedia-commons",

@@ -126,7 +126,7 @@ test('word-zapper and spelling-forge show no Hebrew in English, the gloss in he 
     else await expect(page.locator('#heWord')).toHaveText(/[֐-׿]/);
     await page.evaluate(() => { SF.dbg.solveForTest(); SF.forge(); });
     const line = await page.locator('#statusLine').textContent();
-    expect(line).toContain('CLANG');
+    expect(line).toContain(lang === 'en' ? 'CLANG!' : 'קלאנג!');   // follows the interface language since 12-22
     if (lang === 'en') expect(line).not.toMatch(/[֐-׿]|·\s*·/);
   }
 });

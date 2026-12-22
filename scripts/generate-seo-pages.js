@@ -2429,7 +2429,7 @@ const HE_ARCADE_GAMES = [
   { slug: 'sound-pairs', name: 'Sound Pairs', desc: 'שתי מילים שנשמעות כמעט אותו דבר: מקשיבים ובוחרים את המילה ששמעתם. מאמן את האוזן לצלילים שקשים לדוברי עברית.' },
   { slug: 'word-zapper', name: 'Word Zapper', desc: 'שומעים מילה באנגלית ותופסים את התמונה הנכונה לפני שהיא חומקת.' },
   { slug: 'spelling-forge', name: 'Spelling Forge', desc: 'שומעים מילה ובונים אותה אות אחרי אות, בזהירות מאותיות מטעות.' },
-  { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לפח הנכון: חיות, אוכל, תחבורה ועוד.' },
+  { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לסל הנכון: חיות, אוכל, תחבורה ועוד.' },
 ];
 
 const HE_GAMES_AGES = [
