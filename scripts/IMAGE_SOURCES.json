@@ -565,12 +565,12 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5"
  },
  "can": {
-  "source": "wikimedia-commons",
-  "title": "File:Konservendose-1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Konservendose-1.jpg",
-  "author": "No machine-readable author provided. Rainer Zenz assumed (based on copyright claims).",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  "source": "pixabay",
+  "title": "can, tin, tin-can, metal, food, container",
+  "url": "https://pixabay.com/photos/can-old-rusty-historical-tin-can-4990721/",
+  "author": "Damian_Konietzny",
+  "licence": "Pixabay Content License",
+  "licenceUrl": "https://pixabay.com/service/license-summary/"
  },
  "candle": {
   "source": "wikimedia-commons",
