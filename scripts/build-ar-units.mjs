@@ -34,7 +34,8 @@ export const AR = {
 const SCRIPT_KEYS = ['start', 'ask', 'hear', 'right', 'wrong', 'next', 'done', 'again', 'sheet', 'key', 'partA', 'partB'];
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 // Latin runs inside Arabic text keep their own direction.
-const bidi = (escaped) => escaped.replace(/[A-Za-z0-9][A-Za-z0-9@.,'’ -]*[A-Za-z0-9]|[A-Za-z0-9]/g, (m) => ltrRun(m));
+// Entities (&quot;) are left whole: wrapping their letters showed the code on the page (12-22, seen on a screenshot).
+const bidi = (escaped) => escaped.replace(/&[a-z0-9#]+;|[A-Za-z0-9][A-Za-z0-9@.,'’ -]*[A-Za-z0-9]|[A-Za-z0-9]/gi, (m) => (m[0] === '&' ? m : ltrRun(m)));
 
 /** Three wrong meanings per word, from the same unit: never one that shares a meaning with the right one. */
 export function arOptions(words, collides, asWord) {

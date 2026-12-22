@@ -41,6 +41,7 @@ describe('Arabic unit pages', () => {
         expect(h).toContain('تُرجمت آليًا');
         // no unfilled placeholder on the page ({a} and {b} in the data block are filled by the script; CSS has spaces)
         expect(h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '')).not.toMatch(/\{\w+\}/);
+        expect(new JSDOM(h).window.document.body.textContent).not.toMatch(/&\w+;|quot/); // no code shown as text
         expect(map).toContain(arUnitPath(...u));
         expect(hub).toContain(`href="${arUnitPath(...u)}"`);
       }
