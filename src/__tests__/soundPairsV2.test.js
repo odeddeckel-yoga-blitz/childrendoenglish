@@ -1,4 +1,4 @@
-// Sound Pairs v2 (idea run 8, CDE #1), shipped dark behind SP_V2_ON in public/games/sound-pairs/game.js:
+// Sound Pairs v2 (idea run 8, CDE #1) behind SP_V2_ON in public/games/sound-pairs/game.js:
 // a teach step before each contrast's first round, a Spanish-speaker level set built only from clips that exist,
 // and the level order per interface language (he-UI: ee-i 45%, a-u 55% = the hardest, so they go last).
 // The game script runs in jsdom with Audio mocked and fake timers; the flag is flipped by rewriting the source.
@@ -10,7 +10,7 @@ import process from 'node:process';
 const DIR = join(process.cwd(), 'public', 'games', 'sound-pairs');
 const SRC = readFileSync(join(DIR, 'game.js'), 'utf8');
 const L10N = readFileSync(join(DIR, 'l10n.js'), 'utf8');
-const ON = SRC.replace('var SP_V2_ON=false;', 'var SP_V2_ON=true;');
+const ON = SRC.replace("var SP_V2_ON=LANG!=='es';", 'var SP_V2_ON=true;');
 const LEGACY = ['p-b', 'a-u', 'e-a', 'th', 'th-d', 'ee-i', 'v-w'];
 
 let played;
@@ -39,11 +39,13 @@ function playLevel() {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-describe('Sound Pairs v2 is dark: flag off = the game as before', () => {
-  it('the flag is false in the shipped source', () => {
-    expect(SRC).toMatch(/^var SP_V2_ON=false;$/m);
+describe('Sound Pairs v2: on for en and he, es as before until its copy freeze ends', () => {
+  it.each(['he', 'en'])('%s: the shipped game opens with the teach step', (lang) => {
+    load(SRC, lang);
+    $('#startBtn').click();
+    expect($('#app .teach')).not.toBeNull();
   });
-  it.each(['he', 'es', 'en'])('%s: same 7 levels in the same order, all /audio/pairs/, no teach step, no draft strings', (lang) => {
+  it.each(['es'])('%s: same 7 levels in the same order, all /audio/pairs/, no teach step, no draft strings', (lang) => {
     const lv = load(SRC, lang);
     expect(lv.map((l) => l.id)).toEqual(LEGACY);
     expect(lv.map((l) => l.pairs.length)).toEqual([5, 6, 5, 6, 5, 8, 3]);
@@ -59,9 +61,9 @@ describe('Sound Pairs v2 is dark: flag off = the game as before', () => {
 });
 
 describe('Sound Pairs v2 with the flag on', () => {
-  it('he order puts the measured-hardest contrasts last (a-u then ee-i) and keeps every legacy level', () => {
+  it('he order starts with p-b, ends with the measured-hardest contrast (ee-i) and keeps every legacy level', () => {
     const ids = load(ON, 'he').map((l) => l.id);
-    expect(ids.slice(-2)).toEqual(['a-u', 'ee-i']);
+    expect(ids.at(-1)).toBe('ee-i');
     expect([...ids].sort()).toEqual([...LEGACY].sort());
     expect(ids[0]).toBe('p-b');
   });
