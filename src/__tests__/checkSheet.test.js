@@ -145,3 +145,18 @@ describe('short check sheet', () => {
     expect(/[ñ¿¡]/.test(m)).toBe(false);
   });
 });
+
+describe('the ready 10-minute lesson on unit pages (12-22)', () => {
+  it.runIf(existsSync('dist/units'))('three steps, and every link in it works', () => {
+    for (const u of UNITS.filter((x) => !x.test)) {
+      const d = new JSDOM(readFileSync(`dist/units/${u.book}/unit-${u.unit}/index.html`, 'utf8')).window.document;
+      const box = d.getElementById('lesson-h').closest('section');
+      expect(box.querySelectorAll('li')).toHaveLength(3);
+      for (const a of box.querySelectorAll('a')) {
+        const h = a.getAttribute('href');
+        if (h.startsWith('#')) expect(d.querySelector(h), h).not.toBeNull();
+        else expect(h).toMatch(new RegExp(`^/(battle|projector)/\\?unit=u-${u.book}-${u.unit}(&lang=he)?$`));
+      }
+    }
+  });
+});
