@@ -19,7 +19,7 @@ import { MISS_PAUSE_MS } from '../hooks/useQuizState';
 import { isRepeatMiss, l1HintFor, createL1Tracker, loadPending, markPending, HINT_EXTRA_MS } from '../utils/l1Hint';
 import { loadLocale } from '../utils/i18n';
 import { sendLearnBatch } from '../utils/learnBeacon';
-import L1Hint from '../components/L1Hint';
+import MissHelp from '../components/MissHelp';
 import ImageQuiz from '../components/ImageQuiz';
 import { WORDS } from '../data/words';
 
@@ -109,9 +109,9 @@ describe('createL1Tracker', () => {
   });
 });
 
-describe('<L1Hint>', () => {
+describe('the gloss line in <MissHelp>', () => {
   it('Hebrew: an RTL line with the English word isolated LTR', () => {
-    render(<L1Hint hint={{ word: 'classroom', gloss: 'כיתה' }} lang="he" />);
+    render(<MissHelp word={classroom} hint={{ word: 'classroom', gloss: 'כיתה' }} lang="he" />);
     const el = screen.getByTestId('l1-hint');
     expect(el).toHaveAttribute('dir', 'rtl');
     expect(el.textContent).toBe('classroom = כיתה');
@@ -120,14 +120,14 @@ describe('<L1Hint>', () => {
   });
 
   it('Spanish: an LTR line', () => {
-    render(<L1Hint hint={{ word: 'classroom', gloss: 'salón de clases' }} lang="es" />);
+    render(<MissHelp word={classroom} hint={{ word: 'classroom', gloss: 'salón de clases' }} lang="es" />);
     const el = screen.getByTestId('l1-hint');
     expect(el).toHaveAttribute('dir', 'ltr');
     expect(el.textContent).toBe('classroom = salón de clases');
   });
 
   it('renders nothing without a hint', () => {
-    const { container } = render(<L1Hint hint={null} lang="he" />);
+    const { container } = render(<MissHelp word={null} hint={null} lang="he" />);
     expect(container.innerHTML).toBe('');
   });
 });

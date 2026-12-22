@@ -28,7 +28,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
   const [imgLoaded, setImgLoaded] = useState(false);
   const [phase, setPhase] = useState('quiz'); // 'quiz' | 'summary'
   const feedbackTimeout = useRef(null);
-  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang, 'review');
+  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
 
   const currentWord = reviewWords.current[currentIndex];
 

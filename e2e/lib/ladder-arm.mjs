@@ -1,6 +1,5 @@
 // The visitor-arm splits by device in e2e: the ladder-next split (src/utils/ladderArm.js, salt 'ladder'), the
-// known-on-two-days split and the miss help split (src/utils/visitorArm.js, salts 'known' / 'misshelp'), kit
-// infra/arm-bit.js.
+// known-on-two-days split (src/utils/visitorArm.js, salt 'known'), kit infra/arm-bit.js.
 // Playwright runs with navigator.webdriver = true, so the kit gives every test page arm null = CONTROL (main's
 // behaviour) for every salt. A spec written for a TREATMENT forces it here; there is no query-string override in the app.
 
@@ -17,16 +16,6 @@ export async function forceArms(page, arms) {
   }, arms);
 }
 
-/** TEST-ONLY: turn a dark visitor-arm test ON for every page of the test (salts = ['misshelp', ...]). The app reads
- *  window.__cdeArmOn[salt] only under the Vite dev server (import.meta.env.DEV, src/utils/l1Hint.js missHelpOn); a
- *  production build drops that code, so this can't turn a test on for a visitor. Without it the shipped flag decides
- *  (MISSHELP_ARM_ON false = dark: the arm is not read, no card, nothing of the split sent). */
-export async function armOn(page, salts) {
-  await page.addInitScript((list) => {
-    window.__cdeArmOn = Object.assign({}, window.__cdeArmOn || {}, Object.fromEntries(list.map((s) => [s, true])));
-  }, salts);
-}
-
 /** Force this device's ladder arm on every page of the test (arm 0 | 1 | null); every other salt stays null. */
 export const forceLadderArm = (page, arm) => forceArms(page, { ladder: arm });
 
@@ -34,7 +23,7 @@ export const forceLadderArm = (page, arm) => forceArms(page, { ladder: arm });
  *  localStorage `kit_arm_<salt>` (< 0.5 → arm 0, ≥ 0.5 → arm 1). Beacons fire then, so the caller routes /api/**.
  *  units = { salt: u }; every other known salt is seeded 0.25 (a counted CONTROL device), so a test never draws a random
  *  arm for a split it isn't about. */
-export const ALL_SALTS = ['ladder', 'known', 'misshelp', 'nosetup'];
+export const ALL_SALTS = ['ladder', 'known', 'nosetup'];
 export async function realArms(page, units) {
   const m0 = Object.fromEntries(ALL_SALTS.map((s) => [s, 0.25]));
   await page.addInitScript((m) => {

@@ -1,7 +1,6 @@
-/* Miss help, the TREATMENT arm of the misshelp split (src/utils/visitorArm.js, salt 'misshelp'; from d29b5301): after a
- * MISS in every word quiz the RIGHT answer's picture + word shows in the flow under the options while the word is spoken
- * (after the child's own tap); on a repeat miss under he/es the word line is main's L1 gloss (the card's second layer).
- * Beacon: mhs @ <surface>~1 per card, in the quiz's read batch. The control: src/__tests__/missHelpArm.test.jsx. */
+/* Miss help, for everyone since 12-22: after a MISS in every word quiz the RIGHT answer's picture + word shows in the flow
+ * under the options while the word is spoken (after the child's own tap); on a repeat miss under he/es the word line is the
+ * L1 gloss. No split: nothing is read from the kit, sent or stored for it. */
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
@@ -20,7 +19,7 @@ vi.mock('../utils/learnBeacon', () => ({ sendLearnBatch: vi.fn(), sendLearn: vi.
 
 import { speakWord } from '../utils/sound';
 import { sendLearnBatch } from '../utils/learnBeacon';
-import { createL1Tracker, HINT_EXTRA_MS } from '../utils/l1Hint';
+import { HINT_EXTRA_MS } from '../utils/l1Hint';
 import { MISS_PAUSE_MS } from '../hooks/useQuizState';
 import ImageQuiz from '../components/ImageQuiz';
 import WordQuiz from '../components/WordQuiz';
@@ -30,23 +29,18 @@ import DailyReview from '../components/DailyReview';
 import TodayRun from '../components/TodayRun';
 import { WORDS } from '../data/words';
 import { loadLocale } from '../utils/i18n';
-import { setArmForTests } from '../utils/visitorArm';
 
 const classroom = WORDS.find((w) => w.id === 'classroom');
 const others = WORDS.filter((w) => w.id !== 'classroom' && w.hebrewTranslation).slice(0, 8);
 const words = [classroom, ...others].map((w) => ({ ...w, _distractors: others.filter((d) => d.id !== w.id).slice(0, 3) }));
 const wrongOption = words[0]._distractors[0];
 
-// The split ships dark (MISSHELP_ARM_ON false, src/__tests__/missHelpFlag.test.jsx): turned ON here with the DEV-only
-// test override.
 beforeEach(() => {
-  window.__cdeArmOn = { misshelp: true };
-  setArmForTests('misshelp', 1);
   localStorage.clear();
   vi.clearAllMocks();
   vi.useFakeTimers();
 });
-afterEach(() => { vi.useRealTimers(); setArmForTests(); delete window.__cdeArmOn; });
+afterEach(() => { vi.useRealTimers(); });
 
 const card = () => screen.queryByTestId('miss-help');
 const expectCardFor = (w) => {
@@ -114,12 +108,16 @@ describe.each(QUIZZES)('%s quiz', (mode, Quiz, wrong) => {
     expect(screen.getByTestId('l1-hint').textContent).toBe('classroom = salón de clases');
   });
 
-  it(`beacon: mhs @ ${mode}~1 once per miss card, in the quiz's read batch; mhd miss~1 in its own`, () => {
+  it('the card itself sends and stores nothing (no split)', () => {
+    window.kitArm = vi.fn(() => 1);
     const { unmount } = renderQuiz('es');
     fireEvent.click(wrong());
-    expect(sendLearnBatch).not.toHaveBeenCalled();
+    expectCardFor(classroom);
     unmount();
-    expect(sendLearnBatch.mock.calls.map((c) => c[0])).toEqual([[{ e: 'mhd', i: 'miss~1' }], [{ e: 'mhs', i: mode + '~1' }]]);
+    expect(sendLearnBatch).not.toHaveBeenCalled(); // a first miss: no gloss, so no l1h either
+    expect(window.kitArm).not.toHaveBeenCalledWith('misshelp');
+    expect(Object.keys(localStorage).filter((k) => /misshelp|mh_pending/.test(k))).toEqual([]);
+    delete window.kitArm;
   });
 });
 
@@ -142,7 +140,7 @@ describe('Daily Review', () => {
     fireEvent.click(opt((id) => id === words[2].id));
     expect(card()).toBeNull();
     unmount();
-    expect(sendLearnBatch).toHaveBeenCalledWith([{ e: 'mhs', i: 'review~1' }, { e: 'mhs', i: 'review~1' }]);
+    expect(sendLearnBatch).not.toHaveBeenCalled();
   });
 });
 
@@ -173,21 +171,5 @@ describe('Today run', () => {
     fireEvent.click(document.querySelector(`button[data-word="${classroom.id}"]`));
     expect(card()).toBeNull();
     expect(screen.getAllByText('classroom', { exact: true }).length).toBeGreaterThanOrEqual(1);
-  });
-});
-
-describe('createL1Tracker surface (arm 1)', () => {
-  it('counts a miss card per miss only for a known surface; right answers count nothing; main\'s events untouched', () => {
-    const tr = createL1Tracker({}, 'en', 'today');
-    tr.onResult(classroom, true);
-    tr.onResult(classroom, false);
-    expect(tr.read).toEqual([{ e: 'mhs', i: 'today~1' }]);
-    expect(tr.funnel).toEqual([{ e: 'mhd', i: 'miss~1' }]);
-    expect(tr.events).toEqual([]);
-    localStorage.clear(); // a fresh device: no pending next-encounter, no funnel step yet
-    const none = createL1Tracker({}, 'en', 'lightning');
-    none.onResult(classroom, false);
-    expect(none.read).toEqual([]);
-    expect(none.funnel).toEqual([{ e: 'mhd', i: 'miss~1' }]);
   });
 });

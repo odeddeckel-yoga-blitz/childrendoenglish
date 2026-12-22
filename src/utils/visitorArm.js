@@ -13,22 +13,19 @@
  *
  *  The tests on this helper (salt → what arm 1 gets; the switch points read treatFor(salt) or take it injected):
  *    known     known = first-try right on two different days, wpV 2   (spaced-repetition, storage.loadStats)
- *    misshelp  after a miss, a card with the right answer's picture + word; the he/es gloss moves into it (MissHelp.jsx,
- *              utils/l1Hint.js)
  *    nosetup   the first-visit landing's door to one word game, no player (utils/noSetupGame.js; dark: NOSETUP_ARM_ON)
  *  (The ladder-next split keeps its own module, utils/ladderArm.js, salt 'ladder'.)
  *
  *  Beacon (kit land-beacon.md, arm-bit header): nothing new is sent about the device. A counted arm is appended as `~0` / `~1`
  *  to the items of the tallies its own read needs; api/land.js accepts the suffix per event (ARM_EVS). Each test has a
  *  device funnel event (sendArmOnce): <ev> @ <step>~a, at most once per device per step; the steps reached are kept on
- *  the device in `cde_<salt>_fn` (a list of step names, nothing else). Reads: tools/reads/known-arm-counts.mjs,
- *  tools/reads/misshelp-arm-counts.mjs.
+ *  the device in `cde_<salt>_fn` (a list of step names, nothing else). Reads: tools/reads/known-arm-counts.mjs.
  */
 import { sendLearnBatch } from './learnBeacon';
 
-export const ARM_SALTS = ['known', 'misshelp', 'nosetup'];
+export const ARM_SALTS = ['known', 'nosetup'];
 /** Each test's device-funnel event (api/land.js ARM_EVS + EV_ITEM pin its steps). */
-export const FUNNEL_EV = { known: 'knd', misshelp: 'mhd', nosetup: 'nsd' };
+export const FUNNEL_EV = { known: 'knd', nosetup: 'nsd' };
 
 const forced = new Map(); // tests only (setArmForTests); a salt missing here reads the kit
 const cached = new Map();

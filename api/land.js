@@ -88,23 +88,18 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // Odd One Out wrong picks on the close level (A564, 12-06): <pair>_<picked word>_<the odd word>, wrong answers only,
   // pinned in EV_ITEM to the three close pairs. Counts only, no arm.
   'oow',
-  // Miss help split by device (salt 'misshelp', 12-06, src/utils/l1Hint.js + MissHelp.jsx): mhd = the device funnel (miss
-  // a word-quiz miss | next a missed word met again in a later quiz), once per device per step; mhs = a miss card shown
-  // (treatment only), item = the quiz surface. Sent only with an arm, shapes pinned in EV_ITEM. The split's read also
-  // sends l1n_ok / l1n_no @ <word id>~a (every missed word's next first try); the plain l1h / l1n_* above are unchanged.
-  'mhd', 'mhs',
   // No-setup arm (salt 'nosetup', src/utils/noSetupGame.js + public/word-mem.js), once per device each: nsd = the funnel
   // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1 | ret1 / ret7 its first return came
   // the next local day / on day 2-7, B1a 12-12, public/land-beacon.js); nsf = its first answered question
   // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
   'nsd', 'nsf']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
-// tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the misshelp split; the
-// no-setup split); anywhere else the item is rejected. cyd, knd, kna, wkn, mhd, mhs, nsd and nsf exist only for their
+// tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the no-setup
+// split); anywhere else the item is rejected. cyd, knd, kna, wkn, nsd and nsf exist only for their
 // split, so they must carry the arm; l1n_ok / l1n_no may (main's plain items stay valid).
-export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn', 'mhd', 'mhs', 'l1n_ok', 'l1n_no', 'nsd', 'nsf']);
+export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
 const ARM_SUFFIX = /~[01]$/;
-const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn', 'mhd', 'mhs', 'nsd', 'nsf']);
+const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
 /** The item without its arm suffix, or null when the suffix isn't allowed here (or is missing where required). */
 export function baseItem(e, i) {
   if (typeof i !== 'string') return null;
@@ -154,7 +149,7 @@ const ITEM_RE = /^[a-z0-9@_-]{1,40}$/;
 const AI_ATTR_RE = /^ai[ev]_(chatgpt|perplexity|copilot|gemini|claude|other)$/; // fixed engine enum (kit spec)
 const SURF = '(g-[a-z0-9-]{1,30}|app|pg-[a-z]{1,12})';
 const PAGE_KEY = /^[a-z0-9_-]{1,40}$/; // pg's item: the page path as a key (vocabulary_word for every word page)
-const WORD_ID = /^[a-z0-9_-]{1,40}$/; // a vocabulary word id (l1n_*: the base item, with or without ~a)
+const WORD_ID = /^[a-z0-9_-]{1,40}$/; // a vocabulary word id (l1n_*)
 const HOW = /^(ladder|menu|hub|game|app|page|ext|direct)$/;
 const EV_ITEM = {
   g2: HOW, g3: HOW,
@@ -181,8 +176,6 @@ const EV_ITEM = {
   wkn: /^n(1|2-5|6-10|11-25|26-50|51-100|101p)$/,
   sfb: /^(aq|lr|tr)_(fail|off|wait|replay)$/,
   oow: /^(food-home|toys-sports|clothing-school)_[a-z-]{2,14}_[a-z-]{2,14}$/,
-  mhd: /^(miss|next)$/,
-  mhs: /^(image|word|audio|listen|review|today)$/,
   l1n_ok: WORD_ID,
   l1n_no: WORD_ID,
   // B1a (12-12): ret1 / ret7 = a landing device's FIRST return came on the next local day / on day 2-7 (land-beacon.js).

@@ -1,22 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import L1Hint from './L1Hint';
 import { getImageUrl } from '../utils/images';
 import { isRTL } from '../utils/i18n';
-import { missHelpTreat } from '../utils/l1Hint';
 
-// Miss help split by device (utils/visitorArm.js, salt 'misshelp', 12-06; from feat/arm-misshelp-1127 d29b5301).
-//   control (arm 0 / uncounted): main's <L1Hint> with the same props, nothing else (the gloss after a repeat he/es miss).
-//   treatment (arm 1): after EVERY miss, a card with the RIGHT answer's picture next to the word, while the quiz speaks
-//   the word (each quiz already replays it after the child's own tap, through speakWord, silent when sound is off). On a
-//   repeat miss under he/es the word line becomes "word = gloss" (the same hint, now the card's second layer). The
-//   picture is the word's own licensed image (utils/images.js), no new art, empty alt (the word is next to it).
-// Dark until MISSHELP_ARM_ON (utils/l1Hint.js): off → every device gets the control, and the arm is not read.
-// Call sites pass word = the quiz word after a miss (else null) and hint = main's L1Hint prop.
-export default function MissHelp({ word, hint, lang, help = missHelpTreat() }) {
-  if (!help) return <L1Hint hint={hint} lang={lang} />;
-  return <MissCard word={word} hint={hint} lang={lang} />;
-}
-
+// Miss help (for everyone since 12-22, no split: owner): after EVERY miss, a card with the RIGHT answer's picture next to
+// the word, while the quiz speaks the word (each quiz already replays it after the child's own tap, through speakWord,
+// silent when sound is off). On a repeat miss under he/es the word line becomes "word = gloss" (utils/l1Hint.js). The
+// picture is the word's own licensed image (utils/images.js), no new art, empty alt (the word is next to it).
+// Call sites pass word = the quiz word after a miss (else null) and hint = the gloss line or null.
+//
 // Placement: IN the flow under the options (where the skip button was), so it can never cover an answer; on a phone it
 // can be below the fold, so it scrolls itself into view (the minimum needed). Owner 11-27: on a SMALL phone (viewport
 // under SMALL_PHONE_H tall, e.g. 320x568) only from the 2nd miss in this quiz, or when it carries the L1 gloss (that is
@@ -44,7 +35,7 @@ function questionScrollTop() {
   return Math.max(0, Math.min(bottom + 16 - window.innerHeight, top - 8));
 }
 
-function MissCard({ word, hint, lang }) {
+export default function MissHelp({ word, hint, lang }) {
   const ref = useRef(null);
   const [imgFailed, setImgFailed] = useState(null); // the word id whose picture failed
   const misses = useRef({ n: 0, word: null }); // misses shown in this quiz; word = the one on screen now

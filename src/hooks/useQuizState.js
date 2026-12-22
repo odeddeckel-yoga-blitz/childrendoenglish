@@ -38,7 +38,7 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
     const tok = ++advanceToken.current;
     feedbackTimeout.current = setTimeout(() => whenWordAudioDone(1800, () => { if (tok === advanceToken.current) go(); }), baseMs + extraMs);
   }, []);
-  const l1 = useL1Hint(wordProgress, lang, mode);
+  const l1 = useL1Hint(wordProgress, lang);
   const { onResult: noteL1, clearHint } = l1;
 
   // The question queue: the quiz words plus re-asks of first-try misses

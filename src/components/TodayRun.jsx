@@ -10,7 +10,7 @@ import { sendLearn } from '../utils/learnBeacon';
 import { probeFor, spellTiles } from '../utils/todayRun';
 import { isSoundEnabled } from '../utils/storage';
 import useSoundFallback from '../hooks/useSoundFallback';
-import { HINT_EXTRA_MS, missHelpTreat } from '../utils/l1Hint';
+import { HINT_EXTRA_MS } from '../utils/l1Hint';
 import useL1Hint from '../hooks/useL1Hint';
 import MissHelp from './MissHelp';
 
@@ -35,7 +35,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const [tries, setTries] = useState(0);
   const begun = useRef(false);
   const timer = useRef(null);
-  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang, 'today');
+  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
 
   const word = run.current[i];
   // The probe is fixed per word from the history at the START of the run (stats move with every answer).
@@ -192,8 +192,8 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
               </button>
             ))}
           </div>
-          {/* misshelp treatment: on a miss the card carries the word; main (control) shows it after any answer */}
-          {(answered === 'correct' || (answered && !missHelpTreat())) && <p className="text-center text-xl font-black" dir="ltr">{word.word}</p>}
+          {/* on a miss the card carries the word */}
+          {answered === 'correct' && <p className="text-center text-xl font-black" dir="ltr">{word.word}</p>}
         </>
       )}
 
