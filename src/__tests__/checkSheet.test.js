@@ -158,5 +158,5 @@ describe('the ready 10-minute lesson on unit pages (12-22)', () => {
         else expect(h).toMatch(new RegExp(`^/(battle|projector)/\\?unit=u-${u.book}-${u.unit}(&lang=he)?$`));
       }
     }
-  });
+  }, 30000); // 11 pages parsed: over 5 s on a busy machine
 });

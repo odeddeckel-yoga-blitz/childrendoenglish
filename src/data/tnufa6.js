@@ -11,10 +11,9 @@
 
 export const TNUFA_SPEC_URL = 'https://meyda.education.gov.il/files/Rama/Mifrat_Eng_LangH_6_2027.pdf';
 export const TNUFA_PATH = '/he/tnufa-6-english/';
-// DARK until the owner has read the Hebrew AND given his per-push OK: while true every page is built
-// noindex,nofollow (generate-sitemap.js skips noindex pages) and nothing links in (the /he/ home card is off).
-// /he/ pages are read-locked to 12-12 (he-headterms). Flip to false only in the ship commit.
-export const TNUFA6_HOLD = true;
+// false = live: indexable, in the sitemap, linked from /he/ and /he/grade-6/ (owner read the Hebrew 12-02 and 12-22).
+// true hides it all again: every page noindex,nofollow, out of the sitemap, nothing links in.
+export const TNUFA6_HOLD = false;
 
 // --- 8 word checks: 8 "which word is this picture?" items + 2 sentence completions each ---
 // pics: word ids from words.js (Band I, with a clear picture; the 3 options come from the same check).
