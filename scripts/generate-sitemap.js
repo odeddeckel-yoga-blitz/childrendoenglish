@@ -8,12 +8,13 @@
 import { readdirSync, statSync, writeFileSync, readFileSync } from 'fs';
 import { join, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
+import { dateFor, loadDates, pageHash } from './page-dates.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const DIST = join(ROOT, 'dist');
 const SITE = 'https://childrendoenglish.com';
-const today = new Date().toISOString().split('T')[0];
+const dates = loadDates(); // real change dates; a page without a known one gets no <lastmod> (scripts/page-dates.mjs)
 
 function findHtmlFiles(dir, results = []) {
   for (const entry of readdirSync(dir)) {
@@ -62,11 +63,14 @@ const urlPaths = htmlFiles
   })
   .sort();
 
+const lastmod = (p) => {
+  const d = dateFor(dates, p, pageHash(readFileSync(join(DIST, p, 'index.html'), 'utf-8')));
+  return d ? `\n    <lastmod>${d}</lastmod>` : '';
+};
 const urlEntries = urlPaths
   .map(
     (p) => `  <url>
-    <loc>${SITE}${p}</loc>
-    <lastmod>${today}</lastmod>
+    <loc>${SITE}${p}</loc>${lastmod(p)}
     <changefreq>${getChangefreq(p)}</changefreq>
     <priority>${getPriority(p)}</priority>
   </url>`
