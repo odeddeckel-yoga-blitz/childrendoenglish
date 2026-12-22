@@ -13,7 +13,7 @@ export const CORRECT_PAUSE_MS = 1200;
 export const MISS_PAUSE_MS = 2500;
 import useL1Hint from './useL1Hint';
 
-export default function useQuizState({ words, mode, lang = 'en', wordProgress, onComplete, onAnswer, speakOnCorrect = true, speakDelay = 0 }) {
+export default function useQuizState({ words, mode, lang = 'en', wordProgress, onComplete, onAnswer, quitRef = null, speakOnCorrect = true, speakDelay = 0 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -167,12 +167,19 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
     })), hint ? HINT_EXTRA_MS : 0, MISS_PAUSE_MS);
   }, [answered, currentWord, item, isRetry, scoreTotal, score, answers, onComplete, onAnswer, mode, lang, advance, advanceLater, noteResult, noteL1]);
 
-  const handleQuit = useCallback(() => {
+  // leave = the browser's Back: the same quit, but the screen has already changed (no result screen after it).
+  const quit = useCallback((leave) => {
     clearTimeout(feedbackTimeout.current);
     advanceToken.current++;
     // quiz_quit is fired by useQuizFlow's handleQuizComplete, which knows the level
-    onComplete({ score, total: answers.length, mode, answers, retries: retriesRef.current.slice(), quit: true, arcade: { ...arcadeRef.current } });
+    onComplete({ score, total: answers.length, mode, answers, retries: retriesRef.current.slice(), quit: true, ...(leave ? { leave } : {}), arcade: { ...arcadeRef.current } });
   }, [score, mode, answers, onComplete]);
+  const handleQuit = useCallback(() => quit(false), [quit]);
+  useEffect(() => {
+    if (!quitRef) return undefined;
+    quitRef.current = () => quit(true);
+    return () => { quitRef.current = null; };
+  }, [quitRef, quit]);
 
   const openQuitConfirm = useCallback(() => setShowQuitConfirm(true), []);
   const closeQuitConfirm = useCallback(() => setShowQuitConfirm(false), []);

@@ -117,19 +117,36 @@ function applyVariant(){
 applyVariant();
 const WORDMODE=()=>V.mode==='words';
 
-/* ---------------- image loading (real site photos, lazy by level) ---------------- */
+/* ---------------- image loading (real site photos) ----------------
+   Only what play needs (12-22): nothing before the player acts, then the pool's easy words, then each harder level when
+   it is reached. (All 82, 3.2 MB, used to load without a tap.) Two at a time in random order, so the first photos are
+   ready quickly on a slow line and the set grows from there; pickWord() only ever takes a word whose photo is ready. */
+const LOAD_AT_ONCE=2, LOAD_HANG_MS=8000, HEAD_START=4;
+let photoQueue=[], photosOpen=0;
 for(const w of WORDS){ w.img=null; w.ready=false; w.broken=false; }
 function loadWord(w){
   if(w.img) return;
   const im=new window.Image();
+  let freed=false;
+  const free=()=>{ if(freed) return; freed=true; photosOpen--; pumpPhotos(); };
+  photosOpen++;
   im.decoding='async';
-  im.onload=()=>{ w.ready=im.naturalWidth>0; };
-  im.onerror=()=>{ w.broken=true; };
+  im.onload=()=>{ w.ready=im.naturalWidth>0; free(); };
+  im.onerror=()=>{ w.broken=true; free(); };
+  setTimeout(free,LOAD_HANG_MS);                  // a request that hangs must not hold up the rest
   im.src='/images/'+w.id+'.webp';
   w.img=im;
 }
-WORDS.filter(w=>w.lv===1).forEach(loadWord);
-setTimeout(()=>WORDS.forEach(loadWord),2500);   // levels 2-3 shortly after
+function pumpPhotos(){ while(photosOpen<LOAD_AT_ONCE&&photoQueue.length) loadWord(photoQueue.shift()); }
+function wantPhotos(maxLv,limit){
+  if(WORDMODE()) return;                          // word cards show no photo
+  let need=POOL.filter(w=>w.lv<=maxLv);
+  if(need.length<6) need=POOL;                    // a small set (?words=) may hold few easy words, or none
+  photoQueue=need.filter(w=>!w.img).map(w=>[Math.random(),w]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,limit);
+  pumpPhotos();
+}
+/* head start: the first touch or key on the menu fetches a few photos while the player gets to START */
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(S.screen==='menu') wantPhotos(1,HEAD_START); },{once:true}));
 
 /* ---------------- audio (WebAudio SFX, zero assets) ---------------- */
 let AC=null, muted=false;
@@ -347,6 +364,7 @@ learnBeacon('g_open'); /* per-game opens (cde_land only knows the 'games' class)
 /* two-way adaptive: 4-streak of fast correct zaps → up-tier */
 function tierUp(){
   S.tier++;
+  wantPhotos(levelsForTier(S.tier));
   S.speedMul=Math.min(2.6,S.speedMul*1.12);
   S.spawnInt=Math.max(1.3,S.spawnInt*0.92);
   toast(L10N('speedUp',CDE_IC('zap')+' SPEED UP — LV ')+S.tier);
@@ -497,6 +515,7 @@ function show(s){
 }
 function start(){
   applyVariant();
+  wantPhotos(1);
   learnBeacon('zv', V.mode+'-'+V.topic);
   Object.assign(S,{ playing:true, sprites:[], parts:[], shake:0,
     score:0, shields:3, tier:1, streak:0, combo:0, fastStreak:0,

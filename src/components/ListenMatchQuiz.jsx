@@ -8,7 +8,7 @@ import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable } from '../utils/sound';
 import { t } from '../utils/i18n';
 
-export default function ListenMatchQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
+export default function ListenMatchQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, quitRef }) {
   const [loadedImages, setLoadedImages] = useState(new Set());
 
   const ttsOk = isTTSAvailable();
@@ -20,6 +20,7 @@ export default function ListenMatchQuiz({ words, lang = 'en', wordProgress, soun
     wordProgress,
     onComplete,
     onAnswer,
+    quitRef,
     speakOnCorrect: false,
     speakDelay: 600,
   });

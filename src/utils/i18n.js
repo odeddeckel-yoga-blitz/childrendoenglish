@@ -154,6 +154,7 @@ const translations = {
     preparingQuiz: 'Preparing your quiz...',
     takingLonger: 'Taking longer than expected. Check your connection.',
     retry: 'Retry',
+    photosFailed: 'The pictures did not load. Check your internet connection and try again.',
     loadingQuiz: 'Loading quiz',
 
     // Multi-player

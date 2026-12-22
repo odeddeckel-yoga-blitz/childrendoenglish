@@ -16,6 +16,10 @@ import { sendLearn, sendLearnBatch } from '../utils/learnBeacon';
 // — a parent saying "the picture is unclear" beats inferring it.
 const STEPS_READER = ['aud', 'img', 'txt'];
 const STEPS_PREREADER = ['aud'];
+// English UI: the meaning options are the English definitions, so a definition that contains the word itself
+// ("A round orange fruit" for orange) would give the answer away: no meaning step for those words.
+const STEPS_NO_MEANING = ['aud', 'img'];
+const tellsAnswer = (w) => !w.definition || w.definition.toLowerCase().split(/[^a-z]+/).includes(w.word.toLowerCase());
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -24,7 +28,7 @@ function shuffle(arr) {
 }
 
 export default function WordCheck({ word, lang = 'en', canRead = true, onDone }) {
-  const steps = canRead ? STEPS_READER : STEPS_PREREADER;
+  const steps = !canRead ? STEPS_PREREADER : lang === 'en' && tellsAnswer(word) ? STEPS_NO_MEANING : STEPS_READER;
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState(null);
   const [results, setResults] = useState([]);
@@ -41,7 +45,7 @@ export default function WordCheck({ word, lang = 'en', canRead = true, onDone })
     return () => clearTimeout(tm);
   }, [i, done, step, word.word]);
 
-  const meaning = (w) => gloss(w, lang === 'en' ? 'he' : lang) || w.definition;
+  const meaning = (w) => (lang === 'en' ? '' : gloss(w, lang)) || w.definition;
   const answer = (opt) => {
     if (picked || done) return;
     const ok = opt.id === word.id;

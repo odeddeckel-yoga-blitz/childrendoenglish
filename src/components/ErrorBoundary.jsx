@@ -2,6 +2,21 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { t } from '../utils/i18n';
 
+// Vercel sends "immutable, one year" on 404s under /assets/ too (vercel.json headers match the path, not the status), so
+// a chunk that was missing for a moment during a deploy stays missing for this browser, reload or not (12-22). Ask for
+// the failed file again past the HTTP cache, which replaces the stored 404. The error names the file in Chrome and
+// Firefox; Safari's does not, and the missing file can also be one the chunk imports, so the files Vite preloaded for it
+// are checked too: a plain fetch first (instant from the cache), past the cache only if that one is bad.
+const REFETCH_MAX_MS = 5000;
+export function refetchChunks(error) {
+  const named = String(error?.message || error).match(/https?:\/\/[^\s'"]+\/assets\/[^\s'"]+/)?.[0];
+  const linked = [...document.querySelectorAll('link[rel$="preload"][href*="/assets/"]')].map((l) => l.href);
+  const again = (url) => fetch(url, { cache: 'reload' });
+  const files = [...new Set([named, ...linked])].filter((u) => u && new URL(u).origin === window.location.origin);
+  const all = files.map((u) => (u === named ? again(u) : fetch(u).then((res) => (res.ok ? res : again(u)))));
+  return Promise.race([Promise.allSettled(all), new Promise((done) => setTimeout(done, REFETCH_MAX_MS))]);
+}
+
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -25,13 +40,15 @@ export default class ErrorBoundary extends React.Component {
   componentDidCatch(error, errorInfo) {
     console.error('ErrorBoundary caught:', error, errorInfo);
     if (ErrorBoundary.isStaleChunkError(error)) {
-      let reloaded = false;
+      let reloaded;
       try {
         reloaded = sessionStorage.getItem('cde-chunk-reload') === '1';
         if (!reloaded) sessionStorage.setItem('cde-chunk-reload', '1');
-      } catch { /* storage unavailable — fall through to the error card */ }
+      } catch { reloaded = true; /* storage unavailable: no way to count, so the error card, never a reload loop */ }
+      const refetched = refetchChunks(error); // also after the one reload: it repairs the cache for the next visit
       if (!reloaded) {
-        window.location.reload();
+        this.setState({ recovering: true });
+        refetched.then(() => window.location.reload());
         return; // don't report the transient stale-chunk case to Sentry
       }
     }
@@ -41,6 +58,13 @@ export default class ErrorBoundary extends React.Component {
   }
 
   render() {
+    if (this.state.recovering) {
+      return (
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      );
+    }
     if (this.state.hasError) {
       const lang = this.props.lang || 'en';
       return (
