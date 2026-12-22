@@ -1,11 +1,10 @@
-// English list pages for two unserved demand clusters (audit 11-18 B-seo-trust "Unserved demand" #8 and #10, owner OK):
-//   /vocabulary/words-for-<n>-year-olds/  n = 6…10 ("vocabulary words for 10 year olds", "words for 6 year olds" … 219 imp)
-//   /vocabulary/feelings-words-for-kids/  ("define curious for kids", "<feeling> meaning for kids" … 804 imp)
-// The bracket pages /vocabulary/ages-6-8/ etc. earn clicks, so they keep their titles; the per-year pages are new and
-// link up to them (and the bracket pages link down). Two-segment URLs on purpose: a /vocabulary/<a>/<b>/ path would
-// count as a word page (tools/reads/locks.mjs pageKey) and the word pages are under the step4-prepost read.
-// Per-year split, stated on each page: our level for the age (beginner = 6–8, intermediate = 9–10), then each level's
-// words ordered from short and simple to longer (letters + syllables) and cut into years.
+// English list page /vocabulary/feelings-words-for-kids/ ("define curious for kids", "<feeling> meaning for kids"), audit
+// 11-18, and the per-year word lists for the age pages.
+// The five pages /vocabulary/words-for-<n>-year-olds/ (n = 6…10) were merged into /vocabulary/ages-6-8/ and /ages-9-10/ on
+// 12-22 (owner; 372 impressions and 3 clicks in 28 days, two never indexed): each age is a section there and the old
+// addresses redirect (vercel.json).
+// Per-year split, stated on the page: our level for the age (beginner = 6–8, intermediate = 9–10), then each level's words
+// ordered from short and simple to longer (letters + syllables) and cut into years.
 import { join } from 'path';
 import { mkdirSync, existsSync } from 'fs';
 
@@ -16,7 +15,8 @@ export const YEAR_PAGES = [
   { n: 9, level: 'intermediate', part: [0, 2], bracket: 'ages-9-10' },
   { n: 10, level: 'intermediate', part: [1, 2], bracket: 'ages-9-10' },
 ];
-export const yearPath = (n) => `/vocabulary/words-for-${n}-year-olds/`;
+/** The age's section on its age page. */
+export const yearAnchor = (n) => `words-for-${n}-year-olds`;
 export const FEELINGS_PATH = '/vocabulary/feelings-words-for-kids/';
 
 const syllables = (w) => Math.max(1, (w.toLowerCase().replace(/e\b/g, '').match(/[aeiouy]+/g) || []).length);
@@ -124,7 +124,7 @@ ${body}
 </html>`;
 }
 
-export function buildAgeFeelingsPages({ SITE, ROOT, distDir, writePage, escapeHtml, WORDS, faqSchemaFor, CATEGORY_NAMES }) {
+export function buildAgeFeelingsPages({ SITE, ROOT, distDir, writePage, escapeHtml, WORDS, faqSchemaFor }) {
   const crumbs = (items) => JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${p}` })) });
   const audio = (w) => `/audio/${w.word.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-')}.mp3`;
@@ -134,50 +134,7 @@ export function buildAgeFeelingsPages({ SITE, ROOT, distDir, writePage, escapeHt
     mkdirSync(dir, { recursive: true });
     writePage(join(dir, 'index.html'), html);
   };
-  const yearRow = (cur) => `<div class="links-row">${YEAR_PAGES.map((y) => `<a href="${yearPath(y.n)}"${y.n === cur ? ' aria-current="page"' : ''}>${y.n} year olds</a>`).join('')}<a href="/vocabulary/ages-11-12/">11 &amp; 12 year olds</a></div>`;
   const pages = [];
-
-  for (const y of YEAR_PAGES) {
-    const words = yearWords(y, WORDS);
-    const path = yearPath(y.n);
-    const levelName = y.level === 'beginner' ? 'beginner' : 'intermediate';
-    const bracketLabel = y.bracket === 'ages-6-8' ? 'ages 6–8' : 'ages 9–10';
-    const which = y.part[1] === 3 ? ['first', 'middle', 'last'][y.part[0]] + ' third' : ['first', 'second'][y.part[0]] + ' half';
-    const cats = {};
-    for (const w of words) cats[w.category] = (cats[w.category] || 0) + 1;
-    const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, n]) => `${(CATEGORY_NAMES[c] || c).toLowerCase()} (${n})`);
-    const sample = words.slice(0, 8).map((w) => w.word);
-    const title = `Vocabulary Words for ${y.n} Year Olds: ${words.length} Words With Meanings | Children Do English`;
-    const description = `${words.length} English vocabulary words for ${y.n} year olds, each with a picture, a simple meaning, an example sentence and audio: ${sample.slice(0, 5).join(', ')} and more. Free, no sign-up.`;
-    const answer = `Good vocabulary words for a ${y.n} year old: ${sample.join(', ')} and ${words.length - sample.length} more on this page. They are the ${which} of our ${levelName} list (for ${bracketLabel}), sorted from short, simple words to longer ones, and the biggest groups are ${top.join(', ')}.`;
-    const faq = [
-      { q: `How many new words should a ${y.n} year old learn?`, a: `About 3 to 5 new words a day is plenty for a ${y.n} year old: hear each word, see its picture, say it, and review it the next day. This list has ${words.length} words, so a few minutes a day covers it in about a month.` },
-      { q: `What are some vocabulary words for ${y.n} year olds?`, a: `For example: ${words.slice(0, 15).map((w) => w.word).join(', ')}. Every word on this page has a picture, a short meaning and an example sentence.` },
-      { q: 'How did you choose the words for each age?', a: `Every word on Children Do English has a level: beginner for ages 6–8 and intermediate for ages 9–10. Inside a level we sort the words from short and simple to longer ones and split them by year, so the ${y.n}-year-old page is the ${which} of the ${levelName} list.` },
-    ];
-    const rows = words.map((w) => `
-        <tr><td><img src="${w.imageUrl}" alt="${escapeHtml(w.word)}" width="56" height="56" loading="lazy" /></td><td class="w"><a href="/vocabulary/${w.category}/${w.id}/">${escapeHtml(w.word)}</a></td><td>${sayBtn(w)}</td><td>${escapeHtml(w.definition)}</td><td class="ex">${escapeHtml(w.exampleSentence || '')}</td></tr>`).join('');
-    write(path, shell({
-      SITE, path, title: escapeHtml(title), description: escapeHtml(description),
-      schemas: [crumbs([['Home', '/'], ['Vocabulary', '/vocabulary/'], [`Words for ${y.n} year olds`, path]]), faqSchemaFor(faq),
-        JSON.stringify({ '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: `Vocabulary words for ${y.n} year olds`, url: `${SITE}${path}`,
-          hasDefinedTerm: words.map((w) => ({ '@type': 'DefinedTerm', name: w.word, description: w.definition, inDefinedTermSet: `${SITE}${path}` })) })],
-      body: `  <div class="header"><h1>Vocabulary Words for ${y.n} Year Olds</h1><p>${words.length} words with pictures, meanings and audio</p></div>
-  <div class="breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/vocabulary/">Vocabulary</a> &rsaquo; Words for ${y.n} year olds</div>
-  <div class="container">
-    <a class="top-cta" href="/?utm_source=seo&amp;utm_medium=cta&amp;utm_content=year_${y.n}_top">Play these words free &mdash; no sign-up</a>
-    <p class="intro answer-first">${escapeHtml(answer)}</p>
-    ${yearRow(y.n)}
-    <h2 class="sec">${words.length} words for ${y.n} year olds, with meanings</h2>
-    <table class="wl"><thead><tr><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Picture</span></th><th scope="col">Word</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Audio</span></th><th scope="col">Meaning</th><th scope="col" class="exh">Example</th></tr></thead><tbody>${rows}
-    </tbody></table>
-    <p class="intro">All ${bracketLabel} words in one list, grouped by topic: <a href="/vocabulary/${y.bracket}/">vocabulary for ${bracketLabel}</a>. Printable: <a href="/printable-flashcards/">picture flashcards</a> and <a href="/printable-worksheets/">worksheets</a>.</p>
-    <h2 class="sec">Questions parents ask</h2>
-    ${faq.map((f) => `<div class="faq-item"><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('\n    ')}
-  </div>`,
-    }));
-    pages.push(path);
-  }
 
   // feelings list
   {

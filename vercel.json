@@ -168,6 +168,56 @@
   ],
   "redirects": [
     {
+      "source": "/vocabulary/words-for-6-year-olds",
+      "destination": "/vocabulary/ages-6-8/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-6-year-olds/",
+      "destination": "/vocabulary/ages-6-8/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-7-year-olds",
+      "destination": "/vocabulary/ages-6-8/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-7-year-olds/",
+      "destination": "/vocabulary/ages-6-8/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-8-year-olds",
+      "destination": "/vocabulary/ages-6-8/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-8-year-olds/",
+      "destination": "/vocabulary/ages-6-8/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-9-year-olds",
+      "destination": "/vocabulary/ages-9-10/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-9-year-olds/",
+      "destination": "/vocabulary/ages-9-10/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-10-year-olds",
+      "destination": "/vocabulary/ages-9-10/",
+      "permanent": true
+    },
+    {
+      "source": "/vocabulary/words-for-10-year-olds/",
+      "destination": "/vocabulary/ages-9-10/",
+      "permanent": true
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy/",
       "permanent": true

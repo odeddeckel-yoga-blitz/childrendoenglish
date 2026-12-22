@@ -16,7 +16,7 @@ import { wordPageLayout } from '../src/data/wordPageVariant.js';
 import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
 import { addLegalRow, buildTrustPages, buildLlmsTxt } from './build-trust-pages.mjs';
 import { thumbSet } from './build-thumbs.mjs';
-import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
+import { buildAgeFeelingsPages, YEAR_PAGES, yearAnchor, yearWords, FEELINGS_PATH } from './build-age-feelings.mjs';
 import { HE_SEASONAL } from '../src/data/heTopics.js';
 import { FIRST_READING_HOLD, FIRST_READING_PATH, FIRST_READING_UI } from '../src/data/firstReadingUi.js';
 import { TOPIC_PACKS, topicPackPath } from './build-he-packs-wave2.mjs';
@@ -1102,6 +1102,7 @@ function buildAgeBracketPage(bracket, allWords) {
     .cta a { display: inline-block; background: #2563eb; color: #fff; padding: 0.75rem 2rem; border-radius: 0.5rem; text-decoration: none; font-weight: 600; font-size: 1rem; }
     .cta a:hover { background: #1d4ed8; }
     .cta-sub { margin-top: 0.5rem; font-size: 0.8rem; color: #4b5a6e; }
+    .year { margin-top: 1.5rem; } .year h2 { font-size: 1.1rem; color: #334155; margin-bottom: 0.25rem; } .year-words { line-height: 2.1; } .year-words a { color: #1e40af; }
     .age-links { margin-top: 2rem; }
     .age-links h2 { font-size: 1.1rem; margin-bottom: 0.75rem; color: #334155; }
     .age-links-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -1129,6 +1130,15 @@ function buildAgeBracketPage(bracket, allWords) {
     <p class="intro">Tap a category to see its words &mdash; each card has a photo, meaning and Hebrew translation.</p>
     ${categoryBlocks}
 
+    ${YEAR_PAGES.filter((y) => y.bracket === bracket.slug).map((y) => {
+      const list = yearWords(y, allWords);
+      return `<section class="year" id="${yearAnchor(y.n)}">
+      <h2>Vocabulary words for ${y.n} year olds</h2>
+      <p>${list.length} words, from short and simple to longer:</p>
+      <p class="year-words">${list.map((w) => `<a href="/vocabulary/${w.category}/${w.id}/">${escapeHtml(w.word)}</a>`).join(', ')}</p>
+    </section>`;
+    }).join('\n    ')}
+
     <div class="cta">
       <a href="/?utm_source=seo&utm_medium=cta&utm_content=age_bracket">Practice These Words in the App &rarr;</a>
       <p class="cta-sub">Free &middot; No ads &middot; Nothing to download &middot; No account needed</p>
@@ -1139,13 +1149,7 @@ function buildAgeBracketPage(bracket, allWords) {
       <div class="age-links-row">
         ${otherBrackets}
       </div>
-    </div>${bracket.level === 'advanced' ? '' : `
-    <div class="age-links">
-      <h2>Words by year</h2>
-      <div class="age-links-row">
-        ${YEAR_PAGES.filter((y) => y.bracket === bracket.slug).map((y) => `<a href="${yearPath(y.n)}">Words for ${y.n} year olds</a>`).join('\n        ')}
-      </div>
-    </div>`}
+    </div>
   </div>
 
   <div class="footer">
@@ -5251,8 +5255,8 @@ for (const bracket of AGE_BRACKETS) {
   const count = WORDS.filter((w) => w.level === bracket.level).length;
   console.log(`  \u2713 /vocabulary/${bracket.slug}/ (${count} words)`);
 }
-// audit 11-18: per-year lists (words for 6\u202610 year olds) + feelings words for kids (scripts/build-age-feelings.mjs)
-for (const p of buildAgeFeelingsPages({ SITE, ROOT, distDir, writePage, escapeHtml, WORDS, faqSchemaFor, CATEGORY_NAMES })) console.log(`  \u2713 ${p}`);
+// audit 11-18: feelings words for kids (scripts/build-age-feelings.mjs)
+for (const p of buildAgeFeelingsPages({ SITE, ROOT, distDir, writePage, escapeHtml, WORDS, faqSchemaFor })) console.log(`  \u2713 ${p}`);
 
 // --- Generate bilingual Hebrew-English category pages ---
 
