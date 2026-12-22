@@ -109,6 +109,9 @@ export function sheetData(words, { def = false } = {}) {
 // "Practice for the test" on a unit page (owner 12-22: people search "מבחן באנגלית לכיתה ה fantastic five unit 1"): our own
 // 10-question check, new questions on every print, answers on a separate page (public/unit-sheets.js, kind = check).
 // Only for a unit whose words can fill it: 10 questions plus wrong options, single words of 3-10 letters.
+/** Where a live unit's list came from: a public https URL, or the owner's own photo of the book (A2580, 12-22). */
+export const unitSourceOk = (s) => /^https:\/\/\S+$/.test(s || '') || /^owner photo 20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s || '');
+
 export function testReady(words) {
   return new Set(words.filter((w) => /^[a-z]{3,10}$/i.test(w.en) && w.he).map((w) => w.he)).size >= 14;
 }
@@ -327,8 +330,8 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
     if (!BOOKS[u.book]) throw new Error(`${where}: unknown book '${u.book}'`);
     if (!Number.isInteger(u.unit) || u.unit < 1) throw new Error(`${where}: unit must be a positive integer`);
     if (!Array.isArray(u.words) || u.words.length < 4) throw new Error(`${where}: needs at least 4 words`);
-    // Every live list must be re-checkable against the public source it came from.
-    if (!isTest(u) && !/^https:\/\/\S+$/.test(u.source || '')) throw new Error(`${where}: needs source (the public word-list URL)`);
+    // Every live list must be re-checkable: the public URL, or the date of the owner's photo of the book's New Words page.
+    if (!isTest(u) && !unitSourceOk(u.source)) throw new Error(`${where}: needs source (the public word-list URL, or 'owner photo YYYY-MM-DD')`);
     const seen = new Set();
     for (const w of u.words) {
       if (!w.en?.trim() || !w.he?.trim()) throw new Error(`${where}: every word needs en + he (${JSON.stringify(w)})`);
