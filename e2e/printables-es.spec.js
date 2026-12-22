@@ -22,6 +22,11 @@ test.beforeEach(async ({ page }) => {
     if (!existsSync(file)) return route.fulfill({ status: 404, body: 'not found' });
     route.fulfill({ status: 200, contentType: 'text/html', body: readFileSync(file) });
   });
+  // the small photo copies exist only in the build (scripts/build-thumbs.mjs); vite dev answers with the app's HTML instead
+  await page.route((url) => url.pathname.startsWith('/thumbs/'), (route) => {
+    const file = join(DIST, new URL(route.request().url()).pathname);
+    return existsSync(file) ? route.fulfill({ status: 200, contentType: 'image/webp', body: readFileSync(file) }) : route.fulfill({ status: 404, body: 'not found' });
+  });
   await page.route('**/api/land**', (route) => route.fulfill({ status: 204, body: '' }));
 });
 
