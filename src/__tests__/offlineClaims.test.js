@@ -19,3 +19,11 @@ describe('no page promises more offline use than there is', () => {
     expect(bad).toEqual([]);
   }, 60000);
 });
+
+describe('no page claims a test with children that did not happen (owner 12-22)', () => {
+  it('the apps guide compares what each app says about itself, and claims no trial of its own', () => {
+    const src = readFileSync('scripts/generate-seo-pages.js', 'utf8');
+    expect(src).not.toMatch(/real kids|we tested|(after|by) testing each|our testers|tested (it |them )?with (kids|children|families)/i);
+    expect(src).toContain('compared on what each app says about itself');
+  });
+});

@@ -4751,7 +4751,7 @@ const GUIDES = [
   <li><strong>Price and ads</strong> &mdash; Is it truly free, or are there paywalls and distractions?</li>
   <li><strong>Offline access</strong> &mdash; Can kids learn without an internet connection?</li>
 </ul>
-<p>Here's what we found after testing each app with real kids over several weeks.</p>`,
+<p>Here is how the apps compare on these points.</p>`,
       },
       {
         h2: 'Quick Comparison Table',
