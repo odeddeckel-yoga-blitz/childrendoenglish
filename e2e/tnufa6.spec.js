@@ -111,4 +111,7 @@ test('the /he/ home links the landing only once the hold is off', async () => {
   expect(html.includes(`href="${BASE}"`)).toBe(!TNUFA6_HOLD);
 });
 
-// the /he/grade-6/ link is added after the he-headterms read closes (12-12); grade-6 is a holdout page
+test('the grade 6 page links to the practice', async ({ page }) => {
+  await page.goto('/he/grade-6/');
+  await expect(page.locator(`a[href="${BASE}"]`)).toHaveCount(TNUFA6_HOLD ? 0 : 1);
+});
