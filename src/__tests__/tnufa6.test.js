@@ -74,8 +74,8 @@ describe('Tnufa grade 6 practice data', () => {
     expect(TNUFA_SPEC_URL).toMatch(/^https:\/\/meyda\.education\.gov\.il\/files\/Rama\/Mifrat_Eng_LangH_6_2027\.pdf$/);
   });
 
-  it('stays DARK (noindex, unlinked) until the owner reads the Hebrew and OKs the push: flip both in the ship commit', () => {
-    expect(TNUFA6_HOLD).toBe(true);
+  it('is open: the owner read all the Hebrew (12-02, 12-22)', () => {
+    expect(TNUFA6_HOLD).toBe(false);
   });
 
   it('every reading ends with one short writing task and ONE short model answer, in English (owner 12-02)', () => {
