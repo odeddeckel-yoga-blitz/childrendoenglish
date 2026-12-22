@@ -12,10 +12,11 @@ export const initTTS = async () => {
 
   try {
     // Chrome requires a cancel() call to kick-start the speech engine
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;   // kept: the 3 s timer below can outlive the window (a test that has ended)
+    synth.cancel();
 
     // Wait for voices to load
-    const voices = window.speechSynthesis.getVoices();
+    const voices = synth.getVoices();
     if (voices.length > 0) {
       ttsAvailable = true;
       return true;
@@ -24,13 +25,13 @@ export const initTTS = async () => {
     // Some browsers load voices asynchronously — give them up to 3s
     return new Promise((resolve) => {
       const timeout = setTimeout(() => {
-        ttsAvailable = window.speechSynthesis.getVoices().length > 0;
+        ttsAvailable = synth.getVoices().length > 0;
         resolve(ttsAvailable);
       }, 3000);
 
-      window.speechSynthesis.onvoiceschanged = () => {
+      synth.onvoiceschanged = () => {
         clearTimeout(timeout);
-        ttsAvailable = window.speechSynthesis.getVoices().length > 0;
+        ttsAvailable = synth.getVoices().length > 0;
         resolve(ttsAvailable);
       };
     });
