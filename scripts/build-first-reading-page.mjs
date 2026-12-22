@@ -23,6 +23,7 @@ const CSS = `${READING_CSS}
   .fr .w { border-bottom: 0; } .fr .w.sel { background: #fde68a; }
   .fr .sub { color: #475569; margin: .15rem 0; }
   .fr-print { break-inside: avoid; margin-bottom: 8mm; } .fr-print p { font-size: 17pt; line-height: 1.7; margin: 1mm 0 2mm; }
+  .fr-print h2, .fr-print p { text-align: left; } /* English on an RTL page printed right-aligned */
   .fr-draw { border: 1.5px solid #64748b; border-radius: 3mm; height: 58mm; }
   @media print { .fr-print:nth-of-type(2n+1):not(:first-of-type) { break-before: page; } }
 `;
