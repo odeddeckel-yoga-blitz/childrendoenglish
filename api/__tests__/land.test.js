@@ -467,13 +467,11 @@ describe('api/land report token (audit 11-18: constant-time compare)', () => {
     ({ default: handler } = await import('../land.js'));
   });
 
-  it('403s a wrong, longer, missing or array key and 200s the right one', async () => {
-    for (const key of ['report-token-2', 'report-token-1x', undefined, ['report-token-1']]) {
+  it('403s any ?key=, the right token included: it would land in access logs', async () => {
+    for (const key of ['report-token-1', 'report-token-2', undefined, ['report-token-1']]) {
       const r = res(); await handler({ method: 'GET', headers: BROWSER, query: { key } }, r);
       expect(r.code).toBe(403);
     }
-    const r = res(); await handler({ method: 'GET', headers: BROWSER, query: { key: 'report-token-1' } }, r);
-    expect(r.code).toBe(200);
   });
 
   it('accepts the report token as an Authorization: Bearer header and rejects a wrong one', async () => {
@@ -487,7 +485,7 @@ describe('api/land report token (audit 11-18: constant-time compare)', () => {
 
   it('403s every key when no token is configured', async () => {
     delete process.env.LAND_REPORT_TOKEN;
-    const r = res(); await handler({ method: 'GET', headers: BROWSER, query: { key: '' } }, r);
+    const r = res(); await handler({ method: 'GET', headers: { ...BROWSER, authorization: 'Bearer ' }, query: {} }, r);
     expect(r.code).toBe(403);
   });
 });

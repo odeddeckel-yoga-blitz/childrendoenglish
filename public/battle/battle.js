@@ -575,7 +575,7 @@ async function createRoom() {
     $('roomCode').textContent = code;
     startLoops();
   } catch (e) {
-    $('setupErr').textContent = tr(errLang(), e && e.code === 'too_many_rooms' ? 'tooManyRooms' : 'createErr');
+    $('setupErr').textContent = tr(errLang(), { too_many_rooms: 'tooManyRooms', too_many_creates: 'tooManyCreates' }[e && e.code] || 'createErr');
   }
 }
 

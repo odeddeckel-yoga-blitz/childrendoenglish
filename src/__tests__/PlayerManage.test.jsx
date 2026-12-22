@@ -4,7 +4,8 @@ import PlayerManage from '../components/PlayerManage';
 import * as storage from '../utils/storage';
 
 vi.mock('../utils/i18n', () => ({ t: (key) => key, isRTL: () => false }));
-vi.mock('../utils/storage', () => ({
+vi.mock('../utils/storage', async (orig) => ({
+  deletedByDeleteAll: (await orig()).deletedByDeleteAll,
   exportAllData: vi.fn(),
   importAllData: vi.fn(),
   loadPlayerRegistry: vi.fn(),

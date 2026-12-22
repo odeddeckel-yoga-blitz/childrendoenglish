@@ -116,6 +116,7 @@ export const BATTLE_T = {
     createErr: 'Could not create a room — please try again.',
     startErr: 'Could not start — please try again.',
     tooManyRooms: 'Battles are busy right now. Try again in a few minutes.',
+    tooManyCreates: 'You have opened many rooms in a short time. Wait about 10 minutes, then try again.',
     removed: 'Your teacher took you out of this battle.',
   },
   he: {
@@ -131,6 +132,7 @@ export const BATTLE_T = {
     createErr: 'לא הצלחנו ליצור חדר. נסו שוב.',
     startErr: 'לא הצלחנו להתחיל. נסו שוב.',
     tooManyRooms: 'יש כרגע הרבה קרבות פעילים. נסו שוב בעוד כמה דקות.',
+    tooManyCreates: 'פתחתם הרבה חדרים בזמן קצר. חכו בערך 10 דקות ונסו שוב.',
     removed: 'המורה הוציאו אתכם מהקרב הזה.',
   },
   es: {
@@ -146,6 +148,7 @@ export const BATTLE_T = {
     createErr: 'No se pudo crear la sala. Inténtalo de nuevo.',
     startErr: 'No se pudo empezar. Inténtalo de nuevo.',
     tooManyRooms: 'Hay muchas batallas ahora mismo. Inténtalo de nuevo en unos minutos.',
+    tooManyCreates: 'Has abierto muchas salas en poco tiempo. Espera unos 10 minutos e inténtalo de nuevo.',
     removed: 'Tu profe te ha sacado de esta batalla.',
   },
 };
