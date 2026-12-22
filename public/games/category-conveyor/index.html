@@ -68,10 +68,10 @@
     text-align:center;gap:14px;padding:22px;background:linear-gradient(180deg,rgba(239,246,255,.97),rgba(219,234,254,.97));
     overflow:auto;}
   .overlay.show{display:flex;}
-  /* the home pill sits at top:10px (about 33px tall) under this overlay and showed through the title on a short phone (12-13 catalogue check): start at the top below it, auto margins keep the column centred when there is room, scroll when there is not */
+  /* the home pill sits at top:10px (about 33px tall) under this overlay and showed through the title on a short phone (12-13 catalogue check): start at the top below it, auto margins keep the column centred when there is room, scroll when there is not. The margins sit on ::before/::after: the last item is hidden in Hebrew and Spanish (menu) and after a run (end card), and the column then fell to the bottom (12-23) */
   .overlay{padding-top:56px;justify-content:flex-start;}
-  .overlay>:first-child{margin-top:auto;}
-  .overlay>:last-child{margin-bottom:auto;}
+  .overlay::before{content:'';margin-top:auto;}
+  .overlay::after{content:'';margin-bottom:auto;}
   /* menu / game-over overlays cover the HUD: hide it there rather than show buttons that cannot be tapped */
   body:has(.overlay.show) #hud{visibility:hidden;}
   .overlay h1,.overlay h2{margin:0;font-size:clamp(30px,7vw,58px);letter-spacing:1px;color:var(--blue2);
@@ -93,7 +93,8 @@
   @media(max-width:480px){ .bin .be{font-size:24px;} .bin .bn{font-size:12px;} #bins{gap:6px;}
     .pill{font-size:12px;padding:6px 9px;} }
   /* narrow screens: HUD drops below the back pill so they never overlap */
-  @media(max-width:620px){ #hud{top:48px;} #combo{top:96px;} }
+  @media(max-width:620px){ #hud{top:58px;} #combo{top:100px;} }   /* the pill ends at 54px since it is 44px tall (12-05) */
+  @media(max-width:350px){ .bin{min-width:0;} }   /* four bins are 342px wide with 76px each: cut off at 320 */
   @media(prefers-reduced-motion:reduce){
     .bin.pop,.bin.buzz{animation:none;} #combo{transition:none;}
   }
