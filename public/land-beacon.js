@@ -162,6 +162,11 @@
             if (!shared[ch]) { shared[ch] = true; navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'cta', i: 'share-' + ch }], l: l })); }
             return;
           }
+          // "My menu" line (public/back-strip.js, A2631): its own name, so it never counts as the page's play click.
+          if (t.closest('#cde-back-strip')) {
+            if (!shared.menu) { shared.menu = true; navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'cta', i: 'menu-strip' }], l: l })); }
+            return;
+          }
           if (!tapped && t.closest('.mq-opt')) { tapped = true; send('mq'); return; }
           var a = t.closest('a[href]');
           if (!a || clicked) return;
