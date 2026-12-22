@@ -5391,6 +5391,9 @@ const { buildBand1Pages, BAND_CHIPS } = await import(join(ROOT, 'scripts', 'buil
 const band1ChipFor = (w) => BAND_CHIPS[(w.wordId && BAND1_BY_ID[w.wordId]) || BAND1_BY_TEXT[w.en.toLowerCase().trim()]] || null;
 const { battleUnits } = await import(join(ROOT, 'scripts', 'gen-battle-words.mjs'));
 const unitUrls = buildUnitPages({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml, WORDS, collides, BOOKS, UNITS, chipFor: band1ChipFor, battleUnitIds: new Set(Object.keys(battleUnits())) });
+// Arabic trial for three textbook units (owner 12-22)
+const { buildArUnits } = await import(join(ROOT, 'scripts', 'build-ar-units.mjs'));
+unitUrls.push(...buildArUnits({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml, WORDS, collides, BOOKS, UNITS }));
 const band1Pages = buildBand1Pages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, BAND1_BY_ID, BAND1_TOTAL, CATEGORY_NAMES_HE });
 const { buildHeTopicPages } = await import(join(ROOT, 'scripts', 'build-he-topic-pages.mjs'));
 const { HE_TOPICS } = await import(join(ROOT, 'src', 'data', 'heTopics.js'));

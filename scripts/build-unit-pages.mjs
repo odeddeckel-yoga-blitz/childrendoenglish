@@ -431,6 +431,7 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
   <div class="unit-grid">${withUnits.map((b) => `
         <a class="unit-card" href="/units/${b}/"><strong lang="en" dir="ltr">${escapeHtml(BOOKS[b].name)}</strong><span>${(live.length ? liveUnitsOf(b) : UNITS.filter((u) => u.book === b)).length} יחידות</span></a>`).join('')}
   </div>
+  <p class="center" lang="ar" dir="rtl">بالعربية: ${[['jet-1', 1], ['jet-1', 2], ['fantastic-five', 1]].map(([b, n]) => `<a href="/ar/units/${b}/unit-${n}/">${ltrRun(`${BOOKS[b].name} Unit ${n}`)}</a>`).join(' · ')}</p>
   <p class="center pack-row"><a class="cta" href="/he/printables/">דפי עבודה להדפסה: חבילה לשבוע לכל יחידה ←</a></p>
   <p class="center pin-hint">בעמוד של כל יחידה אפשר ללחוץ <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-pin"/></svg> "זו היחידה שלנו השבוע", והאפליקציה תיפתח עם כרטיס אליה.</p></section></main>
   <script defer src="/unit-practice.js"></script>`,
@@ -490,7 +491,7 @@ const LTR_CSS = `
     body { direction: ltr; text-align: left; }
     .col-en { text-align: left; } .sheet-note { direction: ltr; }
 `;
-const UNIT_CSS = `
+export const UNIT_CSS = `
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #eff6ff; color: #1e293b; line-height: 1.7; direction: rtl; text-align: right; }
     a { color: #2563eb; }
