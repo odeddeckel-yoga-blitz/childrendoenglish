@@ -1819,6 +1819,9 @@ function buildHebrewLandingPage() {
     <p class="cta-sub">ללא פרסומות &middot; ללא רישום &middot; חינם לגמרי</p>
   </div>
 
+  <!-- Grades right under the hero (A2575, owner 12-22): the grade pages had one link each, about 70% down the page -->
+  <nav class="teacher-row" aria-label="לפי כיתה"><strong>לפי כיתה:</strong> ${[1, 2, 3, 4, 5, 6].map((n) => `<a href="/he/grade-${n}/">${'אבגדהו'[n - 1]}׳</a>`).join(' ')}</nav>
+
   <!-- Teacher door (UX audit CUX8, persona P3): one line right under the hero -->
   <nav class="teacher-row" id="teachers" aria-label="למורים"><strong>למורים:</strong> <a href="/band-1/">רשימת <bdi>Band I</bdi></a> <a href="/units/">יחידות לימוד</a> <a href="/battle/">קרב כיתתי</a> <a href="/printable-flashcards/hebrew/">כרטיסיות להדפסה</a></nav>
 
