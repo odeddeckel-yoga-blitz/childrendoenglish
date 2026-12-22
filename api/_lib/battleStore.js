@@ -25,7 +25,7 @@
  *
  * Two interchangeable backends behind getBattleStore():
  *   - PgBattleStore  — Neon Postgres over HTTP (@neondatabase/serverless).
- *     Used automatically when DATABASE_URL or POSTGRES_URL is set. REQUIRED
+ *     Used automatically when CDE_DATABASE_URL is set. REQUIRED
  *     in production: Vercel functions don't share memory.
  *     Tables: cde_battle_rooms / cde_battle_players / cde_battle_creates
  *     (create-if-missing, like api/land.js does with cde_land).
@@ -534,20 +534,20 @@ class PgBattleStore {
 let storeInstance = null;
 
 /**
- * Returns the battle store: Postgres when DATABASE_URL/POSTGRES_URL is set,
+ * Returns the battle store: Postgres when CDE_DATABASE_URL is set,
  * otherwise the in-memory fallback (dev only — warns in production, where
  * serverless instances don't share memory).
  */
 export function getBattleStore() {
   if (storeInstance) return storeInstance;
-  const url = process.env.CDE_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = process.env.CDE_DATABASE_URL;
   if (url) {
     storeInstance = new PgBattleStore(url);
   } else {
     if (process.env.NODE_ENV === 'production') {
       console.warn(
-        '[battle] No DATABASE_URL/POSTGRES_URL set — Class Battle is using the in-memory store. ' +
-          'This does NOT work across serverless instances; set DATABASE_URL (shared Neon project) before relying on it.'
+        '[battle] No CDE_DATABASE_URL set — Class Battle is using the in-memory store. ' +
+          'This does NOT work across serverless instances; set CDE_DATABASE_URL before relying on it.'
       );
     }
     storeInstance = new MemoryBattleStore();

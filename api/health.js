@@ -20,7 +20,7 @@ function deepAllowed(req) {
 const TIMEOUT_MS = 5000;
 
 async function dbOk() {
-  const url = process.env.CDE_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = process.env.CDE_DATABASE_URL;
   if (!url) { console.error('[health] no database URL configured'); return false; }
   let timer;
   try {

@@ -54,7 +54,7 @@ export function clientIp(req) {
 
 let processSecret = null;
 function secret() {
-  const s = process.env.BATTLE_IP_SALT || process.env.CDE_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const s = process.env.BATTLE_IP_SALT || process.env.CDE_DATABASE_URL;
   if (s) return s;
   if (!processSecret) processSecret = crypto.randomBytes(32).toString('hex'); // dev / memory store only
   return processSecret;

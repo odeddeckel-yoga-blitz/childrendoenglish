@@ -210,7 +210,7 @@ let ready = null;
 let warnedNoUrl = false;
 let ccStore = null;
 function sql() {
-  const url = process.env.CDE_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = process.env.CDE_DATABASE_URL;
   if (!url) {
     if (!warnedNoUrl) { warnedNoUrl = true; console.error('[land] no database URL configured — events are being DROPPED (cause=no-db-url)'); }
     return null;
