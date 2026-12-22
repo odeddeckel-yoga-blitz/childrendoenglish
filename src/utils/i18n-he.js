@@ -610,6 +610,7 @@ export default {
   cantHearWord: 'לא שומעים? הנה המילה:',
   ladderSetStarter: 'מילים שאתם כבר מכירים!',
   retrySameWords: 'שוב — אותן מילים',
+  learnMissedFirst: 'קודם לומדים את המילים שטעינו בהן, ואז מנסים שוב',
   moreChoices: 'עוד אפשרויות',
   nextQuiz: 'לחידון הבא',
   ladderPassHint: 'צריך {{need}} תשובות נכונות מתוך {{total}} כדי להתקדם',

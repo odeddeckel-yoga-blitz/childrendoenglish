@@ -292,6 +292,65 @@ describe('a step is named as the step that opens', () => {
   });
 });
 
+describe('a failed quiz teaches a new child before the retry (12-22)', () => {
+  /** Play the quiz on screen to its end, always tapping a wrong picture first. */
+  const failQuiz = async () => {
+    const { WORDS } = await import('../data/words');
+    const shown = () => $('[data-quiz-prompt] h2, [data-testid="audio-word"]')?.textContent;
+    const missed = new Set();
+    for (const end = Date.now() + 40000; Date.now() < end && view() !== 'finished';) {
+      if (!inQuiz()) { await wait(50); continue; }
+      const file = `/${WORDS.find((w) => w.word === shown())?.imageUrl.split('/').pop()}`;
+      const wrong = [...document.querySelectorAll('.grid.grid-cols-2 button:not([disabled])')].find((b) => !b.querySelector('img')?.src.includes(file));
+      if (wrong) { missed.add(shown()); await click(wrong); }
+      await wait(50);
+    }
+    await until(() => view() === 'finished' && $('[data-kdm-primary]'), 12000);
+    return missed;
+  };
+
+  it('first quiz failed → cards of the missed words → the same quiz', async () => {
+    seed({ totalQuizzes: 0, wordProgress: {}, wordMap: {} }, [player('p1', { createdAt: new Date().toISOString() })]);
+    await boot('/app');
+    await tap(() => $('[data-m1="continue"]'));
+    const missed = await failQuiz();
+    expect(missed.size).toBeGreaterThan(1);
+    expect($('[data-kdm-primary]').textContent).toBe('Learn the missed words, then try again');
+    expect(button(/Again — same words/)).toBeTruthy(); // still there, under More choices
+    await click($('[data-kdm-primary]'));
+    await until(() => view() === 'flashcards' && $('.flashcard-inner'));
+    const cards = +$('[role="progressbar"]').getAttribute('aria-valuemax');
+    expect(cards).toBe(missed.size); // only the missed words
+    for (let i = 0; i < cards; i++) {
+      await click($('.flashcard-inner'));
+      await tap(() => button(/Know it/i));
+      await wait(450);
+    }
+    await until(() => $('[data-kdm-primary]'));
+    expect(saved().totalQuizzes).toBe(1);
+    await click($('[data-kdm-primary]'));
+    await until(() => /Quiz$/.test(view()));
+    expect(missed.has($('[data-quiz-prompt] h2, [data-testid="audio-word"]')?.textContent || [...missed][0])).toBe(true);
+    // the ladder's own cards step shows the whole set again, not the missed words
+    await back();
+    expect(view()).not.toBe('flashcards');
+  }, 70000);
+
+  it('a child who has passed a quiz before gets the plain retry', async () => {
+    seed({ quizHistory: [{ date: '2026-12-01T00:00:00Z', mode: 'image', level: null, score: 7, total: 10 }] });
+    await boot('/app#quiz/image/cat,dog,fish,bird,cow');
+    await until(() => /Quiz$/.test(view()));
+    for (const end = Date.now() + 40000; Date.now() < end && view() !== 'finished';) {
+      const bad = [...document.querySelectorAll('[data-word]:not([disabled])')].find((b) => !$('[data-quiz-prompt] img')?.src.includes(`/${b.getAttribute('data-word')}.`));
+      if (bad) await click(bad);
+      await wait(50);
+    }
+    await until(() => $('[data-kdm-primary]'), 12000);
+    expect($('[data-kdm-primary]').textContent).toBe('Again — same words');
+    expect(button(/Learn the missed words/)).toBeFalsy();
+  }, 70000);
+});
+
 describe('Next quiz / Play again', () => {
   const quitAndPlayAgain = async () => {
     await tap(() => button(/Quit quiz/i));

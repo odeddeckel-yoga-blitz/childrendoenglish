@@ -458,3 +458,8 @@ export function letterFixPlan(word, mode) {
   const rarest = [...candidates].sort((a, b) => FREQ.indexOf(text[b]) - FREQ.indexOf(text[a]))[0];
   return { blanks: [{ index: rarest, letter: text[rarest], options: optionsFor(text[rarest]) }] };
 }
+
+// The ladder's bar to move on (7 of 10), the same bar as level unlocks.
+export const PASS_PCT = 70;
+/** Has this child reached the bar in any finished quiz? Until then a failed quiz teaches the missed words first. */
+export const hasPassedQuiz = (stats) => (stats?.quizHistory || []).some((h) => h.total > 0 && (h.score / h.total) * 100 >= PASS_PCT);

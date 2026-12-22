@@ -24,7 +24,7 @@ import { noteAppActivity } from './utils/activityFlow';
 import { writeScreen, startHistory, renameScreen, ownPop, clearHash, leaveDeadEntry, screenBelow } from './utils/appHistory';
 import { showsHomeNext, nextTally, missedWords, pickNext, learnedCount, playedGames, nextNewGame, noteGameLaunch, gameName, nextGameTappedToday, noteNextGameTap } from './utils/homeNext';
 import { WORDS, CATEGORIES } from './data/words';
-import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, packSet, savedSet, openSet, repeatSet, masteredCount } from './utils/learningCycle';
+import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, packSet, savedSet, openSet, repeatSet, masteredCount, hasPassedQuiz } from './utils/learningCycle';
 import LadderMap from './components/LadderMap';
 import LadderStrip from './components/LadderStrip';
 
@@ -187,6 +187,8 @@ export default function App() {
 
   const [showProfilePicker, setShowProfilePicker] = useState(false);
   const [learnWords, setLearnWords] = useState(null);
+  // The words missed in a quiz a new child failed: shown as flashcards, then the same quiz again (12-22).
+  const [teachWords, setTeachWords] = useState(null);
   const [checkWord, setCheckWord] = useState(null); // word-of-the-day check target
   const [sharedWords, setSharedWords] = useState(null);
   const [focusedWords, setFocusedWords] = useState(null);
@@ -633,6 +635,18 @@ export default function App() {
     if (gameState === 'menu' && (cycleRun || focusedWords)) { setCycleRun(false); setFocusedWords(null); }
   }, [gameState, cycleRun, focusedWords]);
 
+  // Leaving the missed-word cards by any route (Back, bottom nav, Continue) forgets them.
+  useEffect(() => {
+    if (gameState !== 'flashcards' && teachWords) setTeachWords(null);
+  }, [gameState, teachWords]);
+
+  // Same words again: a ladder step reruns itself (not marked done); a free quiz keeps its words.
+  const retrySameWords = () => {
+    const same = quizFlow.quizWords.map(({ _distractors, ...w }) => w);
+    if (cycleRun && ladderStepKey) startLadderStep(ladderStepKey, same);
+    else quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, same, undefined, quizFlow.customWords);
+  };
+
   // Back/quit from a step. A ladder step returns to the ladder: focusedWords is
   // also the personal-list marker, so a stale ladder set used to send kids to
   // the My Word List editor. A personal-list run returns to the list.
@@ -1057,12 +1071,15 @@ export default function App() {
               { label: t('ladderAgainMore', lang), onClick: () => repeatLadderStep('more') },
             ] : null}
             onPlayAgain={() => quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, quizFlow.customWords, 'again')}
-            // Same words again: a ladder step reruns itself (not marked done); a free quiz keeps its words.
-            onRetrySame={quizFlow.quizWords.length > 0 && !quizFlow.quizResults?.quit ? () => {
-              const same = quizFlow.quizWords.map(({ _distractors, ...w }) => w);
-              if (cycleRun && ladderStepKey) startLadderStep(ladderStepKey, same);
-              else quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, same, undefined, quizFlow.customWords);
-            } : undefined}
+            onRetrySame={quizFlow.quizWords.length > 0 && !quizFlow.quizResults?.quit ? retrySameWords : undefined}
+            // A child who has not passed a quiz yet sees the missed words before trying again (12-22: the retry of a
+            // failed first quiz was harder, because it hides the printed word, and taught nothing).
+            onLearnMissed={(() => {
+              if (quizFlow.quizResults?.quit || hasPassedQuiz(stats)) return undefined;
+              const missedIds = new Set((quizFlow.quizResults?.answers || []).filter((a) => !a.correct).map((a) => a.wordId));
+              const missed = quizFlow.quizWords.filter((w) => missedIds.has(w.id)).map(({ _distractors, ...w }) => w);
+              return missed.length ? () => { setTeachWords(missed); navigate('flashcards'); } : undefined;
+            })()}
             onMenu={() => { if (cycleRun) { setCycleRun(false); setFocusedWords(null); navigate('menu', 'back'); } else leaveScreen(); }}
             onLightning={quizFlow.quizWords.length > 0 ? () => navigate('lightning') : undefined}
             // a ladder step keeps its one next step; a free quiz offers the short review
@@ -1190,11 +1207,11 @@ export default function App() {
             lang={lang}
             canRead={activePlayer?.canRead ?? true}
             knownLetters={activePlayer?.knownLetters}
-            words={focusedWords}
+            words={teachWords || focusedWords}
             onUpdateStats={setStats}
             onBack={leaveScreen}
-            onComplete={cycleRun && ladderStepKey === 'fc' ? () => completeLadderStep('fc') : undefined}
-            onReach={cycleRun && ladderStepKey === 'fc' ? (item) => sendLearn('fcr', item) : undefined}
+            onComplete={teachWords ? retrySameWords : cycleRun && ladderStepKey === 'fc' ? () => completeLadderStep('fc') : undefined}
+            onReach={!teachWords && cycleRun && ladderStepKey === 'fc' ? (item) => sendLearn('fcr', item) : undefined}
           />
         );
 

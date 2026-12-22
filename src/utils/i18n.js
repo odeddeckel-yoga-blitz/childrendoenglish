@@ -620,6 +620,7 @@ const translations = {
     cantHearWord: "Can't hear it? Here's the word:",
     ladderSetStarter: 'You already know these words!',
     retrySameWords: 'Again — same words',
+    learnMissedFirst: 'Learn the missed words, then try again',
     moreChoices: 'More choices',
     nextQuiz: 'Next quiz',
     ladderPassHint: 'Get {{need}} of {{total}} right to move on',

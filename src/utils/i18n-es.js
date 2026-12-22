@@ -610,6 +610,7 @@ export default {
   cantHearWord: '¿No lo oyes? Aquí está la palabra:',
   ladderSetStarter: '¡Palabras que ya conoces!',
   retrySameWords: 'Otra vez — las mismas palabras',
+  learnMissedFirst: 'Aprende las palabras falladas y vuelve a intentarlo',
   moreChoices: 'Más opciones',
   nextQuiz: 'Siguiente quiz',
   ladderPassHint: 'Necesitas {{need}} de {{total}} para avanzar',
