@@ -331,7 +331,7 @@
     tries = 0;
     box.textContent = '';
     box.appendChild(el('p', { class: 'progress', dir: 'ltr' }, (pos + 1) + ' / ' + order.length));
-    if (mode === 'hear' && pos === 0 && box.hasAttribute('data-first')) box.appendChild(el('p', { class: 'dict-hint' }, 'לחצו על הרמקול, שמעו את המילה ובחרו את הפירוש.'));
+    if (mode === 'hear' && pos === 0 && box.hasAttribute('data-first')) box.appendChild(el('p', { class: 'dict-hint' }, 'שמעו את המילה ובחרו את הפירוש.'));
     // In the gap game the clue is the meaning; hearing the word would give it away.
     if (mode !== 'gap') {
       var big = elh('button', { type: 'button', class: 'big-say', 'aria-label': 'השמעת המילה' }, ic('volume-2'));

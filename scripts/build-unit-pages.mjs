@@ -384,7 +384,7 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
       crumbItems: [['עברית', '/he/'], ['יחידות לימוד', '/units/'], [book.name, `/units/${u.book}/`], [`Unit ${u.unit}`, path]],
       navHtml: `<a href="/he/">עברית</a> › <a href="/units/">יחידות לימוד</a> › <a href="/units/${u.book}/">${heBidi(book.name)}</a> › ${ltrRun(`Unit ${u.unit}`)}`,
       h1Html: `<span lang="en" dir="ltr">${escapeHtml(fullName)}</span> – מילים באנגלית עם הגייה, תרגום ומשחקים`,
-      answer: `כל ${u.words.length} המילים של היחידה עם הגייה באנגלית ותרגום לעברית${u.grade ? ` (כיתה ${u.grade})` : ''}. לוחצים על כפתור ההשמעה כדי לשמוע, ואז מתרגלים למטה.`,
+      answer: `כל ${u.words.length} המילים של היחידה עם הגייה באנגלית ותרגום לעברית${u.grade ? ` (כיתה ${u.grade})` : ''}.`,
       listHeading: 'המילים של היחידה',
       words: u.words.map((w) => ({ ...w, chip: chipFor(w) })),
       afterTable: (u.source ? `<p class="aligned">הרשימה תואמת לרשימת המילים של <span lang="en" dir="ltr">${escapeHtml(unitName)}</span>. התרגום לעברית, משפטי הדוגמה, ההשמעות והתמונות הם של <span lang="en" dir="ltr">Children Do English</span>.</p>` : '') + nextUnitFor(u, test),
@@ -521,8 +521,10 @@ ${GAME_FIRST_CSS}
 const QUESTION_FIRST_CSS = `
     .practice[data-first] { min-height: 25rem; } #unit-tools-slot { min-height: 60px; margin-top: 1rem; } .modes { margin: 1rem 0 0; }
     @media (max-width: 420px) {
-      .hero { padding: 1rem 1rem 0.9rem; } .hero .answer { font-size: 0.92rem; line-height: 1.5; } .jump-row, .pin-row { margin-top: 0.5rem; }
-      .section:has(.practice[data-first]) { padding-top: 0.75rem; } .practice[data-first] { padding: 0.75rem; } .practice[data-first] .opts { grid-template-columns: 1fr 1fr; }
+      .breadcrumb { padding-block: 0.35rem; } .hero { padding: 0.7rem 0.75rem; } .hero h1 { font-size: 1.2rem; margin-bottom: 0.25rem; } .hero .answer { font-size: 0.92rem; line-height: 1.4; }
+      .hero .jump-row, .hero .pin-row { display: inline-block; margin: 0.45rem 0.15rem 0; } .hero .jump-btn, .hero .pin-btn { font-size: 0.88rem; font-weight: 700; line-height: 1.4; min-height: 44px; padding: 0.55rem 0.5rem; white-space: nowrap; } .hero .jump-btn { border: 2px solid #fff; box-shadow: none; }
+      .section:has(.practice[data-first]) { padding-top: 0.6rem; } #practice-h { font-size: 1.05rem; margin-bottom: 0.35rem; }
+      .practice[data-first] { padding: 0.6rem 0.75rem; min-height: 22rem; } .practice[data-first] .opts { grid-template-columns: 1fr 1fr; } .practice[data-first] :is(.progress, .dict-hint) { margin-bottom: 0.2rem; }
     }
 `;
 // LTR pages on the same CSS (lang 'es'): direction and the English column alignment flip.
