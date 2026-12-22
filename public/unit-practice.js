@@ -208,6 +208,7 @@
     var go = el('button', { type: 'button', class: 'next', 'data-left': '' }, leftN === 1 ? 'נשארה מילה אחת לחזרה' : 'נשארו ' + leftN + ' מילים לחזרה');
     go.addEventListener('click', function () { interacted = true; startOnly(missedItems(), 'left'); });
     var clear = el('button', { type: 'button', class: 'slow-say', 'data-clear': '' }, 'ניקוי הרשימה');
+    clear.style.margin = '.6rem auto 0'; // .slow-say pulls itself up, onto the button above
     clear.addEventListener('click', function () { saveMissed([]); only = null; showLeft(); start(mode); });
     leftBox.appendChild(go); leftBox.appendChild(document.createTextNode(' ')); leftBox.appendChild(clear);
   }
