@@ -121,6 +121,20 @@ export const testSection = (unitName) => `<section class="section no-print" aria
       <p class="center sheet-hint">זה תרגול שלנו, לא המבחן של בית הספר או של הספר.</p>
     </section>`;
 
+// A ready 10-minute lesson for the teacher (T1 of the teacher ideas, owner 12-20): three steps with what the page already has.
+// battle = the unit's Class Battle link, when it has enough photo words (the projector mode takes the same unit).
+export const lessonSection = (battle, test) => `<section class="section no-print" aria-labelledby="lesson-h">
+      <h2 id="lesson-h" class="section-title">למורים: שיעור מוכן של <bdi dir="ltr">10</bdi> דקות</h2>
+      <ol class="lesson">
+        <li><strong><bdi dir="ltr">3</bdi> דקות:</strong> מקרינים את <a href="#words-h">טבלת המילים</a>, שומעים כל מילה וחוזרים עליה יחד.</li>
+        <li><strong><bdi dir="ltr">5</bdi> דקות:</strong> ${battle
+    ? `משחקים יחד: <a href="${battle.replace('/battle/', '/projector/')}&amp;lang=he">מצב מקרן</a> עם מסך אחד, או <a href="${battle}">קרב כיתתי</a> אם יש מכשירים.`
+    : 'מתרגלים יחד על המסך: <a href="#practice-h">שומעים ובוחרים</a>, והכיתה עונה בקול.'}</li>
+        <li><strong><bdi dir="ltr">2</bdi> דקות:</strong> מחלקים ${test ? '<a href="#test-h">בוחן קצר</a> או ' : ''}<a href="#cards-h">כרטיסיות</a> להמשך בבית.</li>
+      </ol>
+      <p class="center sheet-hint">בלי הרשמה ובלי חשבונות לתלמידים.</p>
+    </section>`;
+
 export function wordSetKit({ SITE, writePage, escapeHtml, WORDS, collides }) {
   const byId = new Map(WORDS.map((w) => [w.id, w]));
   // Set words as word-like objects so collides() (same English, same/prefix
@@ -367,7 +381,7 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
         ['האם זה בחינם?', 'כן. בלי הרשמה, בלי פרסומות ובלי להוריד אפליקציה — עובד בדפדפן במחשב, בטאבלט ובטלפון.'],
         [`האם האתר קשור להוצאת ${book.publisher}?`, `לא. Children Do English אינו קשור להוצאה. אנחנו מציגים רק את רשימת המילים לתרגול, בלי תרגילים, קטעים או מבחנים מהספר.`],
       ],
-      afterPractice: testReady(u.words) ? testSection(unitName) : '',
+      afterPractice: lessonSection(battleUnitIds.has(`u-${u.book}-${u.unit}`) ? `/battle/?unit=u-${u.book}-${u.unit}` : null, testReady(u.words)) + (testReady(u.words) ? testSection(unitName) : ''),
       sheetsName: unitName,
       shareTitle: `${unitName} — מילים באנגלית עם הגייה ותרגול`,
       ctaUtm: `utm_medium=unit&amp;utm_content=${u.book}-${u.unit}`,
@@ -566,6 +580,7 @@ export const UNIT_CSS = `
     .unit-card { display: block; background: #fff; border-radius: 0.75rem; padding: 1rem 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-decoration: none; color: inherit; }
     .unit-card strong { display: block; color: #2563eb; font-size: 1.1rem; } .unit-card span { font-size: 0.85rem; color: #475569; }
     .pin-row { margin-top: 0.75rem; } .pin-btn { font: inherit; font-weight: 700; padding: 0.5rem 1rem; min-height: 44px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; } .pin-btn[aria-pressed="true"] { background: #fff; color: #1d4ed8; } .hero .pin-hint { font-size: 0.9rem; margin-top: 0.4rem; }
+    .lesson { max-width: 640px; margin: 0 auto 0.6rem; padding-inline-start: 1.4rem; } .lesson li { margin-bottom: 0.5rem; }
     .week-unit a { font-weight: 700; }
     .step-card .step-done { display: none; } .step-card.done .step-done { display: inline; font-size: 1.1rem; color: #15803d; } .step-card.done { box-shadow: inset 0 0 0 2px #15803d; }
     .more { padding-bottom: 2rem; }
