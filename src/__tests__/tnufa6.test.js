@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // I482: the Tnufa grade 6 practice data (src/data/tnufa6.js, scripts/build-tnufa6-pages.mjs).
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
@@ -95,4 +96,11 @@ describe('Tnufa grade 6 practice data', () => {
     expect(TNUFA_UI.coverLine).toContain('אינו קשור לראמ״ה');
     expect(JSON.stringify(TNUFA_UI)).not.toMatch(/כל הנושאים|את כל החומר|כל המבחן/);
   });
+});
+
+it('the verbs line names only verbs that Simon Says really has (12-22: it promised "swim")', () => {
+  const game = readFileSync('public/games/simon-says/game.js', 'utf8');
+  const verbs = TNUFA_UI.verbsIntro.replace('Simon Says', '').match(/[a-z]+/g);
+  expect(verbs.length).toBeGreaterThan(1);
+  for (const v of verbs) expect(game, v).toMatch(new RegExp(`\\b${v}\\b`));
 });
