@@ -31,6 +31,7 @@ const KEYS = {
 const BUILT = {
   'public/arm-bit.js': ['kit_arm_*'], 'src/utils/visitorArm.js': ['cde_*_fn'],
   'public/component-clicks.js': ['cde_internal'],
+  'public/reading.js': ['cde_slow', 'cde_t6'], // data-keep="t6" on the Tnufa pages → cde_t6
 };
 
 const files = (dir) => readdirSync(dir).flatMap((n) => {
