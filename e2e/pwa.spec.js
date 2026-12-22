@@ -53,7 +53,8 @@ test('the app opens and moves between screens with the server gone', async ({ pa
 
   await page.goto(site.url + '/app', { waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId('menu-more')).toBeVisible({ timeout: 15000 });
-  await page.goto(site.url + '/badges', { waitUntil: 'domcontentloaded' }); // a lazily loaded screen, from the saved files
+  // a lazily loaded screen, from the saved files (a returning child always lands on the menu, so open it from inside)
+  await page.evaluate(() => { history.pushState({ gameState: 'badges' }, '', '/badges'); dispatchEvent(new PopStateEvent('popstate', { state: { gameState: 'badges' } })); });
   await expect(page.locator('html')).toHaveAttribute('data-view', 'badges');
-  await expect(page.locator('main')).not.toBeEmpty();
+  await expect(page.locator('main').getByRole('heading').first()).toBeVisible({ timeout: 10000 });
 });
