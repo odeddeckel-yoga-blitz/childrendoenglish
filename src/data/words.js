@@ -165,13 +165,13 @@ export const WORDS = [
   { id: 'four', word: 'four', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number after three', exampleSentence: 'A dog has four legs.', phonetic: '/fɔːr/', hebrewTranslation: 'ארבע', imageUrl: '/images/four.webp' },
   { id: 'five', word: 'five', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number of fingers on one hand', exampleSentence: 'I have five fingers on each hand.', phonetic: '/faɪv/', hebrewTranslation: 'חמש', imageUrl: '/images/five.webp' },
   // Intermediate
-  { id: 'six', word: 'six', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number after five', exampleSentence: 'A cube has six sides.', phonetic: '/sɪks/', hebrewTranslation: 'שש', imageUrl: '/images/six.webp' },
-  { id: 'seven', word: 'seven', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number of days in a week', exampleSentence: 'There are seven days in a week.', phonetic: '/ˈsɛvən/', hebrewTranslation: 'שבע', imageUrl: '/images/seven.webp' },
-  { id: 'eight', word: 'eight', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number after seven', exampleSentence: 'An octopus has eight arms.', phonetic: '/eɪt/', hebrewTranslation: 'שמונה', imageUrl: '/images/eight.webp' },
-  { id: 'nine', word: 'nine', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number before ten', exampleSentence: 'Our team has nine players.', phonetic: '/naɪn/', hebrewTranslation: 'תשע', imageUrl: '/images/nine.webp' },
+  { id: 'six', word: 'six', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number after five', exampleSentence: 'A cube has six sides.', phonetic: '/sɪks/', hebrewTranslation: 'שש', imageUrl: '/images/six.webp' },
+  { id: 'seven', word: 'seven', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number of days in a week', exampleSentence: 'There are seven days in a week.', phonetic: '/ˈsɛvən/', hebrewTranslation: 'שבע', imageUrl: '/images/seven.webp' },
+  { id: 'eight', word: 'eight', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number after seven', exampleSentence: 'An octopus has eight arms.', phonetic: '/eɪt/', hebrewTranslation: 'שמונה', imageUrl: '/images/eight.webp' },
+  { id: 'nine', word: 'nine', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number before ten', exampleSentence: 'Our team has nine players.', phonetic: '/naɪn/', hebrewTranslation: 'תשע', imageUrl: '/images/nine.webp' },
   // Advanced
-  { id: 'ten', word: 'ten', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'The number of fingers on both hands', exampleSentence: 'I can count to ten.', phonetic: '/tɛn/', hebrewTranslation: 'עשר', imageUrl: '/images/ten.webp' },
-  { id: 'twenty', word: 'twenty', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'Two groups of ten', exampleSentence: 'There are twenty students in our class.', phonetic: '/ˈtwɛnti/', hebrewTranslation: 'עשרים', imageUrl: '/images/twenty.webp' },
+  { id: 'ten', word: 'ten', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number of fingers on both hands', exampleSentence: 'I can count to ten.', phonetic: '/tɛn/', hebrewTranslation: 'עשר', imageUrl: '/images/ten.webp' },
+  { id: 'twenty', word: 'twenty', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'Two groups of ten', exampleSentence: 'There are twenty students in our class.', phonetic: '/ˈtwɛnti/', hebrewTranslation: 'עשרים', imageUrl: '/images/twenty.webp' },
   { id: 'hundred', word: 'hundred', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'Ten groups of ten, written as 100', exampleSentence: 'There are a hundred pages in this book.', phonetic: '/ˈhʌndrəd/', hebrewTranslation: 'מאה', imageUrl: '/images/hundred.webp' },
   { id: 'forty', word: 'forty', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'Four groups of ten, written as 40', exampleSentence: 'There are forty chairs in the hall.', phonetic: '/ˈfɔːrti/', hebrewTranslation: 'ארבעים', imageUrl: '/images/forty.webp' },
   { id: 'ninety', word: 'ninety', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'Nine groups of ten, written as 90', exampleSentence: 'My grandpa is almost ninety years old.', phonetic: '/ˈnaɪnti/', hebrewTranslation: 'תשעים', imageUrl: '/images/ninety.webp' },
@@ -327,11 +327,11 @@ export const WORDS = [
 
   // NUMBERS +8
   { id: 'zero', word: 'zero', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 0, meaning nothing', exampleSentence: 'The score is zero to zero.', phonetic: '/ˈzɪroʊ/', hebrewTranslation: 'אפס', imageUrl: '/images/zero.webp' },
-  { id: 'eleven', word: 'eleven', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 11', exampleSentence: 'There are eleven players on a soccer team.', phonetic: '/ɪˈlɛvən/', hebrewTranslation: 'אחת עשרה', imageUrl: '/images/eleven.webp' },
-  { id: 'twelve', word: 'twelve', level: 'beginner', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 12', exampleSentence: 'There are twelve months in a year.', phonetic: '/twɛlv/', hebrewTranslation: 'שתים עשרה', imageUrl: '/images/twelve.webp' },
+  { id: 'eleven', word: 'eleven', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 11', exampleSentence: 'There are eleven players on a soccer team.', phonetic: '/ɪˈlɛvən/', hebrewTranslation: 'אחת עשרה', imageUrl: '/images/eleven.webp' },
+  { id: 'twelve', word: 'twelve', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 12', exampleSentence: 'There are twelve months in a year.', phonetic: '/twɛlv/', hebrewTranslation: 'שתים עשרה', imageUrl: '/images/twelve.webp' },
   { id: 'fifteen', word: 'fifteen', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 15', exampleSentence: 'She is fifteen years old.', phonetic: '/ˌfɪfˈtiːn/', hebrewTranslation: 'חמש עשרה', imageUrl: '/images/fifteen.webp' },
-  { id: 'thirty', word: 'thirty', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 30', exampleSentence: 'There are thirty days in June.', phonetic: '/ˈθɜːrti/', hebrewTranslation: 'שלושים', imageUrl: '/images/thirty.webp' },
-  { id: 'fifty', word: 'fifty', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 50', exampleSentence: 'He ran fifty meters.', phonetic: '/ˈfɪfti/', hebrewTranslation: 'חמישים', imageUrl: '/images/fifty.webp' },
+  { id: 'thirty', word: 'thirty', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 30', exampleSentence: 'There are thirty days in June.', phonetic: '/ˈθɜːrti/', hebrewTranslation: 'שלושים', imageUrl: '/images/thirty.webp' },
+  { id: 'fifty', word: 'fifty', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 50', exampleSentence: 'He ran fifty meters.', phonetic: '/ˈfɪfti/', hebrewTranslation: 'חמישים', imageUrl: '/images/fifty.webp' },
   { id: 'thousand', word: 'thousand', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 1000', exampleSentence: 'A thousand people came to the concert.', phonetic: '/ˈθaʊzənd/', hebrewTranslation: 'אלף', imageUrl: '/images/thousand.webp' },
   { id: 'million', word: 'million', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'The number 1,000,000', exampleSentence: 'There are millions of stars in the sky.', phonetic: '/ˈmɪljən/', hebrewTranslation: 'מיליון', imageUrl: '/images/million.webp' },
 
@@ -485,7 +485,7 @@ export const WORDS = [
   // NATURE +1
 
   // NUMBERS +1
-  { id: 'sixty', word: 'sixty', level: 'intermediate', partOfSpeech: 'noun', category: 'numbers', definition: 'Six groups of ten, written as 60', exampleSentence: 'There are sixty seconds in a minute.', phonetic: '/ˈsɪksti/', hebrewTranslation: 'שישים', imageUrl: '/images/sixty.webp' },
+  { id: 'sixty', word: 'sixty', level: 'advanced', partOfSpeech: 'noun', category: 'numbers', definition: 'Six groups of ten, written as 60', exampleSentence: 'There are sixty seconds in a minute.', phonetic: '/ˈsɪksti/', hebrewTranslation: 'שישים', imageUrl: '/images/sixty.webp' },
 
   // TRANSPORT +1
 
