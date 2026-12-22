@@ -608,8 +608,12 @@
   "match": 0.977
  },
  "carpet": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "wikimedia-commons",
+  "title": "File:Rug (AM 1967.71-1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Rug_(AM_1967.71-1).jpg",
+  "author": "Pellow",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
  },
  "carrot": {
   "source": "wikimedia-commons",
@@ -1958,12 +1962,11 @@
  },
  "key": {
   "source": "wikimedia-commons",
-  "title": "File:Safe deposit key.agr.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Safe_deposit_key.agr.jpg",
-  "author": "ArnoldReinhold",
+  "title": "File:Metal brass keys.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Metal_brass_keys.jpg",
+  "author": "Gausanchennai",
   "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "match": 0.979
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  "keyboard": {
   "source": "wikimedia-commons",
