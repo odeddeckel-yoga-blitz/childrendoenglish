@@ -17,7 +17,10 @@
 var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var GAME='letter-drop';
 var D=window.LD_WORDS;
-var LEVELS=[{ghost:true,fall:7600,gap:1150},{ghost:false,fall:6800,gap:1050},{ghost:false,fall:6000,gap:950}];
+// hint = how many of the word's first letters show faintly (level 1: all). Eased 12-22 (owner OK): words caught clean fell
+// from 35 of 43 on level 1 to 4 of 12 and 1 of 8, when both the letters and the time went at once. Level 2 now keeps level
+// 1's speed and the first letter; level 3 has level 2's old speed.
+var LEVELS=[{hint:9,fall:7600,gap:1150},{hint:1,fall:7600,gap:1150},{hint:0,fall:6800,gap:1050}];
 var ROUNDS=5, HEARTS=3, LANES=4, TILE=58;
 var RM=(function(){ try{ return matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){ return false; } })();
 var AZ='abcdefghijklmnopqrstuvwxyz';
@@ -98,7 +101,7 @@ function render(again){
   var im=el('img','pic'); im.src='/images/'+w+'.webp'; im.alt=''; im.width=150; im.height=150; im.draggable=false; top.appendChild(im);
   var right=el('div','right');
   var slots=el('div','slots'); slots.setAttribute('lang','en'); slots.setAttribute('dir','ltr');
-  w.split('').forEach(function(c){ var s=el('span','slot'+(lv.ghost?' faint':''),lv.ghost?c:''); slots.appendChild(s); });
+  w.split('').forEach(function(c,i){ var on=i<lv.hint; slots.appendChild(el('span','slot'+(on?' faint':''),on?c:'')); });
   right.appendChild(slots);
   var sb=elh('button','say',IC('volume-2')); sb.id='sayBtn'; sb.type='button'; sb.setAttribute('aria-label',T('again'));
   sb.addEventListener('click',function(){ if(live()) say(w); });
