@@ -201,6 +201,7 @@ export function isProduction (env = process.env, flags = {}) {
 }
 
 // ---- CLI ------------------------------------------------------------------------------------
+const VALUE_FLAGS = ['site', 'log', 'cap', 'dedupe-days', 'urls', 'urls-file', 'sitemap-old', 'sitemap-new', 'git-range', 'map', 'key-file', 'key-dir']
 function parseArgs (argv) {
   const f = { _: [] }
   for (let i = 0; i < argv.length; i++) {
@@ -208,6 +209,8 @@ function parseArgs (argv) {
     if (!a.startsWith('--')) { f._.push(a); continue }
     const [k, v] = a.slice(2).split('=', 2)
     if (['dry-run', 'production', 'help'].includes(k)) { f[k] = true; continue }
+    // 12-22 (Yoga): a mistyped --dry-run was ignored and the run sent for real. This script publishes, so an unknown option stops it.
+    if (!VALUE_FLAGS.includes(k)) { f.unknown = a; return f }
     f[k] = v ?? argv[++i]
   }
   return f
@@ -216,6 +219,7 @@ function parseArgs (argv) {
 async function main () {
   const f = parseArgs(process.argv.slice(2))
   if (f.help) { console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\nimport ')[0]); return 0 }
+  if (f.unknown) { console.error(`indexnow-deploy: unknown option ${f.unknown}, nothing sent (see --help)`); return 2 }
   const dry = !!f['dry-run']
   const prod = isProduction(process.env, f)
   if (!prod && !dry) { console.log('indexnow-deploy: not a production deploy, no-op'); return 0 }
