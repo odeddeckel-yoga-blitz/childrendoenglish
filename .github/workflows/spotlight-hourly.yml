@@ -54,3 +54,9 @@ jobs:
           git commit -m "spotlight: daily keep/swap ($(date -u +%Y-%m-%dT%H:%MZ))"
           git pull --rebase origin main
           git push origin HEAD:main
+      # /privacy/ promises rooms are deleted soon after they expire; the API only sweeps when someone visits (owner OK 12-22).
+      - name: Delete expired Class Battle rooms
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node tools/battle/sweep.mjs

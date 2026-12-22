@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 let mode = 'ok';
 const calls = [];
+let rowsToday = 0; // the daily row count's answer
 let capRow = null; // the jserrsig daily-cap SELECT's answer (null = no rows yet)
 const fail = () => {
   if (mode === 'quota') throw Object.assign(new Error('Server error (HTTP status 402): Your project has exceeded the compute time quota'), { status: 402 });
@@ -16,6 +17,7 @@ vi.mock('@neondatabase/serverless', () => ({
   neon: () => Object.assign(async (strings, ...values) => {
     calls.push({ sql: strings.join('?'), values });
     fail();
+    if (/AS rows FROM cde_learn/.test(strings.join('?'))) return [{ rows: rowsToday }];
     return /bool_or/.test(strings.join('?')) && capRow ? [capRow] : [];
   }, {
     query: async (text, params) => { calls.push({ sql: text, values: params }); fail(); return []; },
@@ -24,7 +26,7 @@ vi.mock('@neondatabase/serverless', () => ({
 
 const res = () => { const r = { code: 0 }; r.status = (c) => { r.code = c; return r; }; r.end = () => r; r.json = (b) => { r.body = b; return r; }; return r; };
 // A real browser UA: since the bot filter (11-12) a missing UA counts as a bot.
-const BROWSER = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' };
+const BROWSER = { host: 'childrendoenglish.com', origin: 'https://childrendoenglish.com', 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' };
 const beacon = { method: 'POST', headers: BROWSER, body: { batch: [{ e: 'ans_ok', i: 'cat' }] } };
 
 describe('api/land failure logging', () => {
@@ -67,11 +69,11 @@ describe('api/land learn-event whitelist', () => {
     process.env.CDE_DATABASE_URL = 'postgres://x';
     const { default: handler } = await import('../land.js');
     calls.length = 0;
-    const batch = [{ e: 'fcr', i: 'c3' }, { e: 'fcr', i: 'done' }, { e: 'ansx', i: 'arrow@airplane' }, { e: 'g_start', i: 'spelling-forge' }, { e: 'pg', i: 'vocabulary_ages-6-8' }, { e: 'cta', i: 'games' }, { e: 'mq', i: 'vocabulary_word' }, { e: 'bt', i: 'start_p6-15' }, { e: 'qs', i: 'new-ladder_start' }, { e: 'aie', i: 'chatgpt' }, { e: 'aiv', i: 'perplexity' }, { e: 'aie', i: 'bing' }, { e: 'sheet', i: 'bingo' }, { e: 'mp', i: 'ee-i_no' }, { e: 'cvc', i: 'o_h_ok' }, { e: 'zv', i: 'words-animals' }, { e: 'b1r', i: '3-hear' }, { e: 'wk', i: 'pin' }, { e: 'rq_ok', i: 'apron' }, { e: 'rs', i: 'lo_retry' }, { e: 'ge', i: 'word-zapper_next' }, { e: 'qr', i: 'printable-flashcards_animals' }, { e: 'ltw', i: 'bd_d_no' }, { e: 't1', i: 'g-letter-twins' }, { e: 'mm_keep', i: 'apron' }, { e: 'pb', i: 'two_ok' }, { e: 'oo', i: 'animals-food_no' }, { e: 'rt', i: 'mixed_ok' }, { e: 'nope', i: 'x' }];
+    const batch = [{ e: 'fcr', i: 'c3' }, { e: 'fcr', i: 'done' }, { e: 'ansx', i: 'arrow@airplane' }, { e: 'g_start', i: 'spelling-forge' }, { e: 'pg', i: 'vocabulary_ages-6-8' }, { e: 'cta', i: 'games' }, { e: 'mq', i: 'vocabulary_word' }, { e: 'bt', i: 'start_p6-15' }, { e: 'qs', i: 'new-ladder_start' }, { e: 'aie', i: 'chatgpt' }, { e: 'aiv', i: 'perplexity' }, { e: 'aie', i: 'bing' }, { e: 'sheet', i: 'bingo' }, { e: 'mp', i: 'ee-i_no' }, { e: 'cvc', i: 'o_h_ok' }, { e: 'zv', i: 'words-animals' }, { e: 'b1r', i: '3-hear' }, { e: 'wk', i: 'pin' }, { e: 'rq_ok', i: 'towel' }, { e: 'rs', i: 'lo_retry' }, { e: 'ge', i: 'word-zapper_next' }, { e: 'qr', i: 'printable-flashcards_animals' }, { e: 'ltw', i: 'bd_d_no' }, { e: 't1', i: 'g-letter-twins' }, { e: 'mm_keep', i: 'towel' }, { e: 'pb', i: 'two_ok' }, { e: 'oo', i: 'animals-food_no' }, { e: 'rt', i: 'mixed_ok' }, { e: 'nope', i: 'x' }];
     const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'he' } }, r);
     expect(r.code).toBe(204);
     const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
-    expect(written).toEqual(expect.arrayContaining(['fcr:c3', 'fcr:done', 'ansx:arrow@airplane', 'g_start:spelling-forge', 'pg:vocabulary_ages-6-8', 'cta:games', 'mq:vocabulary_word', 'bt:start_p6-15', 'qs:new-ladder_start', 'aie:chatgpt', 'aiv:perplexity', 'sheet:bingo', 'mp:ee-i_no', 'cvc:o_h_ok', 'zv:words-animals', 'b1r:3-hear', 'wk:pin', 'rq_ok:apron', 'rs:lo_retry', 'ge:word-zapper_next', 'qr:printable-flashcards_animals', 'ltw:bd_d_no', 't1:g-letter-twins', 'mm_keep:apron', 'pb:two_ok', 'oo:animals-food_no', 'rt:mixed_ok']));
+    expect(written).toEqual(expect.arrayContaining(['fcr:c3', 'fcr:done', 'ansx:arrow@airplane', 'g_start:spelling-forge', 'pg:vocabulary_ages-6-8', 'cta:games', 'mq:vocabulary_word', 'bt:start_p6-15', 'qs:new-ladder_start', 'aie:chatgpt', 'aiv:perplexity', 'sheet:bingo', 'mp:ee-i_no', 'cvc:o_h_ok', 'zv:words-animals', 'b1r:3-hear', 'wk:pin', 'rq_ok:towel', 'rs:lo_retry', 'ge:word-zapper_next', 'qr:printable-flashcards_animals', 'ltw:bd_d_no', 't1:g-letter-twins', 'mm_keep:towel', 'pb:two_ok', 'oo:animals-food_no', 'rt:mixed_ok']));
     expect(written).not.toContain('aie:bing');
     expect(written.some((w) => w.startsWith('nope'))).toBe(false);
   });
@@ -233,7 +235,7 @@ describe('api/land miss help split (salt misshelp, src/utils/l1Hint.js + MissHel
     calls.length = 0;
     const good = [['mhd', 'miss~0'], ['mhd', 'next~1'], ['mhs', 'image~1'], ['mhs', 'word~1'], ['mhs', 'audio~1'],
       ['mhs', 'listen~1'], ['mhs', 'review~1'], ['mhs', 'today~1'], ['l1n_ok', 'classroom~0'], ['l1n_no', 'orange_color~1'],
-      ['l1n_ok', 'classroom'], ['l1n_no', 'ice-cream']]; // main's plain l1n items stay valid
+      ['l1n_ok', 'classroom'], ['l1n_no', 'icecream']]; // main's plain l1n items stay valid
     const bad = [['mhd', 'miss'], ['mhs', 'image'], // arm required
       ['mhd', 'seen~0'], ['mhs', 'lightning~1'], ['mhs', 'image~1~0'], ['l1n_ok', 'Cat~0'], ['l1n_no', 'a@b~1'], ['mhd', 'miss~2'], // pinned shapes
       ['l1h', 'classroom~1'], ['ans_no', 'classroom~0']]; // the suffix stays off every other event (l1h is main's, plain)
@@ -294,11 +296,11 @@ describe('api/land first-language hint events (11-21 #3b)', () => {
     process.env.CDE_DATABASE_URL = 'postgres://x';
     const { default: handler } = await import('../land.js');
     calls.length = 0;
-    const batch = [{ e: 'l1h', i: 'classroom' }, { e: 'l1n_ok', i: 'classroom' }, { e: 'l1n_no', i: 'apron' }, { e: 'l1h', i: 'Bad Item!' }];
+    const batch = [{ e: 'l1h', i: 'classroom' }, { e: 'l1n_ok', i: 'classroom' }, { e: 'l1n_no', i: 'towel' }, { e: 'l1h', i: 'Bad Item!' }];
     const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'he' } }, r);
     expect(r.code).toBe(204);
     const rows = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 3).join(':'));
-    expect(rows).toEqual(expect.arrayContaining(['l1h:classroom:he', 'l1n_ok:classroom:he', 'l1n_no:apron:he']));
+    expect(rows).toEqual(expect.arrayContaining(['l1h:classroom:he', 'l1n_ok:classroom:he', 'l1n_no:towel:he']));
     expect(rows.some((x) => x.includes('Bad Item'))).toBe(false);
   });
 });
@@ -366,7 +368,7 @@ describe('api/land component clicks (kit infra/kpi)', () => {
     calls.length = 0;
   });
   const cc = { cc: { t: 'vocab-category', r: '/vocabulary/animals', i: [['main0.card0', 1, 2], ['site-head.link0', 1, 0], ['bad id!', 1, 1]] } };
-  const ua = { 'user-agent': 'Mozilla/5.0 (iPhone)' };
+  const ua = { host: 'childrendoenglish.com', origin: 'https://childrendoenglish.com', 'user-agent': 'Mozilla/5.0 (iPhone)' };
 
   it('writes one multi-row UPSERT per beacon, valid ids only', async () => {
     const r = res(); await handler({ method: 'POST', headers: ua, body: cc }, r);
@@ -379,7 +381,7 @@ describe('api/land component clicks (kit infra/kpi)', () => {
   });
 
   it('drops bot user agents and malformed payloads', async () => {
-    await handler({ method: 'POST', headers: { 'user-agent': 'Googlebot/2.1' }, body: cc }, res());
+    await handler({ method: 'POST', headers: { host: 'childrendoenglish.com', origin: 'https://childrendoenglish.com', 'user-agent': 'Googlebot/2.1' }, body: cc }, res());
     await handler({ method: 'POST', headers: ua, body: { cc: { t: 'X Y', r: '/a', i: [['a', 1, 0]] } } }, res());
     expect(calls.some((c) => /component_daily/.test(c.sql))).toBe(false);
   });
@@ -438,10 +440,10 @@ describe('api/land bot and human opens (kit land-beacon.md, 11-12)', () => {
     expect(landRow().values.slice(0, 2)).toEqual(['vocab', 'seo']);
   });
   it('a crawler or a missing UA is stored as bot@<src>, never an open', async () => {
-    await handler({ method: 'POST', headers: { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }, body: { g: 'vocab', s: 'seo' } }, res());
+    await handler({ method: 'POST', headers: { host: 'childrendoenglish.com', origin: 'https://childrendoenglish.com', 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }, body: { g: 'vocab', s: 'seo' } }, res());
     expect(landRow().values[1]).toBe('bot@seo');
     calls.length = 0;
-    await handler({ method: 'POST', body: { g: 'home', s: 'ai' } }, res());
+    await handler({ method: 'POST', headers: { host: BROWSER.host, origin: BROWSER.origin }, body: { g: 'home', s: 'ai' } }, res());
     expect(landRow().values[1]).toBe('bot@ai');
   });
   it('hum@<src> from a browser is stored; a client cannot send bot@ itself', async () => {
@@ -453,7 +455,7 @@ describe('api/land bot and human opens (kit land-beacon.md, 11-12)', () => {
     expect(landRow()).toBeUndefined();
   });
   it("a bot's event batch (or its hum@) becomes ONE bot_ev tally", async () => {
-    const curl = { 'user-agent': 'curl/8.4.0' };
+    const curl = { host: 'childrendoenglish.com', origin: 'https://childrendoenglish.com', 'user-agent': 'curl/8.4.0' };
     await handler({ method: 'POST', headers: curl, body: { batch: [{ e: 'pg', i: 'vocabulary_word' }, { e: 's15', i: 'vocabulary_word' }] } }, res());
     await handler({ method: 'POST', headers: curl, body: { g: 'games', s: 'hum@seo' } }, res());
     expect(landRow()).toBeUndefined();
@@ -515,5 +517,63 @@ describe('api/land oow: Odd One Out wrong picks on the close level (A564)', () =
     const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
     for (const i of good) expect(written).toContain('oow:' + i);
     for (const i of bad) expect(written).not.toContain('oow:' + i);
+  });
+});
+
+describe('api/land abuse limits (review 12-22)', () => {
+  let handler, mod;
+  beforeEach(async () => {
+    vi.restoreAllMocks(); vi.resetModules(); calls.length = 0; mode = 'ok'; capRow = null; rowsToday = 0;
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    mod = await import('../land.js'); handler = mod.default;
+  });
+  const post = async (headers, body) => { const r = res(); await handler({ method: 'POST', headers, body }, r); return r.code; };
+  const ua = BROWSER['user-agent'];
+  const writes = () => calls.filter((c) => /^\s*(INSERT|UPDATE)/.test(c.sql));
+
+  it('counts only what our own pages send: any other page, a sandboxed frame or no page at all is dropped with a 204', async () => {
+    const body = { batch: [{ e: 'quiz_start', i: 'audio' }] };
+    const own = 'childrendoenglish.com';
+    for (const h of [
+      { host: own }, { host: own, origin: 'https://evil.example' }, { host: own, origin: 'null' },
+      { host: own, origin: `https://${own}.evil.example` }, { host: own, referer: `https://evil.example/${own}` }, { origin: `https://${own}` },
+    ]) {
+      expect(await post({ ...h, 'user-agent': ua }, body)).toBe(204);
+      expect(await post({ ...h, 'user-agent': ua }, { g: 'home', s: 'seo' })).toBe(204);
+      expect(await post({ ...h, 'user-agent': ua }, { cc: { t: 'game', r: '/games/x', i: [['a', 1, 0]] } })).toBe(204);
+    }
+    expect(calls).toHaveLength(0);
+    for (const h of [
+      { host: own, origin: `https://${own}` }, { host: own, referer: `https://${own}/app` },   // an old browser sends Referer only
+      { host: 'cde-preview.vercel.app', origin: 'https://cde-preview.vercel.app' }, { host: 'localhost:3000', origin: 'http://localhost:3000' },
+    ]) { calls.length = 0; await post({ ...h, 'user-agent': ua }, body); expect(writes()).toHaveLength(1); }
+  });
+
+  it("word tallies name one of the site's words", async () => {
+    await post(BROWSER, { batch: [
+      { e: 'ans_ok', i: 'cat' }, { e: 'ansm_no', i: 'dog@aud' }, { e: 'ansx', i: 'cat@dog' }, { e: 'l1n_ok', i: 'cat~1' }, { e: 'wfb', i: 'cat@hard' },
+      { e: 'ans_ok', i: 'zzz1' }, { e: 'ansm_ok', i: 'zzz2@img' }, { e: 'ansx', i: 'cat@zzz3' }, { e: 'ansx', i: 'cat' }, { e: 'mm_mast', i: 'zzz4' },
+      { e: 'op', i: 'loud_ok' }, // not a word tally: untouched
+    ] });
+    expect(writes().map((c) => `${c.values[0]}:${c.values[1]}`).sort()).toEqual(['ans_ok:cat', 'ansm_no:dog@aud', 'ansx:cat@dog', 'l1n_ok:cat~1', 'op:loud_ok', 'wfb:cat@hard']);
+  });
+
+  it('a tally stops at its daily ceiling, lower for an item a split test reads', async () => {
+    await post(BROWSER, { batch: [{ e: 'quiz_start', i: 'audio' }, { e: 'kna', i: 'ok~1' }] });
+    const [plain, arm] = writes();
+    expect(plain.sql).toMatch(/LEAST\(cde_learn\.n \+ \?, \?\)/);
+    expect(plain.values.at(-1)).toBe(mod.ITEM_DAY_MAX);
+    expect(arm.values.at(-1)).toBe(mod.ARM_ITEM_DAY_MAX);
+  });
+
+  it('past the daily row ceiling no new tally is created, known ones still count, and the log says so', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    rowsToday = mod.DAY_ROWS_MAX;
+    await post(BROWSER, { batch: [{ e: 'quiz_start', i: 'audio' }] });
+    expect(writes()).toHaveLength(1);
+    expect(writes()[0].sql).toMatch(/^\s*UPDATE/);
+    expect(err.mock.calls.flat().join(' ')).toContain('day-rows-cap');
+    await post(BROWSER, { batch: [{ e: 'quiz_start', i: 'word' }] }); // looked up once a minute, not per beacon
+    expect(calls.filter((c) => /count\(\*\)::int AS rows/.test(c.sql))).toHaveLength(1);
   });
 });

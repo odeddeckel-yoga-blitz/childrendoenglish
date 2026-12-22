@@ -8,6 +8,7 @@ import { neon } from '@neondatabase/serverless';
 import { safeEqual } from './_lib/safeCompare.js';
 import { CREATE_WINDOW_MS } from './_lib/battleStore.js';
 import { parseComponentBeacon, pgComponentStore, isBotUA } from './_lib/component-clicks-server.mjs';
+import { WORDS } from '../src/data/words.js';
 
 // 'teachers' is reserved (11-08): the /teachers page doesn't exist yet; land-beacon.js already classes its path.
 const PAGES = new Set(['home', 'vocab', 'hebrew', 'spanish', 'games', 'tool', 'flashcards', 'guide', 'app', 'unit', 'battle', 'teachers', 'other']);
@@ -112,6 +113,41 @@ export function baseItem(e, i) {
   if (!armed && ARM_REQUIRED.has(e)) return null;
   return armed ? i.slice(0, -2) : i;
 }
+// Word tallies (12-22, review: thirty invented words became thirty rows): the item must name one of the site's own words.
+// 60 days of real answers held 3 unknown ids, all words removed since. ansx = <asked>@<picked>, both known; the others
+// may carry an @<probe>.
+const WORD_IDS = new Set(WORDS.map((w) => w.id));
+const WORD_EVS = new Set(['ans_ok', 'ans_no', 'ansm_ok', 'ansm_no', 'ansx', 'rq_ok', 'rq_no', 'l1h', 'l1n_ok', 'l1n_no', 'mm_mast', 'mm_slip', 'mm_keep', 'wfb']);
+function knownWord(e, b) {
+  if (!WORD_EVS.has(e)) return true;
+  const [asked, picked] = b.split('@');
+  return WORD_IDS.has(asked) && (e !== 'ansx' || WORD_IDS.has(picked));
+}
+// Daily ceilings, so a script can't fill the table or run a tally up without end. Real days (28 d to 12-22): at most
+// 2,196 rows, 449 on one item, 72 on an item a split test reads.
+export const ITEM_DAY_MAX = 3000;
+export const ARM_ITEM_DAY_MAX = 500;
+export const DAY_ROWS_MAX = 8000;
+// Past DAY_ROWS_MAX only tallies that already have a row today still count. Looked up once a minute per instance.
+let dayRows = { at: 0, full: false };
+async function dayIsFull(q) {
+  const now = Date.now();
+  if (now - dayRows.at < 60_000) return dayRows.full;
+  const [r] = await q`SELECT count(*)::int AS rows FROM cde_learn WHERE day = CURRENT_DATE`;
+  const full = (r?.rows || 0) >= DAY_ROWS_MAX;
+  if (full && !dayRows.full) console.error(`[land] ${DAY_ROWS_MAX} rows today: new tallies are dropped (cause=day-rows-cap)`);
+  dayRows = { at: now, full };
+  return full;
+}
+
+// Counts come from our own pages only: a browser names the sending page in Origin (Referer in old ones), and it must be
+// the host that was asked (so previews and localhost work). Not a lock: a script can fake the header; the ceilings above
+// are for that. Nothing from the header is stored.
+export function fromOwnPage(req) {
+  const h = req.headers || {};
+  try { return !!h.host && new URL(h.origin || h.referer).host === h.host; } catch { return false; }
+}
+
 // distinct error signatures recorded per day; past this a NEW signature is dropped (a known one still counts)
 export const JSERRSIG_DAY_CAP = 50;
 const ITEM_RE = /^[a-z0-9@_-]{1,40}$/;
@@ -219,6 +255,7 @@ async function sweepBattleRooms(q) {
 export default async function handler(req, res) {
   try {
     if (req.method === 'POST') {
+      if (!fromOwnPage(req)) return res.status(204).end();
       let body = req.body;
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
       // Component clicks (kit infra/kpi): one page view's {cc:{t, r, i}} tally → ONE multi-row UPSERT into
@@ -256,6 +293,7 @@ export default async function handler(req, res) {
           .filter(x => x.b !== null && ITEM_RE.test(x.b))
           .filter(x => (x.e !== 'aie' && x.e !== 'aiv') || AI_ATTR_RE.test(`${x.e}_${x.b}`))
           .filter(x => !EV_ITEM[x.e] || EV_ITEM[x.e].test(x.b))
+          .filter(x => knownWord(x.e, x.b))
           .slice(0, 30);
         const q = sql();
         if (q && events.length > 0) {
@@ -266,6 +304,7 @@ export default async function handler(req, res) {
             const k = e + '\u0000' + i;
             tally.set(k, (tally.get(k) || 0) + 1);
           }
+          const full = await dayIsFull(q);
           for (const [k, n] of tally) {
             const [e, i] = k.split('\u0000');
             if (e === 'jserrsig') {
@@ -273,8 +312,13 @@ export default async function handler(req, res) {
                 WHERE day = CURRENT_DATE AND ev = 'jserrsig'`;
               if (cap && !cap.known && cap.seen >= JSERRSIG_DAY_CAP) continue;
             }
+            const max = ARM_SUFFIX.test(i) ? ARM_ITEM_DAY_MAX : ITEM_DAY_MAX;
+            if (full) {
+              await q`UPDATE cde_learn SET n = LEAST(n + ${n}, ${max}) WHERE day = CURRENT_DATE AND ev = ${e} AND item = ${i} AND lang = ${l}`;
+              continue;
+            }
             await q`INSERT INTO cde_learn (day, ev, item, lang, n) VALUES (CURRENT_DATE, ${e}, ${i}, ${l}, ${n})
-                    ON CONFLICT (day, ev, item, lang) DO UPDATE SET n = cde_learn.n + ${n}`;
+                    ON CONFLICT (day, ev, item, lang) DO UPDATE SET n = LEAST(cde_learn.n + ${n}, ${max})`;
           }
         }
         return res.status(204).end();

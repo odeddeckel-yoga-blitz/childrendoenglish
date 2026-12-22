@@ -86,7 +86,7 @@ describe('api/land accepts the share items on cta and still caps the shape', () 
     const batch = [...CHANNELS.map((ch) => ({ e: 'cta', i: `share-${ch}` })), { e: 'cta', i: 'units_jet-2_unit-3' },
       { e: 'cta', i: 'share-wa@units' }, { e: 'cta', i: 'share-wa~1' }, { e: 'cta', i: 'x'.repeat(41) }];
     const r = { status: () => r, end: () => r };
-    await handler({ method: 'POST', headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' }, body: { batch, l: 'he' } }, r);
+    await handler({ method: 'POST', headers: { host: 'childrendoenglish.com', origin: 'https://childrendoenglish.com', 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' }, body: { batch, l: 'he' } }, r);
     const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
     expect(written.sort()).toEqual(['cta:share-copy', 'cta:share-gc', 'cta:share-teams', 'cta:share-wa', 'cta:units_jet-2_unit-3'].sort());
   });
