@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 import { cold } from './lib/cold-net.mjs';
-import { badWords, chiOk, fitProblems, leak, contrastProblems, visiblePrimaries } from './lib/game-checks.mjs';
+import { badWords, chiOk, fitProblems, wideFont, leak, contrastProblems, visiblePrimaries } from './lib/game-checks.mjs';
 
 const URL = '/games/letter-drop/index.html';
 
@@ -168,10 +168,11 @@ test('full run: 3 levels to the end card, zero errors, no /api/land under automa
   expect(land).toEqual([]);
 });
 
-for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
-  test(`phone fit ${vp.width}x${vp.height}: picture, slots, hearts and the whole drop field on screen, tiles ≥ 44 px, no sideways scroll`, async ({ page }) => {
+for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { width: 320, height: 568, wide: true }]) {
+  test(`phone fit ${vp.width}x${vp.height}${vp.wide ? ' wide font' : ''}: picture, slots, hearts and the whole drop field on screen, tiles ≥ 44 px, no sideways scroll`, async ({ page }) => {
     test.setTimeout(120000);
-    await page.setViewportSize(vp);
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    if (vp.wide) await wideFont(page);
     await open(page);
     expect(await fitProblems(page, ['#startBtn', '#homePill'], ['#startBtn'])).toEqual([]);
     await page.click('#startBtn');

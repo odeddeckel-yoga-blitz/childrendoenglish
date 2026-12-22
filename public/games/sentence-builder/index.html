@@ -76,7 +76,8 @@
   .stars{font-size:40px;letter-spacing:4px;}
   .stars .st{color:rgba(165,180,252,.3);} .stars .st.on{color:var(--gold);}
   .score{font-size:22px;font-weight:800;color:var(--gold);}
-  @media(max-height:740px){ main{padding-top:52px;} .hud{margin-bottom:8px;} .hud-label{font-size:18px;margin:2px 0 6px;} .opt .word{font-size:18px;} }
+  /* the sentence is built: the empty tile rows would push Next off a small phone (12-22) */
+  @media(max-height:740px){ .bank.done{display:none;} main{padding-top:52px;} .hud{margin-bottom:8px;} .hud-label{font-size:18px;margin:2px 0 6px;} .opt .word{font-size:18px;} }
   [data-cde-lang="he"] main{direction:rtl;}
   [data-cde-lang="he"] .about{text-align:right;}
   @media(prefers-reduced-motion:reduce){ .opt{transition:none;} }

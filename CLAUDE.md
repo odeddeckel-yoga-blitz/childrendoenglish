@@ -8,7 +8,7 @@ deploys on every push to main. Audit history: LEARN.md.
 - `npm run lint` (`eslint .`: src plus scripts, api, tools, e2e, configs; kit copies ignored)
 - `npx vitest run` (unit + api tests)
 - `npm run build` (vite + SEO pages + OG + sitemap; postbuild = JSON-LD/CSP validator)
-- `npx playwright test` (e2e, runs against the build)
+- `npx playwright test` (e2e: the app runs on the Vite dev server; the SEO, page and offline specs read `dist/`, so build first)
 - After a local build: `git checkout src/data/spotlight.json src/data/cde-stats.json`
   (prebuild rewrites them).
 - Static preview: `(cd dist && python3 -m http.server 4719)`; stop it by PID, never pkill.

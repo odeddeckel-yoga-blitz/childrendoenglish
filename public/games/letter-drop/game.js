@@ -119,7 +119,7 @@ function render(again){
       remove(t,'got');
       var s=slotEl(S.pos); s.textContent=need; s.className='slot filled';
       S.pos++;
-      if(S.pos<w.length){ fb.innerHTML=T('good'); return; }
+      if(S.pos<w.length){ fb.innerHTML=T('good'); size(); return; }
       // the whole word: stop the drop, say it, wait for the clip to end, then the next word (kit §8g)
       S.answered=true; stop();
       for(var j=0;j<w.length;j++) slotEl(j).className='slot filled done';
@@ -139,6 +139,7 @@ function render(again){
     var parts=T('nowCatch').split('{L}');
     fb.textContent='';
     parts.forEach(function(p,j){ fb.appendChild(document.createTextNode(p)); if(j<parts.length-1){ var b=el('b','en',need); b.setAttribute('lang','en'); fb.appendChild(b); } });
+    size();   // this line can wrap on a small phone: the field gives up the height, or its end drops off the screen (12-22)
   }
   function spawn(){
     var need=w[S.pos];

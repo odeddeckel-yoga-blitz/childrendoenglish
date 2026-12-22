@@ -1,77 +1,59 @@
 import { test, expect } from '@playwright/test';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
 
-// PWA offline tests require a production build served via `npm run preview`
-// Note: The current playwright config uses `npx vite` (dev server) which may not
-// fully support service workers. These tests work best when run against a preview build.
+// Offline, for real (rewritten 12-22: the old test ran on the dev server, which has no service worker, and skipped its own
+// checks when the offline reload failed, so it could not fail). This one serves the BUILD (dist/, like seo-flows) from its
+// own small server and then shuts that server down: setOffline alone does not cut off a service worker.
+const DIST = path.resolve('dist');
+const ROUTES = new Set(JSON.parse(fs.readFileSync('vercel.json', 'utf8')).rewrites.filter((r) => r.destination === '/').map((r) => r.source));
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', mp3: 'audio/mpeg' };
 
-test.describe('PWA Offline', () => {
-  // Use a longer timeout since we need to wait for service worker
-  test.setTimeout(60000);
-
-  test('app loads, caches, and works offline', async ({ page, context }) => {
-    // Set up a returning user so we go straight to menu
-    const id = 'player_pwa';
-    const registry = {
-      schemaVersion: 2,
-      activePlayerId: id,
-      players: [{ id, name: 'Tester', avatar: '⭐', canRead: true, createdAt: new Date().toISOString() }],
-    };
-    const stats = {
-      hasSeenOnboarding: true, totalQuizzes: 0,
-      bestScores: { beginner: 0, intermediate: 0, advanced: 0 },
-      badges: [], unlockedLevels: ['beginner'], wordProgress: {},
-      dailyGoal: { date: null, wordsReviewed: 0 }, currentStreak: 0,
-      longestStreak: 0, lastActiveDate: null, uiLanguage: 'en', quizHistory: [],
-    };
-    await page.addInitScript(({ registry, stats, id }) => {
-      localStorage.setItem('childrendoenglish-players', JSON.stringify(registry));
-      localStorage.setItem('childrendoenglish-player-' + id, JSON.stringify(stats));
-      localStorage.setItem('childrendoenglish-analytics-consent', 'declined');
-    }, { registry, stats, id });
-
-    // 1. Load the app (registers service worker)
-    await page.goto('/');
-    await page.waitForTimeout(3000); // Give SW time to install and cache
-
-    // Verify app loaded
-    await expect(page.locator('text=Children Do English')).toBeVisible({ timeout: 10000 });
-
-    // 2. Wait for service worker to be active
-    const swRegistered = await page.evaluate(async () => {
-      if (!('serviceWorker' in navigator)) return false;
-      const reg = await navigator.serviceWorker.getRegistration();
-      return !!reg?.active;
-    });
-
-    if (!swRegistered) {
-      // SW not active yet, wait a bit more and reload
-      await page.waitForTimeout(5000);
-      await page.reload();
-      await page.waitForTimeout(3000);
-    }
-
-    // 3. Go offline
-    await context.setOffline(true);
-
-    // 4. Reload — should still work from cache
-    let offlineOk = true;
-    try {
-      await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
-    } catch {
-      // Dev server doesn't support offline — skip remaining assertions
-      offlineOk = false;
-    }
-
-    if (offlineOk) {
-      // Only assert offline functionality if the page actually loaded
-      const visible = await page.locator('text=Children Do English').isVisible().catch(() => false);
-      if (visible) {
-        // 5. Verify basic navigation works offline
-        await expect(page.getByTestId('menu-more')).toBeVisible();
-      }
-    }
-
-    // 6. Go back online
-    await context.setOffline(false);
+function serveDist() {
+  const server = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p.startsWith('/api/')) { res.statusCode = 204; res.end(); return; }
+    if (ROUTES.has(p)) p = '/';
+    const file = path.join(DIST, p.endsWith('/') ? p + 'index.html' : p);
+    if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; res.end(); return; }
+    res.setHeader('content-type', TYPES[path.extname(file).slice(1)] || 'application/octet-stream');
+    res.setHeader('cache-control', 'no-store'); // only the service worker can answer once the server is gone
+    res.end(fs.readFileSync(file));
   });
+  return new Promise((ok) => { server.listen(0, '127.0.0.1', () => ok({
+    url: `http://localhost:${server.address().port}`,
+    stop: () => new Promise((done) => { server.close(done); server.closeAllConnections(); }),
+  })); });
+}
+
+test('the app opens and moves between screens with the server gone', async ({ page }) => {
+  test.setTimeout(60000);
+  expect(fs.existsSync(path.join(DIST, 'sw.js')), 'run `npm run build` first').toBe(true);
+  const id = 'player_pwa';
+  await page.addInitScript((pid) => {
+    localStorage.setItem('childrendoenglish-players', JSON.stringify({ schemaVersion: 2, activePlayerId: pid, players: [{ id: pid, name: 'Tester', avatar: '⭐', canRead: true, createdAt: new Date().toISOString() }] }));
+    localStorage.setItem('childrendoenglish-player-' + pid, JSON.stringify({
+      hasSeenOnboarding: true, totalQuizzes: 3, bestScores: {}, badges: [], unlockedLevels: ['beginner'], wordProgress: {},
+      dailyGoal: { date: null, wordsReviewed: 0 }, currentStreak: 0, longestStreak: 0, lastActiveDate: null, uiLanguage: 'en', quizHistory: [],
+    }));
+    localStorage.setItem('childrendoenglish-analytics-consent', 'declined');
+  }, id);
+
+  const site = await serveDist();
+  try {
+    await page.goto(site.url + '/app');
+    await expect(page.getByTestId('menu-more')).toBeVisible({ timeout: 15000 });
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 30000 });
+  } finally { await site.stop(); }
+
+  // the server really is gone: a file nothing has cached can't be fetched
+  expect(await page.evaluate(() => fetch('/not-cached-' + Date.now()).then(() => 'answered', () => 'gone'))).toBe('gone');
+
+  await page.goto(site.url + '/app', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByTestId('menu-more')).toBeVisible({ timeout: 15000 });
+  await page.goto(site.url + '/badges', { waitUntil: 'domcontentloaded' }); // a lazily loaded screen, from the saved files
+  await expect(page.locator('html')).toHaveAttribute('data-view', 'badges');
+  await expect(page.locator('main')).not.toBeEmpty();
 });
