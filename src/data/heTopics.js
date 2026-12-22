@@ -118,7 +118,7 @@ export const HE_SEASONAL = [
   {
     slug: 'purim', name: 'פורים', query: 'פורים באנגלית',
     gamesLabel: 'עוד משחקים לתרגול',
-    intro: 'מילים באנגלית לפורים: תחפושת, מסכה, מסיבה, רעשן, אוזני המן, משלוח מנות ועוד. לכל מילה יש הגייה, תרגום לעברית ומשפט לדוגמה, וכדאי לתרגל כמה דקות ביום לפני החג.',
+    intro: 'מילים באנגלית לפורים: תחפושת, מסכה, מסיבה, רעשן, אוזני המן ועוד. לכל מילה יש הגייה, תרגום לעברית ומשפט לדוגמה, וכדאי לתרגל כמה דקות ביום לפני החג.',
     games: [['/games/word-zapper/?lang=he', 'Word Zapper'], ['/games/spelling-forge/?lang=he', 'Spelling Forge'], ['/games/category-conveyor/?lang=he', 'Category Conveyor'], ['/he/english-games/food/', 'אוכל באנגלית'], ['/he/english-games/', 'כל המשחקים בעברית']],
     words: [
       { en: 'Purim', he: 'פורים', ex: 'We say Happy Purim to our friends.' },
