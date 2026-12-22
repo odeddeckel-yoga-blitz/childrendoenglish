@@ -64,6 +64,8 @@
     if (p.indexOf('/he') === 0 || p.indexOf('/hebrew') > -1) l = 'he';
     else if (p.indexOf('/es') === 0 || p.indexOf('/spanish') > -1) l = 'es';
     else if (p.indexOf('/ar') === 0 || p.indexOf('/arabic') > -1) l = 'ar';
+    // a game opened with ?lang=es shows Spanish (games/cde-l10n.js): until 2027-01 it was counted as 'en' (A2659)
+    else if (/[?&]lang=(he|es|en)(&|$)/.test(location.search)) l = RegExp.$1;
     else {
       try {
         var sl = localStorage.getItem('cde_lang');
