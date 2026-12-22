@@ -10,12 +10,12 @@
    g_start / g_lvl / g_cmp @ sound-pairs, and mp @ <contrast>_<ok|no>. */
 (function(){
 'use strict';
-// SP v2 (idea run 8, CDE #1), shipped DARK: a teach step before each contrast's
-// first round, a Spanish-speaker level set, and the level order per interface
-// language. false = the game is exactly as before (levels, order, audio, beacons).
-var SP_V2_ON=false;
 var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var LANG=window.CDE_LANG||'en';
+// SP v2 (idea run 8, CDE #1), on for en and he (owner 12-22), es as before until its
+// copy freeze ends: a teach step before each contrast's first round, a Spanish-speaker
+// level set, and the level order per interface language. Must come after LANG.
+var SP_V2_ON=LANG!=='es';
 
 // [word, he, es]
 var W={
@@ -53,10 +53,11 @@ var ROUNDS=8;
            neighbour of the other (shown together in a Read It! hear triple).
            b/v, j/y and s+consonant were dropped: no pair with clips for both words.
            Pairs are 'a/b' strings so the /audio/pairs/ coverage regex skips them.
-   order = levels easiest first per interface language. Evidence: he-UI accuracy
-           ee-i 45%, a-u 55% (the two measured, the hardest) go last; the rest are
-           a priori (consonants Hebrew/Spanish have, then the ones they lack, then
-           vowels) until per-contrast data says otherwise.
+   order = levels easiest first per interface language. Evidence for he and en: right
+           answers per contrast, 6 weeks to 12-22 (he: v-w 80, p-b 65, th-d 63, th 61,
+           a-u 60, e-a 59, ee-i 45; en: v-w 90, th 78, a-u 75, p-b 74, e-a 67, th-d 63,
+           ee-i 61). p-b stays first: familiar letters, and the same start as before,
+           so its score can be compared. es is a priori.
    Labels and glosses below are MACHINE DRAFT for he/es (not reviewed). */
 var SP_V2={
   // '<sound>/<word> <sound>/<word>'
@@ -73,8 +74,8 @@ var SP_V2={
     dish:['צלחת','plato'],ditch:['תעלה','zanja'],cash:['מזומן','efectivo'],catch:['לתפוס','atrapar'],
     pin:['סיכה','alfiler'],pit:['בור','hoyo'],set:['ערכה','conjunto'],let:['להרשות','dejar'],lit:['דלוק','encendido'],peg:['אטב','pinza']},
   order:{
-    he:['p-b','th','th-d','v-w','e-a','a-u','ee-i'],
-    en:['p-b','th','th-d','v-w','e-a','a-u','ee-i'],
+    he:['p-b','v-w','th-d','th','a-u','e-a','ee-i'],
+    en:['p-b','v-w','th','a-u','e-a','th-d','ee-i'],
     es:['p-b','sh-ch','th','v-w','th-d','e-i','e-a','a-u','ee-i']
   }
 };
