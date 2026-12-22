@@ -190,7 +190,7 @@ function aboutPage({ SITE, lang, facts, extraEn }) {
 const ABOUT_FAQ_EN = [
   ['Is Children Do English really free?', 'Yes, 100% free with no ads, no in-app purchases, and no subscription. All features are available to everyone.'],
   ['What ages is Children Do English designed for?', 'The app is designed for children ages 6-12, with three difficulty levels (beginner, intermediate, advanced) and a pre-reader mode for younger kids who cannot read yet.'],
-  ['Does Children Do English work offline?', 'Yes. It can be installed on any device and works offline after the first visit.'],
+  ['Does Children Do English work offline?', 'Partly. After your first visit the app opens without internet, and you can practice words you already played on this device. New pictures and sounds, and most other pages, need a connection.'],
   ['Is my child\'s data safe?', 'Learning progress is stored on your device. There are no ads, no accounts and no cookies, and we collect no personal data. Visits are counted with cookieless Vercel Web Analytics and our own anonymous counter, which keeps only daily totals. Error reports, with saved player names removed, help us fix bugs.'],
   ['Does it support Hebrew and Spanish?', 'Yes. The app interface is available in English, Hebrew and Spanish, and every word has a Hebrew translation, which makes it a good fit for bilingual families.'],
 ];
