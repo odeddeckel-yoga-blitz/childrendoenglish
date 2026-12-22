@@ -31,7 +31,7 @@
   var RET_KEY = 'cde_ret';
   // Mirrors NOSETUP_ARM_ON in src/utils/noSetupGame.js (src/__tests__/returnMeasure.test.js keeps them equal): nsd ret
   // items are sent only while the no-setup arm runs.
-  var NOSETUP_RET_ON = true;
+  var NOSETUP_RET_ON = false;
   function ymdLocal() {
     var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());

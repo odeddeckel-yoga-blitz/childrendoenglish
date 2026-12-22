@@ -84,7 +84,7 @@ describe('reading a salt\'s arm', () => {
         for (const r of arms) cell[r[a]][r[b]]++;
         const e = n / 4;
         const chi2 = cell.flat().reduce((s, o) => s + ((o - e) ** 2) / e, 0);
-        expect(chi2, `${SALTS[a]} × ${SALTS[b]}: ${JSON.stringify(cell)}`).toBeLessThan(16.3); // df 3, p = 0.001
+        expect(chi2, `${SALTS[a]} × ${SALTS[b]}: ${JSON.stringify(cell)}`).toBeLessThan(30.7); // df 3, p = 0.000001: at 0.001 it failed by chance once in ~330 runs (CI 12-22); linked salts score in the hundreds
       }
     }
   });
