@@ -8,7 +8,12 @@ deploys on every push to main. Audit history: LEARN.md.
 - `npm run lint` (`eslint .`: src plus scripts, api, tools, e2e, configs; kit copies ignored)
 - `npx vitest run` (unit + api tests)
 - `npm run build` (vite + SEO pages + OG + sitemap; postbuild = JSON-LD/CSP validator)
-- `npx playwright test` (e2e: the app runs on the Vite dev server; the SEO, page and offline specs read `dist/`, so build first)
+- Full Playwright suite: on GitHub by default (owner 12-22), not on this Mac: push the branch, open a draft PR, and when it is
+  green on the exact commit run `node ~/projects/shared/game-kit/tools/e2e-stamp.mjs record-ci --site=cde` (the pre-push
+  hook then accepts it; it refuses a red, partial or other-commit run). Single specs may run here through browser-slot.
+  Only local: the speech-sync specs skip on CI (no audio), so run them here WITHOUT `CI=1` when speech or audio timing
+  changes; and the page-lock check needs a local `npm run build`. The app specs run on the Vite dev server; the SEO, page
+  and offline specs read `dist/`.
 - After a local build: `git checkout src/data/spotlight.json src/data/cde-stats.json`
   (prebuild rewrites them).
 - Static preview: `(cd dist && python3 -m http.server 4719)`; stop it by PID, never pkill.

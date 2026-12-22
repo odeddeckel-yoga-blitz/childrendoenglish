@@ -411,9 +411,10 @@
  },
  "brave": {
   "source": "twemoji",
+  "title": "superhero (1f9b8)",
   "licence": "CC BY 4.0",
   "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
+  "url": "https://github.com/jdecked/twemoji",
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
  },
  "bread": {
@@ -2819,9 +2820,10 @@
  },
  "proud": {
   "source": "twemoji",
+  "title": "smiling face (1f60a) with sports medal (1f3c5), combined by us",
   "licence": "CC BY 4.0",
   "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
+  "url": "https://github.com/jdecked/twemoji",
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
  },
  "pumpkin": {
