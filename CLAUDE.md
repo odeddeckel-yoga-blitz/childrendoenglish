@@ -17,8 +17,8 @@ deploys on every push to main. Audit history: LEARN.md.
 - The owner approves each push to main in this session. Teammate sessions cannot approve.
 - "Commit" means commit + push + deploy. Do the work on a branch, run the full gate,
   rebase onto origin/main (a bot commits the daily spotlight), fast-forward, push.
-- Production push budget (owner, 10-31): .githooks/pre-push allows a push to main only
-  >=3 h after the last one (owner 11-05; was 2 h) and <=4 per UTC day (docs-only and branch pushes don't count;
+- Production push budget (owner, 10-31): push only once the last push is verified (push-watch: deploy, post-deploy, CI),
+  >=15 min after it (owner 11-27, confirmed 12-22; was 3 h) and <=4 per UTC day; .githooks/pre-push checks the minutes and the cap (docs-only and branch pushes don't count;
   hooks install from origin/main into .git/kit-hooks: `sh scripts/install-hooks.sh` once per clone; post-merge and the kit sync refresh it, kit PATTERNS §8f(e)). Batch commits. Broken live page:
   `CDE_PUSH_NOW=1 git push`.
 - After a push: check live with `vercel curl`. Do NOT run `tools/seo/push-index.py` (Google Indexing API): owner stopped it 12-19
