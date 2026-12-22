@@ -104,3 +104,9 @@ it('the verbs line names only verbs that Simon Says really has (12-22: it promis
   expect(verbs.length).toBeGreaterThan(1);
   for (const v of verbs) expect(game, v).toMatch(new RegExp(`\\b${v}\\b`));
 });
+
+it.runIf(existsSync('dist/he/tnufa-6-english/index.html'))('every line in the blue header is white (12-22: the second one was dark grey)', () => {
+  const html = readFileSync('dist/he/tnufa-6-english/index.html', 'utf8');
+  const header = /<header class="hero">([\s\S]*?)<\/header>/.exec(html)[1];
+  for (const [, c] of header.matchAll(/<p class="([\w-]+)/g)) if (c !== 'answer') expect(html, c).toMatch(new RegExp(`\\.hero \\.${c} \\{[^}]*color: #fff`));
+});

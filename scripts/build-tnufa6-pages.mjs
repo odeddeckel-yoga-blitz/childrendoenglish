@@ -331,6 +331,7 @@ const T6_CSS = `
   .t6-box li { margin-bottom: .45rem; }
   .t6-box > p { text-align: center; margin-bottom: .6rem; }
   .t6-cover { font-size: .95rem; color: #334155; margin-top: .5rem; }
+  .hero .t6-cover { color: #fff; opacity: .95; } /* it sits on the blue header: grey was unreadable (seen 12-22) */
   .t6-write { max-width: 640px; margin: 1.5rem auto 0; }
   .t6-write textarea { width: 100%; font: inherit; font-size: 1.1rem; padding: .6rem .8rem; border: 2px solid #cbd5e1; border-radius: .7rem; background: #fff; color: #1e293b; }
   .t6-write textarea:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
