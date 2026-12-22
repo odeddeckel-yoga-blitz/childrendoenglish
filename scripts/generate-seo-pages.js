@@ -1800,6 +1800,7 @@ function buildHebrewLandingPage() {
 
     .teacher-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1rem; padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; line-height: 1.9; }
     .teacher-row a { color: #1d4ed8; font-weight: 600; }
+    .grade-row { column-gap: 0.25rem; } @media (max-width: 480px) { .grade-row strong { flex-basis: 100%; text-align: center; } }
     /* Final CTA */
     .final-cta { text-align: center; padding: 2.5rem 1rem; background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%); color: #fff; }
     .final-cta h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
@@ -1821,7 +1822,7 @@ function buildHebrewLandingPage() {
   </div>
 
   <!-- Grades right under the hero (A2575, owner 12-22): the grade pages had one link each, about 70% down the page -->
-  <nav class="teacher-row" aria-label="לפי כיתה"><strong>לפי כיתה:</strong> ${[1, 2, 3, 4, 5, 6].map((n) => `<a href="/he/grade-${n}/">${'אבגדהו'[n - 1]}׳</a>`).join(' ')}</nav>
+  <nav class="teacher-row grade-row" aria-label="לפי כיתה"><strong>לפי כיתה:</strong> ${[1, 2, 3, 4, 5, 6].map((n) => `<a href="/he/grade-${n}/">${'אבגדהו'[n - 1]}׳</a>`).join(' ')}</nav>
 
   <!-- Teacher door (UX audit CUX8, persona P3): one line right under the hero -->
   <nav class="teacher-row" id="teachers" aria-label="למורים"><strong>למורים:</strong> <a href="/band-1/">רשימת <bdi>Band I</bdi></a> <a href="/units/">יחידות לימוד</a> <a href="/battle/">קרב כיתתי</a> <a href="/printable-flashcards/hebrew/">כרטיסיות להדפסה</a></nav>
