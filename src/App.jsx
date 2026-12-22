@@ -24,7 +24,7 @@ import { noteAppActivity } from './utils/activityFlow';
 import { writeScreen, startHistory, renameScreen, ownPop, clearHash, leaveDeadEntry, screenBelow } from './utils/appHistory';
 import { showsHomeNext, nextTally, missedWords, pickNext, learnedCount, playedGames, nextNewGame, noteGameLaunch, gameName, nextGameTappedToday, noteNextGameTap } from './utils/homeNext';
 import { WORDS, CATEGORIES } from './data/words';
-import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, packSet, savedSet, openSet, repeatSet, masteredCount, hasPassedQuiz } from './utils/learningCycle';
+import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, packSet, savedSet, openSet, repeatSet, masteredCount, hasPassedQuiz, outOfOrder, noteOutOfOrder } from './utils/learningCycle';
 import LadderMap from './components/LadderMap';
 import LadderStrip from './components/LadderStrip';
 
@@ -210,7 +210,6 @@ export default function App() {
   // Start/Continue launch the next step directly (persona P2); the step map is a
   // side door. Set → the effect below starts the current step once state settles.
   const [pendingStart, setPendingStart] = useState(false);
-  const [extraDone, setExtraDone] = useState([]); // batch steps completed out of order
   const [bonusDone, setBonusDone] = useState([]); // optional bonus steps finished this session
   const sessionSeed = useMemo(() => Math.floor(Date.now() / 3600000), []);
   const [isOffline, setIsOffline] = useState(() => typeof navigator !== 'undefined' && !navigator.onLine);
@@ -409,6 +408,8 @@ export default function App() {
   }, [stats, klNow]);
 
   const ladderSteps = useMemo(() => stepsFor(canReadNow, activeSet.words), [canReadNow, activeSet]);
+  // Batch steps done out of order (a newcomer's quiz before its flashcards), kept with the record for this batch only.
+  const extraDone = useMemo(() => outOfOrder(stats, cycleState(stats, canReadNow, activeSet.words).batch), [stats, canReadNow, activeSet]);
 
   // Position: batch sets derive from stats.cycle.stage; other sets from stats.set.done.
   const ladderPos = useMemo(() => {
@@ -437,7 +438,6 @@ export default function App() {
     const set = source === 'batch' ? null
       : packSet(source, buildSet(source, { stats, knownLetters: klNow, letters, seed: sessionSeed }));
     setStats((prev) => { const { set: old, ...rest } = prev; return set ? { ...rest, set } : old ? rest : prev; });
-    setExtraDone([]);
     setBonusDone([]);
     if (start) setPendingStart(true);
     else navigate('ladder');
@@ -520,13 +520,12 @@ export default function App() {
         setStats((prev) => (ahead(prev.cycle) ? prev : { ...prev, cycle }));
         if (next.batchDone) {
           sendCycle('cyc_done', activeSet.token);
-          setExtraDone([]);
           setBatchDoneNum(batch + 1);
           navigate('batchComplete');
           return;
         }
       } else if (!ladderPos.doneKeys.includes(stepKey)) {
-        setExtraDone((cur) => [...cur, stepKey]);
+        setStats((prev) => noteOutOfOrder(prev, batch, stepKey));
       }
       if (!leaving) setPendingStart(true);
       return;

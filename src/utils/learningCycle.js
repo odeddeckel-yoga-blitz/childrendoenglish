@@ -463,3 +463,8 @@ export function letterFixPlan(word, mode) {
 export const PASS_PCT = 70;
 /** Has this child reached the bar in any finished quiz? Until then a failed quiz teaches the missed words first. */
 export const hasPassedQuiz = (stats) => (stats?.quizHistory || []).some((h) => h.total > 0 && (h.score / h.total) * 100 >= PASS_PCT);
+
+// Batch steps finished out of order, saved as stats.early = { batch, keys } (12-22: kept in memory only, so a new child who
+// did the first quiz before the flashcards had to repeat it after a reload). Another batch's list is ignored.
+export const outOfOrder = (stats, batch) => (stats?.early?.batch === batch && Array.isArray(stats.early.keys) ? stats.early.keys : []);
+export const noteOutOfOrder = (stats, batch, key) => ({ ...stats, early: { batch, keys: [...new Set([...outOfOrder(stats, batch), key])] } });

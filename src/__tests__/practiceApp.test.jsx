@@ -277,7 +277,21 @@ describe('a step is named as the step that opens', () => {
     await click(next);
     await until(() => view() !== 'finished');
     expect(view()).toBe('flashcards');
-  });
+    // the quiz done before the flashcards is remembered after a reload: the cards lead on to the word quiz, not to it again
+    expect(saved().early).toEqual({ batch: 0, keys: ['aud'] });
+    await boot('/app');
+    await tap(() => $('[data-testid="next-card"]') || $('[data-m1="continue"]'));
+    await until(() => view() === 'flashcards' && $('.flashcard-inner'));
+    const cards = +$('[role="progressbar"]').getAttribute('aria-valuemax');
+    for (let i = 0; i < cards; i++) {
+      await click($('.flashcard-inner'));
+      await tap(() => button(/Know it/i));
+      await wait(450);
+    }
+    await tap(() => $('[data-kdm-primary]'));
+    await until(() => /Quiz$/.test(view()));
+    expect(view()).toBe('wordQuiz');
+  }, 60000);
 
   it('the home card shows its step in Hebrew once the strings load, and names the quiz a newcomer starts with', async () => {
     seed({ uiLanguage: 'he' });
