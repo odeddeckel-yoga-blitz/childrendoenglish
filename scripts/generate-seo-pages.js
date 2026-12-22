@@ -18,6 +18,7 @@ import { addLegalRow, buildTrustPages, buildLlmsTxt } from './build-trust-pages.
 import { thumbSet } from './build-thumbs.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
 import { HE_SEASONAL } from '../src/data/heTopics.js';
+import { kdmHeLine } from './kdm-he-links.mjs';
 import { FIRST_READING_HOLD, FIRST_READING_PATH, FIRST_READING_UI } from '../src/data/firstReadingUi.js';
 import { TOPIC_PACKS, topicPackPath } from './build-he-packs-wave2.mjs';
 
@@ -1919,7 +1920,7 @@ function buildHebrewLandingPage() {
           <span class="cat-name">גילאי ${a.ages}</span>
           <span class="cat-count">כיתות ${a.grades}</span>
         </a>`).join('\n')}
-      </div>
+      </div>${kdmHeLine()}
     </div>
   </div>
 
