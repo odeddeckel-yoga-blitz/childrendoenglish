@@ -3,6 +3,7 @@
    Level 2 = one face, pick its word from three (each word has a speaker).
    Level 3 = a situation ("I got a new puppy!", said by Piper): pick how they feel from three faces. A feeling that could
    fairly fit the same situation (data.js `also`) is never offered next to it.
+   Levels 1 and 2 never offer two look-alike faces for the answer (data.js ALIKE).
    8 rounds per level, never the same feeling twice in a level.
    Oracle guards (kit "no giveaway"), asserted in e2e/feelings.spec.js: every face is the same 3D style on the same
    background, the answer's position is uniform, and level 3 never offers an `also` feeling.
@@ -44,11 +45,13 @@ function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.classNam
 function elh(tag,cls,html){ var n=document.createElement(tag); if(cls) n.className=cls; n.innerHTML=html; return n; }
 var IC=window.CDE_IC||function(){ return ''; };
 
+// two faces a child can take for each other (data.js ALIKE)
+function alike(a,b){ return (D.ALIKE||[]).some(function(p){ return (p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a); }); }
 // Round: {answer, opts:[words]} (+ sit for level 3)
 function plan(lv){
   return shuffle(D.WORDS).slice(0,ROUNDS).map(function(w){
     var sit=lv===2?situation(w):null;
-    var pool=D.WORDS.filter(function(x){ return x!==w&&!(sit&&sit.also.indexOf(x)>=0); });
+    var pool=D.WORDS.filter(function(x){ return x!==w&&(sit?sit.also.indexOf(x)<0:!alike(w,x)); });
     var r={answer:w,opts:shuffle([w].concat(shuffle(pool).slice(0,OPTS-1)))};
     if(sit) r.sit=sit;
     return r;
