@@ -166,7 +166,7 @@ describe('browser Back in a run', () => {
     await wait(80);
     expect(view()).toBe('menu');
     await back();
-    expect(view()).toBe('badges');
+    await until(() => view() === 'badges'); // the step lands late on a slow machine (CI 12-22)
   });
 
   it('Back on the loading screen cancels the quiz; Back on the result screen goes to the menu', async () => {
