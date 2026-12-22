@@ -523,6 +523,8 @@ const QUESTION_FIRST_CSS = `
     @media (max-width: 420px) {
       .breadcrumb { padding-block: 0.35rem; } .hero { padding: 0.7rem 0.75rem; } .hero h1 { font-size: 1.2rem; margin-bottom: 0.25rem; } .hero .answer { font-size: 0.92rem; line-height: 1.4; }
       .hero .jump-row, .hero .pin-row { display: inline-block; margin: 0.45rem 0.15rem 0; } .hero .jump-btn, .hero .pin-btn { font-size: 0.88rem; font-weight: 700; line-height: 1.4; min-height: 44px; padding: 0.55rem 0.5rem; white-space: nowrap; } .hero .jump-btn { border: 2px solid #fff; box-shadow: none; }
+      /* the word table was up to 40 px wider than a 360 px phone with Android-like fonts, and the phone then shrank the page */
+      .words th, .words td { padding-inline: 0.3rem; } .col-img { width: 48px; } .col-img img { width: 44px; height: 44px; } .col-say { width: 48px; } .col-en { font-size: 1rem; } .col-en, .col-he { overflow-wrap: anywhere; } .chip { white-space: normal; }
       .section:has(.practice[data-first]) { padding-top: 0.6rem; } #practice-h { font-size: 1.05rem; margin-bottom: 0.35rem; }
       .practice[data-first] { padding: 0.6rem 0.75rem; min-height: 22rem; } .practice[data-first] .opts { grid-template-columns: 1fr 1fr; } .practice[data-first] :is(.progress, .dict-hint) { margin-bottom: 0.2rem; }
     }
