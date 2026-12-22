@@ -1,7 +1,7 @@
-// Hebrew of /he/first-reading/ (scripts/build-first-reading-page.mjs). Drafts until the owner has read them.
+// Hebrew of /he/first-reading/ (scripts/build-first-reading-page.mjs). Read by the owner 12-22.
 export const FIRST_READING_PATH = '/he/first-reading/';
-// true = noindex, not in the sitemap, linked from nowhere. Flip in the ship commit, after the owner's read.
-export const FIRST_READING_HOLD = true;
+// true = noindex, not in the sitemap, linked from nowhere.
+export const FIRST_READING_HOLD = false;
 export const FIRST_READING_UI = {
   title: 'קריאה ראשונה באנגלית: {n} סיפורים קצרים לילדים, עם השמעה והדפסה | Children Do English',
   description: '{n} סיפורים קצרים באנגלית לילדים שמתחילים לקרוא. בכל סיפור צליל חדש ומילים שאפשר לקרוא לבד, עם השמעה ודפים להדפסה. חינם, בלי הרשמה.',

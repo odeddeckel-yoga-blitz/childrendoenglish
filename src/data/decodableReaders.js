@@ -55,13 +55,13 @@ export const DECODABLE_READERS = [
   },
   {
     slug: 'a-big-fin', title: 'A Big Fin', upTo: 'i',
-    sight: ['I', 'see', 'a', 'it', 'is', 'up', 'in', 'the', 'my'],
+    sight: ['I', 'see', 'a', 'it', 'is', 'up', 'in', 'the', 'my', 'has'],
     text: [
       'I see a fin.',
       'It is a big fin.',
       'Zip! It is up.',
       'Zip! It is in the tin.',
-      'It is my cat in a fin hat!',
+      'My cat has a fin!',
     ],
   },
   {
