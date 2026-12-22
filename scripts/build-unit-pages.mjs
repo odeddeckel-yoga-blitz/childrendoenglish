@@ -220,7 +220,7 @@ ${body}
   // step → a set on the Band I review path: finishing a round ticks it off on this device.
   // pin → "this week in class" (RC12): the unit name; the button saves the page on this
   // device and the app's home then opens with a one-tap card to it.
-  function setPage({ dir, path, title, description, test, crumbItems, navHtml, h1Html, answer, listHeading, words, afterTable = '', practiceKey, faqPairs, sheetsName, shareTitle, ctaUtm, footerNote, battleHref = null, step = null, pin = null, afterPractice = '', gameFirst = '', packHref = null, packRow = '' }) {
+  function setPage({ dir, path, title, description, test, crumbItems, navHtml, h1Html, answer, listHeading, words, afterTable = '', practiceKey, faqPairs, sheetsName, shareTitle, ctaUtm, footerNote, battleHref = null, step = null, pin = null, afterPractice = '', gameFirst = '', packHref = null, packRow = '', questionFirst = false }) {
     const items = words.map((w) => {
       const base = byId.get(w.wordId);
       return { en: w.en, he: w.he, ex: w.ex || null, chip: w.chip || null, id: w.wordId || null, audio: `/audio/${audioKey(w.en)}.mp3`, img: base?.imageUrl || null, ...hebrewOptions(w, words) };
@@ -240,17 +240,39 @@ ${body}
         </div>`).join('');
     const pageUrl = encodeURIComponent(`${SITE}${path}`);
     const shareText = encodeURIComponent(shareTitle);
+    // The practice. On unit pages (questionFirst, owner 12-22 A2663) it comes right under the title, before the word list: of 399
+    // touched page loads in 28 days only 132 answered a question, because it sat below 30-99 table rows. The first question
+    // is then on the first screen and the kinds of practice are listed under it.
+    const modes = `      <div class="modes" role="group" aria-label="סוג תרגול">
+        <button type="button" class="mode on" data-mode="hear" aria-pressed="true"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-headphones"/></svg> שומעים ובוחרים</button>
+        <button type="button" class="mode" data-mode="spell" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-pencil"/></svg> כותבים מה ששומעים</button>
+        <button type="button" class="mode" data-mode="dict" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-notebook-pen"/></svg> הכתבה</button>${sentenceReady(items) ? `
+        <button type="button" class="mode" data-mode="gap" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-search"/></svg> משלימים משפט</button>
+        <button type="button" class="mode" data-mode="build" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-puzzle"/></svg> בונים משפט</button>` : ''}
+      </div>
+`;
+    const practice = `    <section class="section" aria-labelledby="practice-h">
+      <h2 id="practice-h" class="section-title">תרגול</h2>
+${questionFirst ? '' : modes}      <div id="practice" class="practice" data-unit="${practiceKey}"${questionFirst ? ' data-first' : ''}${step ? ` data-step="${step}"` : ''}>
+        <noscript><p>התרגול צריך JavaScript. אפשר בינתיים ללמוד מהטבלה ומהכרטיסיות.</p></noscript>
+      </div>
+${questionFirst ? `${items.length > 10 ? '      <div id="unit-tools-slot"></div>\n' : ''}${modes}` : ''}      <p id="practice-live" class="sr" aria-live="polite"></p>
+      <script type="application/json" id="unit-data">${JSON.stringify(items.map(({ en, he, ex, id, audio, img, opts, ans }, i) => { const x = words.filter((o, j) => j !== i && collides(asWord(words[i]), asWord(o))).map((o) => o.en); return { en, he, ex, id, audio, img, opts, ans, ...(x.length ? { x } : {}) }; })).replace(/</g, '\\u003c')}</script>
+    </section>
+`;
+    const gameCard = gameFirst ? `
+    <div class="gf-wrap">${gameFirst}</div>` : '';
     const body = `
   <nav class="breadcrumb" aria-label="breadcrumb">${navHtml}</nav>
   <header class="hero">
     <h1>${h1Html}</h1>
     <p class="answer">${heBidi(answer).replaceAll('\u0001', CHECK_ICON)}</p>
-    <p class="jump-row"><a class="jump-btn" href="#practice-h"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> תרגול</a></p>
+    ${questionFirst ? '<p class="jump-row"><a class="jump-btn" href="#words-h">לרשימת המילים</a></p>' : `<p class="jump-row"><a class="jump-btn" href="#practice-h"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> תרגול</a></p>`}
     ${pin ? `<p class="pin-row"><button type="button" class="pin-btn" data-pin-unit="${path}" data-pin-name="${escapeHtml(pin)}" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-pin"/></svg> זו היחידה שלנו השבוע</button></p>
     <p class="pin-hint" hidden>נשמר במכשיר הזה: האפליקציה תיפתח עם כרטיס ליחידה הזו.</p>` : ''}
   </header>
-  <main class="container">${gameFirst ? `
-    <div class="gf-wrap">${gameFirst}</div>` : ''}
+  <main class="container">${questionFirst ? `
+${practice}` : gameCard}
     <section class="section" aria-labelledby="words-h">
       <h2 id="words-h" class="section-title">${heBidi(listHeading)}</h2>
       <table class="words">
@@ -259,23 +281,8 @@ ${body}
         </tbody>
       </table>
       ${afterTable}
-    </section>
-    <section class="section" aria-labelledby="practice-h">
-      <h2 id="practice-h" class="section-title">תרגול</h2>
-      <div class="modes" role="group" aria-label="סוג תרגול">
-        <button type="button" class="mode on" data-mode="hear" aria-pressed="true"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-headphones"/></svg> שומעים ובוחרים</button>
-        <button type="button" class="mode" data-mode="spell" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-pencil"/></svg> כותבים מה ששומעים</button>
-        <button type="button" class="mode" data-mode="dict" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-notebook-pen"/></svg> הכתבה</button>${sentenceReady(items) ? `
-        <button type="button" class="mode" data-mode="gap" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-search"/></svg> משלימים משפט</button>
-        <button type="button" class="mode" data-mode="build" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-puzzle"/></svg> בונים משפט</button>` : ''}
-      </div>
-      <div id="practice" class="practice" data-unit="${practiceKey}"${step ? ` data-step="${step}"` : ''}>
-        <noscript><p>התרגול צריך JavaScript. אפשר בינתיים ללמוד מהטבלה ומהכרטיסיות.</p></noscript>
-      </div>
-      <p id="practice-live" class="sr" aria-live="polite"></p>
-      <script type="application/json" id="unit-data">${JSON.stringify(items.map(({ en, he, ex, id, audio, img, opts, ans }, i) => { const x = words.filter((o, j) => j !== i && collides(asWord(words[i]), asWord(o))).map((o) => o.en); return { en, he, ex, id, audio, img, opts, ans, ...(x.length ? { x } : {}) }; })).replace(/</g, '\\u003c')}</script>
-    </section>
-    ${afterPractice}
+    </section>${questionFirst ? gameCard : ''}
+${questionFirst ? '' : practice}    ${afterPractice}
     <section class="section" aria-labelledby="cards-h">
       <h2 id="cards-h" class="section-title">כרטיסיות להדפסה</h2>
       <p class="center"><button type="button" class="print-btn" data-print><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-printer"/></svg> הדפסת הכרטיסיות</button></p>${packHref ? `
@@ -311,7 +318,7 @@ ${body}
   <script defer src="/unit-practice.js"></script>
   <script defer src="/print-btn.js"></script>`;
     mkdirSync(dir, { recursive: true });
-    writePage(join(dir, 'index.html'), shell({ path, title, description, test, footerNote, schemas: [crumbs(crumbItems), faq(faqPairs)], body, css: gameFirst ? UNIT_GAME_FIRST_CSS : '' }));
+    writePage(join(dir, 'index.html'), shell({ path, title, description, test, footerNote, schemas: [crumbs(crumbItems), faq(faqPairs)], body, css: (gameFirst ? UNIT_GAME_FIRST_CSS : '') + (questionFirst ? QUESTION_FIRST_CSS : '') }));
   }
 
   return { byId, shell, crumbs, faq, setPage };
@@ -394,6 +401,7 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
       shareTitle: `${unitName} — מילים באנגלית עם הגייה ותרגול`,
       ctaUtm: `utm_medium=unit&amp;utm_content=${u.book}-${u.unit}`,
       pin: unitName,
+      questionFirst: true,
       battleHref: battleUnitIds.has(`u-${u.book}-${u.unit}`) ? `/battle/?unit=u-${u.book}-${u.unit}` : null,
       // audit 11-18 idea 6: the unit's printable week pack (scripts/build-week-packs.mjs)
       packHref: test ? null : packPath(u),
@@ -507,6 +515,15 @@ const UNIT_GAME_FIRST_CSS = `
     .gf-wrap { padding-top: 1.25rem; } .gf-wrap .game-first { margin-bottom: 0; }
 ${GAME_FIRST_CSS}
     @media print { .gf-wrap { display: none !important; } }
+`;
+// Unit pages with the question under the title: a lower header, and the room the script needs is kept free, so the word list
+// does not jump when the question appears.
+const QUESTION_FIRST_CSS = `
+    .practice[data-first] { min-height: 25rem; } #unit-tools-slot { min-height: 60px; margin-top: 1rem; } .modes { margin: 1rem 0 0; }
+    @media (max-width: 420px) {
+      .hero { padding: 1rem 1rem 0.9rem; } .hero .answer { font-size: 0.92rem; line-height: 1.5; } .jump-row, .pin-row { margin-top: 0.5rem; }
+      .section:has(.practice[data-first]) { padding-top: 0.75rem; } .practice[data-first] { padding: 0.75rem; } .practice[data-first] .opts { grid-template-columns: 1fr 1fr; }
+    }
 `;
 // LTR pages on the same CSS (lang 'es'): direction and the English column alignment flip.
 const LTR_CSS = `

@@ -67,8 +67,13 @@ describe('textbook-unit pages', () => {
     expect(html).toContain('href="https://wa.me/?text=');
     expect(html).toContain('data-copy="https://childrendoenglish.com/units/jet-2/unit-3/"');
     expect(html).toContain('data-mode="dict"');
-    // CUX9: a '▶ Practise' jump in the hero (practice sits below a long table)
-    expect(html).toContain('<a class="jump-btn" href="#practice-h">');
+    // Question first (A2663, live 01-18): title, first question, kinds of practice, word list, game card; the jump goes to the list
+    expect(html).toContain('<a class="jump-btn" href="#words-h">');
+    const at = ['<h1>', 'id="practice"', 'id="unit-tools-slot"', 'class="modes"', '<table class="words">', 'class="gf-wrap"', 'id="cards-h"'].map((x) => html.indexOf(x));
+    expect(at.every((x) => x > 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(html.match(/id="practice"/g)).toHaveLength(1);
+    expect(html.match(/class="modes"/g)).toHaveLength(1);
     expect(html).toContain('data-sheet="bingo"');
     expect(html).toContain('data-sheet="search"');
     expect(html).toContain('data-sheet="cross"'); // E2: picture crossword + answer key
