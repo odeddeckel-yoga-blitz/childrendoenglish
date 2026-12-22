@@ -12,6 +12,7 @@ import { wordSetKit } from './build-unit-pages.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { printQrBlock } from './qr-svg.mjs'; // writePage adds PRINT_QR_CSS
 import { READING_UI, fillUi } from '../src/data/readingUi.js';
+import { FIRST_READING_HOLD, FIRST_READING_PATH, FIRST_READING_UI } from '../src/data/firstReadingUi.js';
 
 const hashOf = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const LEVEL_HE = { pre: 'Pre-Band I', c1: 'Band I · Core I', c2: 'Band I · Core II' };
@@ -162,7 +163,8 @@ export function buildReadingPages({ SITE, distDir, writePage, escapeHtml, WORDS,
   </section>`;
     }).join('');
     const more = lang === 'he'
-      ? `<p class="aligned">${txt(T.band1Note)}</p>
+      ? `${FIRST_READING_HOLD ? '' : `<p class="aligned"><a href="${FIRST_READING_PATH}">${escapeHtml(FIRST_READING_UI.card)}</a></p>
+  `}<p class="aligned">${txt(T.band1Note)}</p>
   <p class="aligned">את המילים עצמן אפשר לתרגל ב<a href="/band-1/">עמודי Band I לפי נושאים</a> וב<a href="/band-1/review/">מסלול החזרה</a>.</p>`
       : `<p class="aligned"><a href="/printable-flashcards/spanish/">${txt(T.morePractice)}</a></p>
   <p class="aligned">Las palabras se practican también en el <a href="/vocabulary/animals/spanish/">vocabulario en inglés y español</a> y en las <a href="/es/fichas/">fichas para imprimir</a>.</p>`;

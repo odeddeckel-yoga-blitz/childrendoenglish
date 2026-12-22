@@ -29,7 +29,7 @@ const CSS = `${READING_CSS}
 
 export function buildFirstReadingPage({ SITE, distDir, writePage, escapeHtml, WORDS, collides }) {
   const units = loadPhonicsUnits();
-  const bad = verifyAll(DECODABLE_READERS, { units, sightWords: SIGHT_WORDS }).filter((r) => !r.ok);
+  const bad = verifyAll(DECODABLE_READERS, { units, sightWords: SIGHT_WORDS }).filter((r) => !r.pass);
   if (bad.length) throw new Error(`first-reading: not decodable: ${bad.map((r) => r.slug).join(', ')}`);
   const kit = wordSetKit({ SITE, writePage, escapeHtml, WORDS, collides });
   const stories = storiesInOrder(units), n = stories.length;

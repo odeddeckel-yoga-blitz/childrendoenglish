@@ -60,10 +60,8 @@ describe('decodable readers', () => {
     for (const s of DECODABLE_READERS) expect(byslug[s.slug], s.slug).toBe(s.upTo);
   });
 
-  it('stays tooling + data only: no page, game or build script reads the stories', () => {
-    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    for (const k of ['prebuild', 'build', 'postbuild']) expect(pkg.scripts[k]).not.toMatch(/decodable/);
-    const SELF = new Set(['src/data/decodableReaders.js', 'src/__tests__/decodableReaders.test.js', 'scripts/verify-decodable.mjs']);
+  it('only the first-reading page uses the stories (12-22), and that page refuses a story that is not decodable', () => {
+    const SELF = new Set(['src/data/decodableReaders.js', 'src/__tests__/decodableReaders.test.js', 'src/__tests__/firstReading.test.js', 'scripts/verify-decodable.mjs', 'src/data/firstReadingUi.js']);
     const users = [];
     const walk = (dir) => {
       for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
@@ -73,6 +71,7 @@ describe('decodable readers', () => {
       }
     };
     for (const d of ['src', 'scripts']) walk(d);
-    expect(users).toEqual([]);
+    expect(users).toEqual(['scripts/build-first-reading-page.mjs']);
+    expect(fs.readFileSync(path.join(ROOT, 'scripts/build-first-reading-page.mjs'), 'utf8')).toMatch(/not decodable/);
   });
 });
