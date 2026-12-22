@@ -5,7 +5,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { WORDS, collides } from '../data/words';
 import { BOOKS, UNITS } from '../data/units';
-import { buildUnitPages } from '../../scripts/build-unit-pages.mjs';
+import { unitSourceOk, buildUnitPages } from '../../scripts/build-unit-pages.mjs';
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
@@ -96,7 +96,7 @@ describe('textbook-unit pages', () => {
 
   it('every live unit: source recorded, and every word has our own example sentence', () => {
     for (const u of UNITS.filter((x) => !(x.test || BOOKS[x.book].test))) {
-      expect(u.source).toMatch(/^https:\/\//);
+      expect(unitSourceOk(u.source), u.source).toBe(true);
       for (const w of u.words) expect(w.ex, `${u.book} ${u.unit} ${w.en}`).toMatch(/\w/);
     }
   });
@@ -136,4 +136,9 @@ describe('textbook-unit pages', () => {
     expect(() => build([{ ...base, words: [...base.words, { en: 'xyzzyword', he: 'בדיקה' }] }])).toThrow(/no audio/);
     expect(() => build([{ ...base, words: [...base.words, { en: 'cat', he: 'חתול', wordId: 'not-a-word' }] }])).toThrow(/not in words.js/);
   });
+});
+
+it('a unit source is a public https URL or a dated owner photo, nothing else (A2580)', () => {
+  for (const ok of ['https://example.com/u1.pdf', 'owner photo 2026-12-29']) expect(unitSourceOk(ok), ok).toBe(true);
+  for (const bad of [undefined, '', 'owner photo', 'photo 2026-12-29', 'owner photo 2026-13-01', 'http://example.com/a.pdf', 'quizlet', 'https://a b']) expect(unitSourceOk(bad), String(bad)).toBe(false);
 });
