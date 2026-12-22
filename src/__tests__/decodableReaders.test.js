@@ -55,7 +55,9 @@ describe('decodable readers', () => {
     expect(check(base).badge).toMatchObject({ unit: 'a', n: 1 });
     expect(check({ ...base, upTo: 'th_ck', text: ['A cat has a duck.', 'The man has a kite.'] }).badge).toMatchObject({ unit: 'th_ck', n: 10 });
     const byslug = Object.fromEntries(verifyAll(DECODABLE_READERS, { units, sightWords: SIGHT_WORDS }).map((r) => [r.slug, r.badge.unit]));
-    expect(byslug).toEqual({ 'the-cat-in-the-bag': 'a', 'the-fox-in-the-box': 'o', 'a-red-kite': 'i_e' });
+    // one story per Read It! sound pattern, each one really using its pattern (12-22)
+    expect(Object.values(byslug).sort()).toEqual(units.map((u) => u.id).sort());
+    for (const s of DECODABLE_READERS) expect(byslug[s.slug], s.slug).toBe(s.upTo);
   });
 
   it('stays tooling + data only: no page, game or build script reads the stories', () => {
