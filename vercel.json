@@ -12,6 +12,10 @@
   "ignoreCommand": "sh scripts/vercel-ignore-build.sh",
   "rewrites": [
     {
+      "source": "/assets/(.*)",
+      "destination": "/api/missing-asset"
+    },
+    {
       "source": "/play",
       "destination": "/"
     },
@@ -127,6 +131,15 @@
     },
     {
       "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/thumbs/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
