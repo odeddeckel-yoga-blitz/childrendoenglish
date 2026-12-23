@@ -9,8 +9,9 @@
 // <publisher>" line and no publisher logo.
 //
 // Unit shape: { book, unit, title?, grade, source, words: [{ en, he, wordId?, ex? }], test? }
-//   source → the public URL the list was taken from (required on live units),
-//     so every list can be re-checked.
+//   source → the public URL the list was taken from, or 'owner photo YYYY-MM-DD' when
+//     the owner photographed the book's word page (required on live units), so every
+//     list can be re-checked.
 //   wordId → an existing CDE word: its photo is shown and its audio reused.
 //   no wordId → a unit-only word: needs public/audio/<slug>.mp3 rendered at add
 //     time (Piper, whisper-checked — see scripts/voice-audit.py); never shown as a

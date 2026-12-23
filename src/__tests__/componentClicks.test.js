@@ -15,7 +15,7 @@ describe('component clicks config', () => {
 
   it('excludes leaf content and play routes', () => {
     for (const p of ['/vocabulary/animals/cat/', '/vocabulary/food/grapes', '/games/read-it/', '/games/category-conveyor',
-      '/band-1/reading/my-dog/', '/es/lecturas/my-cat/', '/tools/flashcard-maker/', '/learn', '/flashcards', '/daily-review', '/today', '/battle/',
+      '/band-1/reading/my-dog/', '/es/lecturas/my-cat/', '/he/tnufa-6-english/words-animals/', '/he/tnufa-6-english/reading-story-lost-key/', '/tools/flashcard-maker/', '/learn', '/flashcards', '/daily-review', '/today', '/battle/',
       '/projector/', '/privacy', '/terms']) expect(excluded(p), p).toBe(true);
   });
 
@@ -23,7 +23,7 @@ describe('component clicks config', () => {
     for (const p of ['/', '/app', '/play', '/he/', '/es/', '/games/', '/vocabulary/', '/vocabulary/animals/',
       '/vocabulary/animals/hebrew/', '/vocabulary/animals/spanish/', '/vocabulary/ages-6-8/', '/printable-flashcards/',
       '/printable-flashcards/animals/', '/printable-flashcards/animals/hebrew/', '/he/english-games/animals/',
-      '/he/english-games/ages-9-10/', '/he/grade-3/', '/units/', '/units/jet-1/', '/units/jet-1/unit-1/', '/band-1/',
+      '/he/english-games/ages-9-10/', '/he/grade-3/', '/he/tnufa-6-english/', '/units/', '/units/jet-1/', '/units/jet-1/unit-1/', '/band-1/',
       '/band-1/animals/', '/band-1/review/set-3/', '/band-1/reading/', '/es/lecturas/', '/guides/learn-english-words-with-pictures/'])
       expect(excluded(p), p).toBe(false);
   });
@@ -37,6 +37,7 @@ describe('component clicks config', () => {
     expect(tpl('/he/english-games/ages-6-8/')).toBe('he-games-age');
     expect(tpl('/he/english-words/family/')).toBe('he-words-set');
     expect(tpl('/he/grade-4/')).toBe('he-grade');
+    expect(tpl('/he/tnufa-6-english/')).toBe('he-tnufa6');
     expect(tpl('/grade-1/')).toBe('grade');
     expect(tpl('/grade-6/')).toBe('grade');
     expect(tpl('/band-1/')).toBe('band1-hub');

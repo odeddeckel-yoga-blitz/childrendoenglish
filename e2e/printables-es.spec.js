@@ -3,14 +3,14 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Audit 11-18 content (branch content/printables-es-1118): printable week packs (/he/printables/, /es/fichas/), the
-// Spanish primary hub and readings (/es/primaria/, /es/lecturas/), per-year + feelings word lists, and the chant pilot.
+// Spanish primary hub and readings (/es/primaria/, /es/lecturas/), feelings word lists, and the chant pilot.
 // Static pages built into dist/ by `npm run build` (vite dev doesn't serve them): served from dist/, like worksheets.spec.
 const DIST = join(process.cwd(), 'dist');
-const STATIC = /^\/(he\/printables|es\/(fichas|primaria|lecturas)|chants|vocabulary\/(words-for-\d+-year-olds|feelings-words-for-kids)|band-1\/reading)\//;
+const STATIC = /^\/(he\/printables|es\/(fichas|primaria|lecturas)|chants|vocabulary\/(ages-6-8|ages-9-10|feelings-words-for-kids)|band-1\/reading)\//;
 const html = (p) => readFileSync(join(DIST, p, 'index.html'), 'utf8');
 const PAGES = [
   '/he/printables/', '/he/printables/jet-2-unit-3/', '/he/printables/grade-4/', '/es/fichas/', '/es/fichas/animals/',
-  '/es/primaria/', '/es/lecturas/', '/es/lecturas/my-dog/', '/vocabulary/words-for-6-year-olds/', '/vocabulary/words-for-10-year-olds/',
+  '/es/primaria/', '/es/lecturas/', '/es/lecturas/my-dog/', '/vocabulary/ages-6-8/', '/vocabulary/ages-9-10/',
   '/vocabulary/feelings-words-for-kids/', '/chants/', '/chants/days-of-the-week/',
 ];
 
@@ -21,6 +21,11 @@ test.beforeEach(async ({ page }) => {
     const file = join(DIST, p.endsWith('/') ? p + 'index.html' : p);
     if (!existsSync(file)) return route.fulfill({ status: 404, body: 'not found' });
     route.fulfill({ status: 200, contentType: 'text/html', body: readFileSync(file) });
+  });
+  // the small photo copies exist only in the build (scripts/build-thumbs.mjs); vite dev answers with the app's HTML instead
+  await page.route((url) => url.pathname.startsWith('/thumbs/'), (route) => {
+    const file = join(DIST, new URL(route.request().url()).pathname);
+    return existsSync(file) ? route.fulfill({ status: 200, contentType: 'image/webp', body: readFileSync(file) }) : route.fulfill({ status: 404, body: 'not found' });
   });
   await page.route('**/api/land**', (route) => route.fulfill({ status: 204, body: '' }));
 });

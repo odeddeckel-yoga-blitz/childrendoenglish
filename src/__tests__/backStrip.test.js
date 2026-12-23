@@ -1,4 +1,4 @@
-// Return research 12-13 (A1470): the "My menu" strip for static pages ships dark. With the flag off nothing is added;
+// Return research 12-13 (A1470), on from January (A2631): the "My menu" strip for static pages. With the flag off nothing is added;
 // with it on, only a device that has a player sees it, and it shows no child's data.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -6,7 +6,7 @@ import process from 'node:process';
 import { join } from 'node:path';
 
 const SRC = readFileSync(join(process.cwd(), 'public/back-strip.js'), 'utf8');
-const run = (on) => new Function(on ? SRC.replace('var BACKSTRIP_ON=false;', 'var BACKSTRIP_ON=true;') : SRC)();
+const run = (on) => new Function(on ? SRC : SRC.replace('var BACKSTRIP_ON=true;', 'var BACKSTRIP_ON=false;'))();
 const setPlayer = (has) => localStorage.setItem('childrendoenglish-players', JSON.stringify({ players: has ? [{ name: 'Dana', score: 99 }] : [] }));
 
 describe('back-strip.js', () => {
@@ -16,8 +16,8 @@ describe('back-strip.js', () => {
     document.documentElement.setAttribute('lang', 'en');
     window.history.pushState({}, '', '/vocabulary/animals/');
   });
-  it('ships dark: the flag is false in the source and the page is untouched', () => {
-    expect(SRC).toContain('var BACKSTRIP_ON=false;');
+  it('is on in the source; with the switch off the page is untouched', () => {
+    expect(SRC).toContain('var BACKSTRIP_ON=true;');
     setPlayer(true);
     run(false);
     expect(document.getElementById('cde-back-strip')).toBeNull();
@@ -47,6 +47,24 @@ describe('back-strip.js', () => {
     document.documentElement.setAttribute('lang', 'he');
     run(true);
     expect(document.getElementById('cde-back-strip').textContent).toBe('לתפריט שלי');
+  });
+  it('not on pages whose play taps are being read: units and grades 3-6; grades 1-2 and topics have it', () => {
+    setPlayer(true);
+    const has = (p) => { document.getElementById('cde-back-strip')?.remove(); window.history.pushState({}, '', p); run(true); return !!document.getElementById('cde-back-strip'); };
+    for (const p of ['/units/', '/units/jet-1/unit-1/', '/he/grade-3/', '/he/grade-6/']) expect(has(p), p).toBe(false);
+    for (const p of ['/he/grade-1/', '/he/', '/vocabulary/animals/cat/', '/he/english-words/purim/']) expect(has(p), p).toBe(true);
+  });
+  it('a tap is counted once as cta menu-strip, never as the play click of the page', () => {
+    setPlayer(true);
+    run(true);
+    const sent = [];
+    Object.defineProperty(navigator, 'sendBeacon', { value: (u, b) => { sent.push(...(JSON.parse(b).batch || [])); return true; }, configurable: true });
+    new Function(readFileSync('public/land-beacon.js', 'utf8'))();
+    const a = document.getElementById('cde-back-strip');
+    a.addEventListener('click', (e) => e.preventDefault());
+    a.click(); a.click();
+    expect(sent.filter((x) => x.e === 'cta')).toEqual([{ e: 'cta', i: 'menu-strip' }]);
+    delete navigator.sendBeacon;
   });
   it('is loaded by every generated page', () => {
     const gen = readFileSync(join(process.cwd(), 'scripts/generate-seo-pages.js'), 'utf8');
