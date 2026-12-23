@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { READINGS, READING_NAMES, READING_STAGES } from '../data/readings';
 import { READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES } from '../data/readingGlosses';
-import { READING_UI, READING_GRADES_HE, READING_HUB_HE } from '../data/readingUi';
+import { READING_UI, READING_GRADES_HE, READING_HUB_HE, READING_GRADES_ES, READING_HUB_ES } from '../data/readingUi';
 import { glossTokens, orderedOptions, wordCount, readingOrder, READING_LANGS } from '../../scripts/build-reading-pages.mjs';
 
 const G = {
@@ -90,6 +90,15 @@ describe('graded readers', () => {
     for (const k of ['title', 'h1', 'desc']) expect(READING_HUB_HE[k], k).toMatch(/טקסטים.*באנגלית.*שאלות|טקסטים.*באנגלית.*לכיתות.*שאלות/);
     expect(READING_HUB_HE.gradeH).toContain('טקסטים באנגלית לכיתה');
     expect(JSON.stringify(READING_HUB_HE)).not.toMatch(/שפת אם/);
+  });
+
+  it('Spanish hub by primary grade: every text once, easy to hard, both grade names, and the split is called ours', () => {
+    expect(READING_GRADES_ES.map((g) => g.n)).toEqual([1, 3, 4, 5, 6]);
+    expect(READING_GRADES_ES.flatMap((g) => g.stages)).toEqual(READING_STAGES.map((s) => s.n));
+    for (const g of READING_GRADES_ES) { expect(g.es).toMatch(/de primaria$/); expect(g.alt).toMatch(/grado$/); }
+    expect(READING_HUB_ES.note).toMatch(/estimación nuestra/);
+    // the parts that already bring visitors are not overridden
+    for (const k of ['title', 'h1', 'desc']) expect(READING_HUB_ES[k], k).toBeUndefined();
   });
 
   it('a two-word phrase wins over the single word', () => {

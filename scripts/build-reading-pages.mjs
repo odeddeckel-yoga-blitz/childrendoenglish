@@ -11,7 +11,7 @@ import { mkdirSync } from 'fs';
 import { wordSetKit } from './build-unit-pages.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { printQrBlock } from './qr-svg.mjs'; // writePage adds PRINT_QR_CSS
-import { READING_UI, READING_GRADES_HE, READING_HUB_HE, fillUi } from '../src/data/readingUi.js';
+import { READING_UI, READING_GRADES_HE, READING_HUB_HE, READING_GRADES_ES, READING_HUB_ES, fillUi } from '../src/data/readingUi.js';
 import { FIRST_READING_HOLD, FIRST_READING_PATH, FIRST_READING_UI } from '../src/data/firstReadingUi.js';
 
 const hashOf = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -149,26 +149,25 @@ export function buildReadingPages({ SITE, distDir, writePage, escapeHtml, WORDS,
 
     // hub: a level picker, then one section per level
     const levels = READING_STAGES.map((s) => ({ s, items: texts.filter((r) => r.stage === s.n) })).filter((x) => x.items.length);
-    const H = lang === 'he' ? READING_HUB_HE : null;   // the Hebrew hub: by grade, in the words parents type
-    const chips = H ? READING_GRADES_HE.map((g) => `<a class="lvl" href="#grade-${g.n}">${txt(fillUi(H.chip, { g: g.he }))}</a>`).join('') : levels.map(({ s }) => `<a class="lvl" href="#level-${s.n}">${txt(t('levelName', { n: s.n }))} <small lang="en" dir="ltr">${s.cefr}</small></a>`).join('');
+    const [H, GRADES] = lang === 'he' ? [READING_HUB_HE, READING_GRADES_HE] : [READING_HUB_ES, READING_GRADES_ES];   // by grade, in the words parents type; a text the hub does not override (es title, H1) stays
+    const gv = (g) => ({ g: g.he, ...g });
+    const chips = GRADES.map((g) => `<a class="lvl" href="#grade-${g.n}">${txt(fillUi(H.chip, gv(g)))}</a>`).join('');
     const levelHtml = ({ s, items }) => {
       const ws = items.map(wordCount);
       const cards = items.map((r) => `
         <a class="unit-card" href="${hubPath}${r.slug}/"><strong>${en(r.title)} · ${escapeHtml(tr(r))}</strong><span>${txt(t('wordsN', { n: wordCount(r) }))}${lang === 'he' && r.level ? ` · <span lang="en" dir="ltr">${LEVEL_HE[r.level]}</span>` : ''}</span></a>`).join('');
       return `
   <section class="level" id="level-${s.n}" aria-labelledby="level-${s.n}-h">
-    <${H ? 'h3' : 'h2'} class="section-title" id="level-${s.n}-h">${txt(t('levelName', { n: s.n }))} <small lang="en" dir="ltr">(${s.cefr})</small></${H ? 'h3' : 'h2'}>
+    <h3 class="section-title" id="level-${s.n}-h">${txt(t('levelName', { n: s.n }))} <small lang="en" dir="ltr">(${s.cefr})</small></h3>
     <p class="lvl-sub">${txt(T[`level${s.n}`])} · ${txt(t('wordsRange', { a: Math.min(...ws), b: Math.max(...ws) }))}</p>
     <div class="unit-grid">${cards}
     </div>
   </section>`;
     };
-    const sections = H
-      ? READING_GRADES_HE.map((g) => `
+    const sections = GRADES.map((g) => `
   <section class="grade" id="grade-${g.n}" aria-labelledby="grade-${g.n}-h">
-    <h2 class="section-title" id="grade-${g.n}-h">${txt(fillUi(H.gradeH, { g: g.he }))}</h2>${levels.filter(({ s }) => g.stages.includes(s.n)).map(levelHtml).join('')}
-  </section>`).join('')
-      : levels.map(levelHtml).join('');
+    <h2 class="section-title" id="grade-${g.n}-h">${txt(fillUi(H.gradeH, gv(g)))}</h2>${levels.filter(({ s }) => g.stages.includes(s.n)).map(levelHtml).join('')}
+  </section>`).join('');
     const more = lang === 'he'
       ? `${FIRST_READING_HOLD ? '' : `<p class="aligned"><a href="${FIRST_READING_PATH}">${escapeHtml(FIRST_READING_UI.card)}</a></p>
   `}<p class="aligned">${txt(T.band1Note)}</p>
@@ -178,17 +177,17 @@ export function buildReadingPages({ SITE, distDir, writePage, escapeHtml, WORDS,
     mkdirSync(join(distDir, ...cfg.dir), { recursive: true });
     writePage(join(distDir, ...cfg.dir, 'index.html'), kit.shell({
       path: hubPath, test: false, footerNote: T.footerNote, lang, head: alternates(''),
-      title: H ? fillUi(H.title, { n: texts.length }) : t('hubTitle', { n: texts.length }),
-      description: H ? fillUi(H.desc, { n: texts.length }) : t('hubDesc', { n: texts.length }),
+      title: H.title ? fillUi(H.title, { n: texts.length }) : t('hubTitle', { n: texts.length }),
+      description: H.desc ? fillUi(H.desc, { n: texts.length }) : t('hubDesc', { n: texts.length }),
       schemas: [kit.crumbs([...crumbBase, [T.hubName, hubPath]])],
-      css: H ? `${READING_CSS}  .grade { scroll-margin-top: 1rem; } .nb { white-space: nowrap; } .grade-note { margin-bottom: 1.5rem; }\n` : READING_CSS,
+      css: `${READING_CSS}  .grade { scroll-margin-top: 1rem; } .nb { white-space: nowrap; } .grade-note { margin-bottom: 1.5rem; }\n`,
       body: `
   <nav class="breadcrumb" aria-label="breadcrumb">${crumbHtml} › ${txt(T.hubName)}</nav>
-  <header class="hero"><h1>${H ? txt(H.h1).replace(/ג׳–ו׳/, '<span class="nb">$&</span>') : txt(T.hubH1)}</h1>
-    <p class="answer">${txt(H ? fillUi(H.intro, { n: texts.length }) : t('hubIntro', { n: texts.length }))}</p></header>
+  <header class="hero"><h1>${H.h1 ? txt(H.h1).replace(/ג׳–ו׳/, '<span class="nb">$&</span>') : txt(T.hubH1)}</h1>
+    <p class="answer">${txt(fillUi(H.intro, { n: texts.length }))}</p></header>
   <main class="container"><section class="section">
-  <nav class="levels" aria-label="${escapeHtml(H ? H.pick : T.pickLevel)}">${chips}</nav>${H ? `
-  <p class="aligned grade-note">${txt(H.note)}</p>` : ''}${sections}
+  <nav class="levels" aria-label="${escapeHtml(H.pick)}">${chips}</nav>
+  <p class="aligned grade-note">${txt(H.note)}</p>${sections}
   ${more}
   </section></main>`,
     }));

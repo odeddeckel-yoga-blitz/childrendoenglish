@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 
 // The Hebrew reading hub sorted by grade (A2802). Static pages from dist/ (run `npm run build` first).
-const html = (p) => readFileSync(`dist/${p}/index.html`, 'utf8');
 
 test.beforeEach(async ({ page }) => {
   await page.route((url) => /^\/band-1\/reading\/$/.test(url.pathname), (route) => {
@@ -32,8 +31,4 @@ test('Hebrew hub: 4 grade headings, all 23 texts once, old level anchors still t
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('the Spanish hub keeps its levels and says nothing about grades', () => {
-  const h = html('es/lecturas');
-  expect(h).toContain('id="level-5"');
-  expect(h).not.toContain('id="grade-');
-});
+// The Spanish hub got its own grade order on 12-23 (A2846): e2e/es-reading-by-grade.spec.js
