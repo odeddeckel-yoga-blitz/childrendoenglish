@@ -69,10 +69,10 @@ export const GRAMMAR_TOPICS = [
       title: 'Pronouns for Kids: He, She, It, They (Rule, Game, Worksheet) | Children Do English',
       description: 'Subject and object pronouns for kids: he, she, it, we, they and him, her, us, them. A short rule with examples, a free game and a printable worksheet with answers.',
       rule: [
-        `A pronoun takes the place of a name, so we don't say it again: ${I('Tom is tall. → <b>He</b> is tall.')}`,
+        `A pronoun takes the place of a name, so we don't say it again: ${I('Tom is funny. → <b>He</b> is funny.')}`,
         `Before the verb (who does it): ${I('I, you, he, she, it, we, they')}`,
         `After the verb: ${I('me, you, him, her, it, us, them')}: ${I('I see Tom. → I see <b>him</b>.')}`,
-        `For things: ${I('it')} (one) and ${I('they / them')} (more than one): ${I('The ball is red. → <b>It</b> is red.')}`,
+        `For things: ${I('it')} (one) and ${I('they / them')} (more than one): ${I('The car is new. → <b>It</b> is new.')}`,
       ],
     },
     he: {
@@ -80,10 +80,10 @@ export const GRAMMAR_TOPICS = [
       title: 'כינויי גוף באנגלית לכיתות ד׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
       description: 'כינויי גוף באנגלית (he, she, it, they ו־him, her, them) לכיתות ד׳–ו׳: כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
       rule: [
-        `כינוי גוף בא במקום שם, כדי לא לחזור עליו: ${B('Tom is tall. → <b>He</b> is tall.')}`,
+        `כינוי גוף בא במקום שם, כדי לא לחזור עליו: ${B('Tom is funny. → <b>He</b> is funny.')}`,
         `לפני הפועל (מי עושה): ${B('I, you, he, she, it, we, they')}`,
         `אחרי הפועל: ${B('me, you, him, her, it, us, them')} — ${B('I see Tom. → I see <b>him</b>.')}`,
-        `לחפצים: ${B('it')} (אחד) ו־${B('they / them')} (כמה): ${B('The ball is red. → <b>It</b> is red.')}`,
+        `לחפצים: ${B('it')} (אחד) ו־${B('they / them')} (כמה): ${B('The car is new. → <b>It</b> is new.')}`,
       ],
     },
     es: {
@@ -91,11 +91,11 @@ export const GRAMMAR_TOPICS = [
       title: 'Pronombres en inglés para primaria: he, she, it, they (regla, juego y ficha) | Children Do English',
       description: 'Pronombres personales en inglés para niños de primaria: he, she, it, they y him, her, them. Una regla corta en español, un juego gratis y una ficha para imprimir con soluciones.',
       rule: [
-        `Un pronombre reemplaza un nombre para no repetirlo: ${I('Tom is tall. → <b>He</b> is tall.')}`,
+        `Un pronombre reemplaza un nombre para no repetirlo: ${I('Tom is funny. → <b>He</b> is funny.')}`,
         `Antes del verbo (quién hace la acción): ${I('I, you, he, she, it, we, they')}`,
         `Después del verbo: ${I('me, you, him, her, it, us, them')}: ${I('I see Tom. → I see <b>him</b>.')}`,
-        `En inglés el sujeto casi siempre se dice: ${I('<b>He</b> is tall')}, nunca solo ${I('is tall')}.`,
-        `Para las cosas: ${I('it')} (una) y ${I('they / them')} (más de una): ${I('The ball is red. → <b>It</b> is red.')}`,
+        `En inglés el sujeto casi siempre se dice: ${I('<b>He</b> is funny')}, nunca solo ${I('is funny')}.`,
+        `Para las cosas: ${I('it')} (una) y ${I('they / them')} (más de una): ${I('The car is new. → <b>It</b> is new.')}`,
       ],
     },
   },
@@ -167,7 +167,7 @@ export const UI = {
 };
 export const grammarPath = (t, lang) => (lang === 'en' ? `/grammar/${t.slug.en}/` : lang === 'es' ? `/es/gramatica/${t.slug.es}/` : `/he/english-grammar/${t.slug.he}/`);
 // The doors into the pilot from other pages (/he/, /es/, /es/primaria/, /games/): [{href, name (plain text), game, gameName}]
-export const grammarLinks = (lang) => GRAMMAR_TOPICS.map((t) => ({ href: grammarPath(t, lang), name: t[lang].name.replace(/<[^>]+>/g, ), game: t.game, gameName: t.gameName }));
+export const grammarLinks = (lang) => GRAMMAR_TOPICS.map((t) => ({ href: grammarPath(t, lang), name: t[lang].name.replace(/<[^>]+>/g, ''), game: t.game, gameName: t.gameName }));
 export const grammarPaths = () => GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l)));
 
 const CSS = `

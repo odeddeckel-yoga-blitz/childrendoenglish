@@ -12,7 +12,7 @@ import { join, resolve } from 'path';
 import { tmpdir } from 'os';
 import { gateBank } from '../../scripts/grammar-gate.mjs';
 import { grammarSentences, loadBank, GRAMMAR_GAMES } from '../../scripts/grammar-sentences.mjs';
-import { buildGrammarPages, GRAMMAR_HOLD, GRAMMAR_TOPICS, grammarPath } from '../../scripts/build-grammar-pages.mjs';
+import { buildGrammarPages, GRAMMAR_HOLD, GRAMMAR_TOPICS, grammarLinks, grammarPath } from '../../scripts/build-grammar-pages.mjs';
 import { grammarWorksheetData } from '../../scripts/build-worksheets.mjs';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES, ARCADE } from '../data/arcadeGames';
 
@@ -185,6 +185,23 @@ describe('grammar topic pages', () => {
         expect(key).toEqual(answers);
       }
     }
+  });
+  it('the rule, printed above the worksheet, solves none of its sentences', () => {
+    const hits = [];
+    for (const t of GRAMMAR_TOPICS) {
+      const d = grammarWorksheetData(PUB, t.game);
+      for (const lang of ['en', 'he', 'es']) {
+        const rule = pages.get(grammarPath(t, lang)).match(/<section class="box rule"[\s\S]*?<\/ul>/)[0].replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").toLowerCase();
+        for (const x of [...d.a, ...d.b]) {
+          const full = String(x.s).replace(/\[|\]/g, '').replace('___', x.a).toLowerCase();
+          if (rule.includes(full)) hits.push(`${t.id} ${lang}: ${full}`);
+        }
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+  it('link names are plain text ("undefinedto be" once a name carries markup)', () => {
+    for (const l of ['en', 'he', 'es']) for (const g of grammarLinks(l)) expect(g.name, g.href).not.toMatch(/undefined|</);
   });
   it('Hebrew pages: every English word in the rule and the instructions sits in <bdi dir="ltr">', () => {
     for (const t of GRAMMAR_TOPICS) {
