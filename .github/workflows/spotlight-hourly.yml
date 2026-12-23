@@ -4,8 +4,8 @@ name: Spotlight daily
 # (14d tenure, 7d no-traffic, 30d cooldown) and each run wakes the Neon compute;
 # file name kept so links/docs stay valid) for the home "Today's picks" (tools/spotlight/hourly.mjs).
 # Needs the DATABASE_URL repo secret (Neon); without it the script exits 0 and
-# does nothing. Commits only when the snapshot/spotlight/flags changed, which
-# triggers CI + the Vercel deploy that rotates the cards.
+# does nothing. Commits only when a pick changed and its checks passed; the Vercel
+# deploy then rotates the cards.
 on:
   schedule:
     - cron: '17 3 * * *'   # 03:17 UTC ≈ 06:17 Israel — cards rotate before the school day
@@ -38,16 +38,28 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           FORCE_OPTIMIZER: ${{ inputs.force_optimizer == true && '1' || '0' }}
         run: node tools/spotlight/hourly.mjs
-      - name: Commit if changed
+      - name: Did a pick change?
+        id: picks
         run: |
           # Commit (= a Vercel production build) only when the PICKS changed. 30 d to 11-07: 21 of 55 bot commits
           # changed only the stats snapshot, which the next real build refreshes anyway (cost plan, owner 11-07).
           # 12-22: compare the two pick ids. The file also holds counts and dates, so the whole-file check still committed
-          # (and deployed) on days when neither pick changed.
-          ids() { node -e "let t='';process.stdin.on('data',(d)=>t+=d).on('end',()=>{const s=JSON.parse(t);console.log(s.word?.id,s.game?.id)})"; }
+          # (and deployed) on days when neither pick changed. A file that cannot be read counts as changed: the check stops it.
+          ids() { node -e "let t='';process.stdin.on('data',(d)=>t+=d).on('end',()=>{try{const s=JSON.parse(t);console.log(s.word?.id,s.game?.id)}catch{console.log('unreadable')}})"; }
           before="$(git show HEAD:src/data/spotlight.json | ids)"
           after="$(ids < src/data/spotlight.json)"
-          if [ "$before" = "$after" ]; then echo "picks unchanged ($after): no commit, no build"; exit 0; fi
+          if [ "$before" = "$after" ]; then echo "picks unchanged ($after): no commit, no build"; else echo "changed=true" >> "$GITHUB_OUTPUT"; echo "picks changed: $before -> $after"; fi
+      # GitHub starts no CI on this job's own push, so the tests run here, before the commit (A2877). If one fails, nothing
+      # is committed, yesterday's card stays, the run is red, and the room clean-up below still runs.
+      - name: Check the new picks
+        if: ${{ steps.picks.outputs.changed == 'true' }}
+        run: |
+          node tools/spotlight/check.mjs
+          npm ci --ignore-scripts
+          npx vitest run spotlight spotlightDecide spotlightCheck easyFirst useQuizFlow qsAnswerCounter wave2Hold wave3Hold
+      - name: Commit if changed
+        if: ${{ steps.picks.outputs.changed == 'true' }}
+        run: |
           git add -A -- src/data/spotlight.json src/data/cde-stats.json tools/spotlight/
           git config user.name "spotlight-bot"
           git config user.email "spotlight-bot@users.noreply.github.com"
