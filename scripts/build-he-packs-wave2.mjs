@@ -372,7 +372,7 @@ export function buildHePacksWave2({ SITE, distDir, publicDir, writePage, escapeH
         lang: 'he', id: pk.id, path: pk.path, distDir, items: pk.items, footerNote: topicNote, test: !HE_PACKS_WAVE2_INDEX,
         head: HE_PACKS_WAVE2_INDEX && HE_PACKS_ES_HREFLANG ? twin(pk.cat) : '',
         label: `נושא · ${name}`,
-        title: `${query} באנגלית – דפי עבודה להדפסה עם דף פתרון | Children Do English`,
+        title: `${query} באנגלית – דפי עבודה ותפזורת להדפסה, עם דף פתרון | Children Do English`,
         description: `דפי עבודה באנגלית בנושא ${name}: ${PACK_WORDS} מילים עם תמונות — כרטיסיות, התאמה, השלמת אותיות, תפזורת וקוראים ומציירים, עם דף פתרון. 5 עמודים, חינם, בלי הרשמה.`,
         h1Html: `${escapeHtml(query)} באנגלית – דפי עבודה להדפסה`,
         intro: `${PACK_WORDS} מילים באנגלית בנושא ${name}, עם התרגום לעברית, ב-5 עמודים להדפסה: כרטיסיות לגזירה, התאמה, השלמת אותיות, תפזורת, קוראים ומציירים, ודף פתרון למורה או להורה. את כל ${all} מילות הנושא, עם הגייה ומשחקים, יש בעמוד הנושא.`,
