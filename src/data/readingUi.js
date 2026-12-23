@@ -126,4 +126,23 @@ export const READING_UI = {
   },
 };
 
+// The Hebrew hub sorts the texts by school grade (A2802, owner 12-23): parents type "טקסטים באנגלית לכיתה ד" and the page
+// said neither. Level → grade is our own estimate, and the page says so. Hebrew only; the Spanish hub keeps its levels.
+export const READING_GRADES_HE = [
+  { n: 3, he: 'ג׳', stages: [1] },
+  { n: 4, he: 'ד׳', stages: [2] },
+  { n: 5, he: 'ה׳', stages: [3] },
+  { n: 6, he: 'ו׳', stages: [4, 5] },
+];
+export const READING_HUB_HE = {
+  title: '{n} טקסטים באנגלית עם שאלות ותשובות, לכיתות ג׳–ו׳',
+  h1: 'טקסטים באנגלית עם שאלות, לכיתות ג׳–ו׳',
+  desc: '{n} טקסטים קצרים באנגלית לכיתות ג׳–ו׳, עם שאלות ותשובות. בכל טקסט: הקראה, תרגום של כל מילה בלחיצה ו-3 שאלות. אפשר גם להדפיס. חינם, בלי הרשמה.',
+  intro: '{n} טקסטים קצרים שכתבנו, מסודרים לפי כיתה, מהקל לקשה. בכל טקסט מקשיבים, לוחצים על כל מילה כדי לראות אותה בעברית ועונים על 3 שאלות. אפשר גם להדפיס כל טקסט, עם השאלות ודף תשובות.',
+  pick: 'בחרו כיתה',
+  chip: 'כיתה {g}',
+  gradeH: 'טקסטים באנגלית לכיתה {g}',
+  note: 'החלוקה לכיתות היא הערכה שלנו. אם טקסט קשה מדי, מתחילים בכיתה שלפניו.',
+};
+
 export const fillUi = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
