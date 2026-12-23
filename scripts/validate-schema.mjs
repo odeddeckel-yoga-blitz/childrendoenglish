@@ -103,6 +103,7 @@ for (const file of pages(DIST)) {
       .replace(/<(bdi|span|p|div|td|a|strong|b)\b[^>]*(dir="ltr"|lang="en")[^>]*>[^<]*<\/\1>/g, ' ')
       .replace(/<bdi\b[^>]*>[^<]*<\/bdi>/g, ' ')
       .replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ');
+    if (/<bdi dir="ltr">\d+\.<\/bdi>/.test(html)) errors.push(`${rel}: RTL — a list number's dot inside its LTR box shows on the wrong side; write <bdi dir="ltr">2</bdi>.`);
     const RTL_RULES = [
       [/\([^()]*[\u0590-\u05FF]-[A-Za-z][^()]*\)/, 'Hebrew-prefix + Latin inside parentheses'],
       [/[\u0590-\u05FF][^.()]{0,40}\(\d+, ?\d+/, 'a list of numbers in parentheses inside Hebrew'],

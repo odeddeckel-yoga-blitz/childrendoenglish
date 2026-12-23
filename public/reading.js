@@ -132,5 +132,15 @@
     sc.innerHTML = '⁦' + firstTry + '/' + qs.length + '⁩ ' + (firstTry === qs.length ? esc(T('all', 'כבר בניסיון הראשון — כל הכבוד!')) + ' ' + ic('party-popper') : esc(T('some', 'בניסיון הראשון. כל השאלות נפתרו!')) + ' ' + ic('sparkles'));
     beacon('quiz_done', ('read-' + slug).slice(0, 40));
     if (window.CDE_WORDMEM) window.CDE_WORDMEM.card(sc.parentNode, 'read', 'he');
+    // data-keep="t6" (the Tnufa practice pages): remember the first-try score on this device only, for the
+    // landing's per-practice scores (public/tnufa6.js). Nothing is sent anywhere.
+    var keep = root.getAttribute('data-keep');
+    if (keep && /^[a-z0-9]{1,8}$/.test(keep)) {
+      try {
+        var k = 'cde_' + keep, all = JSON.parse(localStorage.getItem(k) || '{}') || {};
+        all[slug] = [firstTry, qs.length];
+        localStorage.setItem(k, JSON.stringify(all));
+      } catch (e) { /* storage blocked */ }
+    }
   }
 })();
