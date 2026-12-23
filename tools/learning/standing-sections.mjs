@@ -4,6 +4,7 @@
 // component_daily); the client halves are public/land-beacon.js, src/utils/activityFlow.js and public/games/game-clicks.js.
 // The new tallies start 2026-11-04 — until ~Nov 11 every line here is thin; judge shares, not counts.
 
+import { visDaySummary } from './return-rate.mjs';
 import { parseWordPageKey, WORD_PAGE_AB } from '../../src/data/wordPageVariant.js';
 
 export const SECTIONS_SINCE = '2026-11-04';
@@ -153,7 +154,7 @@ export async function standingSections(q, days) {
   const land = await q.query(`SELECT page, src, sum(n)::int AS n FROM cde_land WHERE day >= ${since} AND src NOT LIKE '%@%' GROUP BY page, src`, []);
   const of = (ev) => learn.filter((r) => r.ev === ev);
   const loads = {}; for (const r of land) loads[r.page] = (loads[r.page] || 0) + r.n;
-  const visDays = of('vis').reduce((a, r) => a + r.n, 0);
+  const visDays = visDaySummary(of('vis')).total;
   console.log(`\n══ standing sections (kit §5.55; tallies from ${SECTIONS_SINCE} — thin until ~Nov 11) ══`);
 
   // 1. Movement between activities
