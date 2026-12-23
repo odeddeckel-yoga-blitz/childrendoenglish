@@ -61,10 +61,11 @@ const WORDS=[
 
 /* level → word pool: L1-2 three letters, L3-4 four, L5-6 five, L7-8 six+ (listen-only) */
 function poolFor(level){
-  if(level<=2) return WORDS.filter(w=>w.en.length===3);
-  if(level<=4) return WORDS.filter(w=>w.en.length===4);
-  if(level<=6) return WORDS.filter(w=>w.en.length===5);
-  return WORDS.filter(w=>w.en.length>=6);
+  const len=level<=2?3:level<=4?4:level<=6?5:6;
+  const fit=WORDS.filter(w=>len===6?w.en.length>=6:w.en.length===len);
+  /* a scoped ?words= set can have no word of this length: the game crashed at the start of the level
+     (buildRound TypeError, 6 hits 11-24..12-21). Take the set's words closest in length instead. */
+  return fit.length?fit:WORDS.slice().sort((a,b)=>Math.abs(a.en.length-len)-Math.abs(b.en.length-len)).slice(0,4);
 }
 /* visually/phonetically confusable letters for the trickier decoy tiers */
 const CONFUSE={b:'dp',d:'bq',p:'qb',q:'pg',m:'nw',n:'mu',u:'nv',v:'uw',i:'lj',l:'it',a:'eo',e:'ai',o:'au',c:'eo',

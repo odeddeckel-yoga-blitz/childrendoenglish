@@ -39,7 +39,7 @@ test('word data: every feeling has its Fluent face, a word clip and a level-3 st
   expect(d.words.length).toBeGreaterThanOrEqual(10);
 });
 
-test('oracle: over 3,000 dealt levels — answer position uniform, no feeling twice, level 3 never offers an also-feeling', async ({ page }) => {
+test('oracle: over 3,000 dealt levels — answer position uniform, no feeling twice, no look-alike faces on levels 1-2, level 3 never offers an also-feeling', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(() => {
     const out = { bad: [], pos: [{}, {}, {}], n: [0, 0, 0], asked: {} };
@@ -55,7 +55,12 @@ test('oracle: over 3,000 dealt levels — answer position uniform, no feeling tw
           if (lv === 2) {
             if (!rd.sit || rd.sit.feel !== rd.answer) out.bad.push(`L3 story for ${rd.sit && rd.sit.feel}, answer ${rd.answer}`);
             else for (const o of rd.opts) if (rd.sit.also.includes(o)) out.bad.push(`L3 offers ${o} next to "${rd.sit.text}"`);
-          } else if (rd.sit) out.bad.push(`L${lv + 1} has a story`);
+          } else {
+            if (rd.sit) out.bad.push(`L${lv + 1} has a story`);
+            for (const [a, b] of FE.D.ALIKE || [['worried', 'sad'], ['shy', 'surprised']]) {
+              if ((rd.answer === a && rd.opts.includes(b)) || (rd.answer === b && rd.opts.includes(a))) out.bad.push(`L${lv + 1} offers ${a} and ${b} together`);
+            }
+          }
         }
       }
     }
