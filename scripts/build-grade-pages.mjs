@@ -9,6 +9,7 @@ import { join } from 'path';
 import process from 'process';
 import { gameForWordIds, gameFirstCard } from './game-first.mjs';
 import { HE_GAMEFIRST_HOLD } from './he-gamefirst-hold.mjs';
+import { TNUFA6_HOLD, TNUFA_PATH } from '../src/data/tnufa6.js';
 const ROOT = new URL('..', import.meta.url).pathname;
 // the same Hebrew 'play with these words' card the unit pages carry; none on pages whose title test is still reading (see the hold file)
 const gameFirstFor = (path, ids, content, root = ROOT, opts) => HE_GAMEFIRST_HOLD.has(path) && process.env.CDE_GAMEFIRST_NOHOLD !== '1' ? '' : gameFirstCard(gameForWordIds(root, ids.filter(Boolean), opts), { lang: 'he', scope: 'category', content });
@@ -69,6 +70,7 @@ export function buildGradePages({ SITE, distDir, writePage, escapeHtml, WORDS, c
       words: set,
       afterTable: `<div class="aligned grade-more">
         ${units.length ? `<p><strong>יחידות מהספר לכיתה ${g.he}:</strong> ${unitLinks.join(' · ')}</p>` : ''}
+        ${g.n === 6 && !TNUFA6_HOLD ? `<p><a href="${TNUFA_PATH}">תרגול למבחן תנופה באנגלית</a></p>` : ''}
         <p><strong>עוד לכיתה ${g.he}:</strong> ${more.join(' · ')} · <a href="/he/english-games/${g.age}/">משחקים לפי גיל</a></p>
         <p class="grade-nav">${GRADES.map((x) => x.n === g.n ? `<strong>כיתה ${x.he}</strong>` : `<a href="/he/grade-${x.n}/">כיתה ${x.he}</a>`).join(' · ')}</p>
       </div>`,

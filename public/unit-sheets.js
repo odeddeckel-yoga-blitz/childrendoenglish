@@ -143,7 +143,10 @@ var CHECK_SHEET_ON = true;   // on since the unit pages carry its button (owner 
   // sheet): refill the free cells until no blocked string uses a filler letter.
   // (Matches made only of placed letters are the unit's own words — "kitten",
   // "grass" — and are fine.)
-  var BLOCK = /sex|fuck|fuk|shit|piss|cock|dick|cunt|tit|ass|fag|cum|porn|nazi|kill|die|dead|gun|hate|poo|pee|butt|boob|anal|anus|nude|rape|slut|whore|hell|damn|crap|turd|kkk|wtf|xxx/g;
+  // The list is stored one letter forward (a → b): in plain text it sat in every unit page's script, and the only error this
+  // plain ES5 file ever reported was a syntax error right after it, most likely a school web filter cutting the file there
+  // (32 hits 11-15..12-19: no bingo, word search or crossword on those devices).
+  var BLOCK = new RegExp('tfy|gvdl|gvl|tiju|qjtt|dpdl|ejdl|dvou|uju|btt|gbh|dvn|qpso|obaj|ljmm|ejf|efbe|hvo|ibuf|qpp|qff|cvuu|cppc|bobm|bovt|ovef|sbqf|tmvu|xipsf|ifmm|ebno|dsbq|uvse|lll|xug|yyy'.replace(/[a-z]/g, function (c) { return String.fromCharCode((c.charCodeAt(0) - 97 + 25) % 26 + 97); }), 'g');
   function lines(g, isFree) {
     var out = [], n = SIZE, r, c, k;
     var run = function (cells) {

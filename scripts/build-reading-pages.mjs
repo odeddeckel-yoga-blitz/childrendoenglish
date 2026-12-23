@@ -187,7 +187,7 @@ export function buildReadingPages({ SITE, distDir, writePage, escapeHtml, WORDS,
   return written;
 }
 
-const READING_CSS = `
+export const READING_CSS = `
   .read-tools { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
   .play-all, .slow-tog { min-height: 44px; padding: .5rem 1.2rem; border-radius: 999px; border: 2px solid #2563eb; background: #fff; color: #1e40af; font-weight: 800; font-size: 1rem; cursor: pointer; }
   .play-all { background: #2563eb; color: #fff; }
