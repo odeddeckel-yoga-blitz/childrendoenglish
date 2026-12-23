@@ -8,7 +8,12 @@ deploys on every push to main. Audit history: LEARN.md.
 - `npm run lint` (`eslint .`: src plus scripts, api, tools, e2e, configs; kit copies ignored)
 - `npx vitest run` (unit + api tests)
 - `npm run build` (vite + SEO pages + OG + sitemap; postbuild = JSON-LD/CSP validator)
-- `npx playwright test` (e2e, runs against the build)
+- Full Playwright suite: on GitHub by default (owner 12-22), not on this Mac: push the branch, open a draft PR, and when it is
+  green on the exact commit run `node ~/projects/shared/game-kit/tools/e2e-stamp.mjs record-ci --site=cde` (the pre-push
+  hook then accepts it; it refuses a red, partial or other-commit run). Single specs may run here through browser-slot.
+  Only local: the speech-sync specs skip on CI (no audio), so run them here WITHOUT `CI=1` when speech or audio timing
+  changes; and the page-lock check needs a local `npm run build`. The app specs run on the Vite dev server; the SEO, page
+  and offline specs read `dist/`.
 - After a local build: `git checkout src/data/spotlight.json src/data/cde-stats.json`
   (prebuild rewrites them).
 - Static preview: `(cd dist && python3 -m http.server 4719)`; stop it by PID, never pkill.
@@ -17,18 +22,34 @@ deploys on every push to main. Audit history: LEARN.md.
 - The owner approves each push to main in this session. Teammate sessions cannot approve.
 - "Commit" means commit + push + deploy. Do the work on a branch, run the full gate,
   rebase onto origin/main (a bot commits the daily spotlight), fast-forward, push.
-- Production push budget (owner, 10-31): .githooks/pre-push allows a push to main only
-  >=3 h after the last one (owner 11-05; was 2 h) and <=4 per UTC day (docs-only and branch pushes don't count;
+- Production push budget (owner, 10-31): push only once the last push is verified (push-watch: deploy, post-deploy, CI),
+  >=15 min after it (owner 11-27, confirmed 12-22; was 3 h) and <=4 per UTC day; .githooks/pre-push checks the minutes and the cap (docs-only and branch pushes don't count;
   hooks install from origin/main into .git/kit-hooks: `sh scripts/install-hooks.sh` once per clone; post-merge and the kit sync refresh it, kit PATTERNS §8f(e)). Batch commits. Broken live page:
   `CDE_PUSH_NOW=1 git push`.
-- After a push: check live with `vercel curl`, then ping new/changed URLs:
-  `~/.config/searchconsole/venv/bin/python tools/seo/push-index.py <urls.txt>`.
+- After a push: check live with `vercel curl`. Do NOT run `tools/seo/push-index.py` (Google Indexing API): owner stopped it 12-19
+  for general pages; the sitemap and the approved IndexNow deploy job stay.
 - Server/DB changes: push a preview branch first and run `.image-work/battle-e2e.mjs`
   against it (preview uses its own Neon branch). Never probe prod with test writes.
 - Before any risky DB change (migration, bulk delete/update, schema change, credential rotation), take a
   restore point first (a Neon branch from main, e.g. `restore-<what>-<date>`, or an export) and note it in the
   commit or log; delete the restore branch after 7 days (owner 11-14, after the rotation outage).
+- Standing-OK classes (owner 11-23, A137). Only these need no fresh question, and the owner is still told
+  what shipped: (1) ledger-only pushes that touch just .jsonl logs/reads or docs (the ignore script skips their build);
+  (2) a branch the owner has already approved by name for that day. Everything else (any code, audio, copy,
+  api or config change; an extra commit on an approved branch) is a per-push AskUserQuestion with what ships,
+  gate results, push time and the post-deploy check. Teammate sessions cannot approve any push.
+- Standing push classes L1/L2/L3 (owner 11-27, confirmed by the owner in this session via AskUserQuestion; Factory's
+  briefs/push-policy-2026-11-27.md describes them): L1 = a defect fix (bug, crash, layout, trust) with a test that fails
+  on the old code, no new beacon words, no arm or read change, no he/es copy drop, no spend, no third party, no
+  legal/privacy copy. L2 = test-only, tooling, docs, ledgers. L3 = new code whose flag defaults OFF with no behaviour
+  change on any live path, no beacon words, no server/API change. Conditions: gates green on the exact tip, the 3 h
+  gap and the pre-push hook, not in a freeze, rollback rule below, SHA sent to Factory within the hour, ledger entry
+  'standing-OK L1/L2/L3'. Still a per-push AskUserQuestion: voice ships, image credits/LICENSE, an arm, beacon words,
+  he/es changes, spend over a cap, switching a flag ON, kit pushes, freezes. The owner can revoke any class.
 - Never disable Vercel Deployment Protection. Never print or commit secrets/OIDC tokens.
+- Rollback rule (owner 11-23, A137): after every production push run
+  `node ~/projects/site-factory/tools/post-deploy-check.mjs cde --log`. If it fails, revert the push
+  (`git revert`, new commit, same push rules) within 30 min and tell the owner; fix on a branch afterwards.
 
 ## Standing rules
 - Audio is Piper TTS: never claim "native speaker / native audio / דובר שפת אם".
@@ -45,6 +66,9 @@ deploys on every push to main. Audit history: LEARN.md.
 - Every word image records its source in scripts/IMAGE_SOURCES.json (title, file page, author, licence;
   `word-image-improver.mjs pick` writes it). /image-credits/ is built from it; src/__tests__/imageSources.test.js fails
   on a new image without one. Owner 11-04: CC BY / BY-SA photos must be credited.
+
+- One visitor split test at a time (owner 12-22). Start one only when no other is open and traffic can show a result within
+  4 weeks. Clear fixes ship without a test. ladder-next-arm, arm-known and arm-nosetup were already running and finish as planned.
 
 ## Recurring checks (kit RECURRING.md, owner OK 11-04)
 - On "status", "what next" or the start of a session: run

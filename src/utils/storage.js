@@ -1,4 +1,6 @@
 /** @module storage — localStorage persistence for user stats, player profiles, and preferences */
+import { migrateWordProgress, WP_V } from './spaced-repetition';
+import { treatFor } from './visitorArm';
 
 const LEGACY_STATS_KEY = 'childrendoenglish-stats';
 const PLAYERS_KEY = 'childrendoenglish-players';
@@ -20,7 +22,11 @@ const getDefaultStats = () => ({
   bestScores: { beginner: 0, intermediate: 0, advanced: 0 },
   badges: [],
   unlockedLevels: ['beginner'],
-  wordProgress: {},        // { [wordId]: { lastSeen, interval, easeFactor, correct, wrong } }
+  wordProgress: {},        // { [wordId]: { lastSeen, interval, correct, wrong, rd, known, ud, li } } (spaced-repetition.js)
+  // wordProgress schema: 2 = known-on-two-days (11-27); a saved blob without it is migrated on load. Treatment arm of the
+  // known split only (utils/visitorArm.js): the control keeps main's v1 blob with no wpV, so it still migrates if the
+  // change later ships to everyone.
+  ...(treatFor('known') ? { wpV: WP_V } : {}),
   dailyGoal: { date: null, wordsReviewed: 0 },
   currentStreak: 0,
   longestStreak: 0,
@@ -40,6 +46,13 @@ const getDefaultStats = () => ({
 const generateId = () => 'player_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 // --- Player Registry ---
+
+// In-memory copy for the visit: when browser storage is blocked (locked-down Chromebooks, some
+// private modes: getItem/setItem throw) a child can still create a player and play this visit.
+// localStorage stays the source of truth whenever it works.
+let memRegistry = null;
+let storageBlocked = false; // set once a storage read/write throws; the memory copy is used only then
+const memStats = {};
 
 /** Load the player registry, auto-migrating from legacy single-player format if needed. */
 // Real learning in a stats blob (vs. just a saved language preference).
@@ -74,6 +87,7 @@ export const loadPlayerRegistry = () => {
     const saved = localStorage.getItem(PLAYERS_KEY);
     if (saved) return dropPhantomPlayer(JSON.parse(saved));
   } catch (e) {
+    storageBlocked = true;
     console.warn('Failed to load player registry:', e);
   }
 
@@ -100,13 +114,15 @@ export const loadPlayerRegistry = () => {
     console.warn('Failed to migrate legacy stats:', e);
   }
 
-  return null; // No registry and no legacy data — first-ever use
+  return storageBlocked ? memRegistry : null; // storage blocked: the in-memory registry of this visit; null on first-ever use
 };
 
 export const savePlayerRegistry = (registry) => {
+  memRegistry = registry;
   try {
     localStorage.setItem(PLAYERS_KEY, JSON.stringify(registry));
   } catch (e) {
+    storageBlocked = true;
     console.warn('Failed to save player registry:', e);
   }
 };
@@ -123,9 +139,11 @@ export const addPlayer = (name, avatar, canRead, autoName = false) => {
   registry.players.push(player);
   if (!registry.activePlayerId) registry.activePlayerId = id;
   // Initialize empty stats for new player
+  memStats[id] = getDefaultStats();
   try {
     localStorage.setItem(PLAYER_PREFIX + id, JSON.stringify(getDefaultStats()));
   } catch (e) {
+    storageBlocked = true;
     console.warn('Failed to init player stats:', e);
   }
   savePlayerRegistry(registry);
@@ -136,7 +154,13 @@ export const removePlayer = (id) => {
   const registry = loadPlayerRegistry();
   if (!registry) return;
   registry.players = registry.players.filter(p => p.id !== id);
-  try { localStorage.removeItem(PLAYER_PREFIX + id); } catch { /* ignore */ }
+  delete memStats[id];
+  try {
+    localStorage.removeItem(PLAYER_PREFIX + id);
+    // the last player gone: the pre-player record (the backup of a migrated player) goes too
+    if (!registry.players.length) localStorage.removeItem(LEGACY_STATS_KEY);
+  } catch { /* ignore */ }
+  saveWordInbox(loadWordInbox().filter((e) => e.p !== id));
   if (registry.activePlayerId === id) {
     registry.activePlayerId = registry.players[0]?.id || null;
   }
@@ -144,11 +168,16 @@ export const removePlayer = (id) => {
 };
 
 export const resetPlayerProgress = (id) => {
+  // a reset clears the learning, not the interface language
+  const fresh = { ...getDefaultStats(), uiLanguage: loadStats(id).uiLanguage };
+  memStats[id] = fresh;
   try {
-    localStorage.setItem(PLAYER_PREFIX + id, JSON.stringify(getDefaultStats()));
+    localStorage.setItem(PLAYER_PREFIX + id, JSON.stringify(fresh));
   } catch (e) {
     console.warn('Failed to reset player progress:', e);
   }
+  // a reset also forgets that player's not-yet-folded game/page answers
+  saveWordInbox(loadWordInbox().filter((e) => e.p !== id));
 };
 
 export const updatePlayerProfile = (id, updates) => {
@@ -169,21 +198,31 @@ export const updatePlayerProfile = (id, updates) => {
 
 // --- Stats (now per-player) ---
 
+// A saved blob is migrated BEFORE the defaults are merged in (the defaults carry the current wpV,
+// which would otherwise hide an old blob from the migration).
+const withDefaults = (saved) => ({ ...getDefaultStats(), ...migrateWordProgress(saved) });
+
+/** The storage key of a player's record (no id: the pre-player record). */
+export const statsKey = (id) => (id ? PLAYER_PREFIX + id : LEGACY_STATS_KEY);
+/** The record's stored text as it is now, null when there is none or storage is blocked. */
+export const statsRaw = (id) => { try { return localStorage.getItem(statsKey(id)); } catch { return null; } };
+
 /** Load stats for a player. Defaults to active player if no id given. */
 export const loadStats = (playerId) => {
   const id = playerId || loadPlayerRegistry()?.activePlayerId;
   if (id) {
     try {
       const saved = localStorage.getItem(PLAYER_PREFIX + id);
-      if (saved) return { ...getDefaultStats(), ...JSON.parse(saved) };
+      if (saved) return withDefaults(JSON.parse(saved));
     } catch (e) {
       console.warn('Failed to load player stats:', e);
     }
+    if (storageBlocked && memStats[id]) return withDefaults(memStats[id]);
   }
   // Fallback: try legacy key (pre-migration or no registry)
   try {
     const saved = localStorage.getItem(LEGACY_STATS_KEY);
-    if (saved) return { ...getDefaultStats(), ...JSON.parse(saved) };
+    if (saved) return withDefaults(JSON.parse(saved));
   } catch (e) {
     console.warn('Failed to load stats:', e);
   }
@@ -207,9 +246,11 @@ export const saveStats = (stats, playerId) => {
   }
   const id = playerId || loadPlayerRegistry()?.activePlayerId;
   if (id) {
+    memStats[id] = stats;
     try {
       localStorage.setItem(PLAYER_PREFIX + id, JSON.stringify(stats));
     } catch (e) {
+      storageBlocked = true;
       console.warn('Failed to save player stats:', e);
       if (e?.name === 'QuotaExceededError') emitStorageFull();
     }
@@ -222,6 +263,27 @@ export const saveStats = (stats, playerId) => {
       if (e?.name === 'QuotaExceededError') emitStorageFull();
     }
   }
+};
+
+// --- Word-memory inbox (src/utils/wordMemory.js, public/word-mem.js) ---
+// Pages outside the app (arcade games, unit practice, readings) append per-word
+// results here; the app folds them into the right player's wordProgress.
+export const WORD_INBOX_KEY = 'childrendoenglish-word-inbox';
+export const WORD_INBOX_MAX = 400;
+
+/** The inbox entries ({ w, ok, t, s, p?, k? }); malformed rows are dropped. */
+export const loadWordInbox = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(WORD_INBOX_KEY));
+    return Array.isArray(v) ? v.filter((e) => e && typeof e.w === 'string' && e.t > 0) : [];
+  } catch { return []; }
+};
+
+export const saveWordInbox = (entries) => {
+  try {
+    if (!entries?.length) localStorage.removeItem(WORD_INBOX_KEY);
+    else localStorage.setItem(WORD_INBOX_KEY, JSON.stringify(entries.slice(-WORD_INBOX_MAX)));
+  } catch { /* storage unavailable */ }
 };
 
 // --- Global preferences (unchanged) ---
@@ -367,3 +429,7 @@ export const updateDailyGoal = (stats, wordsCount) => {
     dailyGoal: { date: today, wordsReviewed: wordsCount },
   };
 };
+
+/** Does "Delete All" remove this browser key? Every key the site writes except the owner's own "don't count this device" flag
+ *  and the random comparison numbers (kit_arm_*), which /privacy/ says stay. src/__tests__/storageKeys.test.js lists them all. */
+export const deletedByDeleteAll = (k) => !!k && /^(childrendoenglish-|cde[_-])/.test(k) && k !== 'cde_internal';

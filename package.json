@@ -7,12 +7,14 @@
     "dev": "vite",
     "prebuild": "node scripts/gen-image-style.mjs && node scripts/pick-spotlight.mjs",
     "build": "vite build && node scripts/generate-seo-pages.js && node scripts/build-credits-page.mjs && node scripts/generate-og-images.js && node scripts/speculation-rules.mjs && node scripts/generate-sitemap.js",
-    "postbuild": "node scripts/validate-schema.mjs --quiet && (node tools/seo/schema-gate.mjs dist | grep -E '^schema-gate|^  [A-Z]' || true)",
+    "postbuild": "node scripts/validate-schema.mjs --quiet && node scripts/validate-he-lang.mjs && (node tools/seo/schema-gate.mjs dist | grep -E '^schema-gate|^  [A-Z]' || true)",
     "indexnow": "sh tools/seo/indexnow-after-deploy.sh",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:stamp": "sh $HOME/projects/shared/game-kit/tools/e2e-stamp/run.sh cde full",
+    "test:e2e:changed": "sh $HOME/projects/shared/game-kit/tools/e2e-stamp/run.sh cde changed",
     "lint": "eslint .",
     "format": "prettier --write src/",
     "build-data": "node scripts/build-word-data.js",
@@ -31,7 +33,8 @@
     "errors": "node scripts/errors-check.mjs",
     "index-sample": "~/.config/searchconsole/venv/bin/python tools/seo/index-sample.py 20",
     "kit:all": "node scripts/kit-all.mjs",
-    "spotlight:review": "node scripts/spotlight-review.mjs"
+    "spotlight:review": "node scripts/spotlight-review.mjs",
+    "verify:decodable": "node scripts/verify-decodable.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

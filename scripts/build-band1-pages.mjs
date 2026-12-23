@@ -21,6 +21,7 @@ export const BAND_CHIPS = {
 const ORDER = { pre: 0, c1: 1, c2: 2, extra: 3 };
 const MIN_TOPIC = 8; // smaller topics fold into "more"
 
+export const bonusWords = (n) => (n === 1 ? 'מילת בונוס אחת' : `${n} מילות בונוס`);
 export function band1Topics({ WORDS, BAND1_BY_ID, CATEGORY_NAMES_HE }) {
   const byCat = new Map();
   for (const w of WORDS) {
@@ -109,7 +110,7 @@ export function buildBand1Pages({ SITE, distDir, writePage, escapeHtml, WORDS, c
       crumbItems: [['עברית', '/he/'], ['Band I לפי נושאים', '/band-1/'], [name, path]],
       navHtml: `<a href="/he/">עברית</a> › <a href="/band-1/"><span lang="en" dir="ltr">Band I</span> לפי נושאים</a> › ${heBidi(name)}`,
       h1Html: `מילים באנגלית <span lang="en" dir="ltr">Band I</span>: ${escapeHtml(t.he)}`,
-      answer: `${t.bandCount} מילים מרשימת Band I בנושא ${name}, כל אחת עם תמונה, הגייה, תרגום ומשפט לדוגמה, ועוד ${t.words.length - t.bandCount} מילות בונוס מחוץ לרשימה. לוחצים על כפתור ההשמעה כדי לשמוע, ומתרגלים למטה.`,
+      answer: `${t.bandCount} מילים מרשימת Band I בנושא ${name}, כל אחת עם תמונה, הגייה, תרגום ומשפט לדוגמה, ועוד ${bonusWords(t.words.length - t.bandCount)} מחוץ לרשימה. לוחצים על כפתור ההשמעה כדי לשמוע, ומתרגלים למטה.`,
       listHeading: `המילים בנושא ${name}`,
       words: t.words,
       afterTable: legend,
@@ -149,7 +150,7 @@ export function buildBand1Pages({ SITE, distDir, writePage, escapeHtml, WORDS, c
   <header class="hero"><h1>מילים באנגלית <span lang="en" dir="ltr">Band I</span> לפי נושאים</h1>
     <p class="answer">${covered} מילים מרשימת <span lang="en" dir="ltr">Band I</span> של משרד החינוך, עם תמונה, הגייה, תרגום ותרגול, מסודרות לפי ${topics.length} נושאים. בכל נושא נוספו גם כמה מילות בונוס מחוץ לרשימה, מסומנות.</p></header>
   <main class="container"><section class="section">
-  <p class="center"><a class="cta" href="/band-1/review/"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-backpack"/></svg> מסלול חזרה: כל ${ltrRun('Band I')} ב-${PATH_SETS} סטים קצרים ←</a></p>
+  <p class="center"><a class="cta" href="/band-1/review/"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-backpack"/></svg> מסלול חזרה: מילות ${ltrRun('Band I')} לפי נושאים, ב-${PATH_SETS} סטים קצרים ←</a></p>
   <p class="center"><a class="cta" href="/band-1/reading/"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-book-open"/></svg> קטעי קריאה קצרים עם הקראה ושאלות ←</a></p>
   <div class="unit-grid">${cards}
   </div>

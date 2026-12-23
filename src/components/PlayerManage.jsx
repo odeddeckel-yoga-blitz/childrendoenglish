@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { ArrowLeft, Trash2, RotateCcw, Plus, Pencil, Check, X, Download, Upload, TriangleAlert } from 'lucide-react';
 import { t } from '../utils/i18n';
-import { exportAllData, importAllData } from '../utils/storage';
+import { exportAllData, importAllData, deletedByDeleteAll } from '../utils/storage';
 import useFocusTrap from '../hooks/useFocusTrap';
 
 const AVATARS = ['🦊', '🐱', '🦁', '🐶', '🦄', '🐼', '🐸', '🦋', '🌟', '🚀', '🎨', '🎵'];
@@ -35,13 +35,12 @@ export default function PlayerManage({ players, lang = 'en', onUpdatePlayer, onR
       // cde_*, cde-*) instead of clearing other sites' storage on the same origin. A fixed
       // list missed newer keys (cde_seen, cde_lang, cde_class_unit…). cde_internal stays:
       // it is the owner's own "don't count this device" flag, not a child's data.
-      const ours = (k) => k && /^(childrendoenglish-|cde[_-])/.test(k) && k !== 'cde_internal';
       for (const name of ['localStorage', 'sessionStorage']) {
         try {
           const store = window[name]; // reading the property itself throws when storage is blocked
           const keys = [];
           for (let i = 0; i < store.length; i++) keys.push(store.key(i));
-          keys.filter(ours).forEach((k) => store.removeItem(k));
+          keys.filter(deletedByDeleteAll).forEach((k) => store.removeItem(k));
         } catch { /* storage blocked */ }
       }
       window.location.reload();

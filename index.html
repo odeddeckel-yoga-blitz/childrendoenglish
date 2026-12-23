@@ -15,9 +15,6 @@
     <link rel="alternate" hreflang="es" href="https://childrendoenglish.com/es/" />
     <link rel="alternate" hreflang="x-default" href="https://childrendoenglish.com/" />
 
-    <!-- Preload critical assets -->
-    <link rel="preload" href="/favicon.png" as="image" type="image/png" />
-
     <!-- PWA -->
     <meta name="theme-color" content="#2563eb" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -91,7 +88,7 @@
           "name": "Does it work offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes! As a Progressive Web App, it caches content for offline use after your first visit."
+            "text": "Partly. After your first visit the app opens without internet, and you can practice words you already played on this device. New pictures and sounds, and most other pages, need a connection."
           }
         },
         {
@@ -251,7 +248,7 @@
     </div>
     <noscript>
       <div style="padding: 2rem; max-width: 700px; margin: 0 auto; font-family: system-ui, sans-serif; line-height: 1.6;">
-        <h1>English Vocabulary for Kids — Free &amp; Fun</h1>
+        <h2>English Vocabulary for Kids — Free &amp; Fun</h2>
         <p>A free English vocabulary learning app for kids ages 6-12. Learn over %WORD_COUNT% English words through image quizzes, flashcards, and audio challenges. Available in English, Hebrew and Spanish.</p>
         <h2>How Kids Learn</h2>
         <ul>
@@ -281,7 +278,7 @@
         <ul>
           <li>Multiple player profiles for siblings</li>
           <li>Progress tracking and daily goals</li>
-          <li>Works offline as a Progressive Web App</li>
+          <li>Nothing to download: it runs in the browser</li>
           <li>Hebrew and Spanish support for Hebrew- and Spanish-speaking learners</li>
           <li>No ads, no account required, completely free</li>
         </ul>
@@ -289,6 +286,8 @@
         <p><a href="/about/">About</a> &middot; <a href="/vocabulary/">Vocabulary</a> &middot; <a href="/privacy/">Privacy Policy</a></p>
       </div>
     </noscript>
+    <!-- kit visitor arm (window.kitArm; src/utils/ladderArm.js): a classic script, so it runs before the app module -->
+    <script src="/arm-bit.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

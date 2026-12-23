@@ -1,20 +1,36 @@
 #!/bin/sh
 # Production push budget (owner, 2026-10-31): every push to main is a Vercel production
 # build, and production builds are ~85% of build cost (46 prod deploys Oct 24–31). So a
-# push to main that changes more than docs needs >=180 min since the last one (owner 11-05: 3 h, was 2 h) and at most
-# 4 per UTC day. Branch/preview pushes and docs-only pushes are not counted. Batch commits:
+# push to main that changes more than docs needs >=15 min since the last one AND that one verified (tools/push-watch.mjs exit 0;
+# the hook can only check the minutes) (owner 11-27, confirmed for CDE 12-22; was 3 h), and at most 4 per UTC day. Branch/preview pushes and docs-only pushes are not counted. Batch commits:
 # they all go up together in the next allowed push.
 #   Urgent fix for a broken live page:  CDE_PUSH_NOW=1 git push
 #   Change the window / daily cap:      CDE_PUSH_GAP_MIN=60 CDE_PUSH_DAY_MAX=5 git push
-GAP_MIN="${CDE_PUSH_GAP_MIN:-180}"
+GAP_MIN="${CDE_PUSH_GAP_MIN:-15}"
 DAY_MAX="${CDE_PUSH_DAY_MAX:-4}"
 LOG="$(git rev-parse --git-common-dir)/prod-push-log"   # one epoch second per production push (common dir: shared by worktrees)
 ZERO=0000000000000000000000000000000000000000
 
+# Secret-pattern scan (audit 11-22 A095, owner OK): blocks a push (any branch) whose ADDED lines match a known secret
+# shape. Patterns only, matched text is never printed. False positive: fix the line, or CDE_SKIP_SECRETS=1 git push.
+SECRET_RE='(sk-ant-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,}|sntry[su]_[A-Za-z0-9+/=_-]{20,}|npg_[A-Za-z0-9]{12,}|vc[a-z]_[A-Za-z0-9]{24,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|postgres(ql)?://[^[:space:]:@/"'"'"']+:[^[:space:]@/"'"'"']{6,}@|AIza[0-9A-Za-z_-]{35})'
+
+# e2e stamp (owner 11-28 A683, added here 12-22; kit hooks/pre-push-e2e-stamp.sh): Vercel deploys on push and CI answers
+# minutes later, so a push to main needs an e2e pass recorded for the EXACT tree pushed. It re-feeds stdin to the loop below.
+# Record: npm run test:e2e:changed (or :stamp). Docs/tooling only: E2E_STAMP_SKIP="<why>" git push.
+E2E_STAMP_SITE=cde . "$HOME/projects/shared/game-kit/hooks/pre-push-e2e-stamp.sh"
+
 prod=0
 while read -r lref lsha rref rsha; do
-  [ "$rref" = "refs/heads/main" ] || continue
   [ "$lsha" = "$ZERO" ] && continue
+  if [ "${CDE_SKIP_SECRETS:-0}" != "1" ]; then
+    sbase="$rsha"; [ "$sbase" = "$ZERO" ] && sbase="$(git merge-base "$lsha" origin/main 2>/dev/null)"
+    if [ -n "$sbase" ] && git diff "$sbase" "$lsha" -U0 2>/dev/null | grep '^+' | grep -v '^+++' | grep -Eq "$SECRET_RE"; then
+      echo "🔒 push blocked: an added line matches a secret pattern (key/token/private key/DB URL with password). Find it with: git diff $sbase $lsha | grep -E '^\+' | grep -En <pattern>. Remove it (new commit), or CDE_SKIP_SECRETS=1 git push for a false positive." >&2
+      exit 1
+    fi
+  fi
+  [ "$rref" = "refs/heads/main" ] || continue
   base="$rsha"; [ "$base" = "$ZERO" ] && base="$(git merge-base "$lsha" origin/main 2>/dev/null)"
   # docs-only (markdown / docs/) doesn't build anything worth a deploy
   if git diff --name-only "$base" "$lsha" 2>/dev/null | grep -qvE '(\.md$|^docs/)'; then prod=1; fi
@@ -32,6 +48,14 @@ env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX -u GIT_COMMON_DI
 if [ "${CDE_READ_SKIP:-0}" != "1" ]; then
   node "$(git rev-parse --show-toplevel)/tools/reads/locks.mjs" check || { echo "🔒 push blocked by a unit lock (see above)." >&2; exit 1; }
 fi
+
+# Lint (12-22): the first gate step. Main went red on lint alone after two pushes (12-05, 12-19).
+if [ "${CDE_PUSH_NOW:-0}" != "1" ]; then
+  (cd "$(git rev-parse --show-toplevel)" && npm run -s lint) >&2 || { echo "🧹 push blocked: npm run lint fails (see above)." >&2; exit 1; }
+fi
+
+# Kit drift: a warning only, the kit moves daily. Until 12-22 it ran in CI, which has no kit to compare with.
+(cd "$(git rev-parse --show-toplevel)" && node scripts/sync-game-kit.mjs --check) >&2 || echo "🧰 kit files drifted (not blocking): node scripts/sync-game-kit.mjs --from-origin" >&2
 
 now=$(date +%s)
 today=$(date -u +%Y-%m-%d)

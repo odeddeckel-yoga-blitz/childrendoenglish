@@ -1,3 +1,4 @@
+import { knownCount } from '../utils/spaced-repetition';
 export const BADGES = [
   {
     id: 'first_word',
@@ -33,10 +34,7 @@ export const BADGES = [
     descKey: 'badge_vocab_champion_desc',
     icon: 'trophy',
     check: (stats) => {
-      const mastered = Object.values(stats.wordProgress || {}).filter(
-        w => w.interval >= 14
-      ).length;
-      return mastered >= 50;
+      return knownCount(stats.wordProgress) >= 50; // known words (earned badges are never taken back)
     },
   },
   {

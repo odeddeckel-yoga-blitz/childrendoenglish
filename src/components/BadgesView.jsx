@@ -2,11 +2,12 @@ import { ArrowLeft } from 'lucide-react';
 import NamedIcon from './NamedIcon';
 import { BADGES } from '../data/badges';
 import { t } from '../utils/i18n';
+import { knownCount } from '../utils/spaced-repetition';
 
 function getBadgeProgress(badge, stats) {
   const wp = stats.wordProgress || {};
   const wordsLearned = Object.keys(wp).length;
-  const wordsMastered = Object.values(wp).filter(w => w.interval >= 14).length;
+  const wordsMastered = knownCount(wp);
 
   switch (badge.id) {
     case 'first_word':
@@ -36,7 +37,7 @@ export default function BadgesView({ stats, lang = 'en', onBack }) {
           <ArrowLeft className="w-5 h-5 text-slate-600 dark:text-slate-300" />
         </button>
         <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">{t('badgesTitle', lang)}</h2>
-        <span className="text-sm text-slate-500 ml-auto">
+        <span className="text-sm text-slate-500 ml-auto" dir="ltr">
           {stats.badges?.length || 0} / {BADGES.length}
         </span>
       </div>

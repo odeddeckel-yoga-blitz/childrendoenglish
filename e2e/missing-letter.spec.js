@@ -41,6 +41,8 @@ test('word data: every word is a CDE word with a picture and audio, never remove
     if (REMOVED.includes(id)) bad.push(`${id}: removed word`);
     if (BODY.includes(id)) bad.push(`${id}: body part`);
   }
+  // level 1 is a vowel ear test: it plays the vowel-checked Read It! clip (src/__tests__/missingLetterLevel1.test.js)
+  for (const it of levels[0].items) if (!fs.existsSync(path.join(PUB, 'audio', 'cvc', it[0] + '.mp3'))) bad.push(`${it[0]}: no /audio/cvc/ clip`);
   expect(bad).toEqual([]);
   expect(levels.map((l) => new Set(l.items.map((it) => it[0])).size).every((n) => n >= 8)).toBe(true);
 });
@@ -296,7 +298,7 @@ test('contrast: menu and play text ≥ 4.5:1 (≥ 3:1 for large text) on its rea
 for (const mode of ['warm', 'cold']) test(`speech sync (${mode}): each word stays with its round`, async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');
   test.setTimeout(90000);
-  await instrumentSpeech(page, { audio: /\/audio\/[a-z0-9-]+\.mp3/, visual: () => (window.ML && ML.dbg.item ? ML.dbg.round + ':' + ML.dbg.item.word : ''), answerSel: '#app .opt' });
+  await instrumentSpeech(page, { audio: /\/audio\/(?:cvc\/)?[a-z0-9-]+\.mp3/, visual: () => (window.ML && ML.dbg.item ? ML.dbg.round + ':' + ML.dbg.item.word : ''), answerSel: '#app .opt' });
   await open(page);
   if (mode === 'cold') await cold(page);
   await page.click('#startBtn');

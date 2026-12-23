@@ -91,6 +91,7 @@ export function pageDepthSummary(rows) {
   const by = {};
   for (const r of rows) {
     if (!DEPTH_EVS.includes(r.ev)) continue;
+    if (r.ev === 'cta' && /^share-/.test(r.item)) continue; // unit-page share taps (cta @ share-<channel>) are not play clicks
     const k = `${pageType(r.item)}|${r.lang || 'en'}`;
     const o = (by[k] ||= Object.fromEntries(DEPTH_EVS.map((e) => [e, 0])));
     o[r.ev] += r.n;
@@ -105,6 +106,9 @@ export function printPageDepth(rows, minViews = 10) {
   // Factory 11-08: play-click/quiz-tap before this release were deflated by the return-visit var collision (fixed with
   // these tallies), so the old 3.0 % word-page rate is void; baselines and the A/B control arm start at the release.
   console.log('  ⚠ word-page play/quiz rates before this release are void (beacon bug): compare only from the release date on');
+  const share = {};
+  for (const r of rows) if (r.ev === 'cta' && /^share-/.test(r.item)) share[r.item.slice(6)] = (share[r.item.slice(6)] || 0) + r.n;
+  if (Object.keys(share).length) console.log(`  unit-page share taps: ${Object.entries(share).map(([k, n]) => `${k} ${n}`).join(' · ')}`);
   if (!lines.length) { console.log('  no page views yet'); return lines; }
   const c = (a, b) => pct(a, b).padStart(4);
   for (const x of lines) {

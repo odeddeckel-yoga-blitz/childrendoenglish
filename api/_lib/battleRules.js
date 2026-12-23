@@ -19,7 +19,7 @@ export const MAX_DURATION_SEC = 600;
 export const UNIT_CATEGORY_RE = /^u-[a-z0-9]+(?:-[a-z0-9]+)*-\d{1,2}$/;
 
 export function isValidCategory(id) {
-  return BATTLE_CATEGORY_IDS.includes(id) || (typeof id === 'string' && UNIT_CATEGORY_RE.test(id));
+  return BATTLE_CATEGORY_IDS.includes(id) || (typeof id === 'string' && id.length <= 40 && UNIT_CATEGORY_RE.test(id));
 }
 
 export function isValidDuration(sec) {

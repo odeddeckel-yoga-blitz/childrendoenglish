@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import { sendLearn, sendLearnBatch } from '../utils/learnBeacon';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('../utils/sound', () => ({
   playSound: vi.fn(),
@@ -49,6 +49,9 @@ vi.mock('../data/words', async () => {
   };
 });
 
+// Answer stats for two mock words only (id → [answers, correct]): a fresh player's first quiz leads with them.
+vi.mock('../data/cde-stats.json', () => ({ default: { words: { word_5: [100, 92], word_6: [100, 98] } } }));
+
 import useQuizFlow from '../hooks/useQuizFlow';
 import { analytics } from '../utils/analytics';
 import { playSound } from '../utils/sound';
@@ -80,6 +83,27 @@ describe('useQuizFlow', () => {
     });
   });
 
+  it('a cancelled start never opens its quiz, and a newer start wins over an older one', async () => {
+    const { preloadImages } = await import('../utils/images');
+    const gates = [];
+    const slow = () => new Promise((resolve) => { gates.push(() => resolve({ missing: [] })); });
+    preloadImages.mockImplementationOnce(slow).mockImplementationOnce(slow);
+    const { result } = renderFlow({ totalQuizzes: 1 });
+    let first;
+    await act(async () => { first = result.current.startQuiz('beginner', 'image', null, 'menu'); await vi.waitFor(() => expect(gates).toHaveLength(1)); });
+    act(() => { result.current.cancelStart?.(); });
+    await act(async () => { gates[0](); await first; });
+    expect(navigate.mock.calls.map((c) => c[0])).toEqual(['loading']);
+    expect(sendLearn).not.toHaveBeenCalledWith('quiz_start', 'image');
+
+    let older;
+    await act(async () => { older = result.current.startQuiz('beginner', 'image', null, 'menu'); await vi.waitFor(() => expect(gates).toHaveLength(2)); });
+    await act(async () => { await result.current.startQuiz('beginner', 'word', null, 'menu'); });
+    await act(async () => { gates[1](); await older; });
+    expect(navigate).toHaveBeenLastCalledWith('wordQuiz');
+    expect(sendLearn).toHaveBeenCalledTimes(2); // quiz_start + qs, for the newer quiz only
+  });
+
   const renderFlow = (statsOverride = {}) =>
     renderHook(() =>
       useQuizFlow({
@@ -88,6 +112,34 @@ describe('useQuizFlow', () => {
         navigate,
       })
     );
+
+  // "Next quiz" = App's onPlayAgain: startQuiz(selectedLevel, selectedMode, customWords, 'again')
+  const nextQuiz = (r) => act(async () => { const q = r.current; await q.startQuiz(q.selectedLevel, q.selectedMode, q.customWords, 'again'); });
+  const setOf = (ids) => ids.map((k) => ({ id: `word_${k}`, word: `Word${k}`, level: k < 7 ? 'beginner' : 'intermediate', category: 'food', imageUrl: '' }));
+
+  it.each(['map', 'missed', 'shared', 'topic', 'letter', 'mywords', 'ladder'])('Next quiz after a %s quiz draws from the same words', async (src) => {
+    const { result } = renderFlow({ totalQuizzes: 3 });
+    const words = setOf([0, 1, 2, 3, 4, 8, 9]);
+    await act(async () => { await result.current.startQuiz(null, 'audio', words, src); });
+    await nextQuiz(result);
+    expect(navigate).toHaveBeenLastCalledWith('audioQuiz');
+    const ids = new Set(words.map((w) => w.id));
+    expect(result.current.quizWords.length).toBeGreaterThan(0);
+    expect(result.current.quizWords.every((w) => ids.has(w.id))).toBe(true);
+  });
+
+  it('Next quiz after a level quiz stays in the level, whatever quiz came before it, also after "same words"', async () => {
+    const { result } = renderFlow({ totalQuizzes: 3 });
+    await act(async () => { await result.current.handleStartPersonalQuiz(setOf([0, 1, 2, 3, 4]), 'listen', 'letter'); });
+    await act(async () => { await result.current.startQuiz('intermediate', 'image', null, 'menu'); });
+    await nextQuiz(result);
+    expect(new Set(result.current.quizWords.map((w) => w.level))).toEqual(new Set(['intermediate']));
+    const same = result.current.quizWords.slice(0, 4);
+    await act(async () => { await result.current.startQuiz('intermediate', 'image', same, undefined, result.current.customWords); });
+    expect(result.current.quizWords).toHaveLength(4);
+    await nextQuiz(result);
+    expect(result.current.quizWords).toHaveLength(7); // the whole mock level again, not only the 4 repeated
+  });
 
   it('initializes with null selections', () => {
     const { result } = renderFlow();
@@ -413,6 +465,16 @@ describe('useQuizFlow', () => {
     expect(returning.result.current.quizWords).toHaveLength(7); // all 7 intermediate mock words
   });
 
+  it('a brand-new player\'s first quiz leads with the pool\'s best-answered words (11-20)', async () => {
+    const fresh = renderFlow();
+    await act(async () => { await fresh.result.current.startQuiz('beginner', 'image'); });
+    const ids = fresh.result.current.quizWords.map((w) => w.id);
+    expect(ids).toHaveLength(5);
+    expect(ids.slice(0, 2)).toEqual(['word_6', 'word_5']);
+    expect(new Set(ids).size).toBe(5);
+    ids.forEach((id) => expect(Number(id.split('_')[1])).toBeLessThan(7)); // beginner pool only
+  });
+
   describe('first-visit funnel (onb)', () => {
     const onb = () => sendLearn.mock.calls.filter(([e]) => e === 'onb').map(([, i]) => i);
     beforeEach(() => sendLearn.mockClear());
@@ -421,14 +483,14 @@ describe('useQuizFlow', () => {
       const { result } = renderFlow();
       await act(async () => { await result.current.startQuiz('beginner', 'image'); });
       act(() => { result.current.handleQuizComplete({ score: 8, total: 10, mode: 'image', answers: [] }); });
-      expect(onb()).toEqual(['q1_start', 'q1_done']);
+      expect(onb()).toEqual(['q1_start', 'q1_v2', 'q1_done']);
     });
 
     it('fresh player who quits: q1_quit', async () => {
       const { result } = renderFlow();
       await act(async () => { await result.current.startQuiz('beginner', 'image'); });
       act(() => { result.current.handleQuizComplete({ score: 1, total: 10, mode: 'image', answers: [], quit: true }); });
-      expect(onb()).toEqual(['q1_start', 'q1_quit']);
+      expect(onb()).toEqual(['q1_start', 'q1_v2', 'q1_quit']);
     });
 
     it('player with history: no onb events', async () => {
@@ -452,7 +514,46 @@ describe('useQuizFlow', () => {
         result.current.handleQuizAnswer(1, 'no');
         result.current.handleQuizAnswer(2, 'skip');
       });
-      expect(onb()).toEqual(['q1_start', 'q1_a1_ok', 'q1_a2_no', 'q1_a3_skip']);
+      expect(onb()).toEqual(['q1_start', 'q1_v2', 'q1_a1_ok', 'q1_a2_no', 'q1_a3_skip']);
+    });
+
+    describe('B1 diagnostics q1_left / q1_restart', () => {
+      const vis = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
+      let state = 'visible';
+      const hide = () => { state = 'hidden'; document.dispatchEvent(new Event('visibilitychange')); state = 'visible'; };
+      beforeEach(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state }); });
+      afterEach(() => { delete document.visibilityState; if (vis) Object.defineProperty(Document.prototype, 'visibilityState', vis); });
+
+      it('q1_left once when the tab hides after a first-quiz start and before any answer', async () => {
+        const { result } = renderFlow();
+        hide(); // no quiz yet
+        await act(async () => { await result.current.startQuiz('beginner', 'image'); });
+        hide(); hide();
+        expect(onb()).toEqual(['q1_start', 'q1_v2', 'q1_left']);
+      });
+      it('no q1_left after the first answer, after the quiz ends, or for a player with history', async () => {
+        const a = renderFlow();
+        await act(async () => { await a.result.current.startQuiz('beginner', 'image'); });
+        act(() => { a.result.current.handleQuizAnswer(0, 'ok'); });
+        hide();
+        const b = renderFlow();
+        await act(async () => { await b.result.current.startQuiz('beginner', 'image'); });
+        act(() => { b.result.current.handleQuizComplete({ score: 0, total: 5, mode: 'image', answers: [], quit: true }); });
+        hide();
+        const c = renderFlow({ totalQuizzes: 2 });
+        await act(async () => { await c.result.current.startQuiz('beginner', 'image'); });
+        hide();
+        expect(onb()).not.toContain('q1_left');
+      });
+      it('q1_restart on the 2nd and later first-quiz starts in one page load, never on the first', async () => {
+        const { result } = renderFlow();
+        await act(async () => { await result.current.startQuiz('beginner', 'image'); });
+        expect(onb()).not.toContain('q1_restart');
+        await act(async () => { await result.current.startQuiz('beginner', 'image'); });
+        await act(async () => { await result.current.startQuiz('beginner', 'audio'); });
+        expect(onb().filter((x) => x === 'q1_restart')).toHaveLength(2);
+        expect(onb().filter((x) => x === 'q1_start')).toHaveLength(3);
+      });
     });
 
     it('player with history: answers send no onb events', async () => {

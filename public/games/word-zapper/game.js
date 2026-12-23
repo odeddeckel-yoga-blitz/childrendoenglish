@@ -117,19 +117,36 @@ function applyVariant(){
 applyVariant();
 const WORDMODE=()=>V.mode==='words';
 
-/* ---------------- image loading (real site photos, lazy by level) ---------------- */
+/* ---------------- image loading (real site photos) ----------------
+   Only what play needs (12-22): nothing before the player acts, then the pool's easy words, then each harder level when
+   it is reached. (All 82, 3.2 MB, used to load without a tap.) Two at a time in random order, so the first photos are
+   ready quickly on a slow line and the set grows from there; pickWord() only ever takes a word whose photo is ready. */
+const LOAD_AT_ONCE=2, LOAD_HANG_MS=8000, HEAD_START=4;
+let photoQueue=[], photosOpen=0;
 for(const w of WORDS){ w.img=null; w.ready=false; w.broken=false; }
 function loadWord(w){
   if(w.img) return;
   const im=new window.Image();
+  let freed=false;
+  const free=()=>{ if(freed) return; freed=true; photosOpen--; pumpPhotos(); };
+  photosOpen++;
   im.decoding='async';
-  im.onload=()=>{ w.ready=im.naturalWidth>0; };
-  im.onerror=()=>{ w.broken=true; };
+  im.onload=()=>{ w.ready=im.naturalWidth>0; free(); };
+  im.onerror=()=>{ w.broken=true; free(); };
+  setTimeout(free,LOAD_HANG_MS);                  // a request that hangs must not hold up the rest
   im.src='/images/'+w.id+'.webp';
   w.img=im;
 }
-WORDS.filter(w=>w.lv===1).forEach(loadWord);
-setTimeout(()=>WORDS.forEach(loadWord),2500);   // levels 2-3 shortly after
+function pumpPhotos(){ while(photosOpen<LOAD_AT_ONCE&&photoQueue.length) loadWord(photoQueue.shift()); }
+function wantPhotos(maxLv,limit){
+  if(WORDMODE()) return;                          // word cards show no photo
+  let need=POOL.filter(w=>w.lv<=maxLv);
+  if(need.length<6) need=POOL;                    // a small set (?words=) may hold few easy words, or none
+  photoQueue=need.filter(w=>!w.img).map(w=>[Math.random(),w]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,limit);
+  pumpPhotos();
+}
+/* head start: the first touch or key on the menu fetches a few photos while the player gets to START */
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(S.screen==='menu') wantPhotos(1,HEAD_START); },{once:true}));
 
 /* ---------------- audio (WebAudio SFX, zero assets) ---------------- */
 let AC=null, muted=false;
@@ -261,6 +278,7 @@ function announce(word){
   speak(word.en);
 }
 function newRound(){
+  S.wmMiss=false;
   /* half the time promote an existing high-up distractor to target (so "newest
      card = answer" is never a reliable trick); otherwise spawn a fresh one */
   let sp=null;
@@ -291,6 +309,7 @@ function hitSprite(x,y){
   return best;
 }
 function zap(sp){
+  /* word memory (public/word-mem.js): first-try result per word */ if(window.CDE_WORD) CDE_WORD(sp.word.id,!S.wmMiss);
   const react=(performance.now()-S.targetAt)/1000, fast=react<4;
   S.streak++; S.combo++;
   const pts=Math.round(10*(1+0.15*S.streak)*(fast?1.5:1));
@@ -302,12 +321,13 @@ function zap(sp){
   burst(sp.x,sp.y,12,'#f59e0b',4,0.7);
   S.parts.push({txt:'+'+pts,x:sp.x,y:sp.y-sp.size/2-8,vx:0,vy:-46,life:0.9,max:0.9,color:'#f59e0b'});
   chord(523); shakeIt(Math.min(4+S.combo,12));
-  if(S.combo>=5&&S.combo%5===0){ toast('◈ COMBO ×'+S.combo+' ◈'); }
+  if(S.combo>=5&&S.combo%5===0){ toast('◈ '+L10N('combo')+' <bdi dir="ltr">×'+S.combo+'</bdi> ◈'); }
   if(fast){ S.fastStreak++; if(S.fastStreak>=4){ S.fastStreak=0; tierUp(); } } else S.fastStreak=0;
   updateHUD();
   newRound();
 }
 function miss(sp){
+  S.wmMiss=true;
   S.streak=0; S.combo=0; S.fastStreak=0;
   S.speedMul=Math.max(0.65,S.speedMul*0.94);               // rubber-band down
   sp.flashT=0.7;
@@ -344,6 +364,7 @@ learnBeacon('g_open'); /* per-game opens (cde_land only knows the 'games' class)
 /* two-way adaptive: 4-streak of fast correct zaps → up-tier */
 function tierUp(){
   S.tier++;
+  wantPhotos(levelsForTier(S.tier));
   S.speedMul=Math.min(2.6,S.speedMul*1.12);
   S.spawnInt=Math.max(1.3,S.spawnInt*0.92);
   toast(L10N('speedUp',CDE_IC('zap')+' SPEED UP — LV ')+S.tier);
@@ -355,6 +376,7 @@ function tierUp(){
 function leak(sp){
   S.sprites=S.sprites.filter(s=>s!==sp);
   if(!sp.isTarget){ burst(sp.x,geo().lineY-10,8,'#c7d2fe',3,0.5); return; }   // distractors drift away free
+  if(window.CDE_WORD) CDE_WORD(sp.word.id,false);   // the target fell: a miss for that word
   burst(sp.x,geo().lineY-10,30,'#ef4444',6,1);
   redFlash(); shakeIt(12); beep(90,0.4,'sawtooth',0.18,50);
   S.shields--; S.streak=0; S.combo=0; S.fastStreak=0;
@@ -478,8 +500,8 @@ function loop(ts){
 function updateHUD(){
   const sp=$('shieldPill'), sc=$('scorePill'), tp=$('tierPill');
   if(sp){ const k=Math.max(0,S.shields); sp.innerHTML=CDE_IC('shield')+' '+(k>0?'●'.repeat(k):'')+'○'.repeat(Math.max(0,3-k)); }
-  if(sc) sc.innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?' · best '+S.best:'');
-  if(tp) tp.innerHTML=CDE_IC('zap')+' LV '+S.tier;
+  if(sc) sc.innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?' · '+L10N('lbBest','best')+' '+S.best:'');
+  if(tp) tp.innerHTML=CDE_IC('zap')+' '+L10N('lv','LV ')+S.tier;
 }
 let toastT=null;
 function toast(msg){ const e=$('combo'); if(!e) return; e.innerHTML=msg; e.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>{ e.style.opacity=0; },900); }
@@ -493,6 +515,7 @@ function show(s){
 }
 function start(){
   applyVariant();
+  wantPhotos(1);
   learnBeacon('zv', V.mode+'-'+V.topic);
   Object.assign(S,{ playing:true, sprites:[], parts:[], shake:0,
     score:0, shields:3, tier:1, streak:0, combo:0, fastStreak:0,
@@ -512,7 +535,7 @@ function gameOver(){
   const c=$('overCard');
   if(c) c.innerHTML=L10N('lbScore',CDE_IC('star')+' Score')+' <b>'+S.score+'</b>'
     +(isBest?' · <span class="newbest">'+L10N('lbNewBest',CDE_IC('star')+' NEW BEST!')+'</span>':' · '+L10N('lbBest','best')+' <b>'+S.best+'</b>')
-    +'<br>'+L10N('lbReached',CDE_IC('zap')+' Reached')+' <b><bdi>LV '+S.tier+'</bdi></b> · <span style="white-space:nowrap">'+L10N('lbZapped','zapped')+' <b>'+S.zapped+'</b>'+(window.CDE_LANG&&window.CDE_LANG!=='en'?'':' word'+(S.zapped===1?'':'s'))+'</span>';
+    +'<br>'+L10N('lbReached',CDE_IC('zap')+' Reached')+' <b><bdi>'+L10N('lvEnd','LV ')+S.tier+'</bdi></b> · <span style="white-space:nowrap">'+L10N('lbZapped','zapped')+' <b>'+S.zapped+'</b>'+(window.CDE_LANG&&window.CDE_LANG!=='en'?'':' word'+(S.zapped===1?'':'s'))+'</span>';
   show('over');
   // a good run (level 3+ or a new best) → the next game leads; else play again
   if(window.CDE_END) CDE_END({game:'word-zapper',again:$('againBtn'),good:S.tier>=3||isBest,hide:[$('overHome')]});
@@ -547,6 +570,8 @@ const WZ={
 };
 window.WZ=WZ;
 
+/* Hebrew counters read right to left (the page itself stays ltr) */
+if(window.CDE_LANG==='he') ['scorePill','tierPill','combo'].forEach(id=>{ const e=$(id); if(e) e.dir='rtl'; });
 updateHUD(); resize(); initClouds(); requestAnimationFrame(loop);
 
 /* ---------------- DOM wiring (CSP-safe: no inline handlers) ---------------- */

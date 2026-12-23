@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { forceLadderArm } from './lib/ladder-arm.mjs';
 
 // Practice ladder (plans/learning-cycle + full-ladder expansion 2026-10-07):
 // the menu leads with one Continue card; it starts the current step, and the
-// step strip opens the 11-step LadderMap with free navigation; steps dispatch to flashcards / quizzes / Letter Fix /
-// Sentence Gap / scoped arcade URLs.
+// step strip opens the LadderMap (5 steps since 11-18, plus an optional bonus row) with free navigation; steps
+// dispatch to flashcards / quizzes / Letter Fix / Sentence Gap / scoped arcade URLs.
 
 async function reachMenu(page, { canRead = true, fresh = false } = {}) {
   await page.addInitScript(() => {
@@ -33,6 +34,10 @@ async function reachMenu(page, { canRead = true, fresh = false } = {}) {
     await page.waitForSelector('#root > *', { timeout: 10000 });
   }
 }
+
+// Written for the TREATMENT arm of the ladder-next split by device (src/utils/ladderArm.js): force arm 1 (Playwright's
+// webdriver flag would otherwise give every page the control arm). The control arm: e2e/ladder-arm.spec.js.
+test.beforeEach(async ({ page }) => { await forceLadderArm(page, 1); });
 
 test('play-first: a new player can start without typing a name', async ({ page }) => {
   await page.addInitScript(() => {
@@ -108,15 +113,44 @@ test('finishing Flashcards goes straight into the next step, not back to the map
   await expect(page.getByText('Your practice ladder')).toHaveCount(0);
 });
 
-test('the strip opens the 11-step ladder map', async ({ page }) => {
+test('the strip opens the 5-step ladder map with spelling as an optional bonus row', async ({ page }) => {
   await reachMenu(page);
   await openLadder(page);
-  for (const label of ['Flashcards', 'Listen & Pick', 'Word Quiz', 'Image Quiz',
-    'Missing Letter', 'Tricky Letter', 'Spelling Forge', 'Use the Word', 'Word Zapper']) {
+  for (const label of ['Flashcards', 'Listen & Pick', 'Word Quiz', 'Category Conveyor', 'Word Zapper']) {
     await expect(page.getByText(label, { exact: true })).toBeVisible();
+  }
+  const bonus = page.getByTestId('ladder-bonus');
+  await expect(bonus).toContainText('Bonus (optional)');
+  for (const label of ['Missing Letter', 'Spelling Forge', 'Use the Word']) {
+    await expect(bonus.getByText(label, { exact: true })).toBeVisible();
+  }
+  for (const gone of ['Image Quiz', 'Two Missing Letters', 'Tricky Letter']) {
+    await expect(page.getByText(gone, { exact: true })).toHaveCount(0);
   }
   await page.getByText('Flashcards', { exact: true }).click();
   await expect(page.getByText('Tap to flip')).toBeVisible({ timeout: 8000 });
+});
+
+// 11-18 ladder cut: a child saved mid-way up the OLD 11-step ladder keeps every finished step.
+test('an 11-step position (old lf3, stage 7) moves on to the last of the 5 steps, words and badges kept', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('childrendoenglish-analytics-consent', 'declined');
+    const player = { id: 'player_old11', name: 'Old', avatar: '🦊', canRead: true, createdAt: new Date().toISOString() };
+    localStorage.setItem('childrendoenglish-players', JSON.stringify({ schemaVersion: 2, players: [player], activePlayerId: player.id }));
+    localStorage.setItem('childrendoenglish-player-' + player.id, JSON.stringify({
+      totalQuizzes: 6, hasSeenOnboarding: true, badges: ['first_quiz'], cycle: { batch: 2, stage: 7 },
+      wordProgress: { cat: { lastSeen: Date.now(), interval: 14, correct: 5, wrong: 0 } },
+    }));
+  });
+  await page.goto('/');
+  await page.waitForSelector('#root > *', { timeout: 10000 });
+  await expect(page.getByText(/Step 5 of 5/)).toBeVisible({ timeout: 8000 });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('childrendoenglish-player-player_old11')));
+  expect(saved.cycle).toEqual({ batch: 2, stage: 4, v: 2 });
+  expect(saved.badges).toEqual(['first_quiz']);
+  expect(saved.wordProgress.cat.interval).toBe(14);
 });
 
 test('pre-readers see only the no-reading steps enabled', async ({ page }) => {
@@ -172,6 +206,59 @@ test('arcade step navigates to a words-scoped game URL', async ({ page }) => {
   ]);
   // waitForURL is the check: the local preview server can bounce the game page back to /app
   // a moment later (live stays on the game, checked 11-02), so no second read of page.url().
+});
+
+// 11-27: Continue on an arcade step (Category Conveyor, Word Zapper) launched the game from an effect and left the
+// SPA before the save effect ran, so the step was never kept: the child came back to the same step, every time.
+for (const [name, cycle, want] of [
+  ['the last step (Word Zapper) finishes the batch', { batch: 0, stage: 4, v: 2 }, (c) => c.batch === 1 && c.stage === 0],
+  ['a middle arcade step moves the position on', { batch: 0, stage: 3, v: 2 }, (c) => c.batch === 1 || c.stage === 4],
+]) {
+  test(`Continue on an arcade step keeps it done after leaving for the game: ${name}`, async ({ page }) => {
+    await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
+    await page.addInitScript((cy) => {
+      if (localStorage.getItem('childrendoenglish-players')) return;
+      const player = { id: 'p_arc', name: 'Kid', avatar: '🦊', canRead: true, createdAt: new Date().toISOString() };
+      localStorage.setItem('childrendoenglish-players', JSON.stringify({ schemaVersion: 2, activePlayerId: 'p_arc', players: [player] }));
+      localStorage.setItem('childrendoenglish-player-p_arc', JSON.stringify({ hasSeenOnboarding: true, totalQuizzes: 3, badges: [], unlockedLevels: ['beginner'], wordProgress: {}, uiLanguage: 'en', cycle: cy }));
+      localStorage.setItem('childrendoenglish-analytics-consent', 'declined');
+    }, cycle);
+    await page.goto('/');
+    await page.getByText('Continue learning').click();
+    await page.waitForURL(/\/games\/(word-zapper|category-conveyor)\/\?words=.+&from=ladder/, { timeout: 20000 });
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('childrendoenglish-player-p_arc')).cycle);
+    expect(want(saved), JSON.stringify(saved)).toBe(true);
+  });
+}
+
+// 11-27 mixed-start order (owner D4): a cycle begun now deals the words across the alphabet instead of starting on A,
+// keeps that order in stats.cycle.ord, and the batch is named by its number only (no "letter A").
+test('a new cycle mixes the alphabet: no letter label, mixed words in the game URL, ord kept on the record', async ({ page }) => {
+  await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
+  await page.addInitScript(() => {
+    if (localStorage.getItem('childrendoenglish-players')) return;
+    const player = { id: 'p_mix', name: 'Kid', avatar: '🦊', canRead: true, createdAt: new Date().toISOString() };
+    localStorage.setItem('childrendoenglish-players', JSON.stringify({ schemaVersion: 2, activePlayerId: 'p_mix', players: [player] }));
+    localStorage.setItem('childrendoenglish-player-p_mix', JSON.stringify({ hasSeenOnboarding: true, totalQuizzes: 3, badges: [], unlockedLevels: ['beginner'], wordProgress: {}, uiLanguage: 'en' }));
+    localStorage.setItem('childrendoenglish-analytics-consent', 'declined');
+  });
+  await page.goto('/');
+  await expect(page.getByText('Word batch 1', { exact: true })).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText(/Word batch 1 — letter/)).toHaveCount(0);
+  // jump to the last core step (Word Zapper) the way a returning kid would, then Continue
+  await page.evaluate(() => {
+    const k = 'childrendoenglish-player-p_mix';
+    localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), cycle: { batch: 0, stage: 4, v: 2, ord: 'mix' } }));
+  });
+  await page.reload();
+  await page.getByText('Continue learning').click();
+  await page.waitForURL(/\/games\/word-zapper\/\?words=.+&from=ladder/, { timeout: 20000 });
+  const ids = decodeURIComponent(new URL(page.url()).searchParams.get('words')).split(',');
+  expect(ids).toHaveLength(10);
+  expect(new Set(ids.map((id) => id[0])).size).toBeGreaterThanOrEqual(8);
+  expect(ids.filter((id) => /^[ab]/.test(id)).length).toBeLessThanOrEqual(3);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('childrendoenglish-player-p_mix')).cycle);
+  expect(saved).toMatchObject({ batch: 1, stage: 0, v: 2, ord: 'mix' });
 });
 
 test('back from a ladder step returns to the ladder, not the My Word List editor', async ({ page }) => {

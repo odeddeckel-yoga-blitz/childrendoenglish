@@ -53,7 +53,9 @@ describe('he-headterms: setup', () => {
   it('has a test arm and a holdout arm, each a real /he/* page', () => {
     expect(TEST.length).toBeGreaterThan(0);
     expect(HOLDOUT.length).toBeGreaterThan(0);
-    expect(Math.abs(TEST.length - HOLDOUT.length)).toBeLessThanOrEqual(1);
+    // a holdout page that took its title after the read closed (added >= 2026-12-12, A024) counts as a holdout page for the arm balance
+    const ROLLED = ENTRIES.filter(([, o]) => o.arm === 'test' && (o.added || '') >= '2026-12-12').length;
+    expect(Math.abs(TEST.length - ROLLED - (HOLDOUT.length + ROLLED))).toBeLessThanOrEqual(1);
     for (const [p, o] of ENTRIES) {
       expect(p.startsWith('/he/') && p !== '/he/', p).toBe(true);
       expect(['test', 'holdout']).toContain(o.arm);

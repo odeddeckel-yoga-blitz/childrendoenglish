@@ -23,6 +23,15 @@ export function setIc(el, text, pre, post) {
   el.replaceChildren(...nodes);
 }
 
+/** Language for the teacher's error lines: ?lang, the app's saved cde_lang, then the browser; en | he | es. */
+export function errLang() {
+  try {
+    const ok = (v) => (v === 'he' || v === 'es' || v === 'en' ? v : '');
+    return ok(new URLSearchParams(location.search).get('lang')) || ok(localStorage.getItem('cde_lang'))
+      || ok(String(navigator.language || '').slice(0, 2).toLowerCase()) || 'en';
+  } catch { return 'en'; }
+}
+
 export function pickLang() {
   try {
     const q = new URLSearchParams(location.search).get('lang');
@@ -49,12 +58,12 @@ const HE_TEXT = {
   kidLobbySub: 'אתם בפנים! הסתכלו על המסך הגדול — הקרב מתחיל כשהמורה לוחצים על Start.',
   podiumTitle: 'הקרב נגמר!',
   btnAgain: 'עוד פעם',
-  podiumPrivacy: 'החדר וכל הניקוד יימחקו אוטומטית בקרוב. שום דבר אחר לא נשמר.',
+  podiumPrivacy: 'החדר וכל הניקוד יימחקו אוטומטית בקרוב.',
 };
 // Drawn icon before / after the text of these ids (the emoji were stripped from HE_TEXT).
 const HE_ICON = { projLink: ['projector'], btnCheckCode: [null, 'arrow-left'], btnMoreNames: ['dices'], podiumTitle: ['trophy'] };
 const HE_ARIA = { codeInput: 'קוד החדר', sayBtn: 'לשמוע שוב את המילה' };
-const HE_PRIVACY = ['פרטיות:', ' בלי חשבונות ובלי הרשמה. השחקנים בוחרים כינוי מצחיק מרשימה — אף אחד לא מקליד את השם האמיתי שלו. נשמרים רק הכינוי והניקוד, והחדר כולו נמחק אוטומטית תוך שעה: 30 דקות אחרי שנוצר, או 10 דקות אחרי סוף המשחק אם זה מאוחר יותר.'];
+const HE_PRIVACY = ['פרטיות:', ' בלי חשבונות ובלי הרשמה. השחקנים בוחרים כינוי מצחיק מרשימה — אף אחד לא מקליד את השם האמיתי שלו. בחדר נשמרים רק הכינוי והניקוד. תוקף החדר פג 30 דקות אחרי שנוצר, או 10 דקות אחרי סוף המשחק אם זה מאוחר יותר, וזמן קצר אחר כך הוא נמחק. כדי למנוע ניצול לרעה, ביצירת חדר נשמרת גם צורה מגובבת (האש) של כתובת הרשת של יוצר החדר, בנפרד מהחדר ובלי שם. אנחנו משתמשים בה עד 10 דקות ומוחקים אותה זמן קצר אחר כך.'];
 
 // The screens a kid sees; they turn right-to-left in Hebrew.
 const KID_SCREENS = ['sHome', 'sJoin', 'sName', 'sKidLobby', 'sPlay', 'sPodium'];
@@ -104,6 +113,10 @@ export const BATTLE_T = {
     noPlayers: 'No players yet.',
     hostErr: 'Could not update the room. Please try again.',
     errLocked: 'This room is locked. Ask your teacher!',
+    createErr: 'Could not create a room — please try again.',
+    startErr: 'Could not start — please try again.',
+    tooManyRooms: 'Battles are busy right now. Try again in a few minutes.',
+    tooManyCreates: 'You have opened many rooms in a short time. Wait about 10 minutes, then try again.',
     removed: 'Your teacher took you out of this battle.',
   },
   he: {
@@ -116,6 +129,10 @@ export const BATTLE_T = {
     noPlayers: 'עדיין אין שחקנים.',
     hostErr: 'לא הצלחנו לעדכן את החדר. נסו שוב.',
     errLocked: 'החדר נעול. שאלו את המורה!',
+    createErr: 'לא הצלחנו ליצור חדר. נסו שוב.',
+    startErr: 'לא הצלחנו להתחיל. נסו שוב.',
+    tooManyRooms: 'יש כרגע הרבה קרבות פעילים. נסו שוב בעוד כמה דקות.',
+    tooManyCreates: 'פתחתם הרבה חדרים בזמן קצר. חכו בערך 10 דקות ונסו שוב.',
     removed: 'המורה הוציאו אתכם מהקרב הזה.',
   },
   es: {
@@ -128,6 +145,10 @@ export const BATTLE_T = {
     noPlayers: 'Todavía no hay jugadores.',
     hostErr: 'No se pudo actualizar la sala. Inténtalo de nuevo.',
     errLocked: 'Esta sala está bloqueada. ¡Pregunta a tu profe!',
+    createErr: 'No se pudo crear la sala. Inténtalo de nuevo.',
+    startErr: 'No se pudo empezar. Inténtalo de nuevo.',
+    tooManyRooms: 'Hay muchas batallas ahora mismo. Inténtalo de nuevo en unos minutos.',
+    tooManyCreates: 'Has abierto muchas salas en poco tiempo. Espera unos 10 minutos e inténtalo de nuevo.',
     removed: 'Tu profe te ha sacado de esta batalla.',
   },
 };

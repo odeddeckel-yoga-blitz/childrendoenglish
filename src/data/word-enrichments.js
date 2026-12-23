@@ -5,7 +5,7 @@ export const ENRICHMENTS = {
       "The cat jumped onto the fence and watched the birds in the garden.",
       "She gave her cat a bowl of fresh water and a gentle pat on the head."
     ],
-    "funFact": "Cats sleep for about 12 to 16 hours every day! They are most active at dawn and dusk, which is why they might wake you up early in the morning. Cats can also make over 100 different sounds to talk to people.",
+    "funFact": "Cats sleep for about 12 to 16 hours every day! They are most active at dawn and dusk, which is why they might wake you up early in the morning.",
     "collocations": [
       "cat nap",
       "cat food",
@@ -25,7 +25,7 @@ export const ENRICHMENTS = {
       "We take our dog to the park every morning so it can run and play.",
       "The friendly dog sat and waited patiently for a treat."
     ],
-    "funFact": "Dogs have an amazing sense of smell that is up to 100,000 times stronger than a human's! That's why dogs are trained to help find missing people. Dogs have been friends with humans for more than 15,000 years.",
+    "funFact": "Dogs have an amazing sense of smell that is far better than a human's! That's why dogs are trained to help find missing people. Dogs have been friends with humans for more than 15,000 years.",
     "collocations": [
       "dog park",
       "hot dog",
@@ -105,7 +105,7 @@ export const ENRICHMENTS = {
       "She brushed the horse gently and gave it a sugar cube as a treat.",
       "The knight rode his horse across the kingdom to deliver an important message."
     ],
-    "funFact": "Horses can sleep both standing up and lying down! They have a special locking system in their legs that lets them rest while standing. Horses are incredibly fast — the fastest recorded speed for a horse is about 88 kilometers per hour!",
+    "funFact": "Horses can sleep both standing up and lying down! They have a special locking system in their legs that lets them rest while standing. Horses are very fast — a racehorse can run at about 70 kilometers per hour!",
     "collocations": [
       "horse race",
       "horse ride",
@@ -125,7 +125,7 @@ export const ENRICHMENTS = {
       "Farmers milk the cows every morning to collect fresh milk.",
       "A brown cow and her calf stood near the fence watching us walk by."
     ],
-    "funFact": "Cows have four stomach compartments and chew their food twice! They first swallow their food, then bring it back up to chew it again — this is called \"chewing the cud.\" A single cow can produce about 200,000 glasses of milk in her lifetime.",
+    "funFact": "Cows have four stomach compartments and chew their food twice! They first swallow their food, then bring it back up to chew it again — this is called \"chewing the cud.\"",
     "collocations": [
       "cow milk",
       "dairy cow",
@@ -145,7 +145,7 @@ export const ENRICHMENTS = {
       "Baby elephants stay close to their mothers and learn by watching them.",
       "The elephant splashed water over itself to cool down in the hot afternoon sun."
     ],
-    "funFact": "Elephants are the largest land animals on Earth and have incredible memories — they can remember other elephants and people they met many years ago! Elephants mourn their loved ones, just like people do. Their trunks contain about 40,000 muscles and can lift objects weighing up to 270 kilograms.",
+    "funFact": "Elephants are the largest land animals on Earth and they have very good memories! An elephant's trunk has no bones, only muscles. It is strong enough to lift a log and gentle enough to pick up a single peanut.",
     "collocations": [
       "elephant trunk",
       "baby elephant",
@@ -185,7 +185,7 @@ export const ENRICHMENTS = {
       "Father penguins keep the egg warm on their feet under a cozy flap of skin.",
       "A group of penguins huddled together to stay warm in the freezing Antarctic wind."
     ],
-    "funFact": "Penguins are birds that cannot fly, but they are amazing swimmers and can reach speeds of 25 kilometers per hour underwater! Emperor penguins are the tallest, standing about 1.2 meters high — almost as tall as a seven-year-old child. Penguins live in the Southern Hemisphere, and some even live in warm places like South Africa.",
+    "funFact": "Penguins are birds that cannot fly, but they are amazing swimmers and can reach speeds of 25 kilometers per hour underwater! Emperor penguins are the tallest, standing about 1.2 meters high — almost as tall as a seven-year-old child. Almost all wild penguins live in the southern half of the world, and some even live in warm places like South Africa.",
     "collocations": [
       "penguin chick",
       "penguin colony",
@@ -205,7 +205,7 @@ export const ENRICHMENTS = {
       "Baby giraffes can walk within just a few hours of being born.",
       "We watched the giraffe bend its knees awkwardly to reach the watering hole."
     ],
-    "funFact": "Giraffes are the tallest animals on Earth, growing up to 5.5 meters — taller than three adult men standing on top of each other! Even though their neck is so long, giraffes have only seven neck bones, the same number as humans. Giraffes sleep for only about 30 minutes each day!",
+    "funFact": "Giraffes are the tallest animals on Earth, growing up to 5.5 meters — taller than three adult men standing on top of each other! Even though their neck is so long, giraffes have only seven neck bones, the same number as humans. Wild giraffes sleep very little, usually in short naps!",
     "collocations": [
       "giraffe neck",
       "baby giraffe",
@@ -225,7 +225,7 @@ export const ENRICHMENTS = {
       "A sea turtle swam gracefully through the warm blue ocean water.",
       "We watched a tiny turtle hatchling crawl slowly toward the waves on the beach."
     ],
-    "funFact": "Turtles are one of the oldest reptile groups on Earth — they have been around for more than 200 million years, which means they lived alongside dinosaurs! Sea turtles can travel thousands of kilometers across the ocean and always return to the same beach where they were born to lay their own eggs.",
+    "funFact": "Turtles are one of the oldest reptile groups on Earth — they have been around for more than 200 million years, which means they lived alongside dinosaurs! Sea turtles can travel thousands of kilometers across the ocean, and many mothers come back to the area where they were born to lay their own eggs.",
     "collocations": [
       "turtle shell",
       "sea turtle",
@@ -265,7 +265,7 @@ export const ENRICHMENTS = {
       "A flock of flamingos took flight, filling the sky with a wave of bright pink.",
       "Baby flamingos are white when they hatch and slowly turn pink as they grow."
     ],
-    "funFact": "Flamingos are pink because of the food they eat! They eat tiny shrimp and algae that contain a pink pigment, and if they stopped eating those foods, they would turn white. Flamingos stand on one leg to keep warm — tucking one leg under their body helps them lose less heat.",
+    "funFact": "Flamingos get their pink color from the food they eat! Tiny shrimp and algae contain a natural color that slowly turns their feathers pink. Flamingos often stand on one leg, and scientists think this helps them save heat and energy.",
     "collocations": [
       "pink flamingo",
       "flamingo flock",
@@ -285,7 +285,7 @@ export const ENRICHMENTS = {
       "A mother cheetah watched over her cubs as they played in the tall grass.",
       "The cheetah's spotted coat helps it blend into the golden savanna."
     ],
-    "funFact": "The cheetah is the fastest land animal on Earth, reaching speeds of up to 112 kilometers per hour — that's faster than most cars drive on a highway! However, a cheetah can only run that fast for about 30 seconds before it gets too tired and needs to rest. Unlike most big cats, cheetahs cannot roar — instead, they purr, just like a house cat!",
+    "funFact": "The cheetah is the fastest land animal on Earth, reaching speeds of around 100 kilometers per hour — as fast as a car on a highway! However, a cheetah can only run that fast for about 30 seconds before it gets too tired and needs to rest. Unlike most big cats, cheetahs cannot roar — instead, they purr, just like a house cat!",
     "collocations": [
       "cheetah cub",
       "cheetah spots",
@@ -305,7 +305,7 @@ export const ENRICHMENTS = {
       "A mother duck led her line of fluffy ducklings across the path in the park.",
       "The duck dipped its head underwater to catch a small fish for its lunch."
     ],
-    "funFact": "Ducks have waterproof feathers! They spread a special oil from a gland near their tail over their feathers, which makes water roll right off — like drops on a raincoat. A duck's bill has tiny comb-like edges called \"lamellae\" that filter food from the water. And a duck's quack does not echo — scientists still aren't completely sure why!",
+    "funFact": "Ducks have waterproof feathers! They spread a special oil from a gland near their tail over their feathers, which makes water roll right off — like drops on a raincoat. A duck's bill has tiny comb-like edges called \"lamellae\" that filter food from the water.",
     "collocations": [
       "duck pond",
       "rubber duck",
@@ -325,7 +325,7 @@ export const ENRICHMENTS = {
       "The farmer fed the pigs a bucket of vegetables from the garden.",
       "A tiny piglet followed its mother around the barnyard all day."
     ],
-    "funFact": "Pigs are actually very clean animals! They roll in mud not because they are dirty, but because they don't have sweat glands and mud helps keep them cool. Pigs are also very smart — they are considered one of the five most intelligent animals in the world and can even learn to play video games!",
+    "funFact": "Pigs hardly sweat, so they roll in mud to keep cool! Pigs are also very smart. In one study, pigs learned to move a joystick with their snouts to play a simple video game!",
     "collocations": [
       "pig pen",
       "guinea pig",
@@ -345,7 +345,7 @@ export const ENRICHMENTS = {
       "Every morning the hen wandered around the farmyard looking for seeds to eat.",
       "The children collected the eggs the hen had laid in her cozy wooden box."
     ],
-    "funFact": "A hen can lay about 250 to 300 eggs per year — that's nearly one egg every single day! Hens talk to their chicks even before the eggs hatch, and the chicks chirp back from inside the shell. Mother hens are wonderful parents who protect their chicks by spreading their wings over them to keep them warm and safe.",
+    "funFact": "A farm hen can lay about 250 to 300 eggs per year — that's nearly one egg every single day! Hens talk to their chicks even before the eggs hatch, and the chicks chirp back from inside the shell. Mother hens are wonderful parents who protect their chicks by spreading their wings over them to keep them warm and safe.",
     "collocations": [
       "mother hen",
       "hen house",
@@ -385,7 +385,7 @@ export const ENRICHMENTS = {
       "We watched a busy bee covered in yellow pollen fly back to its hive.",
       "Our garden is visited by hundreds of bees on sunny days in the summer."
     ],
-    "funFact": "Honeybees must visit about two million flowers to make just one jar of honey — that's a lot of hard work! Bees communicate with each other by dancing: a \"waggle dance\" tells other bees exactly where to find the best flowers. Without bees pollinating plants, we would lose about one third of all the food we eat.",
+    "funFact": "Honeybees must visit about two million flowers to make just one jar of honey — that's a lot of hard work! Bees communicate with each other by dancing: a \"waggle dance\" tells other bees where to find good flowers. Bees also help many plants that we eat to grow fruit, like apples, cherries, and almonds.",
     "collocations": [
       "bee hive",
       "bee sting",
@@ -525,7 +525,7 @@ export const ENRICHMENTS = {
       "A small shark swam close to the surface, its fin cutting through the waves.",
       "The sharks in the aquarium circled their tank calmly while the visitors watched."
     ],
-    "funFact": "Sharks are older than trees! They have existed on Earth for more than 450 million years. Sharks never run out of teeth — when one falls out, a new one moves forward to replace it, and a shark may go through 30,000 teeth in its lifetime! Despite their scary reputation, most sharks are not dangerous to humans, and more people are hurt by vending machines each year than by sharks.",
+    "funFact": "Sharks are older than trees! They have existed on Earth for more than 450 million years. Sharks never run out of teeth — when one falls out, a new one moves forward to replace it, and a shark may go through 30,000 teeth in its lifetime! Sharks may look scary, but most kinds of sharks are not dangerous to people.",
     "collocations": [
       "shark fin",
       "great white shark",
@@ -545,7 +545,7 @@ export const ENRICHMENTS = {
       "A baby crocodile called to its mother from inside its egg before it hatched.",
       "The crocodile snapped its powerful jaws shut as a fish swam too close."
     ],
-    "funFact": "Crocodiles have barely changed in 200 million years — they looked almost exactly the same when dinosaurs walked the Earth! Despite having the strongest bite force of any animal ever measured, crocodile jaw muscles are very weak at opening, so a person can hold a crocodile's mouth shut with just their hands. Crocodiles swallow stones to help them digest food and stay balanced in the water.",
+    "funFact": "The relatives of crocodiles were already on Earth when dinosaurs were alive! The saltwater crocodile has the strongest bite ever measured in a living animal. But a mother crocodile can be very gentle: she carries her babies to the water in her mouth.",
     "collocations": [
       "baby crocodile",
       "crocodile teeth",
@@ -565,7 +565,7 @@ export const ENRICHMENTS = {
       "A tiny joey peeked out from its mother's warm pouch with big curious eyes.",
       "We watched a kangaroo sit up on its hind legs and look around the grassy plain."
     ],
-    "funFact": "Baby kangaroos, called joeys, are only about 2 centimeters long when they are born — smaller than a jellybean! They crawl into their mother's pouch and stay there for about six months while they grow. Kangaroos cannot walk backwards and cannot hop slowly — they always hop, and the faster they hop, the less energy they actually use!",
+    "funFact": "Baby kangaroos, called joeys, are only about 2 centimeters long when they are born — about the size of a jellybean! They crawl into their mother's pouch and stay inside it for about six months while they grow. A kangaroo uses its heavy tail to keep its balance when it hops.",
     "collocations": [
       "baby kangaroo",
       "kangaroo pouch",
@@ -585,7 +585,7 @@ export const ENRICHMENTS = {
       "A group of hippos wallowed in the shallow muddy water to keep cool.",
       "The baby hippo swam next to its mother, matching her every move in the slow river."
     ],
-    "funFact": "Hippos sweat a reddish oily liquid that works like sunscreen and antiseptic cream all in one! This \"blood sweat\" protects their skin from the hot African sun and kills germs in cuts. Despite looking slow and round, hippos can run at speeds of up to 30 kilometers per hour on land — faster than most people can run!",
+    "funFact": "Hippos make a reddish-orange oily liquid that coats their skin. People nicknamed it 'blood sweat', but it isn't blood at all!",
     "collocations": [
       "baby hippo",
       "hippo yawn",
@@ -605,7 +605,7 @@ export const ENRICHMENTS = {
       "The butterfly slowly opened and closed its colorful wings as it rested on a leaf.",
       "We watched a caterpillar spin a cocoon and waited weeks for the butterfly to come out."
     ],
-    "funFact": "A butterfly tastes with its feet! Tiny taste sensors on a butterfly's legs tell it whether a plant is good to eat or lay eggs on. The amazing transformation from caterpillar to butterfly is called metamorphosis — inside the chrysalis, the caterpillar's body actually dissolves into a liquid and completely rebuilds itself into a butterfly!",
+    "funFact": "A butterfly tastes with its feet! Tiny taste sensors on a butterfly's legs tell it whether a plant is good to eat or lay eggs on. The amazing transformation from caterpillar to butterfly is called metamorphosis — inside the chrysalis, much of the caterpillar's body breaks down and is built again as a butterfly!",
     "collocations": [
       "butterfly wings",
       "butterfly garden",
@@ -625,7 +625,7 @@ export const ENRICHMENTS = {
       "We rode on the back of a camel and could feel it sway from side to side.",
       "A baby camel stayed close to its mother as the caravan crossed the hot sand dunes."
     ],
-    "funFact": "Camel humps are not full of water — they store fat! When food is scarce in the desert, camels use the energy from this fat. Their amazing bodies allow them to go up to two weeks without drinking water, and they can drink 135 liters of water in just 13 minutes when they finally do find it. Camels can also close their nostrils completely to keep out blowing sand!",
+    "funFact": "Camel humps are not full of water — they store fat! When food is scarce in the desert, camels use the energy from this fat. A thirsty camel can drink more than 100 liters of water in about 15 minutes! Camels can also close their nostrils to keep out blowing sand.",
     "collocations": [
       "camel hump",
       "camel ride",
@@ -645,7 +645,7 @@ export const ENRICHMENTS = {
       "The baby panda at the zoo rolled around and made everyone in the crowd laugh.",
       "A panda can spend up to 16 hours a day eating bamboo to get enough energy."
     ],
-    "funFact": "Giant pandas eat up to 38 kilograms of bamboo every single day — that's like eating 380 plates of spaghetti! Pandas are actually bears, even though they have a very different diet from other bears. Baby pandas are incredibly tiny when born, weighing only about 100 grams — roughly the weight of an apple — while their mother weighs up to 125 kilograms!",
+    "funFact": "Giant pandas can eat up to 38 kilograms of bamboo in a single day! Pandas are bears, even though they eat very different food from other bears. Baby pandas are incredibly tiny when they are born. They weigh only about 100 grams — less than an apple!",
     "collocations": [
       "giant panda",
       "baby panda",
@@ -665,7 +665,7 @@ export const ENRICHMENTS = {
       "We quietly watched the mother bird sit on her nest to keep the eggs warm.",
       "Three tiny blue eggs were resting safely in the soft mossy nest."
     ],
-    "funFact": "Different birds build surprisingly different nests! The bald eagle builds the largest nests of any North American bird — some nests weigh over a ton after years of adding sticks! The weaver bird ties grass into an incredible hanging basket with a little entrance tube at the bottom to keep snakes out. Some birds, like the cuckoo, are too lazy to build nests and lay their eggs in other birds' nests instead.",
+    "funFact": "Different birds build surprisingly different nests! The bald eagle builds the largest nests of any North American bird — some nests weigh over a ton after years of adding sticks! The weaver bird ties grass into an incredible hanging basket with a little entrance tube at the bottom to keep snakes out. Some birds, like the common cuckoo, do not build nests at all — they lay their eggs in other birds' nests instead.",
     "collocations": [
       "bird nest",
       "nest egg",
@@ -685,7 +685,7 @@ export const ENRICHMENTS = {
       "A lion pride rested together in the shade of a large acacia tree during the hot afternoon.",
       "The lion cub played with its mother's tufted tail while she slept."
     ],
-    "funFact": "A lion's roar is so powerful it can be heard from 8 kilometers away! Lions are the only cats that live in groups, called prides, which can have up to 30 lions. Unlike most cats, lions love the water and are actually good swimmers. Male lions spend most of their time resting — up to 20 hours a day — while female lions do most of the hunting for the pride.",
+    "funFact": "A lion's roar is so powerful it can be heard from 8 kilometers away! Lions are the only big cats that live in large family groups, called prides, which can have up to 30 lions. Male lions spend most of their time resting — up to 20 hours a day — while female lions do most of the hunting for the pride.",
     "collocations": [
       "lion pride",
       "lion cub",
@@ -745,7 +745,7 @@ export const ENRICHMENTS = {
       "We watched a humpback whale leap completely out of the ocean and crash back down.",
       "The whale communicated with other whales far away using a beautiful, deep song."
     ],
-    "funFact": "The blue whale is the largest animal that has ever lived on Earth — even bigger than any dinosaur! A blue whale's heart is about the size of a small car, and its arteries are so wide that a small child could crawl through them. Blue whales can hear each other's songs from thousands of kilometers away across the ocean.",
+    "funFact": "The blue whale is the largest animal that has ever lived on Earth — even bigger than any dinosaur! It can grow to about 30 meters long, as long as two or three school buses in a row. Blue whales make very deep sounds that can travel hundreds of kilometers under the water!",
     "collocations": [
       "blue whale",
       "whale song",
@@ -785,7 +785,7 @@ export const ENRICHMENTS = {
       "A lamb ran to its mother and nuzzled against her thick woolly fleece.",
       "The farmer sheared the sheep's wool in spring so it would not get too hot in summer."
     ],
-    "funFact": "Sheep have excellent memories and can remember up to 50 other sheep faces for years! They also remember human faces. Sheep were among the first animals ever domesticated by humans, over 10,000 years ago. A sheep's wool never stops growing — the world record for a sheep that wasn't shorn for years resulted in a fleece weighing more than 40 kilograms!",
+    "funFact": "Sheep have excellent memories and can remember 50 other sheep faces for about two years! They also remember human faces. Sheep were among the first animals ever domesticated by humans, over 10,000 years ago. A sheep's wool never stops growing — the world record for a sheep that wasn't shorn for years resulted in a fleece weighing more than 40 kilograms!",
     "collocations": [
       "baby sheep",
       "sheep wool",
@@ -805,7 +805,7 @@ export const ENRICHMENTS = {
       "A troop of monkeys groomed each other and chattered noisily in the treetops.",
       "The curious monkey grabbed the banana out of the keeper's hand with a cheeky grin."
     ],
-    "funFact": "Monkeys use over 30 different sounds and many facial expressions to communicate with each other! Some monkeys, like capuchins, are so clever they use tools — they crack nuts open with stones and even rub certain plants on themselves as a kind of insect repellent. The pygmy marmoset is the world's tiniest monkey, small enough to fit in the palm of your hand.",
+    "funFact": "Monkeys use many different sounds and faces to communicate with each other! Some monkeys, like capuchins, are so clever they use tools — they crack nuts open with stones and even rub certain plants on themselves as a kind of insect repellent. The pygmy marmoset is the world's tiniest monkey, small enough to fit in the palm of your hand.",
     "collocations": [
       "monkey bars",
       "spider monkey",
@@ -825,7 +825,7 @@ export const ENRICHMENTS = {
       "An eagle swooped down at lightning speed and snatched a fish from the river.",
       "The baby eagle spread its wings for the very first time at the edge of the cliff nest."
     ],
-    "funFact": "Eagles have eyesight four to eight times more powerful than humans — they can spot a rabbit from almost 3 kilometers away! Eagles build the largest bird nests in the world, called eyries, which they add to every year; some nests end up weighing over a ton. The bald eagle, the symbol of the United States, was chosen because it represents freedom and strength.",
+    "funFact": "Eagles can see several times better than people — they can spot a rabbit from very far away! Eagles build some of the largest bird nests in the world, called eyries, which they add to every year; some nests end up weighing over a ton. The bald eagle, the symbol of the United States, was chosen because it represents freedom and strength.",
     "collocations": [
       "bald eagle",
       "eagle eye",
@@ -845,7 +845,7 @@ export const ENRICHMENTS = {
       "A fox peeked out from behind the bush with bright, curious amber eyes.",
       "The clever fox found a way into the farmer's chicken pen even though the gate was locked."
     ],
-    "funFact": "Foxes use the Earth's magnetic field to help them hunt! When a fox pounces on a mouse hiding under snow, it aims using magnetic north to judge distance and direction — making it accurate about 75% of the time. A baby fox is called a kit. Foxes are the only members of the dog family that can climb trees, using special rotating wrist bones.",
+    "funFact": "A fox can hear a mouse moving under the snow! It jumps high into the air and dives down nose first to catch it. Scientists think that foxes may even use the Earth's magnetic field to help them aim. A baby fox is called a kit, and gray foxes can climb trees!",
     "collocations": [
       "red fox",
       "fox cub",
@@ -905,7 +905,7 @@ export const ENRICHMENTS = {
       "Monkeys at the zoo leaped excitedly when the keeper brought a bunch of bananas.",
       "He sliced a banana into his cereal bowl for a sweet and filling breakfast."
     ],
-    "funFact": "Bananas are technically berries, while strawberries are not! Bananas are slightly radioactive because they contain a small amount of potassium-40, but it is completely harmless. Bananas are slightly curved because they grow upward toward the sun — a behavior called negative geotropism — which gives them their characteristic bent shape.",
+    "funFact": "Bananas are slightly radioactive because they contain a tiny amount of potassium-40, just like many other foods and even your own body!",
     "collocations": [
       "banana split",
       "banana peel",
@@ -925,7 +925,7 @@ export const ENRICHMENTS = {
       "She spread butter on a warm slice of bread for her afternoon snack.",
       "He made a ham and cheese sandwich using two thick slices of soft white bread."
     ],
-    "funFact": "Bread is one of the oldest human foods — people have been baking bread for at least 14,000 years! Bread rises because yeast is a tiny living organism that eats sugar and releases carbon dioxide gas, making thousands of tiny bubbles that puff the dough up. The expression \"the greatest thing since sliced bread\" comes from 1928, when pre-sliced bread was first sold in the United States and people thought it was absolutely amazing.",
+    "funFact": "Bread is one of the oldest human foods — people have been baking bread for at least 14,000 years! Bread rises because yeast is a tiny living organism that eats sugar and releases carbon dioxide gas, making thousands of tiny bubbles that puff the dough up. Bread that was already sliced was first sold in 1928, in the United States. That is why people say that something great is \"the best thing since sliced bread\"!",
     "collocations": [
       "bread crumbs",
       "bread loaf",
@@ -945,7 +945,7 @@ export const ENRICHMENTS = {
       "The baby calf drank warm milk from its mother every morning.",
       "He added a splash of milk to his cereal and stirred it gently."
     ],
-    "funFact": "It takes about 10 liters of milk to make just one kilogram of cheese! Milk is packed with calcium, which is what makes your bones and teeth strong. Before refrigerators were invented, people had to drink milk very quickly or it would go bad — in summer, fresh milk could turn sour in just a few hours in warm weather.",
+    "funFact": "Milk comes from cows, goats, sheep, and other animals. A cow can make about 25 liters of milk in one day!",
     "collocations": [
       "milk shake",
       "chocolate milk",
@@ -965,7 +965,7 @@ export const ENRICHMENTS = {
       "He boiled two eggs for breakfast and put them in little egg cups.",
       "The hen laid a warm brown egg in the straw every morning."
     ],
-    "funFact": "You can tell how fresh an egg is by putting it in a glass of water — a fresh egg sinks to the bottom, while an old egg floats! Eggs contain all the essential vitamins except for vitamin C. The color of a hen's earlobes predicts the color of her eggshells — hens with white earlobes lay white eggs, and hens with red earlobes lay brown eggs.",
+    "funFact": "You can tell how fresh an egg is by putting it in a glass of water — a fresh egg sinks to the bottom, while an old egg floats!",
     "collocations": [
       "egg shell",
       "egg yolk",
@@ -985,7 +985,7 @@ export const ENRICHMENTS = {
       "He stirred the rice gently as it cooked on the stove, making sure it didn't stick.",
       "Fried rice with vegetables and egg is one of the most popular dishes in the world."
     ],
-    "funFact": "Rice has been grown by humans for at least 9,000 years, making it one of the oldest cultivated crops! More than half of the world's population eats rice as their main food every single day. One rice plant produces between 3,000 and 5,000 individual grains, and a single cup of rice contains about 10,000 grains.",
+    "funFact": "Rice has been grown by humans for at least 9,000 years, making it one of the oldest cultivated crops! For more than half of the people in the world, rice is one of the most important foods.",
     "collocations": [
       "rice bowl",
       "fried rice",
@@ -1005,7 +1005,7 @@ export const ENRICHMENTS = {
       "She chose pepperoni and extra cheese as her favorite pizza toppings.",
       "The whole family gathered around the table to share a large pizza on Friday night."
     ],
-    "funFact": "Americans eat about 3 billion pizzas per year — that's about 23 pounds of pizza per person! Pizza was invented in Naples, Italy, but the classic Margherita pizza was created in 1889 in honor of Queen Margherita of Italy, with red tomato, white mozzarella, and green basil representing the colors of the Italian flag. The longest pizza ever made was 1.9 kilometers long!",
+    "funFact": "Pizza as we know it comes from Naples, Italy. A popular story says that the Margherita pizza was made in 1889 for Queen Margherita of Italy, with red tomato, white mozzarella, and green basil — the colors of the Italian flag. The longest pizza ever made was about 1.9 kilometers long!",
     "collocations": [
       "pizza slice",
       "pizza dough",
@@ -1025,7 +1025,7 @@ export const ENRICHMENTS = {
       "He stacked his sandwich high with lettuce, tomato, and turkey slices.",
       "A toasted cheese sandwich with a bowl of soup is perfect on a cold day."
     ],
-    "funFact": "The sandwich was named after John Montagu, the 4th Earl of Sandwich, in 18th-century England! He loved playing card games so much that he asked for his meat to be served between two pieces of bread so he could eat without putting his cards down. The world's most expensive sandwich was made with wagyu beef, truffle, and lobster and cost over $200!",
+    "funFact": "The sandwich is named after John Montagu, the 4th Earl of Sandwich, who lived in England in the 1700s! A popular story says that he loved playing cards so much that he asked for his meat between two slices of bread, so he could eat without stopping the game.",
     "collocations": [
       "club sandwich",
       "grilled cheese sandwich",
@@ -1045,7 +1045,7 @@ export const ENRICHMENTS = {
       "We had a seed-spitting contest after eating watermelon at the picnic.",
       "The watermelon was so big that it took two hands to carry it from the market stall."
     ],
-    "funFact": "Watermelons are 92% water, which is how they got their name! In Japan, farmers grow watermelons in cube-shaped boxes so they grow into perfect square shapes — making them easier to stack and store. Watermelons are actually both a fruit AND a vegetable, because they are related to cucumbers, pumpkins, and squash.",
+    "funFact": "Watermelons are about 92% water! In Japan, some farmers grow square watermelons by putting the young fruit inside a box. Watermelons belong to the same family as cucumbers, pumpkins, and squash.",
     "collocations": [
       "watermelon slice",
       "watermelon seed",
@@ -1065,7 +1065,7 @@ export const ENRICHMENTS = {
       "The rabbit hopped over and nibbled on the bright orange carrot.",
       "He peeled and chopped the carrots to add to the vegetable soup."
     ],
-    "funFact": "Carrots were originally purple, not orange! Orange carrots were developed by Dutch farmers in the 17th century, possibly to honor their royal family, the House of Orange. Carrots contain beta-carotene, which your body turns into vitamin A — this nutrient really does help your eyesight, so there is some truth in the saying that carrots help you see in the dark!",
+    "funFact": "Carrots used to come in many colors, including purple, yellow, and white. Orange carrots became popular in Europe in the 1600s.",
     "collocations": [
       "carrot cake",
       "carrot juice",
@@ -1085,7 +1085,7 @@ export const ENRICHMENTS = {
       "He sliced the avocado in half and carefully removed the large pit from the center.",
       "The green avocado was her favorite topping on tacos and burritos."
     ],
-    "funFact": "Avocados are technically large berries with a single seed! Avocados do not ripen while they are still on the tree — the tree actually keeps them \"fresh\" and they only begin to ripen after being picked. Avocados are one of the few fruits that contain healthy fats, which makes them extra nutritious and gives them their smooth, creamy texture.",
+    "funFact": "Avocados are technically large berries with a single seed, and they only start to ripen after they are picked from the tree!",
     "collocations": [
       "avocado toast",
       "avocado dip",
@@ -1105,7 +1105,7 @@ export const ENRICHMENTS = {
       "He added steamed broccoli and cheese to his baked potato.",
       "The broccoli in the garden looked like tiny trees, and she pretended to be a giant eating them."
     ],
-    "funFact": "Broccoli looks like a tiny tree — and that's actually its flower head! If you don't pick it, it blooms into small yellow flowers. Broccoli has more vitamin C than an orange! Broccoli was brought to the United States by Italian immigrants in the early 1900s, and for a long time Americans were not sure what it was or how to cook it.",
+    "funFact": "Broccoli looks like a tiny tree — and that's actually its flower head! If you don't pick it, it blooms into small yellow flowers. Gram for gram, broccoli has more vitamin C than an orange! Broccoli was brought to the United States by Italian immigrants in the early 1900s, and for a long time Americans were not sure what it was or how to cook it.",
     "collocations": [
       "broccoli soup",
       "broccoli cheese",
@@ -1125,7 +1125,7 @@ export const ENRICHMENTS = {
       "The sweet and tangy pineapple juice was perfect for a hot summer afternoon.",
       "He debated whether pineapple should ever go on a pizza."
     ],
-    "funFact": "A pineapple takes about two years to grow — and each plant only produces one pineapple at a time! In the 1700s, pineapples were so rare and expensive in Europe that people would rent them for parties to impress their guests. Pineapples contain an enzyme called bromelain that can actually digest protein — this is why your tongue can feel a little tingly after eating a lot of fresh pineapple.",
+    "funFact": "A pineapple takes about two years to grow, and each plant only produces one pineapple at a time. In the 1700s, people in Europe even rented pineapples for parties!",
     "collocations": [
       "pineapple juice",
       "pineapple ring",
@@ -1145,7 +1145,7 @@ export const ENRICHMENTS = {
       "We picked strawberries at the farm and filled an entire basket in just one hour.",
       "He put sliced strawberries on top of his yogurt for a fresh and tasty breakfast."
     ],
-    "funFact": "Strawberries are the only fruit that have their seeds on the outside! An average strawberry has about 200 tiny seeds on its surface. Strawberries are not technically berries in the botanical sense — but bananas, avocados, and pumpkins actually are! Strawberries are the first fruit to ripen each spring, which is why people associate them with the beginning of summer.",
+    "funFact": "Strawberries have their seeds on the outside! An average strawberry has about 200 tiny seeds on its surface. For scientists who study plants, strawberries are not true berries — but bananas and pumpkins are!",
     "collocations": [
       "strawberry jam",
       "strawberry cake",
@@ -1165,7 +1165,7 @@ export const ENRICHMENTS = {
       "He stirred hot chocolate powder into warm milk and topped it with marshmallows.",
       "The birthday cake was covered in rich dark chocolate frosting."
     ],
-    "funFact": "It takes about 400 cocoa beans to make just one kilogram of chocolate! Cocoa trees are quite delicate — each tree only produces about 20 to 30 pods of cocoa beans per year. The ancient Maya people of Central America were drinking chocolate more than 3,000 years ago, but their chocolate was a bitter, spicy liquid — nothing like the sweet chocolate bars we enjoy today.",
+    "funFact": "It takes about 400 cocoa beans to make just one pound (about half a kilogram) of chocolate! Cocoa trees are quite delicate — each tree only produces about 20 to 30 pods of cocoa beans per year. People in Mexico and Central America were making chocolate drinks more than 3,000 years ago, but their chocolate was a bitter, spicy liquid — nothing like the sweet chocolate bars we enjoy today.",
     "collocations": [
       "chocolate bar",
       "hot chocolate",
@@ -1185,7 +1185,7 @@ export const ENRICHMENTS = {
       "He squeezed fresh oranges every Sunday morning to make juice for the whole family.",
       "The orange glowed like a tiny sun among the green leaves of the tree."
     ],
-    "funFact": "Oranges are actually a hybrid fruit — they were created thousands of years ago by crossing a pomelo and a mandarin! There is no exact natural species called an \"orange.\" Brazil grows more oranges than any other country, producing about a third of the world's entire supply. Orange blossoms are the official state flower of Florida, where millions of oranges are grown.",
+    "funFact": "Oranges are actually a hybrid fruit — they were created thousands of years ago by crossing a pomelo and a mandarin! Brazil grows more oranges than any other country, producing about a third of the world's entire supply. Orange blossoms are the official state flower of Florida, where millions of oranges are grown.",
     "collocations": [
       "orange juice",
       "orange peel",
@@ -1205,7 +1205,7 @@ export const ENRICHMENTS = {
       "He helped his mum mix the batter and pour it into the cake tin.",
       "The chocolate cake with rainbow sprinkles was everyone's favorite at the party."
     ],
-    "funFact": "The tradition of putting candles on birthday cakes started in ancient Greece! People would put candles on round cakes to represent the moon and carry them to the temple of the moon goddess Artemis. The most expensive cake ever made was decorated with diamonds and cost over 75 million dollars! The world's largest cake weighed over 58,000 kilograms.",
+    "funFact": "The world's largest cake weighed more than 58,000 kilograms — about as much as ten elephants! It was made in the United States in 1989.",
     "collocations": [
       "birthday cake",
       "cake frosting",
@@ -1225,7 +1225,7 @@ export const ENRICHMENTS = {
       "He slurped his chicken noodle soup noisily until his mum asked him to be more polite.",
       "The vegetable soup was filled with carrots, potatoes, and little pasta stars."
     ],
-    "funFact": "Soup is one of the very oldest foods in the world — archaeological evidence shows that people were making soup over 25,000 years ago! The word \"restaurant\" actually comes from the French word \"restaurer\" (to restore), because the first restaurants sold only restorative soups. Soup in space is tricky — astronauts eat thick, sticky soups that won't float away as droplets in zero gravity!",
+    "funFact": "People have been making soup for thousands of years! The word \"restaurant\" comes from the French word \"restaurer\" (to restore), because the first restaurants sold warm, filling soups. In space, astronauts drink soup from closed bags so the drops don't float away!",
     "collocations": [
       "soup bowl",
       "chicken soup",
@@ -1245,7 +1245,7 @@ export const ENRICHMENTS = {
       "He squeezed lemon juice over the salad to make it taste fresh and tangy.",
       "The apple juice box was the best part of her school lunch."
     ],
-    "funFact": "It takes about three whole oranges to make just one small glass of orange juice! The expression \"full of juice\" meaning full of energy or excitement comes from comparing a person to a ripe, juicy fruit. Juice boxes were invented in Sweden in the 1950s by a man named Ruben Rausing, who wanted to find a way to store milk and juice without refrigeration.",
+    "funFact": "It takes about three whole oranges to make just one small glass of orange juice! You can make juice from many fruits, and even from vegetables like carrots and tomatoes.",
     "collocations": [
       "orange juice",
       "apple juice",
@@ -1265,7 +1265,7 @@ export const ENRICHMENTS = {
       "He mashed the cooked potatoes with butter and milk until they were fluffy and smooth.",
       "The potato soup was thick, creamy, and perfect for a cold autumn evening."
     ],
-    "funFact": "Potatoes were the first food ever grown in space — astronauts grew potato plants on the Space Shuttle Columbia in 1995! Potatoes originated in South America and were brought to Europe by Spanish explorers in the 1500s. At first, Europeans were afraid to eat them! Today, potatoes are the fourth most produced crop in the world after wheat, rice, and corn.",
+    "funFact": "In 1995, astronauts grew small potatoes on the Space Shuttle Columbia — one of the first vegetables grown in space! Potatoes come from South America, and Spanish explorers brought them to Europe in the 1500s. At first, many Europeans were afraid to eat them!",
     "collocations": [
       "potato chips",
       "mashed potato",
@@ -1285,7 +1285,7 @@ export const ENRICHMENTS = {
       "He made a colorful salad with lettuce, tomatoes, cucumbers, and sunflower seeds.",
       "A fresh green salad is a great way to eat lots of vitamins in one meal."
     ],
-    "funFact": "The word \"salad\" comes from the Latin word \"sal\" meaning salt, because the ancient Romans used to eat raw vegetables with salt and olive oil. The Caesar salad was actually invented in Tijuana, Mexico in 1924 by an Italian immigrant chef named Caesar Cardini — not in ancient Rome as many people think! The world's largest salad weighed over 19,000 kilograms.",
+    "funFact": "The word \"salad\" comes from the Latin word \"sal\" meaning salt, because the ancient Romans used to eat raw vegetables with salt and olive oil. The Caesar salad was actually invented in Tijuana, Mexico in 1924 by an Italian immigrant chef named Caesar Cardini — not in ancient Rome as many people think!",
     "collocations": [
       "green salad",
       "salad dressing",
@@ -1305,7 +1305,7 @@ export const ENRICHMENTS = {
       "He made a big pot of spaghetti with tomato sauce for the whole family.",
       "Spaghetti with meatballs is one of the most popular pasta dishes in the world."
     ],
-    "funFact": "Despite being associated with Italy, spaghetti may have been brought to Europe from China by the explorer Marco Polo in the 13th century — though some historians disagree! In 1957, a British television show famously broadcast a \"documentary\" about the Swiss spaghetti harvest, showing people picking spaghetti from trees as an April Fools' Day joke, and thousands of viewers believed it was real!",
+    "funFact": "Spaghetti is a famous Italian pasta, and there is even a funny spaghetti prank. In 1957, a British television show broadcast a joke \"documentary\" about the Swiss spaghetti harvest, showing people picking spaghetti from trees as an April Fools' Day joke, and thousands of viewers believed it was real!",
     "collocations": [
       "spaghetti sauce",
       "spaghetti bolognese",
@@ -1325,7 +1325,7 @@ export const ENRICHMENTS = {
       "He put fresh cucumber slices in his water bottle to make it taste refreshing.",
       "The cucumber grew long and green on the vine in the back garden."
     ],
-    "funFact": "Cucumbers are 96% water — even more than watermelon! The phrase \"cool as a cucumber\" is based on fact: the inside of a cucumber can be up to 20 degrees cooler than the air temperature around it on a hot day. Cucumbers are technically a fruit, not a vegetable, and they belong to the same family as pumpkins, melons, and squash.",
+    "funFact": "Cucumbers are about 96% water — even more than watermelon! In English, \"cool as a cucumber\" means very calm. Cucumbers are technically a fruit, and they belong to the same family as pumpkins, melons, and squash.",
     "collocations": [
       "cucumber slice",
       "cucumber sandwich",
@@ -1345,7 +1345,7 @@ export const ENRICHMENTS = {
       "He licked his ice cream quickly before it could melt in the warm afternoon sun.",
       "The ice cream truck played a cheerful song as it drove slowly down the street."
     ],
-    "funFact": "It takes about 50 licks to finish a single scoop of ice cream! Ice cream was first made in China over 2,000 years ago, when a mixture of rice and milk was packed in snow. The ice cream cone was accidentally invented at the 1904 World's Fair in St. Louis, when an ice cream seller ran out of cups and a nearby waffle seller rolled his waffles into cones to help out.",
+    "funFact": "Ice cream cones became popular at the 1904 World's Fair in St. Louis. One famous story says that an ice cream seller ran out of cups, so a waffle seller next to him rolled his waffles into cones to help! Long before freezers, people made cold treats with snow and ice from the mountains.",
     "collocations": [
       "ice cream cone",
       "ice cream scoop",
@@ -1365,7 +1365,7 @@ export const ENRICHMENTS = {
       "He watched as the corn kernels popped and flew around inside the machine.",
       "They shared a huge tub of salty popcorn while watching the film together."
     ],
-    "funFact": "Popcorn pops because each kernel contains a tiny drop of water inside a hard shell! When heated, the water turns to steam and the pressure builds until — POP — the starchy inside explodes and turns inside out. Popcorn is one of the oldest snack foods in the world — archaeologists have found popcorn kernels in Mexico that are over 5,000 years old and can still pop!",
+    "funFact": "Popcorn pops because each kernel contains a tiny drop of water inside a hard shell! When heated, the water turns to steam and the pressure builds until — POP — the starchy inside explodes and turns inside out. Popcorn is one of the oldest snack foods in the world — scientists have found popcorn in very old caves that is thousands of years old!",
     "collocations": [
       "popcorn ball",
       "movie popcorn",
@@ -1385,7 +1385,7 @@ export const ENRICHMENTS = {
       "He added sliced mushrooms to the pizza for an extra savory flavor.",
       "The mushroom soup was warm, earthy, and delicious on a cool autumn day."
     ],
-    "funFact": "Mushrooms are not plants — they belong to their own kingdom called fungi! The world's largest living organism is a honey fungus mushroom in Oregon, USA, that spreads underground over an area of about 9.6 square kilometers and is estimated to be around 8,000 years old. Some mushrooms glow in the dark! There are about 70 species of bioluminescent mushrooms that produce a ghostly green glow at night.",
+    "funFact": "Mushrooms are not plants — they belong to their own kingdom called fungi! One of the largest living things on Earth is a honey fungus in Oregon, USA. It grows under the ground over an area of about 9.6 square kilometers and is thousands of years old. Some mushrooms even glow in the dark with a green light!",
     "collocations": [
       "mushroom soup",
       "mushroom pizza",
@@ -1405,7 +1405,7 @@ export const ENRICHMENTS = {
       "He made a big jug of lemonade by mixing lemon juice, water, and sugar.",
       "The lemon tree in the garden was covered in bright yellow fruit in winter."
     ],
-    "funFact": "Lemons are a hybrid fruit — they do not occur naturally in the wild and were created by crossbreeding a bitter orange and a citron in Southeast Asia thousands of years ago. Lemon juice can be used as invisible ink: write a message with lemon juice, let it dry, and hold the paper near a light bulb — heat makes the writing appear brown! Lemons contain more sugar than strawberries, even though they taste sour.",
+    "funFact": "Lemons are a hybrid fruit — they do not occur naturally in the wild and come from a mix of two other fruits, the bitter orange and the citron. Lemon juice can be used as invisible ink: write a message with lemon juice, let it dry, and hold the paper near a light bulb — heat makes the writing appear brown!",
     "collocations": [
       "lemon juice",
       "lemon cake",
@@ -1445,7 +1445,7 @@ export const ENRICHMENTS = {
       "He ground black pepper over his scrambled eggs until they were perfectly seasoned.",
       "The green peppers in the garden were starting to turn red as they ripened."
     ],
-    "funFact": "Bell peppers and hot chili peppers are the same species of plant! The difference is one single gene that controls whether the pepper produces capsaicin, the compound that makes peppers spicy. Red, yellow, and orange bell peppers are all just fully ripened green peppers — they start out green and change color as they mature on the vine. Red peppers contain three times more vitamin C than oranges!",
+    "funFact": "Bell peppers and many hot chili peppers are the same species of plant! The difference is one single gene that controls whether the pepper makes capsaicin, the compound that makes peppers spicy. Peppers come in red, yellow, orange, green and even purple. Birds can't taste capsaicin, so they happily eat spicy peppers and spread the seeds!",
     "collocations": [
       "bell pepper",
       "black pepper",
@@ -1505,7 +1505,7 @@ export const ENRICHMENTS = {
       "He decorated the star-shaped cookies with colorful icing and sprinkles.",
       "The smell of freshly baked cookies welcomed everyone as they came through the door."
     ],
-    "funFact": "The chocolate chip cookie was invented by accident in 1938! Ruth Wakefield of the Toll House Inn in Massachusetts added broken chunks of chocolate to her cookie dough expecting them to melt, but they stayed in pieces — creating the chocolate chip cookie by happy accident. The most expensive cookies ever sold were decorated with edible gold and diamonds and cost $1,000 each!",
+    "funFact": "The chocolate chip cookie was invented in the 1930s by Ruth Wakefield, who ran the Toll House Inn in Massachusetts, USA. Many people say that it happened by accident, but she said that she planned it. She was a very good cook!",
     "collocations": [
       "cookie dough",
       "cookie cutter",
@@ -1545,7 +1545,7 @@ export const ENRICHMENTS = {
       "He chose bow-tie pasta because the shape made him happy every time he saw it.",
       "Pasta with pesto and cherry tomatoes is quick, easy, and delicious."
     ],
-    "funFact": "There are over 600 officially recognized pasta shapes in Italy! Each shape was designed to pair with a specific type of sauce — smooth sauces cling to thin pasta, while chunky sauces work best with tubes and ridges that trap pieces of food. The average Italian eats about 25 kilograms of pasta per year — more than people in any other country in the world.",
+    "funFact": "There are hundreds of different pasta shapes! Many shapes have funny Italian names: \"farfalle\" means butterflies, and \"orecchiette\" means little ears. People in Italy eat more pasta than people in any other country — about 23 kilograms each per year.",
     "collocations": [
       "pasta sauce",
       "pasta salad",
@@ -1585,7 +1585,7 @@ export const ENRICHMENTS = {
       "He walked through the tall cornfield and the leaves rustled all around him.",
       "Sweet corn popped out of the boiling water and was ready to eat in just minutes."
     ],
-    "funFact": "An ear of corn always has an even number of rows — usually between 14 and 20! Every kernel on a corn cob has a corresponding silk thread at the top of the plant. Corn is grown on every continent except Antarctica, and it is used in more than 3,500 different products from food to biofuel to biodegradable plastics. The world grows about one billion metric tons of corn every year.",
+    "funFact": "An ear of corn almost always has an even number of rows — often 16! Every kernel on a corn cob has a corresponding silk thread at the top of the plant. Corn is grown on every continent except Antarctica, and it is used in more than 3,500 different products from food to biofuel to biodegradable plastics. The world grows about one billion metric tons of corn every year.",
     "collocations": [
       "corn on the cob",
       "sweet corn",
@@ -1605,7 +1605,7 @@ export const ENRICHMENTS = {
       "He sliced the tomato and layered it with mozzarella and fresh basil.",
       "The tomatoes grew heavy and red on the vine outside the kitchen window."
     ],
-    "funFact": "Tomatoes are actually fruits, not vegetables — they grow from a flower and contain seeds! In 1893, the United States Supreme Court officially declared that the tomato was a vegetable for trade and tariff purposes, even though botanically it is a fruit. In 1978, Spain began the La Tomatina festival, where participants throw over-ripe tomatoes at each other — about 150,000 tomatoes are thrown every year!",
+    "funFact": "Tomatoes are actually fruits — they grow from a flower and contain seeds! But in 1893, the United States Supreme Court decided that the tomato should be called a vegetable for trade. Every August, people in the town of Buñol in Spain throw thousands of soft tomatoes at each other in a festival called La Tomatina!",
     "collocations": [
       "tomato sauce",
       "cherry tomato",
@@ -1625,7 +1625,7 @@ export const ENRICHMENTS = {
       "He spread honey on his warm toast and licked the sticky sweetness off his finger.",
       "Bees collect nectar from thousands of flowers to make just one small jar of honey."
     ],
-    "funFact": "Honey never spoils — archaeologists found 3,000-year-old honey in Egyptian tombs that was still perfectly edible! Honey is the only food made by an insect that humans eat. A single bee produces only about one twelfth of a teaspoon of honey in its entire lifetime, which is why bees work together as a team. Honey was used as a medicine by ancient Egyptians, Greeks, and Romans to help heal wounds.",
+    "funFact": "Honey almost never spoils — archaeologists found 3,000-year-old honey in Egyptian tombs! A single bee makes only about one twelfth of a teaspoon of honey in its whole life, which is why bees work together as a team. A hive may visit millions of flowers to make just one jar of honey.",
     "collocations": [
       "honey bee",
       "honey jar",
@@ -1645,7 +1645,7 @@ export const ENRICHMENTS = {
       "He twisted the soft pretzel dough into its classic knot shape before baking it.",
       "The bag of mini pretzels was perfect for snacking during the car ride."
     ],
-    "funFact": "Pretzels are one of the world's oldest snack foods — they were invented by monks in Europe around 610 AD as a reward for children who had learned their prayers! The classic pretzel shape is said to represent hands crossed in prayer. The world's largest pretzel weighed 783 kilograms and was over 1.5 meters wide, baked in Pennsylvania in 2015.",
+    "funFact": "A popular story says that monks in Europe made the first pretzels more than 1,000 years ago as a treat for children who had learned their prayers! Some people think that the shape looks like folded arms. Pretzels can be soft like bread or hard and crunchy.",
     "collocations": [
       "soft pretzel",
       "pretzel stick",
@@ -1665,7 +1665,7 @@ export const ENRICHMENTS = {
       "He made a dozen muffins for the school bake sale with chocolate chips and bananas.",
       "The muffin top was perfectly golden and rose up over the edge of the tin."
     ],
-    "funFact": "There are two very different foods called \"muffin\" — the flat, round English muffin that you split and toast, and the tall, dome-shaped American muffin that is more like a small cake! The English muffin has been made in England since the 10th century. The expression \"muffin top\" (to describe something spilling over the edge) was added to the Oxford English Dictionary in 2011.",
+    "funFact": "There are two very different foods called \"muffin\" — the flat, round English muffin that you split and toast, and the tall American muffin that is more like a small cake!",
     "collocations": [
       "blueberry muffin",
       "chocolate muffin",
@@ -1685,7 +1685,7 @@ export const ENRICHMENTS = {
       "We painted our house yellow last summer.",
       "The mouse found a tiny crack in the house and sneaked inside."
     ],
-    "funFact": "The oldest house ever found is over 10,000 years old and was discovered in Turkey. People have been building houses for thousands of years, using whatever materials were nearby — like mud, stone, ice, or wood!",
+    "funFact": "People have been building houses for more than 10,000 years, using whatever materials were nearby — like mud, stone, snow, or wood!",
     "collocations": [
       "house key",
       "house cat",
@@ -1705,7 +1705,7 @@ export const ENRICHMENTS = {
       "The dog curled up at the foot of the bed and fell asleep.",
       "Mom tucked me into bed and read me a story."
     ],
-    "funFact": "Ancient Egyptians slept on beds made of wood, but they used a curved wooden headrest instead of a pillow! Some people in ancient Rome had beds made of solid gold. Luckily, most beds today are much more comfortable.",
+    "funFact": "Ancient Egyptians slept on beds made of wood, but they used a curved headrest instead of a soft pillow! Luckily, most beds today are much more comfortable.",
     "collocations": [
       "bed time",
       "bunk bed",
@@ -1725,7 +1725,7 @@ export const ENRICHMENTS = {
       "The baby sat in the high chair and ate her mashed bananas.",
       "Grandpa loves to read in his rocking chair by the window."
     ],
-    "funFact": "For most of history, only kings and important people were allowed to sit on chairs — everyone else sat on stools or the floor! The word \"chairman\" comes from the idea that only the most important person in the room got to sit in a chair.",
+    "funFact": "Long ago, in many places, chairs were mostly for important people — everyone else sat on stools, benches, or the floor! A throne is a special chair for a king or a queen.",
     "collocations": [
       "high chair",
       "rocking chair",
@@ -1745,7 +1745,7 @@ export const ENRICHMENTS = {
       "The cat knocked a glass of water off the table.",
       "Our family plays board games at the kitchen table on Fridays."
     ],
-    "funFact": "The word \"table\" comes from the Latin word \"tabula,\" which meant a flat board or slab. In medieval times, tables were often just wooden boards placed on trestles, and people would say \"set the table\" because they literally had to set up the board before eating!",
+    "funFact": "The word \"table\" comes from the Latin word \"tabula,\" which meant a flat board. In the Middle Ages, many tables were just wooden boards on stands, so people could put them away after the meal!",
     "collocations": [
       "dinner table",
       "table cloth",
@@ -1765,7 +1765,7 @@ export const ENRICHMENTS = {
       "The wind blew the door open and scattered all my papers.",
       "We decorated the front door with a big wreath for the holidays."
     ],
-    "funFact": "The oldest known door in the world was found in Switzerland and is about 5,000 years old. It was made from planks of poplar wood. Today, the most expensive door ever sold cost over three million dollars and was covered in gold!",
+    "funFact": "One of the oldest wooden doors ever found was discovered in Switzerland and is about 5,000 years old. It was made from planks of poplar wood.",
     "collocations": [
       "front door",
       "door bell",
@@ -1805,7 +1805,7 @@ export const ENRICHMENTS = {
       "The old lamp in the corner makes the room feel warm and cozy.",
       "The genie popped out of the magic lamp when Aladdin rubbed it."
     ],
-    "funFact": "The very first lamps were made over 70,000 years ago! Early humans used hollow rocks or shells filled with animal fat and a piece of moss as a wick. Today, LED lamps use about 90% less energy than the old-fashioned bulbs your grandparents used.",
+    "funFact": "In the Stone Age, people made lamps from hollow stones filled with animal fat! Today, LED lamps use much less energy than the old-fashioned bulbs your grandparents used.",
     "collocations": [
       "desk lamp",
       "lamp post",
@@ -1825,7 +1825,7 @@ export const ENRICHMENTS = {
       "We watched the clock count down to midnight on New Year's Eve.",
       "The big clock on the wall chimed loudly every hour."
     ],
-    "funFact": "Before mechanical clocks existed, people told time using sundials, water clocks, and hourglasses. The most accurate clock in the world is an atomic clock — it would only lose one second every 300 million years! That is way more accurate than your school bell.",
+    "funFact": "Before mechanical clocks existed, people told time using sundials, water clocks, and hourglasses. The most accurate clocks in the world are atomic clocks — the best ones would take hundreds of millions of years to be wrong by one second! That is way more accurate than your school bell.",
     "collocations": [
       "alarm clock",
       "clock tower",
@@ -1845,7 +1845,7 @@ export const ENRICHMENTS = {
       "The magic mirror in the fairy tale could talk and answer questions.",
       "She checked her costume in the mirror before the school play."
     ],
-    "funFact": "The first mirrors were made from polished volcanic rock called obsidian over 8,000 years ago. Modern mirrors are made by coating glass with a very thin layer of silver or aluminum. The largest mirror in the world is actually a dry salt lake in Bolivia that becomes perfectly reflective when it rains!",
+    "funFact": "Some of the first mirrors were made about 8,000 years ago from a smooth black volcanic stone called obsidian. Modern mirrors are made by coating glass with a very thin layer of silver or aluminum. In Bolivia, a huge flat salt lake looks like a giant mirror after it rains!",
     "collocations": [
       "rear view mirror",
       "mirror image",
@@ -1865,7 +1865,7 @@ export const ENRICHMENTS = {
       "The bookshelf was so full that books were stacked sideways on top.",
       "My favorite stuffed animal sits on the top of my bookshelf."
     ],
-    "funFact": "The world's largest bookshelf is inside the Library of Congress in Washington DC, which holds over 170 million items and has more than 800 miles of shelving. If you read one book a day, it would take over 460,000 years to read every book there!",
+    "funFact": "The Library of Congress in Washington, D.C. has more than 800 miles of bookshelves! If you put them in one long line, it would take many hours to drive past them.",
     "collocations": [
       "book shelf",
       "book case",
@@ -1885,7 +1885,7 @@ export const ENRICHMENTS = {
       "The cat curled up in a ball right in front of the warm fireplace.",
       "Santa Claus slides down the chimney and comes out by the fireplace."
     ],
-    "funFact": "Before central heating was invented, the fireplace was the only way to keep a house warm, and it was also used for cooking all meals. In medieval castles, the fireplaces were so large that a person could actually walk inside them. The biggest fireplace ever built was in a castle in Belgium and was over 6 meters wide!",
+    "funFact": "Before central heating was invented, many families used the fireplace both to keep warm and to cook their meals. In some old castles, the fireplaces were so large that a person could stand inside them!",
     "collocations": [
       "fire place",
       "fire side",
@@ -1905,7 +1905,7 @@ export const ENRICHMENTS = {
       "The actor walked out from behind the curtain and bowed on stage.",
       "The wind made the white curtains dance like ghosts in the breeze."
     ],
-    "funFact": "Theater curtains are often red because red was one of the easiest colors to make dye for in ancient times, and it looks impressive under bright lights. The biggest theater curtain in the world is in Las Vegas and weighs over 5,000 kilograms — that is heavier than an elephant!",
+    "funFact": "In a theater, a big curtain hides the stage until the show begins. Many theater curtains are red and are made of a thick, soft cloth called velvet.",
     "collocations": [
       "curtain call",
       "shower curtain",
@@ -1945,7 +1945,7 @@ export const ENRICHMENTS = {
       "Dad used a bucket and sponge to wash the car.",
       "The farmer carried a bucket of fresh milk from the barn."
     ],
-    "funFact": "The game \"Ice Bucket Challenge\" raised over 220 million dollars for medical research in 2014 when people poured buckets of ice water over their heads and shared videos online. In the Middle Ages, bucket brigades — lines of people passing buckets of water — were used to fight fires!",
+    "funFact": "The game \"Ice Bucket Challenge\" raised over 220 million dollars for medical research in 2014 when people poured buckets of ice water over their heads and shared videos online. Before there were fire engines, people stood in long lines and passed buckets of water to each other to fight fires!",
     "collocations": [
       "bucket list",
       "sand bucket",
@@ -1965,7 +1965,7 @@ export const ENRICHMENTS = {
       "The rain pattered on the roof of the tent all night long.",
       "The circus tent was striped red and yellow and enormous."
     ],
-    "funFact": "Some people in Mongolia still live in round tents called \"gers\" or \"yurts\" as their permanent homes. These tents can be taken apart and moved in just a few hours, which is perfect for nomadic families who travel with their animals. The world's largest tent is in Kazakhstan and can hold 10,000 people!",
+    "funFact": "Some people in Mongolia still live in round tents called \"gers\" or \"yurts\" as their permanent homes. These tents can be taken apart and moved in just a few hours, which is perfect for nomadic families who travel with their animals. One of the world's largest tents is a shopping center in Kazakhstan that is 150 meters high!",
     "collocations": [
       "camping tent",
       "tent peg",
@@ -1985,7 +1985,7 @@ export const ENRICHMENTS = {
       "The firefighter used a long ladder to rescue the cat from the tree.",
       "In the game, you slide down snakes and climb up ladders."
     ],
-    "funFact": "In many cultures, it is considered bad luck to walk under a ladder. This superstition goes back to ancient Egypt, where people believed that a ladder leaning against a wall formed a sacred triangle and walking through it was disrespectful. Ladders have been around for at least 10,000 years!",
+    "funFact": "In some cultures, people say that it is bad luck to walk under a ladder. People have used ladders for thousands of years — there is even a very old cave painting in Spain that shows a person climbing one to get honey!",
     "collocations": [
       "step ladder",
       "rope ladder",
@@ -2025,7 +2025,7 @@ export const ENRICHMENTS = {
       "Butterflies and bees buzzed happily around our flower garden.",
       "Grandma grows tomatoes, cucumbers, and herbs in her vegetable garden."
     ],
-    "funFact": "The Hanging Gardens of Babylon were one of the Seven Wonders of the Ancient World — an enormous terraced garden watered by an amazing irrigation system built around 600 BC. The world's oldest botanical garden is in Padua, Italy, and has been growing plants since 1545. That's over 480 years!",
+    "funFact": "The Hanging Gardens of Babylon were one of the Seven Wonders of the Ancient World, but nobody knows for sure if they were real! One of the world's oldest botanical gardens is in Padua, Italy, and has been growing plants since 1545.",
     "collocations": [
       "vegetable garden",
       "garden shed",
@@ -2045,7 +2045,7 @@ export const ENRICHMENTS = {
       "I hug my soft pillow tightly when I am trying to fall asleep.",
       "The princess in the story could feel a pea underneath twenty pillows."
     ],
-    "funFact": "The earliest pillows were made from stone — ancient Mesopotamians and Egyptians rested their heads on carved stone pillows about 9,000 years ago. They believed pillows kept bugs from crawling into their ears and mouths while they slept. Modern pillows filled with memory foam can mold to the exact shape of your head!",
+    "funFact": "Some of the earliest pillows were not soft at all — thousands of years ago, people in Mesopotamia and Egypt rested their heads on pieces of carved stone or wood! Modern pillows filled with memory foam can mold to the exact shape of your head!",
     "collocations": [
       "pillow case",
       "pillow fight",
@@ -2065,7 +2065,7 @@ export const ENRICHMENTS = {
       "The rubber duck floated across the bathtub while I splashed.",
       "After playing in the mud, I jumped straight into the bathtub."
     ],
-    "funFact": "The world's oldest bathtub was found in the palace of Knossos on the island of Crete and is about 3,600 years old. It looks very similar to modern bathtubs! Ancient Romans built huge public bath houses where thousands of people would bathe together — the biggest one could hold 3,000 bathers at once.",
+    "funFact": "One of the world's oldest bathtubs was found in the palace of Knossos on the island of Crete and is more than 3,000 years old. It looks very similar to modern bathtubs! Ancient Romans built huge public bath houses where thousands of people would bathe together — the biggest one could hold 3,000 bathers at once.",
     "collocations": [
       "bath tub",
       "bath time",
@@ -2085,7 +2085,7 @@ export const ENRICHMENTS = {
       "The little birds built a nest right inside the old chimney.",
       "In the story, Santa Claus slides down every chimney on Christmas Eve."
     ],
-    "funFact": "In Victorian England, very small children called \"chimney sweeps\" were sent inside chimneys to clean out the soot — it was a very dangerous job. Today, chimney sweeps use long brushes to do the same job safely. The tallest chimney ever built was 420 meters tall, which is taller than the Empire State Building!",
+    "funFact": "In Victorian England, very small children called \"chimney sweeps\" were sent inside chimneys to clean out the soot — it was a very dangerous job. Today, chimney sweeps use long brushes to do the same job safely. The tallest chimney in the world is about 420 meters tall, which is taller than the Eiffel Tower!",
     "collocations": [
       "chimney sweep",
       "chimney pot",
@@ -2105,7 +2105,7 @@ export const ENRICHMENTS = {
       "We painted the garden fence white on a sunny afternoon.",
       "The horses galloped up to the wooden fence to say hello."
     ],
-    "funFact": "The longest fence in the world is the \"Dingo Fence\" in Australia, stretching 5,614 kilometers — longer than the Great Wall of China! It was built to protect sheep farms from wild dingoes. Some people are so passionate about fences that there are international fence-building competitions with creative designs.",
+    "funFact": "The \"Dingo Fence\" in Australia is one of the longest fences in the world, stretching 5,614 kilometers. It was built to protect sheep farms from wild dingoes. That is longer than the distance from New York to London!",
     "collocations": [
       "garden fence",
       "picket fence",
@@ -2165,7 +2165,7 @@ export const ENRICHMENTS = {
       "The race car zoomed around the track at incredible speed.",
       "My toy car collection fills up an entire box under my bed."
     ],
-    "funFact": "The first cars were invented in the 1880s and had a top speed of about 16 kilometers per hour — slower than most bikes today! The world's fastest production car can travel over 480 kilometers per hour. There are now more than 1.4 billion cars on Earth — that is one car for about every six people.",
+    "funFact": "The first cars were invented in the 1880s and had a top speed of about 16 kilometers per hour — slower than most bikes today! The world's fastest production car can travel over 480 kilometers per hour. There are now more than one billion cars on Earth!",
     "collocations": [
       "race car",
       "car park",
@@ -2225,7 +2225,7 @@ export const ENRICHMENTS = {
       "From the airplane window I could see tiny cars and houses below.",
       "The paper airplane I folded flew all the way across the classroom."
     ],
-    "funFact": "The Wright Brothers made the first successful airplane flight in 1903 — it only lasted 12 seconds and traveled 37 meters, shorter than the wingspan of a modern jumbo jet! The largest airplane ever built, the Airbus A380, can carry over 800 passengers and weighs as much as 73 elephants.",
+    "funFact": "The Wright Brothers made the first successful airplane flight in 1903 — it only lasted 12 seconds and traveled 37 meters, shorter than the wingspan of a modern jumbo jet! The Airbus A380 is the largest passenger airplane in the world. It has two floors and can carry more than 800 people.",
     "collocations": [
       "paper airplane",
       "airplane mode",
@@ -2285,7 +2285,7 @@ export const ENRICHMENTS = {
       "We watched the helicopter land on the hospital roof.",
       "The tiny helicopter toy buzzed around the living room."
     ],
-    "funFact": "Leonardo da Vinci sketched a design for a helicopter-like flying machine over 500 years ago — but the first real helicopter did not fly until 1939. The word \"helicopter\" comes from Greek words meaning \"spiral wing.\" Some military helicopters can fly at over 400 kilometers per hour!",
+    "funFact": "Leonardo da Vinci drew a flying machine a bit like a helicopter over 500 years ago — but helicopters that could really fly well only came in the 1930s. The word \"helicopter\" comes from Greek words meaning \"spiral wing.\" A helicopter can even stay still in the air!",
     "collocations": [
       "rescue helicopter",
       "helicopter pad",
@@ -2325,7 +2325,7 @@ export const ENRICHMENTS = {
       "The city has electric scooters you can rent to travel around.",
       "My little sister just got a brand new pink scooter for her birthday."
     ],
-    "funFact": "Kick scooters were popular as early as the 1920s, and many children made their own out of wooden planks and old roller-skate wheels. Electric scooters have become one of the most popular ways to travel around cities because they are quiet, fast, and do not pollute. Some scooters can reach 45 kilometers per hour!",
+    "funFact": "Kick scooters were popular as early as the 1920s, and many children made their own out of wooden planks and old roller-skate wheels. Today you can see electric scooters in many cities around the world.",
     "collocations": [
       "kick scooter",
       "electric scooter",
@@ -2365,7 +2365,7 @@ export const ENRICHMENTS = {
       "The paramedics jumped out of the ambulance and helped the injured man.",
       "When you hear an ambulance coming, cars must pull over to let it pass."
     ],
-    "funFact": "The first ambulances were horse-drawn carriages used on battlefields in the early 1800s by a French military doctor. The word \"ambulance\" comes from the Latin word \"ambulare\" meaning \"to walk.\" Modern ambulances are like mini hospitals on wheels, carrying equipment to help save lives on the way to the hospital.",
+    "funFact": "The first ambulances were horse-drawn carriages used on battlefields in the 1790s by a French military doctor. The word \"ambulance\" comes from the Latin word \"ambulare\" meaning \"to walk.\" Modern ambulances are like mini hospitals on wheels, carrying equipment to help save lives on the way to the hospital.",
     "collocations": [
       "ambulance siren",
       "air ambulance",
@@ -2385,7 +2385,7 @@ export const ENRICHMENTS = {
       "We waved to the farmer as he drove his big green tractor past.",
       "The tractor pulled a heavy trailer loaded with bales of hay."
     ],
-    "funFact": "The first steam-powered tractor was built in 1868 and was so heavy it often sank into soft ground. Before tractors, all farming was done by horses and people. A modern tractor can do the work of over 100 horses! Some GPS-guided tractors can plant seeds in perfectly straight lines without a driver.",
+    "funFact": "The first tractors ran on steam and were so heavy that they sometimes sank into soft ground! Before tractors, farmers used horses and oxen to pull their plows. Some modern tractors use GPS to plant seeds in perfectly straight lines.",
     "collocations": [
       "farm tractor",
       "tractor pull",
@@ -2405,7 +2405,7 @@ export const ENRICHMENTS = {
       "Scientists built a rocket to carry astronauts to the space station.",
       "At the fireworks show, a rocket shot up and exploded into golden sparks."
     ],
-    "funFact": "The first rockets were invented in China over 1,000 years ago and were used as weapons and fireworks. The Saturn V rocket that took astronauts to the Moon is still the most powerful rocket ever built — it generated 35 million newtons of thrust, equivalent to 160 million horsepower. The SpaceX Starship rocket is taller than a 40-story building!",
+    "funFact": "The first rockets were made in China hundreds of years ago and were used as weapons and fireworks. In 1969, a rocket called Saturn V carried the first astronauts who walked on the Moon. A newer rocket, Starship, is even bigger and more powerful — it is about as tall as a 40-story building!",
     "collocations": [
       "rocket ship",
       "rocket launch",
@@ -2425,7 +2425,7 @@ export const ENRICHMENTS = {
       "We rented a van to move all our furniture to the new house.",
       "An ice cream van drove slowly down our street playing a cheerful tune."
     ],
-    "funFact": "The very first van was a horse-drawn vehicle used by bakers to deliver bread in the 1800s. The word \"van\" is actually short for \"caravan.\" Some families convert vans into tiny homes on wheels and travel all over the world — this is called \"van life\" and has become very popular!",
+    "funFact": "The word \"van\" is short for \"caravan.\" Some families turn vans into tiny homes on wheels and travel all over the world — this is called \"van life\"!",
     "collocations": [
       "delivery van",
       "mini van",
@@ -2445,7 +2445,7 @@ export const ENRICHMENTS = {
       "The seal popped its head up right next to our kayak!",
       "Kayaking through the sea caves was the best adventure of our trip."
     ],
-    "funFact": "The kayak was invented over 4,000 years ago by the Inuit people of the Arctic. The name \"kayak\" means \"hunter's boat\" in their language. Traditional kayaks were made from driftwood frames covered in seal skins, and some were so well designed that modern kayaks have barely changed the shape!",
+    "funFact": "The kayak was invented thousands of years ago by the peoples of the Arctic, such as the Inuit and their ancestors. The name \"kayak\" means \"hunter's boat\" in their language. Traditional kayaks were made from driftwood frames covered in seal skins, and some were so well designed that modern kayaks have barely changed the shape!",
     "collocations": [
       "sea kayak",
       "kayak paddle",
@@ -2485,7 +2485,7 @@ export const ENRICHMENTS = {
       "We could see the cargo ship loaded with colorful containers from the dock.",
       "The pirate ship had a black flag with a skull on it."
     ],
-    "funFact": "The Titanic was the biggest ship in the world when it set sail in 1912. Today, cruise ships are over twice as large — the biggest can carry 9,000 passengers and has its own water park, ice rink, and shopping mall! The anchor on a large ship can weigh over 30 tonnes.",
+    "funFact": "The Titanic was the biggest ship in the world when it set sail in 1912. Today, some cruise ships are much bigger — the biggest can carry more than 7,000 passengers and have their own water park and ice rink! The anchor on a very large ship can weigh more than 20 tonnes.",
     "collocations": [
       "ship wreck",
       "cruise ship",
@@ -2505,7 +2505,7 @@ export const ENRICHMENTS = {
       "The taxi driver knew every street and shortcut in the city.",
       "Mum tapped an app on her phone to call a taxi to our house."
     ],
-    "funFact": "The word \"taxi\" is short for \"taxicab,\" which comes from \"taximeter cabriolet\" — the taximeter was a device that measured the distance and calculated the fare. New York City taxis are famous for being yellow, but in London they are black, in Tokyo they are sometimes pink, and in Dubai they can be electric sports cars!",
+    "funFact": "The word \"taxi\" is short for \"taxicab,\" which comes from \"taximeter cabriolet\" — the taximeter was a device that measured the distance and worked out the price. New York City is famous for its yellow taxis, and London is famous for its black ones.",
     "collocations": [
       "taxi cab",
       "taxi driver",
@@ -2525,7 +2525,7 @@ export const ENRICHMENTS = {
       "A family of ducks swam right alongside our canoe.",
       "My uncle taught me how to steer a canoe without splashing."
     ],
-    "funFact": "Canoes are one of the oldest watercraft in the world — the oldest known canoe was found in the Netherlands and is about 10,000 years old! Indigenous people in Canada and North America used birch bark canoes for travel and trade for thousands of years. In canoe polo, teams play water polo from canoes!",
+    "funFact": "Canoes are one of the oldest watercraft in the world — the oldest known canoe was found in the Netherlands and is about 10,000 years old! Indigenous people in Canada and North America used birch bark canoes for travel and trade for thousands of years. There is even a sport called canoe polo, where two teams in small boats throw a ball into a goal!",
     "collocations": [
       "canoe paddle",
       "canoe trip",
@@ -2545,7 +2545,7 @@ export const ENRICHMENTS = {
       "The supply parachute floated gently down to the rescue team below.",
       "In class we made a small parachute from a plastic bag and string."
     ],
-    "funFact": "Leonardo da Vinci sketched the first parachute design over 500 years ago, but the first person to actually jump with one did so in 1797 over Paris. Astronaut capsules returning from space use giant parachutes to slow down — the parachutes on the Apollo missions were as wide as 29 meters across!",
+    "funFact": "Leonardo da Vinci sketched the first parachute design over 500 years ago, and in 1797 a Frenchman named André-Jacques Garnerin jumped with one from a balloon high above Paris. Astronaut capsules returning from space use giant parachutes to slow down — each big parachute on the Apollo missions was about 25 meters wide!",
     "collocations": [
       "parachute jump",
       "sky dive",
@@ -2565,7 +2565,7 @@ export const ENRICHMENTS = {
       "We learned how to steer a small sailboat at summer camp.",
       "The sailor adjusted the sail to catch more wind and go faster."
     ],
-    "funFact": "Before engines were invented, all large ships were sailboats, and sailors had to understand the wind and weather perfectly. The fastest sailboat in the world has reached over 121 kilometers per hour — faster than a cheetah running at full speed! Ancient Egyptians were sailing on the Nile River over 5,000 years ago.",
+    "funFact": "Before engines were invented, most large ships used sails, and sailors had to understand the wind and weather very well. The fastest sailboat in the world has reached over 121 kilometers per hour — faster than a cheetah running at full speed! Ancient Egyptians were sailing on the Nile River over 5,000 years ago.",
     "collocations": [
       "sail boat",
       "sail fish",
@@ -2605,7 +2605,7 @@ export const ENRICHMENTS = {
       "At the fire station open day, we got to sit inside the real firetruck.",
       "The firefighters unrolled a long hose from the back of the firetruck."
     ],
-    "funFact": "The first fire engines were actually hand-pumped machines carried by teams of people on foot. The first motorized firetruck appeared around 1903. Today, the biggest firetrucks can carry over 10,000 liters of water and shoot it through hoses with enough pressure to knock a person over from 30 meters away!",
+    "funFact": "The first fire engines were actually hand-pumped machines carried by teams of people on foot. The first motorized firetruck appeared around 1903. Today, many firetrucks carry their own water, long hoses, and tall ladders.",
     "collocations": [
       "fire truck",
       "fire engine",
@@ -2645,7 +2645,7 @@ export const ENRICHMENTS = {
       "The squirrel buried its acorn at the base of the big tree.",
       "In autumn, the tree loses all its leaves and stands bare in the wind."
     ],
-    "funFact": "The oldest living tree in the world is a bristlecone pine named Methuselah in California — it is over 5,000 years old, which means it was already ancient when the pyramids of Egypt were being built! A single large tree can produce enough oxygen for four people to breathe for a whole year.",
+    "funFact": "One of the oldest trees in the world is a bristlecone pine in California named Methuselah. It is more than 4,800 years old, which means it was already growing when the great pyramids of Egypt were being built!",
     "collocations": [
       "tree house",
       "family tree",
@@ -2665,7 +2665,7 @@ export const ENRICHMENTS = {
       "The garden was full of flowers in every color of the rainbow.",
       "Bees collect nectar from flowers to make honey."
     ],
-    "funFact": "There are over 400,000 species of flowering plants on Earth. The world's largest flower, the Rafflesia arnoldii, can grow up to one meter across and smells like rotting meat to attract flies for pollination! The smallest flower in the world is the watermeal plant — it is no bigger than a grain of rice.",
+    "funFact": "There are about 300,000 known kinds of flowering plants on Earth. The world's largest flower, the Rafflesia arnoldii, can grow up to one meter across and smells like rotting meat to attract flies for pollination! The smallest flower in the world is the watermeal plant — it is even smaller than a grain of rice.",
     "collocations": [
       "flower pot",
       "wild flower",
@@ -2745,7 +2745,7 @@ export const ENRICHMENTS = {
       "Snow covers the mountaintop even in the middle of summer.",
       "From the mountain, we could see the whole valley stretching out below."
     ],
-    "funFact": "Mount Everest is the highest mountain above sea level, at 8,849 meters, but if you measure from the center of the Earth, Mount Chimborazo in Ecuador is actually furthest away because of the way the Earth bulges at the equator. Over 300 people have climbed Everest in a single year!",
+    "funFact": "Mount Everest is the highest mountain above sea level, at 8,849 meters, but if you measure from the center of the Earth, Mount Chimborazo in Ecuador is actually furthest away because of the way the Earth bulges at the equator. In some years, more than 800 people reach the top of Everest!",
     "collocations": [
       "mountain top",
       "mountain bike",
@@ -2765,7 +2765,7 @@ export const ENRICHMENTS = {
       "We built a model volcano with baking soda and vinegar for science class.",
       "The lava from the volcano cooled and hardened into black rock."
     ],
-    "funFact": "There are over 1,500 active volcanoes on Earth, and about 20 are erupting at any given moment. The biggest volcano in our solar system is Olympus Mons on Mars — it is three times taller than Everest and as wide as the state of Arizona! Volcanic islands like Hawaii were entirely created by underwater volcanoes.",
+    "funFact": "There are over 1,500 active volcanoes on Earth, and about 20 are erupting at any given moment. The biggest volcano in our solar system is Olympus Mons on Mars — it is about two and a half times as tall as Everest and as wide as the state of Arizona! Volcanic islands like Hawaii were entirely created by underwater volcanoes.",
     "collocations": [
       "active volcano",
       "volcano eruption",
@@ -2805,7 +2805,7 @@ export const ENRICHMENTS = {
       "Sand dunes in the desert can be as tall as a 60-story building.",
       "The desert is cold at night, even though it is scorching hot in the day."
     ],
-    "funFact": "The Sahara Desert in Africa is the largest hot desert in the world, but Antarctica is actually the world's largest desert overall — a desert is defined by very low rainfall, not by heat! The Atacama Desert in Chile is the driest place on Earth, with some areas receiving no rain for hundreds of years.",
+    "funFact": "The Sahara Desert in Africa is the largest hot desert in the world, but Antarctica is actually the world's largest desert overall — a desert is defined by very low rainfall, not by heat! The Atacama Desert in Chile is one of the driest places on Earth — in some parts it almost never rains!",
     "collocations": [
       "desert island",
       "desert storm",
@@ -2825,7 +2825,7 @@ export const ENRICHMENTS = {
       "The forest floor was covered in soft moss and fallen leaves.",
       "Little Red Riding Hood walked through the forest to grandmother's house."
     ],
-    "funFact": "The Amazon rainforest produces about 20% of the world's oxygen and is home to about 10% of all species on Earth. Forests cover about 30% of our planet's land. The \"Daintree Rainforest\" in Australia is the oldest tropical rainforest in the world at over 180 million years old — dinosaurs walked through it!",
+    "funFact": "The Amazon rainforest is home to about 10% of all species on Earth. Forests cover about 30% of our planet's land. The Daintree Rainforest in Australia is one of the oldest rainforests in the world — there was forest there when dinosaurs were alive!",
     "collocations": [
       "rain forest",
       "forest fire",
@@ -2845,7 +2845,7 @@ export const ENRICHMENTS = {
       "The meadow was full of wildflowers buzzing with bees.",
       "The horses grazed peacefully in the green meadow."
     ],
-    "funFact": "A single meadow can contain over 100 different species of wildflowers and grasses, and support thousands of insects, birds, and small animals. Meadows are one of the most important habitats for bees and butterflies. When farmers stopped using chemicals on some fields in the UK, wildflower meadows came back on their own within just a few years!",
+    "funFact": "A single meadow can have more than 100 different kinds of wildflowers and grasses! Meadows are one of the most important homes for bees and butterflies.",
     "collocations": [
       "wild flower meadow",
       "meadow lark",
@@ -2885,7 +2885,7 @@ export const ENRICHMENTS = {
       "If you hold a seashell to your ear, you can hear a sound like the ocean.",
       "The hermit crab moved into a new seashell when it grew too big for the old one."
     ],
-    "funFact": "Seashells are actually the hard outer covering of mollusks like snails and clams, made mostly from calcium carbonate — the same material as chalk. The largest seashell ever found was a Giant Clam shell over 1.3 meters long! Before coins were invented, seashells were used as money in many parts of the world.",
+    "funFact": "Seashells are actually the hard outer covering of mollusks like snails and clams, made mostly from calcium carbonate — the same material as chalk. The largest seashells come from giant clams and can be more than 1.3 meters long! Before coins were invented, seashells were used as money in many parts of the world.",
     "collocations": [
       "sea shell",
       "shell fish",
@@ -2925,7 +2925,7 @@ export const ENRICHMENTS = {
       "Twelve astronauts have walked on the surface of the moon.",
       "The moon looks different each night as it goes through its phases."
     ],
-    "funFact": "The Moon is slowly moving away from Earth at the rate of about 3.8 centimeters per year. The Moon has no weather, no wind, and no water — so the footprints left by Apollo astronauts in 1969 are still perfectly preserved and will remain there for millions of years. The Moon is the only place beyond Earth where humans have walked!",
+    "funFact": "The Moon is slowly moving away from Earth at the rate of about 3.8 centimeters per year. The Moon has no wind and no rain — so the footprints left by the Apollo astronauts in 1969 can stay there for millions of years. The Moon is the only place beyond Earth where humans have walked!",
     "collocations": [
       "full moon",
       "moon light",
@@ -2985,7 +2985,7 @@ export const ENRICHMENTS = {
       "The island had a lighthouse at one end that guided ships safely.",
       "Imagine living on your own tiny island with palm trees and treasure!"
     ],
-    "funFact": "There are over 100,000 islands in the world. Indonesia has the most islands of any country — over 17,000! The largest island in the world is Greenland. Some islands are growing — Hawaii gets a little bigger every year as lava from underwater volcanoes cools and hardens into new land at the coastline.",
+    "funFact": "The largest island in the world is Greenland. Indonesia is made up of more than 17,000 islands! Some islands are growing — Hawaii gets a little bigger when lava from its volcanoes cools and hardens into new land.",
     "collocations": [
       "island life",
       "desert island",
@@ -3005,7 +3005,7 @@ export const ENRICHMENTS = {
       "Puffins nest in burrows along the steep cliff face.",
       "The old castle was perched right on top of the rocky cliff."
     ],
-    "funFact": "The White Cliffs of Dover in England are made of chalk formed from the shells of tiny sea creatures that lived millions of years ago. The highest sea cliffs in the world are on the island of Molokai in Hawaii and stand over 1,000 meters tall. Cliffs are constantly being shaped and eroded by wind, rain, and waves.",
+    "funFact": "The White Cliffs of Dover in England are made of chalk formed from the shells of tiny sea creatures that lived millions of years ago. Some of the highest sea cliffs in the world are on the island of Molokai in Hawaii and are about 1,000 meters tall. Cliffs are constantly being shaped and eroded by wind, rain, and waves.",
     "collocations": [
       "cliff top",
       "cliff face",
@@ -3025,7 +3025,7 @@ export const ENRICHMENTS = {
       "Chunks of ice the size of houses broke off the glacier and splashed into the sea.",
       "The glacier carved the valley into a U-shape over thousands of years."
     ],
-    "funFact": "Glaciers contain about 69% of all the fresh water on Earth! The Lambert Glacier in Antarctica is the world's largest glacier — it is about the size of California. Glaciers move incredibly slowly, usually just a few centimeters to meters per day, but over thousands of years they reshape mountains and carve out valleys and fjords.",
+    "funFact": "Glaciers contain about 69% of all the fresh water on Earth! The Lambert Glacier in Antarctica is one of the largest glaciers in the world — it is about 400 kilometers long. Glaciers move incredibly slowly, usually just a few centimeters to meters per day, but over thousands of years they reshape mountains and carve out valleys and fjords.",
     "collocations": [
       "glacier lake",
       "glacier melt",
@@ -3065,7 +3065,7 @@ export const ENRICHMENTS = {
       "She picked a red apple from the tree and took a big bite.",
       "The red traffic light means you must stop your car."
     ],
-    "funFact": "Red is the first color that babies can see clearly after they are born. In many countries, red is a lucky color — in China, people wear red at weddings and New Year celebrations to bring good fortune!",
+    "funFact": "In many countries, red is a lucky color — in China, people wear red at weddings and New Year celebrations to bring good fortune! Red light is at the outer edge of a rainbow.",
     "collocations": [
       "red apple",
       "red light",
@@ -3105,7 +3105,7 @@ export const ENRICHMENTS = {
       "Please eat your green vegetables — they are very good for you!",
       "The green traffic light means it is safe to go."
     ],
-    "funFact": "Plants are green because of a special substance called chlorophyll, which helps them turn sunlight into food. There are more shades of green in nature than any other color — scientists think humans can tell apart over 100 different greens!",
+    "funFact": "Plants are green because of a special substance called chlorophyll, which helps them turn sunlight into food. Human eyes are especially good at seeing green light!",
     "collocations": [
       "green grass",
       "green light",
@@ -3125,7 +3125,7 @@ export const ENRICHMENTS = {
       "She wore a yellow raincoat so drivers could easily see her.",
       "Bananas turn yellow when they are ripe and ready to eat."
     ],
-    "funFact": "Yellow is the brightest color that the human eye can see, which is why school buses and taxis are often painted yellow — it is very easy to spot! Bees can see yellow very well, which is why so many flowers are yellow to attract them.",
+    "funFact": "Yellow is very easy to spot, which is why school buses and taxis are often painted yellow! Bees can see yellow very well, which is why so many flowers are yellow to attract them.",
     "collocations": [
       "yellow sun",
       "bright yellow",
@@ -3184,7 +3184,7 @@ export const ENRICHMENTS = {
       "She peeled an orange and the fruit inside was bright orange.",
       "The construction workers wore orange vests so they could be seen on the road."
     ],
-    "funFact": "Orange is the only color in the English language that is also the name of a fruit! Before the fruit orange was brought to Europe from Asia, people called the color \"yellow-red.\" Autumn leaves turn orange because the green chlorophyll breaks down and reveals the orange pigment hidden underneath.",
+    "funFact": "The color orange got its name from the fruit! Before oranges were brought to England, people called the color \"yellow-red.\" Autumn leaves turn orange because the green chlorophyll breaks down and lets us see the orange color hidden underneath.",
     "collocations": [
       "orange sunset",
       "bright orange",
@@ -3203,7 +3203,7 @@ export const ENRICHMENTS = {
       "Lavender flowers are a soft purple color and smell wonderful.",
       "He mixed red and blue paint together and made purple."
     ],
-    "funFact": "For thousands of years, purple dye was incredibly rare and expensive to make — it came from a tiny sea snail! Only kings and queens could afford to wear purple, which is why it became known as the color of royalty. Today you can make purple easily by mixing red and blue.",
+    "funFact": "For thousands of years, purple dye was incredibly rare and expensive to make — it came from a tiny sea snail! Only very rich people, like kings and queens, could afford to wear purple, which is why it became known as the color of royalty. Today you can make purple easily by mixing red and blue.",
     "collocations": [
       "purple flower",
       "deep purple",
@@ -3223,7 +3223,7 @@ export const ENRICHMENTS = {
       "The flamingos at the zoo are bright pink from the shrimp they eat.",
       "He blew a big pink bubble with his chewing gum."
     ],
-    "funFact": "Flamingos are actually born with white feathers — they turn pink because of the pink and orange shrimp they eat! The more shrimp they eat, the pinker they become. Pink is made by mixing red and white together.",
+    "funFact": "Baby flamingos have gray or white feathers — they slowly turn pink because of the tiny shrimp and algae they eat! Pink is made by mixing red and white together.",
     "collocations": [
       "pink flower",
       "hot pink",
@@ -3243,7 +3243,7 @@ export const ENRICHMENTS = {
       "She stirred her hot chocolate until it turned a rich brown color.",
       "The brown bread is made with whole wheat and is very healthy."
     ],
-    "funFact": "Brown is one of the most common colors in nature — it is the color of wood, soil, and many animals. Chocolate gets its brown color from roasting cocoa beans. The word \"brown\" comes from an old English word meaning \"dark\" or \"dusky.\"",
+    "funFact": "Brown is one of the most common colors in nature — it is the color of wood, soil, and many animals. You can make brown by mixing orange paint with a little black or blue.",
     "collocations": [
       "brown bear",
       "dark brown",
@@ -3282,7 +3282,7 @@ export const ENRICHMENTS = {
       "Her grandmother had beautiful long silver hair.",
       "The knight wore silver armor that gleamed in the sunlight."
     ],
-    "funFact": "Silver is a real metal that has been used by humans for over 5,000 years to make coins, jewelry, and mirrors. Actual silver mirrors were once so expensive that only very wealthy people could own one! Silver is also used in some medicines because it can kill bacteria.",
+    "funFact": "Silver is a real metal that has been used by humans for over 5,000 years to make coins, jewelry, and mirrors. Actual silver mirrors were once so expensive that only very wealthy people could own one! Silver is also one of the shiniest metals, and it reflects almost all the light that hits it.",
     "collocations": [
       "silver medal",
       "shiny silver",
@@ -3321,7 +3321,7 @@ export const ENRICHMENTS = {
       "The sports team wore bright lime green jerseys on the field.",
       "The lime-colored caterpillar was hard to spot among the green leaves."
     ],
-    "funFact": "Lime green is one of the most visible colors to the human eye, which is why many safety vests and highlighter pens are lime green or yellow-green. The color is named after the lime fruit, which has a wonderfully sour taste that makes your mouth water!",
+    "funFact": "Lime green is one of the most visible colors to the human eye, which is why many safety vests and highlighter pens are lime green or yellow-green. The color is named after the lime fruit, which has a bright green skin and grows on warm-weather trees!",
     "collocations": [
       "lime green",
       "lime juice",
@@ -3539,7 +3539,7 @@ export const ENRICHMENTS = {
       "Please take one cookie from the plate — save the rest for later!",
       "You only need one stamp to send this letter."
     ],
-    "funFact": "The number one is the only number that is neither prime nor composite in mathematics! Every number can be divided by one, and multiplying any number by one keeps it the same. In many cultures, being \"number one\" means being the very best.",
+    "funFact": "One is a special number in math: it is the only counting number that is neither prime nor composite! Every number can be divided by one, and multiplying any number by one keeps it the same. In many cultures, being \"number one\" means being the very best.",
     "collocations": [
       "one more",
       "number one",
@@ -3619,7 +3619,7 @@ export const ENRICHMENTS = {
       "She gave her friend a high five after winning the race.",
       "There are five fingers on each of your hands."
     ],
-    "funFact": "Humans have five fingers and five toes on each hand and foot, which is why we count in groups of five and ten — it is very natural for us! Starfish have five arms, and many flowers have exactly five petals. In basketball, there are five players on each team.",
+    "funFact": "Humans have five fingers and five toes on each hand and foot, which is why we count in groups of five and ten — it is very natural for us! Most starfish have five arms, and many flowers have exactly five petals. In basketball, there are five players on each team.",
     "collocations": [
       "high five",
       "five star",
@@ -3639,7 +3639,7 @@ export const ENRICHMENTS = {
       "She needs to be in bed by six o'clock on school nights.",
       "An insect has six legs — that is how we know it is an insect!"
     ],
-    "funFact": "Six is called a \"perfect number\" in mathematics because its factors (1, 2, and 3) add up to exactly six! Snowflakes always have six sides or six points — no matter how big or small they are. All insects have exactly six legs, which is one of the things that makes them insects.",
+    "funFact": "Six is called a \"perfect number\" in mathematics because its factors (1, 2, and 3) add up to exactly six! Most snowflakes have six sides or six points. All insects have exactly six legs, which is one of the things that makes them insects.",
     "collocations": [
       "six pack",
       "at six",
@@ -3679,7 +3679,7 @@ export const ENRICHMENTS = {
       "She can hold her breath underwater for eight whole seconds.",
       "The octopus stretched all eight of its arms across the ocean floor."
     ],
-    "funFact": "The number eight, when you turn it on its side, becomes the infinity symbol (∞), which means something that goes on forever! Spiders and octopuses both have eight legs. Eight is considered very lucky in Chinese culture because the word for eight sounds similar to the word for \"prosperity\" or \"wealth.\"",
+    "funFact": "The number eight, when you turn it on its side, becomes the infinity symbol (∞), which means something that goes on forever! Spiders have eight legs, and octopuses have eight arms. Eight is considered very lucky in Chinese culture because the word for eight sounds similar to the word for \"prosperity\" or \"wealth.\"",
     "collocations": [
       "eight hours",
       "figure eight",
@@ -3699,7 +3699,7 @@ export const ENRICHMENTS = {
       "She finished her homework in nine minutes — a new record!",
       "There are nine planets in our solar system if you count Pluto."
     ],
-    "funFact": "Nine is a magical number in multiplication — if you multiply any number by 9, the digits in the answer always add up to 9! For example: 9×2=18, and 1+8=9. Also, 9×3=27, and 2+7=9. Cats are said to have \"nine lives\" because they are very good at surviving dangerous situations.",
+    "funFact": "Nine is a magical number in multiplication — multiply 9 by any number from 1 to 10, and the digits in the answer always add up to 9! For example: 9×2=18, and 1+8=9. Also, 9×3=27, and 2+7=9. Cats are said to have \"nine lives\" because they are very good at surviving dangerous situations.",
     "collocations": [
       "nine lives",
       "cloud nine",
@@ -3759,7 +3759,7 @@ export const ENRICHMENTS = {
       "There are one hundred centimeters in every meter.",
       "A century is one hundred years, which is a very long time!"
     ],
-    "funFact": "One hundred is a perfect square because 10×10=100! The word \"century\" means 100 years, and a \"centenarian\" is a person who lives to be 100 years old. In the United States, every dollar bill is worth 100 cents. Roman soldiers were organized into groups of 100, led by an officer called a \"centurion.\"",
+    "funFact": "One hundred is a perfect square because 10×10=100! The word \"century\" means 100 years, and a \"centenarian\" is a person who lives to be 100 years old. In the United States, every dollar bill is worth 100 cents. In the Roman army, an officer called a \"centurion\" led a group of up to 100 soldiers.",
     "collocations": [
       "one hundred",
       "hundred percent",
@@ -3779,7 +3779,7 @@ export const ENRICHMENTS = {
       "There are forty students in the school choir this year.",
       "She drove forty miles to visit her grandparents."
     ],
-    "funFact": "The number forty appears in many famous stories and traditions! In many cultures, forty days is thought of as a long period of time for testing or waiting. The word \"quarantine\" comes from the Italian word for forty — \"quarantina\" — because ships once had to wait 40 days before passengers could come ashore.",
+    "funFact": "The number forty appears in many famous stories and traditions! In many cultures, forty days is thought of as a long period of time for testing or waiting. The word \"quarantine\" comes from an Italian word for \"forty days,\" because ships once had to wait 40 days before passengers could come ashore.",
     "collocations": [
       "forty days",
       "forty minutes",
@@ -3819,7 +3819,7 @@ export const ENRICHMENTS = {
       "The rocket counted down from ten to zero before blasting off.",
       "She had zero mistakes on her math test — everything was correct!"
     ],
-    "funFact": "Zero is one of the greatest inventions in human history! Ancient Romans had no zero in their number system, which made mathematics very difficult. Zero was invented in India around 500 AD and then spread to the rest of the world. Without zero, computers, smartphones, and modern science would be impossible.",
+    "funFact": "Zero is one of the greatest inventions in human history! Ancient Romans had no zero in their number system, which made mathematics very difficult. In India, people were using zero as a real number about 1,400 years ago, and the idea then spread to the rest of the world. Without zero, computers, smartphones, and modern science would be impossible.",
     "collocations": [
       "zero degrees",
       "ground zero",
@@ -3859,7 +3859,7 @@ export const ENRICHMENTS = {
       "A clock has twelve numbers around its face.",
       "She bought a dozen eggs, which is twelve eggs in one carton."
     ],
-    "funFact": "Twelve is an incredibly useful number! It can be divided evenly by 1, 2, 3, 4, 6, and 12 — more than almost any other small number. This is why we have 12 months in a year, 12 hours on a clock, and why a dozen equals 12. Ancient Babylonians even used base-12 counting, which is why we still have 12 inches in a foot.",
+    "funFact": "Twelve is an incredibly useful number! It can be divided evenly by 1, 2, 3, 4, 6, and 12 — more than any smaller number. There are 12 months in a year, 12 hours on a clock, 12 inches in a foot, and 12 eggs in a dozen.",
     "collocations": [
       "twelve months",
       "twelve hours",
@@ -3899,7 +3899,7 @@ export const ENRICHMENTS = {
       "She read for thirty minutes before bed every night.",
       "The swimming pool was thirty meters long."
     ],
-    "funFact": "Thirty is a very important age in many cultures — it is often seen as the beginning of true adulthood. September, April, June, and November each have exactly thirty days. In the old nursery rhyme, \"Thirty days hath September...\" was a trick to help children remember which months have thirty days.",
+    "funFact": "Four months have exactly thirty days: April, June, September, and November. The old rhyme \"Thirty days hath September...\" is a trick that helps children remember them!",
     "collocations": [
       "thirty minutes",
       "thirty days",
@@ -3919,7 +3919,7 @@ export const ENRICHMENTS = {
       "She blew out fifty candles on her golden birthday cake.",
       "The prize was fifty gold coins hidden in the treasure chest."
     ],
-    "funFact": "The United States is made up of fifty states — the fiftieth state, Hawaii, joined in 1959! Fifty percent means exactly half of something. In many countries, a fiftieth birthday (the \"golden jubilee\") is celebrated with a big party because it is such an important milestone.",
+    "funFact": "The United States is made up of fifty states — the fiftieth state, Hawaii, joined in 1959! Fifty percent means exactly half of something. When two people have been married for fifty years, they celebrate their \"golden\" wedding anniversary!",
     "collocations": [
       "fifty percent",
       "fifty years",
@@ -3959,7 +3959,7 @@ export const ENRICHMENTS = {
       "A million seconds is about eleven and a half days — much longer than you might think!",
       "She won a million points in the video game and set a new record."
     ],
-    "funFact": "One million is 1,000 thousands — that is a LOT! If you stacked one million pennies on top of each other, the tower would be about 1.6 kilometers tall. The human brain has about one million neurons per cubic millimeter — your brain contains more than 100 billion neurons in total!",
+    "funFact": "One million is 1,000 thousands — that is a LOT! If you stacked one million US pennies on top of each other, the tower would be about 1.5 kilometers tall. Your brain has about 86,000 million nerve cells!",
     "collocations": [
       "a million times",
       "one million",
@@ -4019,7 +4019,7 @@ export const ENRICHMENTS = {
       "The chef wears a tall white hat called a toque in the kitchen.",
       "He took off his hat and hung it on the hook by the door."
     ],
-    "funFact": "For hundreds of years, people wore hats every single day — it was considered rude to go outside without one! The top hat was invented in England around 1797, and a hat seller named John Hetherington caused a small riot when he first wore one in public because it was so unusual.",
+    "funFact": "For hundreds of years, many people wore a hat every time they went outside! In the 1800s, tall top hats were in fashion. President Abraham Lincoln was famous for his, and he even kept papers inside it.",
     "collocations": [
       "wear a hat",
       "baseball hat",
@@ -4039,7 +4039,7 @@ export const ENRICHMENTS = {
       "She spilled ketchup on her white shirt at lunch.",
       "The team wore matching blue shirts with their names on the back."
     ],
-    "funFact": "The T-shirt got its name because when you lay it flat, it looks like the letter \"T\"! T-shirts were originally worn as underwear by the US Navy in the early 1900s. Today, about 2 billion T-shirts are sold around the world every single year — it is the most popular piece of clothing ever made.",
+    "funFact": "The T-shirt got its name because when you lay it flat, it looks like the letter \"T\"! T-shirts were originally worn as underwear by the US Navy in the early 1900s. Today, people all over the world wear T-shirts.",
     "collocations": [
       "dress shirt",
       "T-shirt",
@@ -4059,7 +4059,7 @@ export const ENRICHMENTS = {
       "He got new running shoes that helped him run faster than ever.",
       "Please take off your shoes at the door so you do not muddy the carpet."
     ],
-    "funFact": "The oldest shoes ever found are over 10,000 years old, made from woven grass in a cave in Oregon! Until the 1800s, shoes were made the same for the left and right foot — there were no \"left shoes\" or \"right shoes.\" The first shoes designed differently for each foot were made in Philadelphia in 1822.",
+    "funFact": "Some of the oldest shoes ever found are about 10,000 years old. They were made from woven plants and found in a cave in Oregon, USA! For a long time, until the 1800s, most shoes in Europe and America were made the same for both feet — there was no \"left shoe\" or \"right shoe\"!",
     "collocations": [
       "tie shoes",
       "running shoes",
@@ -4079,7 +4079,7 @@ export const ENRICHMENTS = {
       "The princess in the story had a sparkling blue dress that reached the floor.",
       "Mum helped her choose a dress for the school concert."
     ],
-    "funFact": "For most of human history, both men and women wore long robes or gowns — trousers were not widely worn until about 300 years ago! The longest wedding dress train ever recorded measured over 2.1 kilometers long and was carried by 10 people. Queen Victoria started the tradition of white wedding dresses in 1840.",
+    "funFact": "Queen Victoria wore a white dress at her wedding in 1840 and helped to make white wedding dresses popular. In ancient Greece and Rome, both men and women wore long tunics that looked a bit like dresses.",
     "collocations": [
       "wear a dress",
       "fancy dress",
@@ -4119,7 +4119,7 @@ export const ENRICHMENTS = {
       "The doctor wore latex gloves to keep everything clean and sterile.",
       "He found one glove but could not find the other — they never stay in pairs!"
     ],
-    "funFact": "Gloves have been found in ancient Egyptian tombs, so people have been wearing them for at least 3,300 years! Baseball gloves (mitts) were first used in 1869, but some players refused to use them because they thought it was unmanly. Today, a baseball glove is one of the most important pieces of equipment in the sport.",
+    "funFact": "Gloves have been found in ancient Egyptian tombs, so people have been wearing them for at least 3,300 years! Baseball players started to wear gloves in the 1870s. Before that, they caught the ball with bare hands — ouch! Today, a baseball glove is one of the most important pieces of equipment in the sport.",
     "collocations": [
       "pair of gloves",
       "rubber gloves",
@@ -4139,7 +4139,7 @@ export const ENRICHMENTS = {
       "He bought a scarf in the team's colors to wear at the football match.",
       "The snowman in the garden was wearing a bright red scarf."
     ],
-    "funFact": "Scarves are one of the oldest accessories in human history! Ancient Roman soldiers wore a sweat cloth around their necks called a \"sudarium,\" which may be the ancestor of the scarf. Infinity scarves (loop scarves with no ends) became popular in the early 2000s, and they are inspired by the mathematical concept of infinity.",
+    "funFact": "Scarves are one of the oldest accessories in human history! Ancient Roman soldiers wore a sweat cloth around their necks called a \"sudarium,\" which may be the ancestor of the scarf. A loop scarf with no ends is called an \"infinity scarf\"!",
     "collocations": [
       "wear a scarf",
       "knit a scarf",
@@ -4159,7 +4159,7 @@ export const ENRICHMENTS = {
       "She pulled on her cozy sweater and settled in to read her book.",
       "The cat curled up on top of the pile of sweaters in the drawer."
     ],
-    "funFact": "Sweaters were originally called \"jerseys\" because they were invented on the island of Jersey, famous for its wool. The word \"sweater\" comes from the fact that athletes wore them to sweat off weight during training. In some countries they are called \"jumpers\" because workers used to \"jump into\" them quickly. The world's longest knitted sweater would stretch over a kilometer!",
+    "funFact": "The word \"sweater\" was first used for thick clothes that athletes wore to make them sweat! Another name for a sweater is a \"jersey,\" after the island of Jersey, which was famous for its knitted wool. In Britain, people often call it a \"jumper.\"",
     "collocations": [
       "wool sweater",
       "cozy sweater",
@@ -4199,7 +4199,7 @@ export const ENRICHMENTS = {
       "He slung his backpack over one shoulder and ran to catch the bus.",
       "The hiking backpack had many pockets for snacks, a map, and a water bottle."
     ],
-    "funFact": "The modern backpack with a frame was invented in 1952 by a man named Gerry Cunningham, who sewed it on his mother's sewing machine! Before backpacks, students carried books in a strap called a \"book strap.\" Today, astronauts wear a special backpack called a SAFER (Simplified Aid for EVA Rescue) when they do spacewalks, which lets them fly back to the spacecraft if they get separated.",
+    "funFact": "Before backpacks became common, many students tied their books together with a leather strap. Astronauts wear a special backpack called SAFER when they do spacewalks. It has small jets that can fly them back to the space station if they float away!",
     "collocations": [
       "school backpack",
       "pack a backpack",
@@ -4219,7 +4219,7 @@ export const ENRICHMENTS = {
       "He lost his sunglasses at the beach and had to squint all afternoon.",
       "Cool sunglasses are one of the best parts of a summer vacation."
     ],
-    "funFact": "The Inuit people of the Arctic invented the first sunglasses thousands of years ago — they made narrow slits in pieces of bone or ivory to protect their eyes from the glare of sunlight on snow. Modern sunglasses were popularized in the 1920s by the film industry, when movie stars wore them to avoid being recognized in public!",
+    "funFact": "The Inuit people of the Arctic made snow goggles long before modern sunglasses — they cut narrow slits in pieces of bone or wood to protect their eyes from sunlight on the snow. Modern sunglasses became popular in the 1920s and 1930s, when movie stars wore them.",
     "collocations": [
       "wear sunglasses",
       "pair of sunglasses",
@@ -4239,7 +4239,7 @@ export const ENRICHMENTS = {
       "The astronaut's helmet keeps air in and the vacuum of space out.",
       "The knight's shiny metal helmet protected his head in battle."
     ],
-    "funFact": "Ancient warriors wore helmets made of bronze over 3,000 years ago! Modern bicycle helmets are made from a special foam called EPS that can absorb the impact of a crash. Astronaut helmets cost about $12,000 each, and the full spacesuit costs around $12 million — the most expensive piece of clothing ever made!",
+    "funFact": "Ancient warriors wore helmets made of bronze more than 3,000 years ago! Modern bicycle helmets have a special foam inside that helps to protect your head in a crash. An astronaut's helmet has a visor with a very thin layer of real gold that protects the eyes from bright sunlight!",
     "collocations": [
       "bike helmet",
       "safety helmet",
@@ -4279,7 +4279,7 @@ export const ENRICHMENTS = {
       "He has thirty pairs of socks but they never seem to match!",
       "The toddler slid across the kitchen floor in her slippy socks."
     ],
-    "funFact": "The oldest known sock ever found is over 1,600 years old — it was discovered in Egypt and was designed to be worn with sandals, with a split between the big toe and the other toes! In many East Asian countries, it is polite to remove your shoes at the door, which means your socks must always be clean and hole-free.",
+    "funFact": "Some of the oldest knitted socks ever found are about 1,600 years old. A pair from Egypt was designed to be worn with sandals, with a split between the big toe and the other toes! In many East Asian countries, it is polite to remove your shoes at the door, which means your socks must always be clean and hole-free.",
     "collocations": [
       "pair of socks",
       "woolly socks",
@@ -4299,7 +4299,7 @@ export const ENRICHMENTS = {
       "The school uniform included a striped tie in the school colors.",
       "He knotted his tie carefully in front of the mirror."
     ],
-    "funFact": "Neckties were invented in the 17th century by Croatian soldiers who wore cloth around their necks — the French called them \"Croates\" which became \"cravat.\" The world's longest tie ever made measured 1.8 kilometers long! A simple Windsor knot for a tie was popularized by the Duke of Windsor in the 1930s and is still worn today.",
+    "funFact": "Neckties were invented in the 17th century by Croatian soldiers who wore cloth around their necks — the French called them \"Croates\" which became \"cravat.\" In 2003, people in Croatia tied a giant red necktie around a huge old Roman stadium!",
     "collocations": [
       "neck tie",
       "school tie",
@@ -4379,7 +4379,7 @@ export const ENRICHMENTS = {
       "Grandma knitted bright red mittens for all the grandchildren.",
       "Mittens keep your hands warmer than gloves because your fingers share heat."
     ],
-    "funFact": "Mittens keep hands warmer than gloves because all four fingers together share body heat — just like huddling together to stay warm! The world's largest pair of mittens was created in Minnesota (a very cold US state) and measured over 3 meters long. Baby mittens are put on newborns to stop them scratching their own faces.",
+    "funFact": "Mittens keep hands warmer than gloves because all four fingers together share body heat — just like huddling together to stay warm! Baby mittens are put on newborns to stop them scratching their own faces.",
     "collocations": [
       "woolly mittens",
       "pair of mittens",
@@ -4399,7 +4399,7 @@ export const ENRICHMENTS = {
       "Ancient Egyptians wore sandals made from papyrus reeds.",
       "His new sandals left funny tan lines on his feet after a day in the sun."
     ],
-    "funFact": "Sandals are the oldest type of footwear known to humans — some ancient sandals found in caves are over 10,000 years old! Ancient Romans had very specific sandal styles for different social ranks, so you could tell how important someone was just by looking at their feet. The flip-flop style sandal was introduced to the USA from Japan after World War II.",
+    "funFact": "Sandals are among the oldest kinds of shoes — some sandals found in a cave are about 10,000 years old! Ancient Romans had very specific sandal styles for different social ranks, so you could tell how important someone was just by looking at their feet. The flip-flop style sandal was introduced to the USA from Japan after World War II.",
     "collocations": [
       "beach sandals",
       "wear sandals",
@@ -4439,7 +4439,7 @@ export const ENRICHMENTS = {
       "The book was so exciting that he stayed up past bedtime to finish it.",
       "Please open your textbook to page forty-five for today's lesson."
     ],
-    "funFact": "Before books were printed, every single copy had to be written by hand by a monk or scribe — one book could take years to finish! Johannes Gutenberg invented the printing press in around 1440, which meant books could be made much faster. The most borrowed book in library history is the Guinness World Records book!",
+    "funFact": "Before books were printed, every single copy had to be written by hand — one big book could take years to finish! In Germany, around 1440, Johannes Gutenberg built a printing press that could make books much faster.",
     "collocations": [
       "read a book",
       "open a book",
@@ -4459,7 +4459,7 @@ export const ENRICHMENTS = {
       "Please use a pen for this exercise, not a pencil.",
       "He kept a red pen behind his ear so it was always easy to find."
     ],
-    "funFact": "The ballpoint pen was invented by journalist László Bíró in 1938 — he noticed that newspaper ink dried quickly and wondered if he could put it in a pen. Ballpoint pens were first bought by the US Air Force because they could write at high altitudes where fountain pens leaked. The space pen, used by NASA astronauts, can write in zero gravity, extreme temperatures, and even underwater!",
+    "funFact": "The ballpoint pen was invented by journalist László Bíró in 1938 — he noticed that newspaper ink dried quickly and wondered if he could put it in a pen. Pilots in the British air force used ballpoint pens because they did not leak high up in the sky like fountain pens did. The space pen, used by NASA astronauts, can write in zero gravity, extreme temperatures, and even underwater!",
     "collocations": [
       "ballpoint pen",
       "sign with a pen",
@@ -4479,7 +4479,7 @@ export const ENRICHMENTS = {
       "The ruler showed that the pencil was exactly fifteen centimeters long.",
       "He measured his desk with a ruler for his maths homework."
     ],
-    "funFact": "The ancient Egyptians and Indus Valley civilizations used rulers over 4,000 years ago — some ancient ivory rulers have been found that were accurate to less than half a millimeter! The word \"rule\" in \"ruler\" comes from an old meaning of drawing straight lines. Some rulers have both centimeters and inches, because different countries use different measurement systems.",
+    "funFact": "People used rulers more than 4,000 years ago — very old rulers made of ivory were found in the Indus Valley, in Asia! Some rulers have both centimeters and inches, because different countries use different measurement systems.",
     "collocations": [
       "draw a line",
       "measure with a ruler",
@@ -4499,7 +4499,7 @@ export const ENRICHMENTS = {
       "He sketched a rough draft in pencil first, then went over it with pen.",
       "The pencil marks can be erased, but ink cannot."
     ],
-    "funFact": "Pencils do not actually contain lead — the grey stuff inside is graphite, a form of carbon that is perfectly safe! The mix of graphite and clay was first found in England in the 1560s. One pencil can draw a line about 56 kilometres long, or write about 45,000 words. Astronauts on the International Space Station use special pressurized pens because pencil tips can break off and float into equipment.",
+    "funFact": "Pencils do not actually contain lead — the grey stuff inside is graphite, mixed with clay! People in England found a lot of graphite in the 1500s and used it for writing. One pencil can draw a line many kilometers long. Astronauts on the International Space Station use special pressurized pens because pencil tips can break off and float into equipment.",
     "collocations": [
       "sharp pencil",
       "pencil case",
@@ -4519,7 +4519,7 @@ export const ENRICHMENTS = {
       "He went through three erasers during the difficult maths exam.",
       "Always have a clean eraser so it does not smudge your paper."
     ],
-    "funFact": "Before rubber erasers were invented, people used small bread rolls to erase pencil marks — they would knead the bread into a ball and rub it on the paper! The rubber eraser was discovered by scientist Joseph Priestley in 1770, who noticed that rubber \"rubbed out\" pencil marks. That is why rubber erasers are still called \"rubbers\" in British English.",
+    "funFact": "Before rubber erasers were invented, people used small bread rolls to erase pencil marks — they would knead the bread into a ball and rub it on the paper! In 1770, people in England found that a soft material from trees could rub out pencil marks. That is how rubber got its name! In British English, an eraser is still called a \"rubber.\"",
     "collocations": [
       "rub out",
       "clean eraser",
@@ -4539,7 +4539,7 @@ export const ENRICHMENTS = {
       "He kept a special notebook just for his story ideas.",
       "Please write today's date at the top of your notebook page."
     ],
-    "funFact": "Leonardo da Vinci, one of history's greatest inventors and artists, kept detailed notebooks his whole life — over 7,000 pages of his notebooks survive today! Many famous writers and scientists kept notebooks to jot down their ideas. The spiral-bound notebook was invented in 1924 and became popular because the covers could fold back completely flat.",
+    "funFact": "Leonardo da Vinci, one of history's greatest inventors and artists, kept detailed notebooks his whole life — over 7,000 pages of his notebooks survive today! Many famous writers and scientists kept notebooks to jot down their ideas. A spiral notebook is easy to use because its pages can turn all the way around.",
     "collocations": [
       "write in a notebook",
       "spiral notebook",
@@ -4559,7 +4559,7 @@ export const ENRICHMENTS = {
       "Always walk with scissors pointing downward — safety is important!",
       "He used craft scissors to cut out the stars for his space collage."
     ],
-    "funFact": "The scissors we use today were invented around 1500 years ago, but an earlier form of scissors (two blades connected at one end like tweezers) was used in ancient Egypt about 3,500 years ago! Leonardo da Vinci is sometimes credited with inventing modern pivoting scissors, but historians are not entirely sure. Left-handed scissors have the blades reversed so left-handers can see their cutting line.",
+    "funFact": "An early kind of scissors, with two blades joined at one end like tweezers, was used in ancient Egypt about 3,500 years ago! Scissors with two blades that cross, like ours, were used in ancient Rome. Left-handed scissors have the blades the other way around, so left-handers can see the line they are cutting.",
     "collocations": [
       "pair of scissors",
       "cut with scissors",
@@ -4579,7 +4579,7 @@ export const ENRICHMENTS = {
       "The calculator on his phone can do thousands of calculations in one second.",
       "In the exam, students were allowed to use a basic calculator."
     ],
-    "funFact": "The first mechanical calculator was invented by Blaise Pascal in 1642 when he was just 19 years old, to help his father count taxes! The first electronic pocket calculator was made in 1970 and cost about $400 — equivalent to thousands of dollars today. Modern smartphones can do billions of calculations per second, which is more powerful than computers that filled entire rooms in the 1960s.",
+    "funFact": "One of the first calculating machines was invented by Blaise Pascal in 1642, when he was just 19 years old, to help his father count taxes! The first electronic pocket calculators were made around 1970 and cost hundreds of dollars. Modern smartphones can do billions of calculations per second, which is more powerful than computers that filled entire rooms in the 1960s.",
     "collocations": [
       "use a calculator",
       "scientific calculator",
@@ -4639,7 +4639,7 @@ export const ENRICHMENTS = {
       "He searched the whole office before finding the missing stapler.",
       "Please staple your homework in the top left corner before handing it in."
     ],
-    "funFact": "Staplers were invented in the 19th century, and early versions were actually made for King Louis XV of France to fasten his royal papers! Each staple was handmade and engraved with the royal seal. The classic red Swingline stapler became famous in the movie \"Office Space\" — sales of that model tripled after the film came out!",
+    "funFact": "Paper staplers were invented in the 1800s. Some of the first ones held only one staple at a time, so people had to load a new staple for every use!",
     "collocations": [
       "use a stapler",
       "staple together",
@@ -4659,7 +4659,7 @@ export const ENRICHMENTS = {
       "He cleaned his paintbrush carefully so the colors would not mix.",
       "The art teacher showed them how to hold a paintbrush properly."
     ],
-    "funFact": "The finest artist paintbrushes in the world are made from the fur of a specific type of weasel called a kolinsky sable. A single high-quality sable brush can cost hundreds of dollars! Cave people made the first paintbrushes over 30,000 years ago from animal fur, feathers, and sticks. Michelangelo spent four years lying on his back painting the Sistine Chapel ceiling with a paintbrush.",
+    "funFact": "Some of the finest brushes for artists are made from the hair of a small animal called a kolinsky, a kind of weasel. Stone Age people painted on cave walls more than 30,000 years ago with their fingers, sticks, and simple brushes. Michelangelo stood on a high platform and painted above his head to paint the ceiling of the Sistine Chapel.",
     "collocations": [
       "dip a brush",
       "paint stroke",
@@ -4719,7 +4719,7 @@ export const ENRICHMENTS = {
       "She drew a diagram on the whiteboard to explain how volcanoes work.",
       "He volunteered to clean the whiteboard at the end of class."
     ],
-    "funFact": "Whiteboards replaced blackboards in classrooms starting in the 1990s, partly because chalk dust can cause breathing problems. The first dry-erase marker was created accidentally in the 1970s when a chemist was trying to make something else! Interactive whiteboards (SMART boards) can connect to the internet and act like a giant touchscreen computer.",
+    "funFact": "Whiteboards began replacing blackboards in many classrooms in the 1990s. The first dry-erase marker was made in the 1970s. Interactive whiteboards (SMART boards) can connect to the internet and act like a giant touchscreen computer.",
     "collocations": [
       "write on the whiteboard",
       "dry erase",
@@ -4759,7 +4759,7 @@ export const ENRICHMENTS = {
       "She raised her hand to answer the question in the classroom.",
       "Every classroom in the school has a globe and a world map on the wall."
     ],
-    "funFact": "The idea of children sitting in rows in a classroom was first introduced during the Industrial Revolution in the 1800s, when factory owners wanted workers who were used to sitting still and following instructions! Modern classrooms are changing — many now have flexible seating, beanbags, and standing desks. The world's largest classroom is a project that broadcasts lessons to millions of students across India via satellite.",
+    "funFact": "The world's largest school is in the city of Lucknow in India — it has more than 60,000 students, so it needs a lot of classrooms! Some classrooms today have beanbags and standing desks instead of rows of chairs.",
     "collocations": [
       "school classroom",
       "classroom rules",
@@ -4779,7 +4779,7 @@ export const ENRICHMENTS = {
       "The box of crayons had every shade imaginable, from sky blue to burnt sienna.",
       "He used crayons to color in the big map of the world."
     ],
-    "funFact": "The most popular Crayola crayon color of all time is blue — it has been voted number one for years! In 1990, Crayola retired eight crayon colors (like \"raw umber\" and \"maize\") and thousands of fans wrote in to protest. If you laid end to end all the Crayola crayons made in one year, they would circle the Earth four and a half times!",
+    "funFact": "When people voted for their favorite Crayola crayon color, blue won! In 1990, Crayola retired eight crayon colors (like \"raw umber\" and \"maize\") and thousands of fans wrote in to protest. The company makes billions of crayons every year!",
     "collocations": [
       "box of crayons",
       "set of crayons",
@@ -4799,7 +4799,7 @@ export const ENRICHMENTS = {
       "He put his test results in a folder to show his parents.",
       "Please collect all your work and place it in your homework folder."
     ],
-    "funFact": "Before the invention of filing folders, people stored important papers by sewing them together or rolling them up in scrolls. The hanging file folder was invented in Denmark in 1947 and changed offices around the world! The color-coding of folders — using different colors for different subjects — is a technique used by memory champions to help remember information.",
+    "funFact": "Before folders, people rolled up important papers or tied them together with ribbon. In Britain, the ribbon was often red. That is where the English expression \"red tape\" comes from — it means too many rules and forms!",
     "collocations": [
       "school folder",
       "file a document",
@@ -4839,7 +4839,7 @@ export const ENRICHMENTS = {
       "The dog ran fast to catch the ball in the park.",
       "We need a round ball to play soccer with our friends."
     ],
-    "funFact": "The oldest ball ever found is about 4,000 years old and was made from linen in ancient Egypt. Today, balls are made from rubber, leather, and even plastic. There are over 20 different sports that use some kind of ball!",
+    "funFact": "One of the oldest balls ever found is more than 4,000 years old and was made from linen in ancient Egypt. Today, balls are made from rubber, leather, and even plastic. There are over 20 different sports that use some kind of ball!",
     "collocations": [
       "throw a ball",
       "kick the ball",
@@ -4859,7 +4859,7 @@ export const ENRICHMENTS = {
       "You need a wooden bat to play baseball.",
       "The player held the bat tightly before the pitch."
     ],
-    "funFact": "Baseball bats were once made from any kind of wood, but today most are made from ash or maple trees. The longest home run ever hit traveled about 575 feet — that is almost as long as two football fields! Professional players practice their bat swings hundreds of times every day.",
+    "funFact": "Many baseball bats are made from ash or maple trees. One of the longest home runs is said to have traveled about 575 feet — that is almost as long as two football fields!",
     "collocations": [
       "swing a bat",
       "wooden bat",
@@ -4879,7 +4879,7 @@ export const ENRICHMENTS = {
       "The climber held onto the rope so she would not fall.",
       "You can make a swing by tying a rope to a tree branch."
     ],
-    "funFact": "People have been making rope for over 28,000 years — even before metal tools were invented! The strongest ropes today are made from a material called Dyneema, which is 15 times stronger than steel. Jump rope was brought to America by Dutch settlers in the 1600s.",
+    "funFact": "People have been making rope for over 28,000 years — even before metal tools were invented! The strongest ropes today are made from a material called Dyneema, which is up to 15 times stronger than steel of the same weight. Jump rope was brought to America by Dutch settlers in the 1600s.",
     "collocations": [
       "jump rope",
       "tie a rope",
@@ -4899,7 +4899,7 @@ export const ENRICHMENTS = {
       "A fishing net can catch many fish at one time.",
       "The goalkeeper dived but the ball went into the net."
     ],
-    "funFact": "The first volleyball nets were made from actual fishing nets! Tennis nets are exactly 3 feet and 6 inches tall at the posts. Butterfly collectors use very fine nets called butterfly nets to catch insects without hurting them.",
+    "funFact": "A tennis net is a little lower in the middle than at the sides! It is 3 feet 6 inches high at the posts and 3 feet high in the center. Spiders make nets too — we call them webs.",
     "collocations": [
       "basketball net",
       "fishing net",
@@ -4919,7 +4919,7 @@ export const ENRICHMENTS = {
       "The whole team cheered when the puck went into the goal.",
       "She set a goal to practice swimming every day this week."
     ],
-    "funFact": "In a World Cup soccer match in 2002, the referee accidentally scored an own goal by tripping over the ball. The biggest soccer goal ever scored was 149–0 in a match in Madagascar! A goal in ice hockey travels at up to 100 miles per hour.",
+    "funFact": "The highest score ever in a soccer match was 149–0, in Madagascar in 2002. One team kicked the ball into its own goal again and again on purpose, because the players were upset with the referee!",
     "collocations": [
       "score a goal",
       "goal post",
@@ -4939,7 +4939,7 @@ export const ENRICHMENTS = {
       "We play soccer every Saturday morning at the local field.",
       "She practices soccer kicks in the backyard after school."
     ],
-    "funFact": "Soccer is called \"football\" in almost every country except the United States and Canada. There are about 265 million people who play soccer around the world. The first soccer ball was made from an inflated pig's bladder — yuck!",
+    "funFact": "Soccer is called \"football\" in most countries, but not in the United States and Canada. There are about 265 million people who play soccer around the world. Long ago, soccer balls were made from a pig's bladder filled with air — yuck!",
     "collocations": [
       "play soccer",
       "soccer ball",
@@ -4959,7 +4959,7 @@ export const ENRICHMENTS = {
       "Basketball is a fast and exciting sport to watch.",
       "She scored three points with a basketball throw from far away."
     ],
-    "funFact": "Basketball was invented in 1891 by a teacher named James Naismith, who nailed peach baskets to a gym wall. At first, players had to climb a ladder to get the ball out after every basket! The original basketball rules were only 13 simple sentences long.",
+    "funFact": "Basketball was invented in 1891 by a teacher named James Naismith, who nailed peach baskets to a gym wall. At first, players had to climb a ladder to get the ball out after every basket! The first basketball game had only 13 rules.",
     "collocations": [
       "shoot a basketball",
       "basketball court",
@@ -4979,7 +4979,7 @@ export const ENRICHMENTS = {
       "Tennis players run back and forth across the court very fast.",
       "We learned how to serve a tennis ball at camp."
     ],
-    "funFact": "Tennis balls are yellow-green, but they used to be white until 1972 when the color was changed to be easier to see on TV. The fastest tennis serve ever recorded was 163 miles per hour — faster than a racing car! Wimbledon, the oldest tennis tournament, has been played since 1877.",
+    "funFact": "Tennis balls are yellow-green, but they used to be white until 1972 when the color was changed to be easier to see on TV. The fastest tennis serve ever recorded was 163 miles per hour! Wimbledon, the oldest tennis tournament, has been played since 1877.",
     "collocations": [
       "play tennis",
       "tennis racket",
@@ -4999,7 +4999,7 @@ export const ENRICHMENTS = {
       "She is learning the butterfly stroke in swimming class.",
       "The team practiced swimming laps for an hour every morning."
     ],
-    "funFact": "Swimming is one of the only sports that works nearly every muscle in your body at once. Ancient cave paintings show people swimming over 10,000 years ago. Olympic swimming pools hold about 660,000 gallons of water — enough to fill 15,000 bathtubs!",
+    "funFact": "Ancient cave paintings show people swimming over 10,000 years ago. Olympic swimming pools hold about 660,000 gallons of water — enough to fill thousands of bathtubs!",
     "collocations": [
       "go swimming",
       "swimming pool",
@@ -5059,7 +5059,7 @@ export const ENRICHMENTS = {
       "He stood up on his surfboard and rode a wave to the shore.",
       "You need to practice a lot before surfing tall waves."
     ],
-    "funFact": "Surfing is over 3,000 years old and was invented by the ancient Polynesian people of Hawaii. The longest surfing wave ever ridden lasted 40 minutes in a river in Brazil. The biggest wave ever surfed was a 100-foot monster off the coast of Portugal.",
+    "funFact": "Surfing began in the islands of the Pacific Ocean hundreds of years ago, and it was a very important part of life in Hawaii. One of the biggest waves ever surfed was 26 meters high, off the coast of Portugal — taller than an eight-story building!",
     "collocations": [
       "go surfing",
       "surfing wave",
@@ -5079,7 +5079,7 @@ export const ENRICHMENTS = {
       "Archery takes a steady hand and lots of concentration.",
       "The archery competition was held in the school gym."
     ],
-    "funFact": "Archery is over 10,000 years old and was used for hunting long before it became a sport. The world record for the farthest accurate archery shot was made from over 1 mile away. Archery has been part of the Olympic Games since 1900, making it one of the oldest Olympic sports.",
+    "funFact": "People have used bows and arrows for more than 10,000 years, first for hunting and much later as a sport. Archery was first part of the Olympic Games in 1900.",
     "collocations": [
       "archery target",
       "archery bow",
@@ -5099,7 +5099,7 @@ export const ENRICHMENTS = {
       "She used a whistle to call the players back to the field.",
       "Every lifeguard carries a loud whistle for safety."
     ],
-    "funFact": "The first metal whistle was invented in 1878 by a man named Joseph Hudson after he watched a violin break apart at a concert. Referees started using whistles in soccer matches for the first time in 1878. Some birds, like the mango whitsle, can sound exactly like a human whistling!",
+    "funFact": "In 1883, Joseph Hudson from England made a very loud whistle for the London police. Before that, police officers used wooden rattles to call for help! Some birds, like starlings, can copy the sound of a person whistling.",
     "collocations": [
       "blow a whistle",
       "referee whistle",
@@ -5119,7 +5119,7 @@ export const ENRICHMENTS = {
       "She keeps her gymnastics trophy on her bedroom shelf.",
       "Everyone on the team got a small trophy for participating."
     ],
-    "funFact": "The word \"trophy\" comes from the ancient Greek word \"tropaion,\" which was a monument built from the weapons of defeated enemies. The Stanley Cup, awarded to the best NHL hockey team, weighs about 35 pounds and is taller than most 5-year-olds. The FIFA World Cup trophy is made of solid 18-carat gold.",
+    "funFact": "The word \"trophy\" comes from the ancient Greek word \"tropaion,\" which was a monument built from the weapons of defeated enemies. The Stanley Cup, awarded to the best NHL hockey team, weighs about 35 pounds and is almost 90 centimeters tall. The FIFA World Cup trophy is made of 18-carat gold.",
     "collocations": [
       "win a trophy",
       "gold trophy",
@@ -5159,7 +5159,7 @@ export const ENRICHMENTS = {
       "The shuttlecock flew back and forth very quickly in the badminton match.",
       "Badminton is one of the fastest racket sports in the world."
     ],
-    "funFact": "A badminton shuttlecock can travel up to 200 miles per hour when hit by a professional — that is faster than a tennis ball! The shuttlecock has exactly 16 feathers in it, usually from the left wing of a goose. Badminton is the most popular sport in many Asian countries, especially Indonesia and Malaysia.",
+    "funFact": "The best badminton players can hit a shuttlecock at more than 400 kilometers per hour — much faster than a tennis ball! A feather shuttlecock has 16 feathers in it, usually from a goose or a duck. Badminton is the most popular sport in many Asian countries, especially Indonesia and Malaysia.",
     "collocations": [
       "play badminton",
       "badminton racket",
@@ -5199,7 +5199,7 @@ export const ENRICHMENTS = {
       "She loves running in the park with her dog after school.",
       "The running race started when the coach blew the whistle."
     ],
-    "funFact": "Humans are actually one of the best long-distance runners in the animal kingdom. We cannot run as fast as most animals, but we can run for much longer without stopping. The first Olympic marathon runner in 1896 ran 26 miles while wearing leather shoes. Your feet hit the ground about 1,500 times for every mile you run!",
+    "funFact": "Humans are actually one of the best long-distance runners in the animal kingdom. We cannot run as fast as most animals, but we can run for much longer without stopping. In the first Olympic marathon, in 1896, the runners ran about 40 kilometers. Your feet hit the ground about 1,500 times for every mile you run!",
     "collocations": [
       "go running",
       "running shoes",
@@ -5219,7 +5219,7 @@ export const ENRICHMENTS = {
       "Bowling is a fun sport you can play indoors with your family.",
       "She aimed carefully and rolled the ball straight down the lane."
     ],
-    "funFact": "Bowling is one of the oldest sports — archaeologists found bowling equipment in an Egyptian tomb over 5,000 years old. The heaviest bowling ball allowed in competition weighs 16 pounds. In Japan, there is a type of bowling called \"candlepin bowling\" where the pins are thin like candles!",
+    "funFact": "Bowling is very old — balls and pins for a game like bowling were found in an Egyptian grave that is about 5,000 years old. The heaviest bowling ball allowed in competition weighs 16 pounds. In parts of the United States and Canada, people play \"candlepin bowling,\" where the pins are thin like candles!",
     "collocations": [
       "go bowling",
       "bowling ball",
@@ -5259,7 +5259,7 @@ export const ENRICHMENTS = {
       "Petting a soft puppy can make you feel happy right away.",
       "The whole class was happy when the teacher said no homework today!"
     ],
-    "funFact": "Smiling actually makes your brain produce more happy chemicals, even if you are not feeling happy at first. Laughter releases a chemical in your brain called endorphins that makes you feel wonderful. Research shows that spending time outside in sunshine makes people happier.",
+    "funFact": "Smiling and laughing with friends can make a happy moment feel even better. Lots of people feel happy after playing outside on a sunny day. Happy is one of the first feelings words many children learn.",
     "collocations": [
       "feel happy",
       "happy smile",
@@ -5279,7 +5279,7 @@ export const ENRICHMENTS = {
       "It is okay to cry when you feel sad — everyone does sometimes.",
       "She was sad that the fun vacation was finally over."
     ],
-    "funFact": "Crying when you are sad actually helps your body feel better because tears release stress chemicals. Humans are the only animals that cry emotional tears — other animals only produce tears to clean their eyes. Feeling sad is normal and usually passes after a little while, especially when you talk to someone you trust.",
+    "funFact": "Feeling sad is normal and usually passes after a little while, especially when you talk to someone you trust. Many people cry when they are sad, and that is okay.",
     "collocations": [
       "feel sad",
       "look sad",
@@ -5299,7 +5299,7 @@ export const ENRICHMENTS = {
       "Taking deep breaths can help you calm down when you feel angry.",
       "She was angry that the game was called off because of rain."
     ],
-    "funFact": "Your heart beats faster and your face gets red when you are angry because your body is preparing to react. Ancient people needed anger to protect themselves from danger. Counting to ten slowly is one of the oldest tricks for calming anger — it gives your brain time to think clearly.",
+    "funFact": "Counting to ten slowly is one of the oldest tricks for calming down when you feel angry — it gives you time to think clearly. Many people also like to take a few slow breaths, go for a walk, or draw how they feel.",
     "collocations": [
       "feel angry",
       "get angry",
@@ -5319,7 +5319,7 @@ export const ENRICHMENTS = {
       "She was so tired she fell asleep before dinner.",
       "Drinking water and resting can help when you feel tired."
     ],
-    "funFact": "Kids aged 6-12 need 9-12 hours of sleep every night to feel their best. Your brain actually cleans itself while you sleep, flushing out waste products — like taking a bath for your brain! Yawning when you are tired might help cool your brain down, almost like a small fan.",
+    "funFact": "Yawning is catching! Seeing someone else yawn can make you yawn too — and dogs and cats yawn as well. People often yawn when they are tired, and a good stretch is something many animals do when they wake up.",
     "collocations": [
       "feel tired",
       "tired eyes",
@@ -5339,7 +5339,7 @@ export const ENRICHMENTS = {
       "After swimming for an hour, the children were all hungry.",
       "He always feels hungry after playing sports outside."
     ],
-    "funFact": "Your stomach makes a rumbling sound called \"borborygmus\" when you are hungry — that is the sound of air and liquids moving through your digestive system. It takes about 20 minutes for your brain to realize your stomach is full, which is why eating slowly is a good idea. People in ancient times could go several days without food in emergencies.",
+    "funFact": "Your stomach can make a rumbling sound called \"borborygmus\" — that is the sound of air and liquids moving through your digestive system.",
     "collocations": [
       "feel hungry",
       "very hungry",
@@ -5359,7 +5359,7 @@ export const ENRICHMENTS = {
       "Being brave does not mean you are not scared — it means you try anyway.",
       "The brave firefighter ran into the burning building to save the cat."
     ],
-    "funFact": "Scientists say that doing something brave actually changes your brain and makes it easier to be brave next time. Even superheroes in stories feel scared — they are brave because they act despite the fear. Soldiers, doctors, and firefighters all have to practice being brave, just like you practice sports.",
+    "funFact": "Being brave does not mean that you are never scared. It means that you do something even though it feels scary! Firefighters practice again and again, so they know what to do when people need help.",
     "collocations": [
       "be brave",
       "brave act",
@@ -5379,7 +5379,7 @@ export const ENRICHMENTS = {
       "His parents were proud when he helped his little sister learn to ride a bike.",
       "You should feel proud after working hard on something difficult."
     ],
-    "funFact": "Feeling proud releases the same happy chemicals in your brain as eating chocolate. Even chimpanzees show proud-looking behaviors after winning competitions with other chimps. Being proud of yourself is different from bragging — one is about how you feel inside, and the other is about showing off to others.",
+    "funFact": "You can feel proud of yourself, or proud of a friend who did something great! Being proud of yourself is different from bragging — one is about how you feel inside, and the other is about showing off to others.",
     "collocations": [
       "feel proud",
       "proud moment",
@@ -5399,7 +5399,7 @@ export const ENRICHMENTS = {
       "She could not sleep because she was excited about the school trip.",
       "He jumped up and down when he got excited about the good news."
     ],
-    "funFact": "When you feel excited, your body releases adrenaline — the same chemical released when you are scared. That is why excitement and nervousness can feel similar! Excitement makes your heart beat faster, your palms sweaty, and gives you extra energy. Scientists call this the \"fight or flight\" response.",
+    "funFact": "Excitement and nervousness can feel similar, which is why people sometimes mix them up! Many people feel extra energy when they are excited about something.",
     "collocations": [
       "feel excited",
       "really excited",
@@ -5419,7 +5419,7 @@ export const ENRICHMENTS = {
       "Her hands shook because she was nervous about the big test.",
       "Taking a slow deep breath helps when you feel nervous."
     ],
-    "funFact": "Feeling nervous before something important is called \"performance anxiety,\" and even famous singers and actors feel it. Your nervous feelings actually help you perform better by making you more alert and focused. Butterflies in your stomach are caused by blood moving away from your digestive system to your muscles when you are nervous.",
+    "funFact": "Lots of people feel nervous before something important, like a test or a show, and even famous singers and actors do. A nervous, fluttery feeling in your tummy is often called \"butterflies in your stomach.\" Telling a grown-up how you feel can help.",
     "collocations": [
       "feel nervous",
       "get nervous",
@@ -5439,7 +5439,7 @@ export const ENRICHMENTS = {
       "Having a pet can help you feel less lonely.",
       "He was lonely over the holidays because his friends were all away."
     ],
-    "funFact": "Feeling lonely is not about being alone — some people feel lonely even in a crowd. Your brain reacts to loneliness the same way it reacts to physical pain, which is why it hurts so much. Studies show that people with strong friendships live longer and healthier lives, so making friends is actually good for your health!",
+    "funFact": "Feeling lonely is not about being alone. Some people feel lonely even in a crowd. Loneliness is a signal, a bit like hunger, that tells you to connect with others. Talking to a friend, a family member, or a teacher is a great way to feel less lonely.",
     "collocations": [
       "feel lonely",
       "lonely day",
@@ -5459,7 +5459,7 @@ export const ENRICHMENTS = {
       "Being shy does not mean you are unfriendly — you just need time.",
       "He felt shy on his first day but made a friend by lunchtime."
     ],
-    "funFact": "About 40% of all people describe themselves as shy, which means almost half the people you meet might feel shy sometimes too. Many famous and successful performers were very shy as children, including singer Beyoncé. Some animals, like the slow loris, are even described as \"shy\" because they avoid contact with others.",
+    "funFact": "About 40% of all people describe themselves as shy, which means almost half the people you meet might feel shy sometimes too. Many famous and successful performers were very shy as children, including singer Beyoncé.",
     "collocations": [
       "feel shy",
       "bit shy",
@@ -5479,7 +5479,7 @@ export const ENRICHMENTS = {
       "He made a surprised face when he opened the unexpected gift.",
       "The magician surprised the whole audience with his disappearing trick."
     ],
-    "funFact": "Surprise is one of the six basic emotions that all humans feel, no matter where in the world they live. Your eyebrows go up automatically when you are surprised because your brain is widening your visual field to take in more information quickly. Surprise only lasts a few seconds — it quickly turns into another emotion like happiness or fear.",
+    "funFact": "Surprise is one of the basic emotions that people everywhere can recognize on faces. Eyebrows going up and eyes opening wide is a typical surprised look. Surprise only lasts a few seconds before turning into another feeling like happiness or fear.",
     "collocations": [
       "big surprise",
       "surprised look",
@@ -5499,7 +5499,7 @@ export const ENRICHMENTS = {
       "The teacher spoke in a calm voice so the students would not panic.",
       "Listening to soft music can help you feel calm before bedtime."
     ],
-    "funFact": "Being calm actually spreads to people around you — scientists call it \"emotional contagion.\" Breathing slowly on purpose is one of the fastest ways to calm your nervous system because it sends a direct signal to your brain. Petting an animal for just a few minutes can lower your heart rate and make you feel much calmer.",
+    "funFact": "Being calm can spread to the people around you. Scientists call this \"emotional contagion.\" Many people like to count to ten, stretch, or spend quiet time with a pet when they want to feel calm.",
     "collocations": [
       "stay calm",
       "calm down",
@@ -5519,7 +5519,7 @@ export const ENRICHMENTS = {
       "She said she was bored, so her mom taught her a new card game.",
       "Being bored can actually help your imagination — your brain starts daydreaming!"
     ],
-    "funFact": "Boredom was only added to the English dictionary in 1852 — before that, people did not even have a word for it. Scientists have found that bored people are more creative because their minds wander and make new connections. On average, people feel bored for about 6 hours per week.",
+    "funFact": "The word \"boredom\" is not very old — the writer Charles Dickens used it in a famous book in 1852. When you are bored, your mind starts to wander, and sometimes that is when a new idea comes!",
     "collocations": [
       "feel bored",
       "get bored",
@@ -5539,7 +5539,7 @@ export const ENRICHMENTS = {
       "She was jealous of her friend's new bicycle.",
       "Feeling jealous sometimes is normal, but talking about it helps."
     ],
-    "funFact": "Even babies as young as 6 months old show signs of jealousy, which shows it is a very natural human feeling. Dogs feel jealous too — studies show dogs get upset when their owners pay attention to other dogs. Jealousy is sometimes called the \"green-eyed monster\" — this phrase was invented by Shakespeare over 400 years ago.",
+    "funFact": "Almost everyone feels jealous sometimes. In some studies, even dogs pushed in when their owners played with a toy dog! Jealousy is sometimes called the \"green-eyed monster\" — these words come from a play that Shakespeare wrote more than 400 years ago.",
     "collocations": [
       "feel jealous",
       "green with jealousy",
@@ -5559,7 +5559,7 @@ export const ENRICHMENTS = {
       "He felt grateful when his teacher helped him understand the tricky math.",
       "Writing down things you are grateful for can make you happier."
     ],
-    "funFact": "Studies show that people who practice being grateful every day sleep better and feel happier. Writing a \"gratitude journal\" — listing three things you are thankful for each night — can improve your mood within two weeks. Saying \"thank you\" and meaning it is one of the kindest things one person can do for another.",
+    "funFact": "Being grateful means noticing and appreciating the good things and people in your life. Some families say three things they are thankful for at dinner. Saying \"thank you\" and meaning it is one of the kindest things one person can do for another.",
     "collocations": [
       "feel grateful",
       "grateful heart",
@@ -5579,7 +5579,7 @@ export const ENRICHMENTS = {
       "He was embarrassed when he accidentally called his teacher \"Mum.\"",
       "Everyone feels embarrassed sometimes — it happens to all of us!"
     ],
-    "funFact": "Blushing — turning red when embarrassed — is unique to humans. No other animal blushes. Charles Darwin, the famous scientist, called blushing \"the most peculiar and most human of all expressions.\" Interestingly, people who blush are often seen as more trustworthy and likeable by others.",
+    "funFact": "Many people blush when they are embarrassed — their face turns red. Charles Darwin, the famous scientist, called blushing \"the most peculiar and the most human of all expressions.\"",
     "collocations": [
       "feel embarrassed",
       "look embarrassed",
@@ -5599,7 +5599,7 @@ export const ENRICHMENTS = {
       "He was frustrated because he kept making the same mistake.",
       "Taking a short break can help when you feel frustrated."
     ],
-    "funFact": "Frustration is actually a sign that you care about something and want to do well. Scientists say a little frustration is good for learning because it pushes you to keep trying. Many famous inventors, including Thomas Edison, described feeling very frustrated before making their greatest discoveries.",
+    "funFact": "Everyone feels frustrated sometimes, even famous inventors! Thomas Edison tried thousands of materials before he found a good one for his light bulb. Taking a short break and trying again can help.",
     "collocations": [
       "feel frustrated",
       "get frustrated",
@@ -5619,7 +5619,7 @@ export const ENRICHMENTS = {
       "She felt scared before her first roller coaster ride, but loved it afterwards.",
       "It is okay to tell someone when you feel scared."
     ],
-    "funFact": "Being scared makes your pupils get bigger so you can see better in the dark — your body is trying to help you! Fear is processed in a tiny part of the brain called the amygdala, which reacts in less than a millisecond — faster than you can even think. Phobias are extreme fears of specific things, and there are over 400 officially named phobias.",
+    "funFact": "Fear is processed in a small, almond-shaped part of the brain called the amygdala. It helps you react very fast to danger, sometimes before you have time to think. Phobias are strong fears of specific things, like spiders, heights, or the dark.",
     "collocations": [
       "feel scared",
       "get scared",
@@ -5639,7 +5639,7 @@ export const ENRICHMENTS = {
       "He was confused by the new math problem and asked for help.",
       "Feeling confused is the first step to learning something new!"
     ],
-    "funFact": "When you feel confused, your brain is actually working very hard to find patterns and make connections. Scientists say that a moderate amount of confusion helps people learn better because it motivates them to seek answers. The word \"confused\" comes from a Latin word meaning \"poured together\" — like mixed-up liquids.",
+    "funFact": "Everybody gets confused sometimes, especially when learning something new. Asking a question is a good way to clear things up! The word \"confused\" comes from a Latin word meaning \"poured together\" — like mixed-up liquids.",
     "collocations": [
       "feel confused",
       "look confused",
@@ -5659,7 +5659,7 @@ export const ENRICHMENTS = {
       "He was so curious that he read every book he could find about dinosaurs.",
       "Curious kids ask lots of questions and learn so much more!"
     ],
-    "funFact": "Albert Einstein said that curiosity was his most important quality — more important than intelligence. Being curious actually releases dopamine in your brain, making learning feel like a reward. Cats are famous for being curious, which is where the saying \"curiosity killed the cat\" comes from — though cats are usually perfectly safe!",
+    "funFact": "Albert Einstein once wrote, \"I have no special talents. I am only passionately curious.\" Being curious means you want to find out new things and ask lots of questions. Cats are famous for being curious, which is where the saying \"curiosity killed the cat\" comes from — though cats are usually perfectly safe!",
     "collocations": [
       "feel curious",
       "naturally curious",
@@ -5679,7 +5679,7 @@ export const ENRICHMENTS = {
       "He felt worried when his mum was late picking him up.",
       "Talking to someone you trust can help when you feel worried."
     ],
-    "funFact": "About 85% of the things people worry about never actually happen. Worry is your brain's way of trying to prepare you for problems, but sometimes it works overtime. Writing your worries down on paper can help your brain let them go — it is like telling your brain \"I have noted this, you can relax now.\"",
+    "funFact": "Everybody worries sometimes. Many people feel better after they talk about a worry with someone they trust, like a parent or a teacher. Some people like to write or draw what they are worried about.",
     "collocations": [
       "feel worried",
       "look worried",
@@ -5699,7 +5699,7 @@ export const ENRICHMENTS = {
       "Hold my hand when we cross the busy street.",
       "He clapped his hands together when he heard the good news."
     ],
-    "funFact": "Your hand has 27 bones — that is more than any other part of your body of the same size. Fingerprints are unique to every person in the world, including identical twins. The hand is one of the most sensitive parts of the body, with over 17,000 touch receptors in each palm.",
+    "funFact": "Your hand has 27 bones! Fingerprints are unique to every person in the world, including identical twins. The hand is one of the most sensitive parts of the body, with about 17,000 touch sensors in each hand.",
     "collocations": [
       "shake hands",
       "raise your hand",
@@ -5719,7 +5719,7 @@ export const ENRICHMENTS = {
       "He stubbed his foot on the corner of the bed.",
       "Your foot has a heel at the back and toes at the front."
     ],
-    "funFact": "Your feet contain one quarter of all the bones in your entire body — 26 bones in each foot! The average person walks about 100,000 miles in their lifetime — enough to walk around the Earth four times. Feet have about 250,000 sweat glands and can produce more than a pint of sweat on a busy day!",
+    "funFact": "Your feet contain one quarter of all the bones in your entire body — 26 bones in each foot! Many people walk far enough in their lifetime to go all the way around the Earth more than once! Every person's footprint is different, just like fingerprints.",
     "collocations": [
       "on foot",
       "foot of the bed",
@@ -5739,7 +5739,7 @@ export const ENRICHMENTS = {
       "The eye doctor checked both of his eyes at the yearly visit.",
       "Cover your eyes with your hands and count to ten!"
     ],
-    "funFact": "Your eye can distinguish about 10 million different colors — but only when there is enough light. The human eye can process 36,000 pieces of information every hour. Eyes are the second most complex organ in your body after the brain, and they are fully developed by the time you are seven years old.",
+    "funFact": "Your eyes can tell apart millions of different colors — but only when there is enough light. You blink about 15 times every minute, usually without even thinking about it!",
     "collocations": [
       "catch someone's eye",
       "keep an eye on",
@@ -5759,7 +5759,7 @@ export const ENRICHMENTS = {
       "He pressed his ear against the wall to listen.",
       "Your outer ear collects sound and sends it deep inside."
     ],
-    "funFact": "Your ears never stop working — even when you are asleep, your ears are still hearing sounds and sending signals to your brain. Earwax is actually good for you because it protects the inside of your ear from dust and insects. Ears also help you keep your balance through a special fluid-filled system deep inside them.",
+    "funFact": "Your ears never stop working. Even when you are asleep, your ears are still picking up sounds and sending signals to your brain. Ears also help you keep your balance through a special fluid-filled system deep inside them.",
     "collocations": [
       "behind the ear",
       "ear of corn",
@@ -5799,7 +5799,7 @@ export const ENRICHMENTS = {
       "Brush every tooth carefully to keep them clean and healthy.",
       "He went to the dentist when his tooth started to hurt."
     ],
-    "funFact": "Tooth enamel — the hard outer coating of your teeth — is the hardest substance in your entire body. Humans grow two sets of teeth: 20 baby teeth and then 32 adult teeth. Ancient Egyptians made the first toothpaste over 5,000 years ago using crushed eggshells and ox hooves!",
+    "funFact": "Tooth enamel — the hard outer coating of your teeth — is the hardest substance in your entire body. Humans grow two sets of teeth: 20 baby teeth and then 32 adult teeth. Thousands of years ago, ancient Egyptians cleaned their teeth with a powder made from things like crushed eggshells!",
     "collocations": [
       "brush your teeth",
       "sweet tooth",
@@ -5819,7 +5819,7 @@ export const ENRICHMENTS = {
       "He filled his cup with cold orange juice.",
       "Please put your cup in the dishwasher when you are finished."
     ],
-    "funFact": "The world's largest cup of hot chocolate was made in Colombia in 2013 and held 2,112 gallons — enough to fill a small swimming pool! Paper cups were invented in the early 1900s to stop the spread of germs from shared metal cups at public water fountains. Some cultures believe the pattern of tea leaves left in a cup can tell your fortune.",
+    "funFact": "Paper cups became popular in the early 1900s. Before that, many people drank from the same metal cup at public water fountains! In some countries, people look at the tea leaves left in a cup and pretend to tell the future.",
     "collocations": [
       "cup of tea",
       "fill a cup",
@@ -5839,7 +5839,7 @@ export const ENRICHMENTS = {
       "He carried the plate carefully so the food would not fall.",
       "Please clear your plate before having dessert."
     ],
-    "funFact": "The first plates in human history were made from leaves, bark, or flat stones. Ancient Romans had plates made of silver and gold if they were very wealthy. The expression \"to have too much on your plate\" means being too busy — because a very full plate is hard to manage!",
+    "funFact": "In the Middle Ages, many people in Europe ate from thick slices of old bread instead of plates! The expression \"to have too much on your plate\" means being too busy — because a very full plate is hard to manage.",
     "collocations": [
       "dinner plate",
       "clean your plate",
@@ -5859,7 +5859,7 @@ export const ENRICHMENTS = {
       "He always keeps his house key in the front pocket of his bag.",
       "The teacher had a big bunch of keys on her belt."
     ],
-    "funFact": "The first keys were made from wood about 4,000 years ago in ancient Egypt. Modern keys have tiny grooves that match pins inside the lock — if even one pin is in the wrong place, the key will not turn. In medieval times, only very important people had keys, which is why being given a key is still a symbol of trust today.",
+    "funFact": "The first keys were made from wood about 4,000 years ago in ancient Egypt. Modern keys have tiny grooves that match pins inside the lock — if even one pin is in the wrong place, the key will not turn.",
     "collocations": [
       "car key",
       "key ring",
@@ -5899,7 +5899,7 @@ export const ENRICHMENTS = {
       "In many Asian countries, people use chopsticks instead of a fork.",
       "Always hold your fork in your left hand when cutting food."
     ],
-    "funFact": "Forks were considered very strange and rude when they first appeared in Europe around 1000 years ago. Medieval Europeans thought eating with a fork was unnatural because God gave humans fingers to eat with. Ancient Greeks and Romans used only spoons and knives — forks only became common in the 1700s.",
+    "funFact": "Forks seemed very strange to people when they first appeared in Europe about 1,000 years ago, because most people ate with their fingers. Forks only became common on European tables hundreds of years later, around the 1700s.",
     "collocations": [
       "knife and fork",
       "dinner fork",
@@ -5919,7 +5919,7 @@ export const ENRICHMENTS = {
       "Always hold a knife by the handle, never by the blade.",
       "The butter knife is softer and safer than a sharp knife."
     ],
-    "funFact": "The knife is the oldest tool ever made by humans — stone knives have been found that are over 2.5 million years old. Before forks existed, people used knives to both cut and pick up their food at the table. The Swiss Army knife was invented in 1891 and originally had only four tools — now some models have over 80!",
+    "funFact": "Knives are among the oldest tools in the world — early people made sharp stone tools for cutting more than 2.5 million years ago! Before forks existed, people used knives to both cut and pick up their food at the table. The Swiss Army knife was invented in 1891 and originally had only four tools — now some models have over 80!",
     "collocations": [
       "butter knife",
       "sharp knife",
@@ -5939,7 +5939,7 @@ export const ENRICHMENTS = {
       "He scooped up the ice cream with a long dessert spoon.",
       "The baby learned to hold a spoon all by herself."
     ],
-    "funFact": "Spoons are the oldest eating utensils in the world — they existed even before forks and knives, because early humans used shells and hollowed-out stones to scoop food. The saying \"born with a silver spoon in your mouth\" means being born into a wealthy family, because rich families gave silver spoons as baby gifts. The world record for balancing spoons on your face is 17 spoons!",
+    "funFact": "Spoons are among the oldest eating tools in the world, because early people used shells to scoop food. The saying \"born with a silver spoon in your mouth\" means being born into a wealthy family, because rich families gave silver spoons as baby gifts.",
     "collocations": [
       "wooden spoon",
       "tablespoon",
@@ -5959,7 +5959,7 @@ export const ENRICHMENTS = {
       "He dried his wet hands on the paper towel.",
       "Always bring a towel to the swimming pool."
     ],
-    "funFact": "The average person uses their bath towel about 65 times before it needs to be washed, according to some hygiene experts. Hotel housekeepers can fold towels into amazing shapes like swans, elephants, and roses — this is called \"towel origami.\" The book \"The Hitchhiker's Guide to the Galaxy\" says a towel is the most useful thing a space traveler can own!",
+    "funFact": "Hotel housekeepers can fold towels into amazing shapes like swans, elephants, and roses — this is called \"towel origami.\" The book \"The Hitchhiker's Guide to the Galaxy\" says a towel is the most useful thing a space traveler can own!",
     "collocations": [
       "beach towel",
       "dry with a towel",
@@ -5979,7 +5979,7 @@ export const ENRICHMENTS = {
       "You should replace your toothbrush every three months.",
       "He picked out a blue toothbrush at the shop."
     ],
-    "funFact": "The first toothbrush with bristles was invented in China in 1498, using hairs from a wild boar's neck. Before that, people cleaned their teeth with twigs, feathers, and even porcupine quills! Electric toothbrushes are proven to remove 21% more plaque than regular ones. You should brush for exactly two minutes — about the length of a short song.",
+    "funFact": "The first toothbrush with bristles was invented in China in 1498, using hairs from a wild boar's neck. Before that, people cleaned their teeth with twigs, feathers, and even porcupine quills! Today toothbrushes come in all shapes, sizes, and colors.",
     "collocations": [
       "electric toothbrush",
       "brush with a toothbrush",
@@ -5999,7 +5999,7 @@ export const ENRICHMENTS = {
       "He put the birthday card in a yellow envelope.",
       "The letter arrived in a thick brown envelope."
     ],
-    "funFact": "Envelopes were invented in ancient Babylon around 3500 BC — but they were made of clay and wrapped around clay tablets. The modern paper envelope was not mass-produced until 1840, when Britain introduced the first postage stamps. Some people collect used stamps from envelopes as a hobby called philately.",
+    "funFact": "Envelopes were invented in ancient Babylon around 3500 BC — but they were made of clay and wrapped around clay tablets. Paper envelopes became common in the 1840s, soon after Britain introduced the first postage stamps. Some people collect used stamps from envelopes as a hobby called philately.",
     "collocations": [
       "sealed envelope",
       "open the envelope",
@@ -6019,7 +6019,7 @@ export const ENRICHMENTS = {
       "The candle flickered in the gentle breeze.",
       "Before electricity, people used candles to light their homes at night."
     ],
-    "funFact": "Candles have been around for over 5,000 years — ancient Egyptians made them from beeswax and animal fat. The flame of a candle burns at about 1,832 degrees Fahrenheit at the hottest part. Americans burn over 1 billion pounds of candle wax every year. Bee colonies must visit about 30 million flowers to make 1 pound of beeswax.",
+    "funFact": "Candles have been around for thousands of years. The hottest part of a candle flame can be more than 1,000 degrees Celsius! Some candles are made from beeswax, which honeybees make to build their honeycomb.",
     "collocations": [
       "blow out a candle",
       "birthday candle",
@@ -6059,7 +6059,7 @@ export const ENRICHMENTS = {
       "She pricked her thumb on a rose thorn while gardening.",
       "Your thumb has only two bones, unlike your other fingers which have three."
     ],
-    "funFact": "The human thumb is one of the most important reasons humans are so skilled with tools — our thumbs can touch all four fingers, which is called an \"opposable thumb.\" Only humans, great apes, and some other primates have truly opposable thumbs. Ancient Romans at gladiator fights used a thumbs-up or thumbs-down gesture to decide the loser's fate.",
+    "funFact": "Your thumb can touch the tips of all your other fingers! This is called an \"opposable thumb,\" and it helps you hold a pencil, turn a key, and use tools. Many monkeys and apes use their thumbs to hold things too.",
     "collocations": [
       "thumbs up",
       "thumbs down",
@@ -6079,7 +6079,7 @@ export const ENRICHMENTS = {
       "He found a small comb in the bottom of his school bag.",
       "Always comb gently from the ends up to avoid breaking your hair."
     ],
-    "funFact": "Combs are one of the oldest human inventions — the oldest known comb was found in Persia and is over 5,000 years old. Ancient Egyptians were buried with combs so they could groom themselves in the afterlife. A rooster's red comb on top of its head is also called a \"comb\" — but it keeps the bird cool, not tidy!",
+    "funFact": "People have used combs for thousands of years — a comb found in Persia is about 5,000 years old. Ancient Egyptians were buried with combs so they could groom themselves in the afterlife. A rooster's red comb on top of its head is also called a \"comb\" — but it keeps the bird cool, not tidy!",
     "collocations": [
       "comb your hair",
       "fine-tooth comb",
@@ -6099,7 +6099,7 @@ export const ENRICHMENTS = {
       "She keeps a photo of her dog in her wallet.",
       "Dad lost his wallet and was very worried until he found it in the car."
     ],
-    "funFact": "The first wallets were not used for money — ancient Greeks used them to carry food. Wallets became used for paper money in the 1600s when paper bills were invented. A wallet is sometimes called a \"billfold\" in the United States because it folds around your bills. The world's most expensive wallet, made of crocodile skin and gold, cost over $750,000.",
+    "funFact": "The first wallets were not used for money — long ago, a wallet was a bag for carrying food! Later, when paper money was invented, people needed something flat to keep it in. In the United States, a wallet is sometimes called a \"billfold\" because it folds around your bills.",
     "collocations": [
       "leather wallet",
       "open your wallet",
@@ -6119,7 +6119,7 @@ export const ENRICHMENTS = {
       "Always keep a flashlight handy in case the electricity goes out.",
       "He led the way through the dark cave with his flashlight."
     ],
-    "funFact": "Flashlights were invented around 1899, very shortly after the light bulb. They were called \"flashlights\" because the early batteries were so weak that you had to flash them on and off to stop them from overheating. The first portable electric torch was sold in 1899 and people thought it was magical. Modern LED flashlights are 80% more efficient than old bulb ones.",
+    "funFact": "Flashlights were invented around 1899. They got their name because the first batteries were so weak that the light could only be turned on for a short \"flash\" at a time! In Britain, a flashlight is called a \"torch.\"",
     "collocations": [
       "shine a flashlight",
       "camping flashlight",
@@ -6139,7 +6139,7 @@ export const ENRICHMENTS = {
       "She put fresh batteries in her toy before playing.",
       "Electric cars use very large rechargeable batteries."
     ],
-    "funFact": "The first battery was invented by Alessandro Volta in 1800, and the unit of electrical force (volts) is named after him. The oldest battery ever found is called the \"Baghdad Battery\" and is 2,000 years old — though experts still debate what it was used for. A single AA battery contains enough energy to lift a 13-pound weight about 6 feet into the air.",
+    "funFact": "The first battery was invented by Alessandro Volta in 1800, and the volt is named after him. Batteries come in many sizes, from tiny round ones in watches to huge ones in electric cars!",
     "collocations": [
       "flat battery",
       "charge the battery",
@@ -6179,7 +6179,7 @@ export const ENRICHMENTS = {
       "The thermometer outside read below freezing.",
       "Scientists use special thermometers to measure very high temperatures."
     ],
-    "funFact": "Galileo invented the first thermometer in 1593, but it measured temperature using the density of liquid rather than numbers. Mercury thermometers, the classic glass ones, were invented in 1714. The hottest temperature ever recorded on Earth was 134°F (56.7°C) in Death Valley, California. Digital thermometers can read your temperature in just 10 seconds!",
+    "funFact": "Galileo built an early temperature device around 1593 called a thermoscope. The mercury thermometer was invented in 1714 by Daniel Fahrenheit. The hottest temperature ever recorded on Earth was 134°F (56.7°C) in Death Valley, California.",
     "collocations": [
       "take your temperature",
       "read the thermometer",
@@ -6199,7 +6199,7 @@ export const ENRICHMENTS = {
       "She examined the butterfly wing through a magnifier and saw tiny scales.",
       "Detectives in stories always seem to carry a magnifier."
     ],
-    "funFact": "The magnifying glass was invented around 1250 AD by Roger Bacon, an English friar. Lenses work by bending light — the curved glass makes light rays spread out, making things appear bigger. Some magnifying glasses can focus sunlight into a beam hot enough to start a fire, so you must never leave one in the sun. The word \"magnify\" comes from the Latin word for \"great\" or \"large.\"",
+    "funFact": "More than 700 years ago, an English friar named Roger Bacon wrote about using curved glass to make small things look bigger. A magnifying glass can focus sunlight and start a fire, so you must never leave one in the sun. The word \"magnify\" comes from the Latin word for \"great.\"",
     "collocations": [
       "look through a magnifier",
       "hand magnifier",
@@ -6219,7 +6219,7 @@ export const ENRICHMENTS = {
       "She made a paper crown to wear at her birthday party.",
       "The prince's crown was decorated with rubies and emeralds."
     ],
-    "funFact": "The British Crown Jewels contain 2,868 diamonds, 273 pearls, 17 sapphires, 11 emeralds, and 5 rubies — all kept in the Tower of London with armed guards. The heaviest crown ever made for a British monarch weighed 5 pounds — wearing it was like balancing a cat on your head! Ancient Egyptian pharaohs sometimes wore two crowns stacked on top of each other.",
+    "funFact": "The Imperial State Crown of Britain has more than 2,800 diamonds! It is kept in the Tower of London, where guards watch over it. Ancient Egyptian pharaohs sometimes wore a double crown: a white one and a red one put together.",
     "collocations": [
       "wear a crown",
       "gold crown",
@@ -6239,7 +6239,7 @@ export const ENRICHMENTS = {
       "Learning to play guitar takes lots of practice but is very rewarding.",
       "He saved his birthday money to buy an electric guitar."
     ],
-    "funFact": "The modern guitar evolved from an ancient instrument called a \"lute\" over 4,000 years ago. A standard guitar has 6 strings, but some guitars have 7, 8, or even 12 strings. The most expensive guitar ever sold was one owned by Kurt Cobain, which was bought for $6 million. Jimi Hendrix was left-handed and would flip a right-handed guitar upside down to play it.",
+    "funFact": "People have played instruments a bit like the guitar for thousands of years. A standard guitar has 6 strings, but some guitars have 7, 8, or even 12 strings. In 2020, a guitar that the singer Kurt Cobain played was sold for 6 million dollars! Jimi Hendrix was left-handed and would flip a right-handed guitar upside down to play it.",
     "collocations": [
       "play guitar",
       "electric guitar",
@@ -6259,7 +6259,7 @@ export const ENRICHMENTS = {
       "The piano has 88 keys, both black and white.",
       "He sat on the piano bench and played a beautiful melody."
     ],
-    "funFact": "The piano was invented in 1709 by an Italian instrument maker named Bartolomeo Cristofori. Its full name is \"pianoforte,\" from Italian words meaning \"soft\" and \"loud\" — because unlike earlier instruments, you could control the volume. A grand piano has over 12,000 individual parts. Mozart could play the piano perfectly at age 3 and started composing music at age 5.",
+    "funFact": "The piano was invented around the year 1700 by an Italian instrument maker named Bartolomeo Cristofori. Its full name is \"pianoforte,\" from Italian words meaning \"soft\" and \"loud\" — because unlike earlier instruments, you could control the volume. A grand piano has over 12,000 individual parts. Mozart started to play keyboard instruments when he was only about three or four, and he was writing his own music at age five!",
     "collocations": [
       "play the piano",
       "piano lesson",
@@ -6279,7 +6279,7 @@ export const ENRICHMENTS = {
       "He found out that the magnet would not stick to the plastic toy.",
       "Some trains use powerful magnets to float above the tracks."
     ],
-    "funFact": "Magnets were discovered over 2,500 years ago in a region of Greece called Magnesia — which is where the word \"magnet\" comes from. Earth itself is one giant magnet, which is why compass needles always point north. The world's most powerful magnet is used in MRI machines at hospitals and is 140,000 times stronger than Earth's magnetic field.",
+    "funFact": "People in ancient Greece knew about magnetic stones more than 2,500 years ago. The word \"magnet\" comes from a place called Magnesia. Earth itself is one giant magnet, which is why compass needles always point north. Hospitals use very strong magnets in MRI machines, which take pictures of the inside of the body.",
     "collocations": [
       "fridge magnet",
       "magnetic force",
@@ -6339,7 +6339,7 @@ export const ENRICHMENTS = {
       "We run around the playground during break time every day.",
       "He had to run to catch the school bus in the morning."
     ],
-    "funFact": "Humans are one of the best long-distance runners in the animal kingdom — we can outrun almost any animal over very long distances. When you run, you become briefly airborne with every stride — both feet are off the ground at the same time. The fastest human ever, Usain Bolt, ran at nearly 28 miles per hour. Regular running strengthens your heart, lungs, and bones all at once.",
+    "funFact": "Humans are among the best long-distance runners in the animal kingdom. Over very long distances in hot weather, people can outlast many animals. When you run, you are briefly airborne with every stride. The fastest human ever, Usain Bolt, ran at nearly 28 miles per hour.",
     "collocations": [
       "run fast",
       "run away",
@@ -6359,7 +6359,7 @@ export const ENRICHMENTS = {
       "He can already read short sentences all by himself.",
       "Reading every day helps you learn new words and ideas."
     ],
-    "funFact": "Reading a book activates more areas of your brain than watching TV because your imagination has to create all the images. The average person reads about 200-300 words per minute, but some speed readers can read 1,000 words per minute. J.K. Rowling, who wrote Harry Potter, said she was reading by the age of four. Libraries have existed for over 2,700 years.",
+    "funFact": "Libraries have existed for more than 2,600 years! Many adults read about 200 to 300 words in one minute. When you read a story, you make the pictures in your own imagination.",
     "collocations": [
       "read a book",
       "read aloud",
@@ -6379,7 +6379,7 @@ export const ENRICHMENTS = {
       "He learned to write his own name in both print and cursive.",
       "Writing in a diary is a great way to remember special memories."
     ],
-    "funFact": "Writing was invented about 5,000 years ago by the ancient Sumerians in what is now Iraq. The first things ever written down were shopping lists and business records, not stories or poems! Every person's handwriting is as unique as their fingerprints. Before paper was invented, people wrote on clay tablets, animal skins, and even leaves.",
+    "funFact": "Writing was invented about 5,000 years ago by the ancient Sumerians in what is now Iraq. Some of the first things ever written down were lists of food and animals, not stories or poems! Before paper was invented, people wrote on clay tablets, animal skins, and even leaves.",
     "collocations": [
       "write a story",
       "write down",
@@ -6399,7 +6399,7 @@ export const ENRICHMENTS = {
       "He watched a video to learn how to cook his favorite pasta.",
       "Cooking is a skill that will be useful for the rest of your life."
     ],
-    "funFact": "Humans are the only animals that cook their food, and scientists believe cooking is one of the reasons our brains became so large. Cooking food makes it easier to digest and releases more nutrients. The word \"chef\" comes from the French word for \"head\" because the head chef is the boss of the kitchen. There are over 32,000 restaurants in New York City alone.",
+    "funFact": "Humans are the only animals that cook their food, and some scientists think cooking helped our brains grow large. The word \"chef\" comes from the French words for \"head of the kitchen.\" New York City has tens of thousands of restaurants.",
     "collocations": [
       "cook dinner",
       "cook from scratch",
@@ -6419,7 +6419,7 @@ export const ENRICHMENTS = {
       "She had to climb three flights of stairs to reach the classroom.",
       "The mountain goats can climb almost vertical cliffs without slipping."
     ],
-    "funFact": "Climbing trees is great exercise because it uses muscles in your arms, legs, and core all at once. Rock climbers use a technique called \"smearing\" where they press the flat sole of their shoe against rock to get grip. The world's tallest climbable structure that humans have scaled is Mount Everest at 29,032 feet. Some children in Indonesia climb 60-foot poles greased with oil as part of a festival game.",
+    "funFact": "Rock climbers use a technique called \"smearing\" where they press the flat sole of their shoe against the rock to get grip. Mount Everest, at 29,032 feet, is the tallest mountain above sea level. In Indonesia, teams climb tall, slippery poles to reach prizes at the top as part of a festival game!",
     "collocations": [
       "climb a tree",
       "climb a mountain",
@@ -6439,7 +6439,7 @@ export const ENRICHMENTS = {
       "They decided to paint the bedroom walls a cheerful yellow.",
       "He likes to paint animals using watercolors."
     ],
-    "funFact": "Humans have been painting pictures for over 40,000 years — the oldest cave paintings were found in Indonesia and France. Michelangelo spent 4 years lying on his back on a scaffold to paint the ceiling of the Sistine Chapel. The most expensive painting ever sold, the Mona Lisa, is valued at over $860 million. Using your non-dominant hand to paint can help both sides of your brain grow.",
+    "funFact": "People have been painting pictures for more than 40,000 years — some of the oldest cave paintings were found in Indonesia! Michelangelo needed about four years to paint the ceiling of the Sistine Chapel. The most expensive painting ever sold is called \"Salvator Mundi.\" It was sold in 2017 for more than 450 million dollars!",
     "collocations": [
       "paint a picture",
       "paint the walls",
@@ -6459,7 +6459,7 @@ export const ENRICHMENTS = {
       "She wore a helmet and knee pads before riding her skateboard.",
       "Skateboarding became an Olympic sport at the Tokyo 2020 Games."
     ],
-    "funFact": "Skateboarding was invented in the 1950s by Californian surfers who wanted to \"surf\" on land on days when there were no waves. The world's longest skateboard is 36 feet long — about the same length as a bus! A trick called the \"900\" involves spinning two and a half times in the air, and only a handful of skaters in the world can land it.",
+    "funFact": "Skateboarding was invented in the 1950s by Californian surfers who wanted to \"surf\" on land on days when there were no waves. The world's longest skateboard is 36 feet long — about the same length as a bus! A trick called the \"900\" involves spinning two and a half times in the air, and it is so hard that very few skaters can land it.",
     "collocations": [
       "ride a skateboard",
       "skateboard tricks",
@@ -6499,7 +6499,7 @@ export const ENRICHMENTS = {
       "He joined the school band and chose to play the drums.",
       "Every parade has someone beating a big bass drum."
     ],
-    "funFact": "Drums are the oldest musical instruments ever found — bone drums discovered in China are over 7,000 years old. Before phones and radios, people in Africa used \"talking drums\" to send messages over many miles. The human heartbeat is the very first rhythm every person ever hears — before you are even born!",
+    "funFact": "Drums are among the oldest musical instruments — some drums found in China are more than 5,000 years old! Before phones and radios, people in parts of Africa used \"talking drums\" to send messages over many miles.",
     "collocations": [
       "beat a drum",
       "drum kit",
@@ -6539,7 +6539,7 @@ export const ENRICHMENTS = {
       "He found his sister's old doll under the bed.",
       "The doll had long blonde hair and bright blue eyes."
     ],
-    "funFact": "Dolls are the oldest toys ever discovered — small stone and wooden dolls were found in ancient Egyptian tombs over 4,000 years ago. Barbie was introduced in 1959 and is one of the best-selling toys in history, with over 1 billion Barbies sold. In Japan, there is a special festival called \"Hina Matsuri\" where beautifully dressed dolls are displayed on shelves for good luck.",
+    "funFact": "Dolls are among the oldest toys in the world — small stone and wooden dolls were found in ancient Egyptian tombs over 4,000 years ago. Barbie was introduced in 1959 and is one of the best-selling toys in history, with over 1 billion Barbies sold. In Japan, there is a special festival called \"Hina Matsuri\" where beautifully dressed dolls are displayed on shelves for good luck.",
     "collocations": [
       "play with a doll",
       "doll house",
@@ -6559,7 +6559,7 @@ export const ENRICHMENTS = {
       "He has had the same worn old teddy since he was a baby.",
       "The teddy bear sat on the shelf and watched over the room."
     ],
-    "funFact": "The teddy bear was named after US President Theodore \"Teddy\" Roosevelt after a newspaper cartoon showed him refusing to shoot a tied-up bear on a hunting trip in 1902. The most expensive teddy bear ever sold was made by Louis Vuitton and sold for $2.1 million! Over 4 billion teddy bears have been produced since they were invented.",
+    "funFact": "The teddy bear was named after US President Theodore \"Teddy\" Roosevelt after a newspaper cartoon showed him refusing to shoot a tied-up bear on a hunting trip in 1902. The most expensive teddy bear ever sold was made by Louis Vuitton and sold for $2.1 million!",
     "collocations": [
       "teddy bear",
       "stuffed teddy",
@@ -6579,7 +6579,7 @@ export const ENRICHMENTS = {
       "He took a deep breath and blew up three balloons.",
       "The red balloon floated away into the sky when she let go."
     ],
-    "funFact": "The first rubber balloon was made by Michael Faraday in 1824 for science experiments. Hot air balloons, which are much bigger, were invented in 1783 and were the first way humans ever flew in the air — before airplanes! A standard party balloon can stretch to about 7 times its original size before it pops.",
+    "funFact": "The first rubber balloon was made by Michael Faraday in 1824 for science experiments. Hot air balloons, which are much bigger, were invented in 1783 and were the first way humans ever flew in the air — before airplanes!",
     "collocations": [
       "blow up a balloon",
       "pop a balloon",
@@ -6599,7 +6599,7 @@ export const ENRICHMENTS = {
       "He splashed into the water at the bottom of the big water slide.",
       "The children lined up patiently to take their turns on the slide."
     ],
-    "funFact": "The playground slide was invented in the early 1900s by Charles Wicksteed, a businessman who wanted to make playgrounds more fun. Water slides can reach speeds of 65 miles per hour — faster than most cars drive on a regular road. The world's longest slide is in Wales, stretching nearly 2,000 feet down a hillside.",
+    "funFact": "One of the first big playground slides in England was built about 100 years ago by Charles Wicksteed. It was made from long wooden planks! At water parks, water makes the slides smooth, so you go down even faster.",
     "collocations": [
       "go down the slide",
       "playground slide",
@@ -6619,7 +6619,7 @@ export const ENRICHMENTS = {
       "He likes word puzzles and number puzzles equally.",
       "The puzzle showed a beautiful picture of the ocean when completed."
     ],
-    "funFact": "Jigsaw puzzles were invented in the 1760s by a mapmaker who glued a map onto wood and cut it into pieces to teach geography to children. The world's largest jigsaw puzzle had 551,232 pieces and was assembled in Vietnam. Working on puzzles exercises both sides of your brain and can help improve memory and problem-solving skills.",
+    "funFact": "Jigsaw puzzles were invented in the 1760s by a mapmaker who glued a map onto wood and cut it into pieces to teach geography to children. The world's largest jigsaw puzzle had 551,232 pieces and was assembled in Vietnam.",
     "collocations": [
       "jigsaw puzzle",
       "do a puzzle",
@@ -6639,7 +6639,7 @@ export const ENRICHMENTS = {
       "The toy robot beeped and flashed its lights when she pressed the button.",
       "Scientists are making real robots that can help in hospitals."
     ],
-    "funFact": "The word \"robot\" was invented in 1920 by a Czech writer named Karel Capek — it comes from the Czech word for \"forced work\" or \"labor.\" Real robots already work in car factories, hospital surgeries, and even underwater exploring shipwrecks. Japan has over 300,000 industrial robots — the most of any country in the world.",
+    "funFact": "The word \"robot\" was first used in a play from 1920 by the Czech writer Karel Čapek — it comes from a Czech word for \"forced work.\" Today, real robots work in car factories, help doctors in hospitals, and even explore the bottom of the sea.",
     "collocations": [
       "toy robot",
       "robot arm",
@@ -6659,7 +6659,7 @@ export const ENRICHMENTS = {
       "He could make the yoyo spin at the end of the string for 10 seconds.",
       "The yoyo went up and down smoothly with every flick of his wrist."
     ],
-    "funFact": "The yoyo is one of the oldest toys in the world — ancient Greeks carved yoyos from clay and wood over 2,500 years ago. In the Philippines, hunters once used yoyo-like devices as weapons to catch animals from trees. At the 1962 World's Fair, a yoyo was sent into orbit on a satellite to test how it worked in zero gravity.",
+    "funFact": "The yo-yo is one of the oldest toys in the world — children in ancient Greece played with yo-yos about 2,500 years ago! In 1985, astronauts took a yo-yo into space on the Space Shuttle to see how it works when things float.",
     "collocations": [
       "yoyo trick",
       "spin a yoyo",
@@ -6679,7 +6679,7 @@ export const ENRICHMENTS = {
       "He filled his bucket with wet sand from the sandbox.",
       "The sandbox in the garden has a lid to keep it clean."
     ],
-    "funFact": "Playing in sand develops fine motor skills and creativity in children and has been recommended by child development experts for over 100 years. Scientists have discovered that playing with sand can be calming and therapeutic, similar to meditation. The world's tallest sand sculpture stood over 54 feet tall — that is as tall as a five-story building!",
+    "funFact": "Damp sand sticks together because tiny bits of water hold the grains — that is why wet sand is better for building castles! The world's tallest sandcastle was built in Denmark in 2021. It was more than 21 meters high, taller than a six-story building!",
     "collocations": [
       "play in the sandbox",
       "sandbox toys",
@@ -6699,7 +6699,7 @@ export const ENRICHMENTS = {
       "He made miniature furniture from clay to put in his sister's dollhouse.",
       "The dollhouse had a tiny working elevator between floors."
     ],
-    "funFact": "The first dollhouses were made for wealthy European adults in the 1600s as miniature displays of their real homes — children were not even allowed to play with them! Queen Mary of England had a famous dollhouse built in 1924 with working electricity, running water, and books with real tiny writing inside. The world's most expensive dollhouse sold for $8.5 million.",
+    "funFact": "The first dollhouses were made for wealthy adults in Europe hundreds of years ago, and children were not allowed to play with them! Queen Mary of England had a famous dollhouse, finished in 1924, with working electric lights, running water, and tiny real books.",
     "collocations": [
       "wooden dollhouse",
       "dollhouse furniture",
@@ -6719,7 +6719,7 @@ export const ENRICHMENTS = {
       "He learned to balance on a tricycle before moving to a bicycle.",
       "The little boy rang the bell on his tricycle to warn people ahead."
     ],
-    "funFact": "The tricycle was invented in 1680 by a man named Stephan Farffler, who was disabled and wanted to build himself a self-propelled wheelchair. Tricycles became very popular in the late 1800s — even Queen Victoria of England rode one for exercise! The word \"tricycle\" comes from the Greek words for \"three\" and \"circle.\"",
+    "funFact": "About 350 years ago, a German watchmaker named Stephan Farffler, who could not walk, built himself a wheelchair with three wheels that he moved with his hands! Tricycles became very popular in the late 1800s — even Queen Victoria of England ordered two. The word \"tricycle\" comes from the Greek words for \"three\" and \"circle.\"",
     "collocations": [
       "ride a tricycle",
       "pedal a tricycle",
@@ -6739,7 +6739,7 @@ export const ENRICHMENTS = {
       "They played frisbee on the beach for hours without getting tired.",
       "Dogs love to jump and catch a frisbee in mid-air."
     ],
-    "funFact": "The Frisbee got its name from the Frisbie Pie Company in Connecticut — students at Yale University used to toss the empty metal pie tins at each other in the 1800s. The modern plastic Frisbee was patented in 1958. The world record for the farthest Frisbee throw is 1,333 feet — that is longer than four football fields!",
+    "funFact": "The Frisbee got its name from the Frisbie Pie Company in Connecticut — students used to throw the empty metal pie tins to each other! The modern plastic Frisbee was invented by Walter Morrison and got its name in 1957.",
     "collocations": [
       "throw a frisbee",
       "catch the frisbee",
@@ -6759,7 +6759,7 @@ export const ENRICHMENTS = {
       "He ran through the stream of bubbles laughing with delight.",
       "The bubbles floated up and sparkled in the sunshine before they popped."
     ],
-    "funFact": "A soap bubble is made of a very thin layer of water sandwiched between two even thinner layers of soap molecules. The world record for the longest-lasting soap bubble was over 465 days! Bubbles are always perfectly round because a sphere uses the least amount of surface area to enclose a volume. You can make colored bubbles by adding food dye to your bubble solution.",
+    "funFact": "A soap bubble is made of a very thin layer of water sandwiched between two even thinner layers of soap molecules. The world record for the longest-lasting soap bubble was over 465 days! Bubbles that float in the air are round, even if you blow them through a square wand!",
     "collocations": [
       "blow bubbles",
       "bubble wand",
@@ -6779,7 +6779,7 @@ export const ENRICHMENTS = {
       "He shook the dice in his fist before throwing them.",
       "You need two dice to play most board games."
     ],
-    "funFact": "Dice are the oldest gaming tools ever discovered — carved bone dice found in Iran are over 5,000 years old. A standard six-sided die is designed so that opposite sides always add up to seven: one is opposite six, two is opposite five, and three is opposite four. The word \"dice\" is the plural of \"die\" — you roll one die or two dice. Ancient Romans were so obsessed with dice games that they passed laws to try to control gambling.",
+    "funFact": "Dice are among the oldest game pieces in the world — some dice found in Iran are about 5,000 years old. A standard six-sided die is designed so that opposite sides always add up to seven: one is opposite six, two is opposite five, and three is opposite four. The word \"dice\" is the plural of \"die\" — you roll one die or two dice. Ancient Romans were so obsessed with dice games that they passed laws to try to control gambling.",
     "collocations": [
       "roll the dice",
       "shake the dice",

@@ -1,10 +1,11 @@
 import { ArrowLeft, Flame, BookOpen, Trophy, Target } from 'lucide-react';
 import { WORDS } from '../data/words';
 import { t } from '../utils/i18n';
+import { knownCount } from '../utils/spaced-repetition';
 
 export default function ProgressDashboard({ stats, lang = 'en', onBack }) {
   const wordsLearned = Object.keys(stats.wordProgress || {}).length;
-  const wordsMastered = Object.values(stats.wordProgress || {}).filter(w => w.interval >= 14).length;
+  const wordsMastered = knownCount(stats.wordProgress);
   const totalWords = WORDS.length;
   const accuracyPct = stats.quizHistory?.length > 0
     ? Math.round(stats.quizHistory.reduce((acc, q) => acc + (q.score / q.total), 0) / stats.quizHistory.length * 100)

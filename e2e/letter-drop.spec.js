@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 import { cold } from './lib/cold-net.mjs';
-import { badWords, chiOk, fitProblems, leak, contrastProblems, visiblePrimaries } from './lib/game-checks.mjs';
+import { badWords, chiOk, fitProblems, wideFont, leak, contrastProblems, visiblePrimaries } from './lib/game-checks.mjs';
 
 const URL = '/games/letter-drop/index.html';
 
@@ -97,6 +97,20 @@ test('a live drop: every tile looks the same, the needed letter is a minority an
   expect(st.spawned.length).toBeGreaterThan(5);
 });
 
+test('hints fade out: level 1 shows the word, level 2 its first letter, level 3 nothing; level 2 is as slow as level 1', async ({ page }) => {
+  await open(page);
+  await page.click('#startBtn');
+  for (const [li, shown] of [[0, (w) => w], [1, (w) => w[0]], [2, () => '']]) {
+    await page.evaluate((l) => LD.dbg.startLevel(l), li);
+    const r = await page.evaluate(() => ({ w: LD.dbg.word, faint: [...document.querySelectorAll('.slot.faint')].map((s) => s.textContent).join(''), all: document.querySelector('.slots').textContent }));
+    expect(r.faint, `level ${li + 1}`).toBe(shown(r.w));
+    expect(r.all).toBe(shown(r.w));   // the rest of the word is not on screen
+  }
+  const fall = await page.evaluate(() => LD.LEVELS.map((l) => l.fall));
+  expect(fall[1]).toBe(fall[0]);      // level 2 takes letters away, so it keeps level 1's speed
+  expect(fall[2]).toBeGreaterThanOrEqual(fall[1] * 0.85);
+});
+
 test('a miss is never a free pass: a heart, the letter shows, the word waits for it, and it does not score', async ({ page }) => {
   test.setTimeout(90000);
   await open(page);
@@ -168,10 +182,11 @@ test('full run: 3 levels to the end card, zero errors, no /api/land under automa
   expect(land).toEqual([]);
 });
 
-for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
-  test(`phone fit ${vp.width}x${vp.height}: picture, slots, hearts and the whole drop field on screen, tiles ≥ 44 px, no sideways scroll`, async ({ page }) => {
+for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { width: 320, height: 568, wide: true }]) {
+  test(`phone fit ${vp.width}x${vp.height}${vp.wide ? ' wide font' : ''}: picture, slots, hearts and the whole drop field on screen, tiles ≥ 44 px, no sideways scroll`, async ({ page }) => {
     test.setTimeout(120000);
-    await page.setViewportSize(vp);
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    if (vp.wide) await wideFont(page);
     await open(page);
     expect(await fitProblems(page, ['#startBtn', '#homePill'], ['#startBtn'])).toEqual([]);
     await page.click('#startBtn');

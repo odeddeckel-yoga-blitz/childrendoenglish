@@ -141,6 +141,20 @@ describe('LightningRound', () => {
     expect(seen.size).toBeGreaterThan(2);
   });
 
+  // 11-21: audio mode hides the word; a refused playback shows it (listen mode already shows it).
+  it('audio mode: a failed playback shows the word; image mode never does', async () => {
+    const { speakWord } = await import('../utils/sound');
+    speakWord.mockResolvedValue(false);
+    const { unmount } = renderLightning({ mode: 'audio', secs: 30 });
+    expect(screen.queryByTestId('sound-fallback')).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(screen.getByTestId('sound-fallback')).toHaveAttribute('data-reason', 'fail');
+    unmount();
+    renderLightning({ mode: 'image', secs: 30 });
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(screen.queryByTestId('sound-fallback')).toBeNull();
+  });
+
   it('renders nothing without a word pool', () => {
     const { container } = render(
       <LightningRound words={[]} mode="image" lang="en" best={0} secs={3} onFinish={onFinish} onExit={onExit} />

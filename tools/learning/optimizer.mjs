@@ -42,8 +42,10 @@
 import { neon } from '@neondatabase/serverless';
 import { WORDS } from '../../src/data/words.js';
 import { printPageDepth, printWordAb, DEPTH_SINCE } from './standing-sections.mjs';
+import { returnRates, returnRateLine } from './return-rate.mjs';
 import { wordPageUrls } from '../../src/data/wordPageVariant.js';
 import { PAGES_HOLD } from '../../src/data/pagesHold.js';
+import { dbUrl } from '../../scripts/db-url.mjs';
 
 const TARGET_WRONG = 0.25; // above this wrong-rate a word is "hard"
 const FLOOR = 10;          // min attempts before we trust a word's rate
@@ -98,7 +100,7 @@ if (process.argv.includes('--digest')) {
   });
 }
 
-const url = process.env.CDE_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const url = dbUrl() || process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (!url) { console.error('Set CDE_DATABASE_URL (neonctl connection-string — see header).'); process.exit(2); }
 const q = neon(url);
 
@@ -263,11 +265,15 @@ if (cyc.length > 0) {
   const starts = cyc.filter(r => r.ev === 'cyc_start').reduce((a, r) => a + r.n, 0);
   const dones = cyc.filter(r => r.ev === 'cyc_done').reduce((a, r) => a + r.n, 0);
   console.log(`\n— learning cycle: ${starts} batch starts → ${dones} batch completions (${starts ? Math.round(100 * dones / starts) : 0}%)`);
-  // Items are <batchToken>_<stepKey> (full-ladder, 2026-10-07; legacy _s<n> kept)
-  const STEP_ORDER = ['fc', 'aud', 'wq', 'iq', 'conv', 'lf1', 'lf2', 'lf3', 'forge', 'sent', 'zap', 's0', 's1', 's2'];
+  // Items are <batchToken>_<stepKey> (full-ladder 2026-10-07; legacy _s<n> kept). Since the 11-18 cut the ladder is
+  // fc → aud → wq → conv → zap; lf1/forge/sent are an optional bonus row (iq/lf2/lf3 only in older days).
+  const STEP_ORDER = ['fc', 'aud', 'wq', 'iq', 'conv', 'zap', 'lf1', 'lf2', 'lf3', 'forge', 'sent', 's0', 's1', 's2'];
   const byStep = {};
+  // since the 11-27 split by device the items may end in the visitor arm (~0 / ~1, src/utils/ladderArm.js): pooled
+  // here (the two arms have different ladders), per arm in tools/reads/ladder-arm-counts.mjs
   for (const r of cyc.filter(x => x.ev === 'cyc_stage')) {
-    const key = r.item.split('_').slice(1).join('_') || r.item;
+    const item = r.item.replace(/~[01]$/, '');
+    const key = item.split('_').slice(1).join('_') || item;
     byStep[key] = (byStep[key] || 0) + r.n;
   }
   const stepLine = Object.keys(byStep)
@@ -276,12 +282,22 @@ if (cyc.length > 0) {
   if (stepLine) console.log(`  step completions: ${stepLine}  (a step-down along the ladder = the drop-off step)`);
   // Per language: starts → step 1 (flashcards) done. 10-28: en 27→7, es 7→0, he 23→19.
   const cl = await q`SELECT lang, ev, sum(n)::int AS n FROM cde_learn
-    WHERE day >= CURRENT_DATE - ${days}::int AND (ev = 'cyc_start' OR (ev = 'cyc_stage' AND item LIKE '%\\_fc'))
+    WHERE day >= CURRENT_DATE - ${days}::int AND (ev = 'cyc_start' OR (ev = 'cyc_stage' AND (item LIKE '%\\_fc' OR item LIKE '%\\_fc~_')))
     GROUP BY lang, ev`;
   const byLang = {};
   for (const r of cl) (byLang[r.lang] ||= { start: 0, fc: 0 })[r.ev === 'cyc_start' ? 'start' : 'fc'] += r.n;
   console.log('  by language, starts → flashcards done: ' + Object.entries(byLang)
     .map(([l, v]) => `${l} ${v.start}→${v.fc}`).join('  '));
+}
+// One word memory (11-18): the "words to review today" card per surface (view → open) and the review it opens.
+{
+  const rv = rows.filter((r) => r.ev === 'rvw');
+  if (rv.length) {
+    const n = (i) => rv.filter((r) => r.item === i).reduce((a, r) => a + r.n, 0);
+    const surf = ['app', 'batch', 'game', 'unit', 'read', 'word'].filter((s) => n('view_' + s) || n('open_' + s));
+    console.log('\n— review card: ' + surf.map((s) => `${s} ${n('view_' + s)}→${n('open_' + s)}`).join('  ')
+      + `  · reviews started ${n('start')} → done ${n('done')}`);
+  }
 }
 // Audio lead-in fix (2026-10-28): listen-probe wrong-rate on the padded words, before vs after.
 // Baseline as this section printed it on 10-28 (28d): padded 21% of 1548 (en-UI 16%) vs other 18% (en-UI 10%);
@@ -481,6 +497,17 @@ if (picks.length > 0) {
   }
 }
 
+// --- B1b site D1/D7 (vis h1 → fr1 | fr2-7, ships with B1 12-12; read-only) ---
+// h1 = a browser's first trusted play tap on its first-seen day (bot-free denominator); fr = its first return.
+// Lagged: D1 counts h1 days up to 2 days ago, D7 up to 8 days ago (tools/learning/return-rate.mjs).
+{
+  const [{ today }] = await q`SELECT CURRENT_DATE::text AS today`;
+  const rr = await q`SELECT day::text AS day, item, sum(n)::int AS n FROM cde_learn
+    WHERE ev = 'vis' AND item IN ('h1', 'fr1', 'fr2-7', 'fr8-30') AND day >= CURRENT_DATE - ${days}::int GROUP BY day, item`;
+  if (rr.length === 0) console.log('\n— site D1/D7 (h1 → first return): no h1 data yet (B1 return measurement)');
+  else console.log(`\n— site D1/D7 (h1 → first return, lagged): ${returnRateLine(returnRates(rr, { today, days }))}`);
+}
+
 // --- first-visit funnel (onb tallies; ships 2026-10-18) ---
 // create_view = first-player screen shown → create_done (typed a name) |
 // create_noname (play-first, 2026-10-21: skipped it, default name) → q1_start
@@ -492,8 +519,10 @@ if (picks.length > 0) {
 // that ends with neither done nor quit ("vanished") shows how far it got.
 // Counted from 2026-10-22 only (first full day of the 5-question first quiz) and
 // split by interface language — 10-25 read: he 8/14 finished, en 5/19.
+// q1_v2 (from the 11-20 ship) = a first quiz under the 11-20 rules (whole quiz from the
+// best-answered words, audio quiz shows the word); q1_start/done/quit keep their meaning.
 {
-  const S = ['create_view', 'create_done', 'create_noname', 'name_later', 'q1_start', 'q1_done', 'q1_quit'];
+  const S = ['create_view', 'create_done', 'create_noname', 'name_later', 'q1_start', 'q1_done', 'q1_quit', 'q1_v2'];
   const onbRows = await q`SELECT lang, item, sum(n)::int AS n FROM cde_learn
     WHERE ev = 'onb' AND day >= GREATEST(CURRENT_DATE - ${days}::int, DATE '2026-10-22') GROUP BY lang, item`;
   const tally = (rs) => {
@@ -525,6 +554,7 @@ if (picks.length > 0) {
       if (src.length) console.log(`    ${lang}: first quizzes by arrival: ` + src.map(([k, n]) => `${k} ${n}`).join(' · '));
       if (a('q1_audio_ok') + a('q1_audio_blocked') + a('q1_audio_none')) console.log(`    ${lang}: Q1 sound played ${a('q1_audio_ok')} · blocked ${a('q1_audio_blocked')} (then tapped to hear ${a('q1_hear_tap')}) · no speech ${a('q1_audio_none')}`);
     }
+    if (onb.q1_v2) console.log(`  ${onb.q1_v2} of the ${onb.q1_start} first quizzes ran the 11-20 rules (q1_v2) — read before/after per qs new-<source>, not this pooled line`);
     if (onb.reach[1]) console.log(`  answered Q1..Q5: ${onb.reach.slice(1).join(' → ')} (of ${onb.q1_start} started since the per-answer beacon; Q1 wrong/skipped ${onb.firstWrong})`);
     if (onb.create_view >= 15 && created / onb.create_view < 0.6)
       console.log('  ⚠ the create-player screen still loses ≥40% even with the name optional — consider auto-creating the first player');

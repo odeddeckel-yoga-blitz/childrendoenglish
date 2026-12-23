@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import FlashcardMode from '../components/FlashcardMode';
+import { speakWord } from '../utils/sound';
 import { spacedRepetitionSort } from '../utils/spaced-repetition';
 
 // Mock sound module
@@ -87,6 +88,22 @@ describe('FlashcardMode', () => {
     expect(screen.getByText('Know It')).toBeInTheDocument();
     expect(screen.getByText('Still Learning')).toBeInTheDocument();
     expect(screen.getByText('Swipe right = Know it, Swipe left = Still learning')).toBeInTheDocument();
+  });
+
+  it('speaks the word on every flip to the word side, for a child who can read too (12-22 review: only pre-readers heard it)', () => {
+    vi.useFakeTimers();
+    const card = [{ id: 'cat', word: 'cat', category: 'animals', definition: 'A pet', exampleSentence: 'A cat.', hebrewTranslation: 'חתול' }];
+    for (const canRead of [true, false]) {
+      speakWord.mockClear();
+      const { unmount } = render(<FlashcardMode {...defaultProps} canRead={canRead} words={card} />);
+      const flip = () => { fireEvent.click(screen.getByRole('button', { name: /flip/i })); act(() => { vi.advanceTimersByTime(300); }); };
+      expect(speakWord).not.toHaveBeenCalled();          // the picture side stays silent
+      flip(); expect(speakWord).toHaveBeenCalledTimes(1); expect(speakWord).toHaveBeenCalledWith('cat');
+      flip(); expect(speakWord).toHaveBeenCalledTimes(1); // back to the picture
+      flip(); expect(speakWord).toHaveBeenCalledTimes(2);
+      unmount();
+    }
+    vi.useRealTimers();
   });
 
   it('renders back button with aria-label', () => {

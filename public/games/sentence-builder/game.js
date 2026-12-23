@@ -138,6 +138,7 @@ function renderRound(){
     beacon('sb',LEVELS[S.lvl].id+'_'+(ok?'ok':'no'));
     draw();
     line.classList.add(ok?'ok':'no');
+    bank.classList.add('done');
     fb.textContent='';
     fb.appendChild(elh('span','lead',T(ok?'right':'notQuite')));
     fb.appendChild(document.createTextNode(' '));

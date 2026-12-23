@@ -1,6 +1,9 @@
 "use strict";
 /* chrome strings by interface language (../cde-l10n.js + ./l10n.js); d = English fallback */
 function L10N(k,d){try{var v=window.CDE_T&&window.CDE_T(k);return v!=null?v:d;}catch(e){return d;}}
+/* a sentence from ./l10n.js with its {slots} filled; the English word being taught stays left-to-right */
+function say10n(k,o){ return String(L10N(k,'')).replace(/\{(\w+)\}/g,function(m,n){ return o&&o[n]!=null?o[n]:m; }); }
+function enWord(w){ return '<bdi dir="ltr" lang="en"><b>'+w+'</b></bdi>'; }
 /* ============================================================
    CATEGORY CONVEYOR — English sorting arcade (ChildrenDoEnglish)
    Word photos ride a conveyor belt. When a photo is inside the
@@ -55,7 +58,7 @@ const WORDS = [
   {id:'popcorn',en:'popcorn',he:'פופקורן',es:'palomitas',cat:'food'},{id:'cheese',en:'cheese',he:'גבינה',es:'queso',cat:'food'},
   {id:'cookie',en:'cookie',he:'עוגיה',es:'galleta',cat:'food'},{id:'grapes',en:'grapes',he:'ענבים',es:'uvas',cat:'food'},
   {id:'tomato',en:'tomato',he:'עגבנייה',es:'tomate',cat:'food'},
-  {id:'orange',en:'orange',he:'תפוז',es:'naranja',cat:'food',tricky:CDE_IC('apple')+' orange is a FRUIT here — look at the picture!'},
+  {id:'orange',en:'orange',he:'תפוז',es:'naranja',cat:'food',tricky:'fruit'},
   // transport (16)
   {id:'car',en:'car',he:'מכונית',es:'carro',cat:'transport'},{id:'bus',en:'bus',he:'אוטובוס',es:'autobús',cat:'transport'},
   {id:'bicycle',en:'bicycle',he:'אופניים',es:'bicicleta',cat:'transport'},{id:'airplane',en:'airplane',he:'מטוס',es:'avión',cat:'transport'},
@@ -88,14 +91,15 @@ const WORDS = [
   {id:'black',en:'black',he:'שחור',es:'negro',cat:'colors'},{id:'white',en:'white',he:'לבן',es:'blanco',cat:'colors'},
   {id:'purple',en:'purple',he:'סגול',es:'morado',cat:'colors'},{id:'pink',en:'pink',he:'ורוד',es:'rosado',cat:'colors'},
   {id:'brown',en:'brown',he:'חום',es:'marrón',cat:'colors'},{id:'gray',en:'gray',he:'אפור',es:'gris',cat:'colors'},
-  {id:'lime',en:'lime',he:'ירוק ליים',es:'verde limón',cat:'colors',tricky:CDE_IC('palette')+' lime is a COLOR here — look at the picture!'},
-  {id:'peach',en:'peach',he:'אפרסק',es:'durazno',cat:'colors',tricky:CDE_IC('palette')+' peach is a COLOR here — look at the picture!'},
-  {id:'cream',en:'cream',he:'קרם',es:'crema',cat:'colors',tricky:CDE_IC('palette')+' cream is a COLOR here — look at the picture!'},
+  {id:'lime',en:'lime',he:'ירוק ליים',es:'verde limón',cat:'colors',tricky:'color'},
+  {id:'peach',en:'peach',he:'אפרסק',es:'durazno',cat:'colors',tricky:'color'},
+  {id:'cream',en:'cream',he:'קרם',es:'crema',cat:'colors',tricky:'color'},
 ];
 
 /* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to
    the learner's current set. Guarded: falls back to the full catalog when the
    restricted pool is too small to play well. */
+const ALL_WORDS = WORDS.slice();   // full catalogue, kept for the empty-pool fallback in pickWord
 (function(){
   try {
     var q = new URLSearchParams(location.search).get('words');
@@ -237,6 +241,7 @@ function pickWord(){
     if(tp.length) pool = tp;
   }
   if(!pool.length) pool = WORDS.filter(w => bs.includes(w.cat));
+  if(!pool.length) pool = ALL_WORDS.filter(w => bs.includes(w.cat));   // scoped ?words= set has none of this level's bins
   const w = pool[Math.floor(Math.random()*pool.length)];
   S.lastWordId = w.id;
   return w;
@@ -265,7 +270,7 @@ function tapBin(cat){
   const f = activeItem();
   if(!f){
     beep(240,0.07,'square',0.07);
-    setFeedback(CDE_IC('hourglass')+' Wait for a photo in the glowing zone!', 'var(--dim)');
+    setFeedback(CDE_IC('hourglass')+' '+L10N('wait'), 'var(--dim)');
     return;
   }
   if(f.w.cat === cat){
@@ -278,6 +283,7 @@ function tapBin(cat){
 }
 
 function correct(f, el){
+  /* word memory (public/word-mem.js): first-try result per word */ if(window.CDE_WORD) CDE_WORD(f.w.id, !f.wmMiss);
   const g = geo();
   const react = f.zoneAt ? (performance.now()-f.zoneAt)/1000 : 9;
   const fast = react < 3.0;
@@ -295,8 +301,8 @@ function correct(f, el){
   chord(392); shakeIt(Math.min(4 + S.combo, 12));
   if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   const cc = CATS[f.w.cat];
-  setFeedback(CDE_IC('circle-check')+' ' + CDE_IC(cc.icon) + ' <b>' + f.w.en + '</b> → ' + cc.name + ' · +' + pts, 'var(--grn)');
-  if(S.combo >= 5 && S.combo % 5 === 0) toast('◈ COMBO ×' + S.combo + ' ◈');
+  setFeedback(CDE_IC('circle-check')+' ' + CDE_IC(cc.icon) + ' ' + enWord(f.w.en) + (window.CDE_LANG==='he'?' ← ':' → ') + cc.name + ' · <bdi dir="ltr">+' + pts + '</bdi>', 'var(--grn)');
+  if(S.combo >= 5 && S.combo % 5 === 0) toast('◈ ' + L10N('combo') + ' <bdi dir="ltr">×' + S.combo + '</bdi> ◈');
   /* two-way adaptive: 4 fast correct sorts in a row → faster belt + next level */
   if(fast){ S.fastStreak++; if(S.fastStreak >= 4){ S.fastStreak = 0; levelUp(); } }
   else S.fastStreak = 0;
@@ -304,6 +310,7 @@ function correct(f, el){
 }
 
 function wrong(f, cat, el){
+  f.wmMiss = true;
   S.streak = 0; S.combo = 0; S.fastStreak = 0;
   S.speedMul = Math.max(0.6, S.speedMul*0.93);               // rubber-band down
   /* the bin bounces it out: hop + buzz, item continues on the belt */
@@ -314,8 +321,9 @@ function wrong(f, cat, el){
   const right = $('bin-'+f.w.cat);
   if(right){ right.classList.add('hint'); setTimeout(()=>right.classList.remove('hint'), 1400); }
   const cc = CATS[f.w.cat];
-  const msg = f.w.tricky ? f.w.tricky
-    : (CDE_IC('circle-x')+' <b>' + f.w.en + '</b> is ' + article(cc.name) + ' <b>' + cc.name.toUpperCase() + '</b> word ' + CDE_IC(cc.icon) + ' — look at the picture!');
+  const o = { w:enWord(f.w.en), a:article(cc.name), c:'<b>' + (window.CDE_LANG==='en' ? cc.name.toUpperCase() : cc.name) + '</b>', i:CDE_IC(cc.icon) };
+  const msg = f.w.tricky ? CDE_IC(cc.icon) + ' ' + say10n(f.w.tricky==='fruit' ? 'trickyFruit' : 'trickyColor', o)
+    : CDE_IC('circle-x') + ' ' + say10n('wrongBin', o);
   setFeedback(msg, 'var(--red)');
   const g = geo();
   burst(f.x, g.beltY, 14, '#ef4444', 5, 0.7);
@@ -324,6 +332,7 @@ function article(n){ return /^[AEIOU]/i.test(n) ? 'an' : 'a'; }
 
 /* item slipped off the end unsorted → shield loss */
 function slipped(f){
+  if(window.CDE_WORD) CDE_WORD(f.w.id, false);
   S.items = S.items.filter(x => x !== f);
   S.shields--; S.streak = 0; S.combo = 0; S.fastStreak = 0;
   S.speedMul = Math.max(0.6, S.speedMul*0.9);
@@ -331,7 +340,7 @@ function slipped(f){
   burst(W-30, g.beltY, 24, '#ef4444', 6, 1);
   buzz(); shakeIt(12);
   const cc = CATS[f.w.cat];
-  setFeedback(CDE_IC('wind')+' <b>' + f.w.en + '</b> slipped past! It was ' + CDE_IC(cc.icon) + ' <b>' + cc.name + '</b>. −1 shield', 'var(--red)');
+  setFeedback(CDE_IC('wind')+' ' + say10n('slipped', { w:enWord(f.w.en), i:CDE_IC(cc.icon), c:'<b>' + cc.name + '</b>' }), 'var(--red)');
   updateHUD();
   if(S.shields <= 0) gameOver();
 }
@@ -361,7 +370,7 @@ function levelUp(){
     for(const it of S.items) burst(it.x, g.beltY, 12, '#3b82f6', 5, 0.7);
     S.items.length = 0; S.spawnT = 0.6;                      // sweep the belt — new bins
     renderBins(); preloadCats(bins());
-    toast(CDE_IC('zap')+' LV ' + S.level + ' — ' + (bins().length) + L10N('bins',' BINS!'));
+    toast(CDE_IC('zap')+' ' + L10N('lv','LV ') + S.level + ' — ' + (bins().length) + L10N('bins',' BINS!'));
     learnBeacon('g_lvl');
   } else {
     toast(L10N('fasterBelt',CDE_IC('zap')+' FASTER BELT!'));
@@ -377,7 +386,7 @@ function gameOver(){
   $('overCard').innerHTML =
     L10N('lbScore',CDE_IC('star')+' Score') + ' <b>' + S.score + '</b>' +
     (isBest ? ' · <span class="newbest">' + L10N('lbNewBest',CDE_IC('star')+' NEW BEST!') + '</span>' : ' · ' + L10N('lbBest','best') + ' <b>' + S.best + '</b>') +
-    '<br>' + L10N('lbSorted',CDE_IC('package')+' Sorted') + ' <b>' + S.sorted + '</b> ' + L10N('lbWords','words') + ' · ' + L10N('lbReached','reached') + ' <b><bdi>LV ' + S.level + '</bdi></b>';
+    '<br>' + L10N('lbSorted',CDE_IC('package')+' Sorted') + ' <b>' + S.sorted + '</b> ' + L10N('lbWords','words') + ' · ' + L10N('lbReached','reached') + ' <b><bdi>' + L10N('lvEnd','LV ') + S.level + '</bdi></b>';
   show('over');
   // a good run (level 3+ or a new best) → the next game leads; else play again
   if(window.CDE_END) CDE_END({game:'category-conveyor',again:$('againBtn'),good:S.level>=3||isBest,hide:[$('overHome')]});
@@ -478,7 +487,7 @@ function drawZone(g){
   ctx.strokeStyle = 'rgba(37,99,235,' + (0.5+ph*0.4) + ')';
   ctx.lineWidth = 3; ctx.setLineDash([8,6]); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#2563eb'; ctx.font = 'bold 13px ' + FONT; ctx.textAlign = 'center';
-  ctx.fillText('⬇ SORT NOW ⬇', x0+w/2, y-CARD_H/2-32);
+  ctx.fillText('⬇ ' + L10N('sortNow') + ' ⬇', x0+w/2, y-CARD_H/2-32);
   ctx.restore();
 }
 function drawBelt(g){
@@ -552,10 +561,12 @@ function loop(ts){
 /* ---------------- HUD / feedback / bins / screens ---------------- */
 function updateHUD(){
   $('shieldPill').innerHTML = CDE_IC('shield').repeat(Math.max(0,S.shields)) + '▫'.repeat(Math.max(0, 3-S.shields));
-  $('scorePill').innerHTML = CDE_IC('star')+' ' + S.score + (S.best > 0 ? ' · best ' + S.best : '');
-  $('levelPill').innerHTML = CDE_IC('zap')+' LV ' + S.level;
+  $('scorePill').innerHTML = CDE_IC('star')+' ' + S.score + (S.best > 0 ? ' · ' + L10N('lbBest','best') + ' ' + S.best : '');
+  $('levelPill').innerHTML = CDE_IC('zap')+' ' + L10N('lv','LV ') + S.level;
 }
-const NEUTRAL = 'Tap the bin that matches the photo in the glowing zone!';
+const NEUTRAL = L10N('neutral');
+/* Hebrew sentences and counters read right to left (the page itself stays ltr) */
+if(window.CDE_LANG==='he') ['feedback','combo','scorePill','levelPill'].forEach(id => { $(id).dir = 'rtl'; });
 let fbT = null;
 function setFeedback(msg, col){
   const e = $('feedback');
@@ -576,7 +587,7 @@ function renderBins(){
     const c = CATS[cat], b = document.createElement('button');
     b.type = 'button'; b.className = 'bin'; b.id = 'bin-'+cat;
     b.style.setProperty('--bc', c.color);
-    b.setAttribute('aria-label', 'Sort into ' + c.name);
+    b.setAttribute('aria-label', say10n('sortInto', { c:c.name }));
     const be = document.createElement('span'); be.className = 'be'; be.innerHTML = CDE_IC(c.icon);
     const bn = document.createElement('span'); bn.className = 'bn'; bn.textContent = c.name;
     b.appendChild(be); b.appendChild(bn);

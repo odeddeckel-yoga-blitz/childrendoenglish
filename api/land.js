@@ -6,7 +6,9 @@
 // project childrendoenglish, CDE_DATABASE_URL — own project since 2026-10-17).
 import { neon } from '@neondatabase/serverless';
 import { safeEqual } from './_lib/safeCompare.js';
+import { CREATE_WINDOW_MS } from './_lib/battleStore.js';
 import { parseComponentBeacon, pgComponentStore, isBotUA } from './_lib/component-clicks-server.mjs';
+import { WORDS } from '../src/data/words.js';
 
 // 'teachers' is reserved (11-08): the /teachers page doesn't exist yet; land-beacon.js already classes its path.
 const PAGES = new Set(['home', 'vocab', 'hebrew', 'spanish', 'games', 'tool', 'flashcards', 'guide', 'app', 'unit', 'battle', 'teachers', 'other']);
@@ -23,13 +25,17 @@ const HUM_SRC = /^hum@(direct|seo|ai|internal|external)$/;
 // game page open per game id; g_start = a run actually started (spelling-forge); spot = a home-spotlight card click (w_<word>|g_<game>);
 // ansm_ok/ansm_no = an answer split by probe (<word>@aud|img|txt) so the asset at
 // fault is identifiable; wfb = explicit word feedback tap (<word>@img|aud|hard|ok);
-// vis = once-per-day return bucket (new|r1|r2-7|r8-30|r31p|rpre — public/land-beacon.js);
+// vis = once-per-day return bucket (new|r1|r2-7|r8-30|r31p|rpre — public/land-beacon.js), plus once per browser h1 |
+//   fr1 | fr2-7 | fr8-30 (B1b return measurement, 12-12; pinned in EV_ITEM);
 // ansx = a wrong quiz answer's pick (<target>@<chosen word id>);
 // fcr = ladder flashcards reach (c1..c10|done) — where in the deck kids leave;
 // pg/cta/mq = a static page's view / click into the app or a game / first
-// mini-quiz tap, item = page-path key (public/land-beacon.js) → click-to-play rate;
-// onb = first-visit funnel step (create_view|create_done|q1_start|q1_done|q1_quit);
-// qs = quiz start-source funnel: [new-]<menu|ladder|shared|letter|mywords|learn|again|quick|topic|other>_<start|done|quit> (useQuizFlow);
+// mini-quiz tap, item = page-path key (public/land-beacon.js) → click-to-play rate; cta @ share-<wa|gc|teams|copy> = a unit-page share tap;
+// onb = first-visit funnel step (create_view|create_done|q1_start|q1_done|q1_quit; q1_v2 = a first quiz under the 11-20 rules);
+// qs = quiz start-source funnel: [new-]<menu|ladder|shared|letter|mywords|learn|again|quick|topic|map|missed|other>_<start|done|quit> (useQuizFlow;
+//   missed = the missed-word re-quiz from the home Next card); plus <map|letter>_a<1-10> (12-19 trace, pinned in EV_ITEM);
+// hn = the returning home's Next card: see_<mreq|path|game> (once per device-day) / next_<kind> (tapped);
+//   mreq_notme = "Not me" on its missed-words card (src/utils/homeNext.js);
 // aie/aiv = AI attribution v1 (kit land-beacon.md): item = engine (chatgpt|perplexity|copilot|
 // gemini|claude|other); aie with every ai open, aiv once visible 5 s. Not opens.
 // mp = Sound Pairs answer per sound contrast (<p-b|a-u|e-a|th|th-d|ee-i|v-w>_<ok|no>) — public/games/sound-pairs;
@@ -61,13 +67,92 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   'act', 'jserrsig',
   // jserx (kit land-beacon.md, KDM 11-12): an error from a script that isn't one of our files (extension / school filter
   // injection; CDE pages have no inline scripts) — counted apart so jserr means OUR code.
-  'jserx']);
+  'jserx',
+  // One word memory (11-18, hold to after 11-28): rvw = the end-of-activity "words to review today" card and the short
+  // review it opens — view_/open_<surface> (app|batch|game|unit|read|word), start, done. Counts only, pinned in EV_ITEM.
+  'rvw',
+  // Returning home "Next" card (home-next, owner D4 11-26: every returning player, no split): hn = see_/next_<kind>,
+  // mreq_notme = "Not me" on the missed-words card. Daily totals, shapes pinned in EV_ITEM.
+  'hn', 'mreq_notme',
+  // Ladder-next split by device (11-27, src/utils/ladderArm.js): cyd = the device funnel, once per device per step
+  // (start1 first set started, done1 first set finished, start2 a set started after a finish). Sent only with an arm.
+  'cyd',
+  // sfb (12-02, owner OK): an audio quiz revealed the written word because the kid may not hear it, item
+  // <aq|lr|tr>_<fail|off|wait|replay> (AudioQuiz | Lightning audio | Today run "hear"; src/hooks/useSoundFallback.js).
+  'sfb',
+  // First-language hint (brief 11-21 #3b, src/utils/l1Hint.js), item = word id: l1h = a he/es gloss shown after a repeat
+  // miss; l1n_ok/l1n_no = the first try at that word's NEXT encounter in a later quiz (all UI langs; en = no-hint control).
+  'l1h', 'l1n_ok', 'l1n_no',
+  // Known-on-two-days split by device (salt 'known', src/utils/visitorArm.js + knownTally.js): knd = the device funnel
+  // (ans saved an answer | ret came back to a word met on an earlier day), once per device per step; kna = ok | no of a
+  // first try at a word last answered on an EARLIER local day (no word id); wkn = a word became known (treatment only),
+  // item = the device's known-count bucket. Sent only with an arm, shapes pinned in EV_ITEM.
+  'knd', 'kna', 'wkn',
+  // Odd One Out wrong picks on the close level (A564, 12-06): <pair>_<picked word>_<the odd word>, wrong answers only,
+  // pinned in EV_ITEM to the three close pairs. Counts only, no arm.
+  'oow',
+  // No-setup arm (salt 'nosetup', src/utils/noSetupGame.js + public/word-mem.js), once per device each: nsd = the funnel
+  // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1 | ret1 / ret7 its first return came
+  // the next local day / on day 2-7, B1a 12-12, public/land-beacon.js); nsf = its first answered question
+  // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
+  'nsd', 'nsf']);
+// Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
+// tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the no-setup
+// split); anywhere else the item is rejected. cyd, knd, kna, wkn, nsd and nsf exist only for their
+// split, so they must carry the arm; l1n_ok / l1n_no may (main's plain items stay valid).
+export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
+const ARM_SUFFIX = /~[01]$/;
+const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
+/** The item without its arm suffix, or null when the suffix isn't allowed here (or is missing where required). */
+export function baseItem(e, i) {
+  if (typeof i !== 'string') return null;
+  const armed = ARM_SUFFIX.test(i);
+  if (armed && !ARM_EVS.has(e)) return null;
+  if (!armed && ARM_REQUIRED.has(e)) return null;
+  return armed ? i.slice(0, -2) : i;
+}
+// Word tallies (12-22, review: thirty invented words became thirty rows): the item must name one of the site's own words.
+// 60 days of real answers held 3 unknown ids, all words removed since. ansx = <asked>@<picked>, both known; the others
+// may carry an @<probe>.
+const WORD_IDS = new Set(WORDS.map((w) => w.id));
+const WORD_EVS = new Set(['ans_ok', 'ans_no', 'ansm_ok', 'ansm_no', 'ansx', 'rq_ok', 'rq_no', 'l1h', 'l1n_ok', 'l1n_no', 'mm_mast', 'mm_slip', 'mm_keep', 'wfb']);
+function knownWord(e, b) {
+  if (!WORD_EVS.has(e)) return true;
+  const [asked, picked] = b.split('@');
+  return WORD_IDS.has(asked) && (e !== 'ansx' || WORD_IDS.has(picked));
+}
+// Daily ceilings, so a script can't fill the table or run a tally up without end. Real days (28 d to 12-22): at most
+// 2,196 rows, 449 on one item, 72 on an item a split test reads.
+export const ITEM_DAY_MAX = 3000;
+export const ARM_ITEM_DAY_MAX = 500;
+export const DAY_ROWS_MAX = 8000;
+// Past DAY_ROWS_MAX only tallies that already have a row today still count. Looked up once a minute per instance.
+let dayRows = { at: 0, full: false };
+async function dayIsFull(q) {
+  const now = Date.now();
+  if (now - dayRows.at < 60_000) return dayRows.full;
+  const [r] = await q`SELECT count(*)::int AS rows FROM cde_learn WHERE day = CURRENT_DATE`;
+  const full = (r?.rows || 0) >= DAY_ROWS_MAX;
+  if (full && !dayRows.full) console.error(`[land] ${DAY_ROWS_MAX} rows today: new tallies are dropped (cause=day-rows-cap)`);
+  dayRows = { at: now, full };
+  return full;
+}
+
+// Counts come from our own pages only: a browser names the sending page in Origin (Referer in old ones), and it must be
+// the host that was asked (so previews and localhost work). Not a lock: a script can fake the header; the ceilings above
+// are for that. Nothing from the header is stored.
+export function fromOwnPage(req) {
+  const h = req.headers || {};
+  try { return !!h.host && new URL(h.origin || h.referer).host === h.host; } catch { return false; }
+}
+
 // distinct error signatures recorded per day; past this a NEW signature is dropped (a known one still counts)
 export const JSERRSIG_DAY_CAP = 50;
 const ITEM_RE = /^[a-z0-9@_-]{1,40}$/;
 const AI_ATTR_RE = /^ai[ev]_(chatgpt|perplexity|copilot|gemini|claude|other)$/; // fixed engine enum (kit spec)
 const SURF = '(g-[a-z0-9-]{1,30}|app|pg-[a-z]{1,12})';
 const PAGE_KEY = /^[a-z0-9_-]{1,40}$/; // pg's item: the page path as a key (vocabulary_word for every word page)
+const WORD_ID = /^[a-z0-9_-]{1,40}$/; // a vocabulary word id (l1n_*)
 const HOW = /^(ladder|menu|hub|game|app|page|ext|direct)$/;
 const EV_ITEM = {
   g2: HOW, g3: HOW,
@@ -78,11 +163,37 @@ const EV_ITEM = {
   jserx: new RegExp(`^${SURF}$`),
   cwv: new RegExp(`^(lcp|cls|inp)_(good|ni|poor)@${SURF}$`),
   ...Object.fromEntries(['mqv', 's15', 'prc', 'bpr', 'fmb', 'act'].map((e) => [e, PAGE_KEY])),
+  // cta = a play click (item = page key) or a unit-page share tap (share-wa|gc|teams|copy, Factory idea #4 12-14);
+  // pinned to the page-key shape: no @, no ~.
+  cta: PAGE_KEY,
   jserrsig: /^[a-z0-9-]{1,24}_\d{1,5}_(type|ref|range|syntax|other)$/,
   ld: /^l[1-3]_(word|miss|over)$/,
   sl: /^n[2-4]_(ok|no)$/,
   bi: /^[a-z]{3}_(ok|no)$/,
   gr: /^(wi|ps|yi|ic)_l[1-3]_(ok|no)$/,
+  rvw: /^((view|open)_(app|batch|game|unit|read|word)|start|done)$/,
+  hn: /^(see|next)_(mreq|path|game)$/,
+  mreq_notme: /^tap$/,
+  cyd: /^(start1|done1|start2)$/,
+  knd: /^(ans|ret)$/,
+  kna: /^(ok|no)$/,
+  wkn: /^n(1|2-5|6-10|11-25|26-50|51-100|101p)$/,
+  sfb: /^(aq|lr|tr)_(fail|off|wait|replay)$/,
+  oow: /^(food-home|toys-sports|clothing-school)_[a-z-]{2,14}_[a-z-]{2,14}$/,
+  l1n_ok: WORD_ID,
+  l1n_no: WORD_ID,
+  // B1a (12-12): ret1 / ret7 = a landing device's FIRST return came on the next local day / on day 2-7 (land-beacon.js).
+  nsd: /^(land|tap|ret1|ret7)$/,
+  // vis: the once-a-day return bucket, plus B1b (12-12) once per browser: h1 = first trusted play tap on its first-seen
+  // day; fr<gap> = that browser's first return, by days since that day. Site D1/D7 = fr ÷ h1 (optimizer.mjs).
+  vis: /^(new|r1|r2-7|r8-30|r31p|rpre|h1|fr1|fr2-7|fr8-30)$/,
+  nsf: /^(app|door|page)$/,
+  // qs: the start-source funnel [new-]<source>_<start|done|quit> (source = one lowercase word), plus the map/letter
+  // answer counter <map|letter>_a<1-10> (12-19, owner OK as a branch build): which first-try answer a quiz started from
+  // the topic map or the letter path reached — the trace for why ~35% of map starts and ~12% of letter starts never
+  // finish. Daily totals only: no result, no word, no identifier. Any other _a item (another source, n > 10) is dropped.
+  // REMOVE the _a branch on 2027-02-28 (with its sender in src/hooks/useQuizFlow.js handleQuizAnswer): a temporary trace.
+  qs: /^((new-)?[a-z]{1,12}_(start|done|quit)|(map|letter)_a([1-9]|10))$/,
 };
 
 // Classify a DB failure so the function log names the REAL cause — the beacon
@@ -103,7 +214,7 @@ let ready = null;
 let warnedNoUrl = false;
 let ccStore = null;
 function sql() {
-  const url = process.env.CDE_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = process.env.CDE_DATABASE_URL;
   if (!url) {
     if (!warnedNoUrl) { warnedNoUrl = true; console.error('[land] no database URL configured — events are being DROPPED (cause=no-db-url)'); }
     return null;
@@ -134,11 +245,14 @@ async function sweepBattleRooms(q) {
   if (now - lastBattleSweep < 60_000) return;
   lastBattleSweep = now;
   try { await q`DELETE FROM cde_battle_rooms WHERE expires_at <= ${now}`; } catch { /* table not created yet */ }
+  // The per-client create log (audit A091) promises 10 minutes; same lazy sweep, same no-table tolerance.
+  try { await q`DELETE FROM cde_battle_creates WHERE created_at <= ${now - CREATE_WINDOW_MS}`; } catch { /* table not created yet */ }
 }
 
 export default async function handler(req, res) {
   try {
     if (req.method === 'POST') {
+      if (!fromOwnPage(req)) return res.status(204).end();
       let body = req.body;
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
       // Component clicks (kit infra/kpi): one page view's {cc:{t, r, i}} tally → ONE multi-row UPSERT into
@@ -170,9 +284,13 @@ export default async function handler(req, res) {
           return res.status(204).end();
         }
         const events = batch
-          .filter(x => x && LEARN_EVS.has(x.e) && typeof x.i === 'string' && ITEM_RE.test(x.i))
-          .filter(x => (x.e !== 'aie' && x.e !== 'aiv') || AI_ATTR_RE.test(`${x.e}_${x.i}`))
-          .filter(x => !EV_ITEM[x.e] || EV_ITEM[x.e].test(x.i))
+          .filter(x => x && LEARN_EVS.has(x.e) && typeof x.i === 'string')
+          // the shape checks run on the item without its arm suffix; the stored item keeps it (b3~1)
+          .map(x => ({ e: x.e, i: x.i, b: baseItem(x.e, x.i) }))
+          .filter(x => x.b !== null && ITEM_RE.test(x.b))
+          .filter(x => (x.e !== 'aie' && x.e !== 'aiv') || AI_ATTR_RE.test(`${x.e}_${x.b}`))
+          .filter(x => !EV_ITEM[x.e] || EV_ITEM[x.e].test(x.b))
+          .filter(x => knownWord(x.e, x.b))
           .slice(0, 30);
         const q = sql();
         if (q && events.length > 0) {
@@ -183,6 +301,7 @@ export default async function handler(req, res) {
             const k = e + '\u0000' + i;
             tally.set(k, (tally.get(k) || 0) + 1);
           }
+          const full = await dayIsFull(q);
           for (const [k, n] of tally) {
             const [e, i] = k.split('\u0000');
             if (e === 'jserrsig') {
@@ -190,8 +309,13 @@ export default async function handler(req, res) {
                 WHERE day = CURRENT_DATE AND ev = 'jserrsig'`;
               if (cap && !cap.known && cap.seen >= JSERRSIG_DAY_CAP) continue;
             }
+            const max = ARM_SUFFIX.test(i) ? ARM_ITEM_DAY_MAX : ITEM_DAY_MAX;
+            if (full) {
+              await q`UPDATE cde_learn SET n = LEAST(n + ${n}, ${max}) WHERE day = CURRENT_DATE AND ev = ${e} AND item = ${i} AND lang = ${l}`;
+              continue;
+            }
             await q`INSERT INTO cde_learn (day, ev, item, lang, n) VALUES (CURRENT_DATE, ${e}, ${i}, ${l}, ${n})
-                    ON CONFLICT (day, ev, item, lang) DO UPDATE SET n = cde_learn.n + ${n}`;
+                    ON CONFLICT (day, ev, item, lang) DO UPDATE SET n = LEAST(cde_learn.n + ${n}, ${max})`;
           }
         }
         return res.status(204).end();
@@ -215,7 +339,10 @@ export default async function handler(req, res) {
     }
     if (req.method === 'GET') {
       const token = process.env.LAND_REPORT_TOKEN;
-      if (!safeEqual(req.query?.key, token)) return res.status(403).json({ error: 'forbidden' });
+      // Authorization: Bearer <token> only (a ?key= token lands in access logs; removed 12-22, one month after the switch).
+      const auth = req.headers?.authorization;
+      const bearer = typeof auth === 'string' && auth.startsWith('Bearer ') ? auth.slice(7) : undefined;
+      if (!safeEqual(bearer, token)) return res.status(403).json({ error: 'forbidden' });
       const days = Math.min(365, Math.max(1, Number(req.query.days) || 30));
       const q = sql();
       if (!q) return res.status(200).json({ days, rows: [], note: 'no database configured' });

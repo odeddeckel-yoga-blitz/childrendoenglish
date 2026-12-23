@@ -16,6 +16,7 @@ import { wordPageLayout } from '../src/data/wordPageVariant.js';
 import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
 import { addLegalRow, buildTrustPages, buildLlmsTxt } from './build-trust-pages.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
+import { HE_SEASONAL } from '../src/data/heTopics.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -32,7 +33,7 @@ const ROOT = join(__dirname, '..');
 // Same fix that took kidsdomath from 11 to 67 indexed pages.
 function writePage(path, html) {
   // + kit component clicks (public/cc-init.js: dead-component detection on navigation pages; leaf pages excluded).
-  let out = html.replace('</head>', '  <script defer src="/land-beacon.js"></script>\n  <script type="module" src="/cc-init.js"></script>\n</head>');
+  let out = html.replace('</head>', '  <script defer src="/land-beacon.js"></script>\n  <script defer src="/back-strip.js"></script>\n  <script type="module" src="/cc-init.js"></script>\n</head>');
   if (out.includes('class="print-qr"')) out = out.replace('</head>', `  <style>${PRINT_QR_CSS}</style>\n</head>`);
   // Match the element, not the word: unit/Band I pages name .crawl-mesh in their
   // print CSS, which used to skip their mesh entirely.
@@ -590,7 +591,7 @@ function buildCategoryPage(slug, displayName, words) {
 
     <div class="cta">
       <a href="${playHref}&utm_content=vocab_category">Practice These Words in the <span style="white-space:nowrap">App &rarr;</span></a>
-      <p class="cta-sub">Free &middot; No ads &middot; Works offline &middot; No account needed</p>
+      <p class="cta-sub">Free &middot; No ads &middot; Nothing to download &middot; No account needed</p>
     </div>
 
     <p style="margin-bottom:1.5rem"><a href="/vocabulary/${slug}/hebrew/" style="color:#2563eb;text-decoration:none;font-size:0.9rem">View ${escapeHtml(displayName)} in Hebrew and English &rarr;</a> &middot; <a href="/vocabulary/${slug}/spanish/" style="color:#2563eb;text-decoration:none;font-size:0.9rem">View ${escapeHtml(displayName)} in Spanish and English &rarr;</a> &middot; <a href="/printable-flashcards/${slug}/" style="color:#2563eb;text-decoration:none;font-size:0.9rem">Printable ${escapeHtml(displayName)} flashcards &rarr;</a></p>
@@ -910,13 +911,13 @@ ${wordNav}
       </div>
     </div>
 
-    <span class="cta-top"><a href="/?utm_source=seo&utm_medium=cta_top&utm_content=vocab_word"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-headphones"/></svg> Practice free &mdash; no ads, no sign-up</a><p>${WORDS_N} words with pictures &amp; audio &middot; works offline</p></span>
+    <span class="cta-top"><a href="/?utm_source=seo&utm_medium=cta_top&utm_content=vocab_word"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-headphones"/></svg> Practice free &mdash; no ads, no sign-up</a><p>${WORDS_N} words with pictures &amp; audio &middot; nothing to download</p></span>
 
     ${enrichmentHtml}
 
     <div class="cta">
       <a href="/?utm_source=seo&utm_medium=cta&utm_content=vocab_word">Practice This Word in the App &rarr;</a>
-      <p class="cta-sub">Free &middot; No ads &middot; Works offline &middot; No account needed</p>
+      <p class="cta-sub">Free &middot; No ads &middot; Nothing to download &middot; No account needed</p>
     </div>
 
     <h2 class="section-title">More ${escapeHtml(categoryDisplayName)} Words</h2>
@@ -1130,7 +1131,7 @@ function buildAgeBracketPage(bracket, allWords) {
 
     <div class="cta">
       <a href="/?utm_source=seo&utm_medium=cta&utm_content=age_bracket">Practice These Words in the App &rarr;</a>
-      <p class="cta-sub">Free &middot; No ads &middot; Works offline &middot; No account needed</p>
+      <p class="cta-sub">Free &middot; No ads &middot; Nothing to download &middot; No account needed</p>
     </div>
 
     <div class="age-links">
@@ -1184,6 +1185,15 @@ const CATEGORY_NAMES_ES = {
   feelings: 'Emociones',
   everyday: 'Cosas de todos los días',
   toys: 'Juguetes y juegos',
+};
+// Shorter topic names for the /vocabulary/<cat>/spanish/ <title> only (A013, 11-25): keeps every title <= 65 chars.
+const TITLE_NAME_ES = {
+  food: 'Comida',
+  home: 'La casa',
+  transport: 'Transporte',
+  sports: 'Deportes',
+  everyday: 'Objetos comunes',
+  toys: 'Juguetes',
 };
 
 function buildBilingualCategoryPage(slug, displayName, hebrewName, words) {
@@ -1328,7 +1338,7 @@ function buildBilingualCategoryPage(slug, displayName, hebrewName, words) {
 
     <div class="cta">
       <a href="/?utm_source=seo&utm_medium=cta&utm_content=bilingual_category">Practice These Words in the App &rarr;</a>
-      <p class="cta-sub">Free &middot; No ads &middot; Full Hebrew support &middot; Works offline</p>
+      <p class="cta-sub">Free &middot; No ads &middot; Full Hebrew support &middot; Nothing to download</p>
     </div>
 
     <p dir="rtl" lang="he" style="text-align:center;margin:0 0 1.5rem;font-size:0.95rem">מעדיפים ללמוד דרך משחק? <a href="/he/english-games/">משחקים ללימוד אנגלית לילדים — חינם, בלי פרסומות ובלי הרשמה</a></p>
@@ -1370,8 +1380,21 @@ function buildSpanishBilingualCategoryPage(slug, displayName, spanishName, words
   // Spanish leads (audit 11-18, owner OK; the title-holdout read ended "ship" 11-14): the English-first titles drew
   // English speakers searching "colors in spanish" (pos 60) and ranked 10–17 for "colores en inglés y español".
   // The three count-led English overrides (sports/food/transport, 10-24) were folded into this default.
-  const title = fill(override.title) || `${spanishName} en inglés y español para niños | Children Do English`;
-  const description = fill(override.description) || `${spanishName} en inglés y español para niños: ${words.length} palabras lado a lado, cada una con ${pics(words, 'one', 'es')}, pronunciación en inglés y una definición sencilla. Vocabulario en inglés para primaria, gratis y sin registro.`;
+  // A013 (owner 11-23, retitle, not noindex): the pages still drew US "colors in spanish" searches. The title keeps
+  // the phrase Spanish speakers search ("colores en inglés y español", pos ~10) under 65 characters (5 long topic
+  // names were cut off in results), and the snippet says who the page is for and shows three English words with
+  // their Spanish gloss, so an English speaker looking for Spanish words can tell at a glance it is the other way round.
+  const shortEs = TITLE_NAME_ES[slug] || spanishName;
+  const fullTitle = `${shortEs} en inglés y español para niños | Children Do English`;
+  const title = fill(override.title) || (fullTitle.length <= 65 ? fullTitle : `${shortEs} en inglés y español | Children Do English`);
+  // Snippet <= 160 chars: the full topic name and three examples when they fit, else fewer.
+  const glossed = words.filter((w) => ES_GLOSSES[w.id] && ES_GLOSSES[w.id].toLowerCase() !== w.word.toLowerCase());
+  const descFor = (name, k) => {
+    const ex = glossed.slice(0, k);
+    return `${name} en inglés para niños que hablan español: ${ex.map((w) => `${w.word} (${ES_GLOSSES[w.id]})`).join(', ')} y ${words.length - ex.length} palabras más, cada una con ${pics(words, 'one', 'es')} y audio en inglés.`;
+  };
+  const descTries = [descFor(spanishName, 3), descFor(shortEs, 3), descFor(spanishName, 2), descFor(shortEs, 2)];
+  const description = fill(override.description) || descTries.find((d) => d.length <= 160) || descTries[3];
 
   const breadcrumbSchema = JSON.stringify({
     '@context': 'https://schema.org',
@@ -1649,7 +1672,7 @@ function buildHebrewLandingPage() {
         name: 'האם האפליקציה עובדת ללא אינטרנט?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'כן! האפליקציה היא Progressive Web App ושומרת את התוכן במטמון לאחר הביקור הראשון, כך שהילדים יכולים ללמוד גם בלי חיבור לאינטרנט.',
+          text: 'חלקית. אחרי הביקור הראשון האפליקציה נפתחת גם בלי אינטרנט, ואפשר לתרגל מילים שכבר תרגלתם במכשיר הזה. תמונות וצלילים חדשים, ורוב הדפים האחרים, צריכים חיבור.',
         },
       },
       {
@@ -1900,7 +1923,7 @@ function buildHebrewLandingPage() {
   <div class="section" style="background:#f8fafc">
     <div class="container">
       <h2 class="section-title">לימוד אנגלית לילדים במחשב, בטאבלט ובטלפון</h2>
-      <p style="max-width:640px;margin:0 auto;text-align:center;line-height:1.7">האתר עובד ישר מהדפדפן — בלי להוריד אפליקציה ובלי להתקין כלום. במחשב הילדים רואים את התמונות בגדול ושומעים את ההגייה ברמקולים; בטלפון ובטאבלט נוגעים בתמונה כדי לשמוע את המילה. ההתקדמות נשמרת במכשיר, ואחרי הביקור הראשון אפשר להמשיך גם בלי אינטרנט.</p>
+      <p style="max-width:640px;margin:0 auto;text-align:center;line-height:1.7">האתר עובד ישר מהדפדפן — בלי להוריד אפליקציה ובלי להתקין כלום. במחשב הילדים רואים את התמונות בגדול ושומעים את ההגייה ברמקולים; בטלפון ובטאבלט נוגעים בתמונה כדי לשמוע את המילה. ההתקדמות נשמרת במכשיר.</p>
     </div>
   </div>
 
@@ -1921,7 +1944,8 @@ function buildHebrewLandingPage() {
       <div class="cat-grid">
         <a href="/units/" class="cat-item"><span class="cat-name">מילים לפי ספר ויחידה</span><span class="cat-count" dir="ltr">Jet 1 · Jet 2 · Fantastic Five</span></a>
         <a href="/band-1/" class="cat-item"><span class="cat-name">מילים לפי <span dir="ltr">Band I</span></span><span class="cat-count">לפי נושאים, עם הגייה ותרגול</span></a>
-        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${GR_HOLD ? '' : `
+        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${HE_SEASONAL.map((t) => `
+        <a href="/he/english-words/${t.slug}/" class="cat-item"><span class="cat-name">${escapeHtml(t.query)}</span><span class="cat-count" style="direction:rtl"><bdi dir="ltr">${t.words.length}</bdi> מילים לחג, עם הגייה ותרגול</span></a>`).join('')}${GR_HOLD ? '' : `
         <a href="${GRAMMAR_HUB_PATH}" class="cat-item"><span class="cat-name">${GRAMMAR_HUB_HE.name}</span><span class="cat-count">${GRAMMAR_HUB_HE.card}</span></a>` + grammarLinks('he').map((g) => `
         <a href="${g.href}" class="cat-item"><span class="cat-name">${g.name}</span><span class="cat-count">דקדוק לכיתות ד׳–ו׳: משחק ודף עבודה</span></a>`).join('')}
       </div>
@@ -1956,7 +1980,7 @@ function buildHebrewLandingPage() {
         </div>
         <div class="faq-item">
           <div class="faq-q">האם האפליקציה עובדת ללא אינטרנט?</div>
-          <div class="faq-a">כן! האפליקציה היא Progressive Web App ושומרת את התוכן במטמון לאחר הביקור הראשון, כך שהילדים יכולים ללמוד גם בלי חיבור לאינטרנט.</div>
+          <div class="faq-a">חלקית. אחרי הביקור הראשון האפליקציה נפתחת גם בלי אינטרנט, ואפשר לתרגל מילים שכבר תרגלתם במכשיר הזה. תמונות וצלילים חדשים, ורוב הדפים האחרים, צריכים חיבור.</div>
         </div>
         <div class="faq-item">
           <div class="faq-q">אפשר ללמוד אנגלית במחשב?</div>
@@ -2412,7 +2436,7 @@ const HE_ARCADE_GAMES = [
   { slug: 'sound-pairs', name: 'Sound Pairs', desc: 'שתי מילים שנשמעות כמעט אותו דבר: מקשיבים ובוחרים את המילה ששמעתם. מאמן את האוזן לצלילים שקשים לדוברי עברית.' },
   { slug: 'word-zapper', name: 'Word Zapper', desc: 'שומעים מילה באנגלית ותופסים את התמונה הנכונה לפני שהיא חומקת.' },
   { slug: 'spelling-forge', name: 'Spelling Forge', desc: 'שומעים מילה ובונים אותה אות אחרי אות, בזהירות מאותיות מטעות.' },
-  { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לפח הנכון: חיות, אוכל, תחבורה ועוד.' },
+  { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לסל הנכון: חיות, אוכל, תחבורה ועוד.' },
 ];
 
 const HE_GAMES_AGES = [
@@ -2693,7 +2717,7 @@ function buildHebrewGamesHubPage() {
       <p>אתר חינמי שבו ילדים לומדים אנגלית דרך משחק. יש בו יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים באנגלית, וכל מילה מגיעה עם ${pics(WORDS, 'one', 'he')}, השמעה של ההגייה, הגדרה פשוטה, משפט לדוגמה ותרגום לעברית.</p>
       <p>העיקרון פשוט: הממשק בעברית, הלימוד באנגלית אמיתית. הילד שומע את המילים באנגלית מהרגע הראשון, וההוראות וההסברים בעברית — כך שהוא אף פעם לא הולך לאיבוד.</p>
       <p>מה שמייחד את האתר הוא סולם התרגול בן 11 השלבים: כל קבוצה של 10 מילים עוברת דרך כרטיסיות, חידוני האזנה, חידוני קריאה, משחקי איות עם אותיות חסרות, תרגול משפטים ומשחקי ארקייד — עם חזרה מרווחת שמוודאת שהמילים נשארות בזיכרון לטווח ארוך. זה לא עוד דף תרגול: זה מסלול שלם, מהמפגש הראשון עם המילה ועד שליטה מלאה.</p>
-      <p>והכי חשוב: הכול בחינם, בלי פרסומות, בלי הרשמה ובלי איסוף מידע. נכנסים — ומשחקים.</p>
+      <p>והכי חשוב: הכול בחינם, בלי פרסומות ובלי הרשמה. נכנסים — ומשחקים.</p>
     </div>
   </div>
 
@@ -3477,7 +3501,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
   const cta = (where) => `/app?utm_source=seo&utm_medium=cta&utm_content=no_signup_${where}`;
   const faq = [
     { q: 'Can I practise English online for free without signing up?', a: `Yes. Children Do English needs no account, no email and no password. Open the page, type a nickname (it stays on your device) and the first 10-word picture quiz starts. All ${WORDS_N} words, ${CATEGORIES.length} topics and the games are free, with no ads.` },
-    { q: 'Do I need to download an app?', a: 'No. Everything runs in the web browser on a phone, tablet or computer. If you want, you can add it to your home screen, and it then also works offline — but that is optional.' },
+    { q: 'Do I need to download an app?', a: 'No. Everything runs in the web browser on a phone, tablet or computer. If you want, you can add it to your home screen, but that is optional.' },
     { q: 'How is progress saved without an account?', a: 'Progress is saved in the browser on your device, never on our servers. Several kids can share one device with their own nicknames. Clearing the browser data erases the progress.' },
     { q: 'Who is it for?', a: `Kids aged 6-12 and other beginners. There are three levels: beginner (${byLevel[0].n} words), intermediate (${byLevel[1].n}) and advanced (${byLevel[2].n}). Translations and menus are available in Hebrew and Spanish.` },
     { q: 'How long does one practice take?', a: 'A quiz is 10 words and takes about 2-3 minutes. Words a child gets wrong come back sooner (spaced repetition), so short daily practice works best.' }, // persona-ok: quiz length, not a catalogue count
@@ -3806,7 +3830,7 @@ ${FC_SHEETS_CSS}
 
     <div class="cta">
       <a href="/?utm_source=seo&utm_medium=cta&utm_content=flashcard_category">Practice These Words in the App &rarr;</a>
-      <p style="margin-top:0.5rem;font-size:0.8rem;color:#4b5a6e">Free &middot; No ads &middot; Works offline &middot; No account needed</p>
+      <p style="margin-top:0.5rem;font-size:0.8rem;color:#4b5a6e">Free &middot; No ads &middot; Nothing to download &middot; No account needed</p>
     </div>
 
     <div class="categories">
@@ -4394,7 +4418,7 @@ const GUIDES = [
   <li>Built-in spaced repetition for smart review</li>
   <li>Hebrew translations for bilingual families</li>
   <li>Multiple player profiles for siblings</li>
-  <li>Works offline &mdash; no internet needed after first visit</li>
+  <li>Nothing to download &mdash; it runs in the browser</li>
 </ul>
 <p>You can also <a href="/printable-flashcards/">print free flashcards</a> to use away from the screen.</p>`,
       },
@@ -4601,13 +4625,13 @@ const GUIDES = [
   <li><strong>Read the definition</strong> &mdash; Deepen understanding with context</li>
   <li><strong>See the Hebrew translation</strong> &mdash; Bridge to the known language (for bilingual families)</li>
 </ol>
-<p>Each layer reinforces the others. When your child hears "elephant" next week, their brain fires the picture, the sound, the spelling, and the meaning all at once &mdash; making recall almost effortless.</p>`,
+<p>Each layer reinforces the others. When your child hears "elephant" next week, their brain fires the picture, the sound, the spelling, and the meaning all at once &mdash; so the word is easier to recall.</p>`,
       },
       {
         h2: 'Free Picture Vocabulary Resources',
         content: `<p>Ready to get started with picture-based vocabulary learning? Here are free resources:</p>
 <ul>
-  <li><strong><a href="/">Children Do English App</a></strong> &mdash; ${WORDS_N} words with pictures, audio, definitions, and quizzes. Free, no ads, works offline.</li>
+  <li><strong><a href="/">Children Do English App</a></strong> &mdash; ${WORDS_N} words with pictures, audio, definitions, and quizzes. Free, no ads, nothing to download.</li>
   <li><strong><a href="/vocabulary/">Browse All Categories</a></strong> &mdash; Explore ${CATEGORIES.length} vocabulary categories with pictures and pronunciation</li>
   <li><strong><a href="/printable-flashcards/">Printable Flashcards</a></strong> &mdash; Download and print picture flashcards for offline practice</li>
 </ul>
@@ -4716,7 +4740,7 @@ const GUIDES = [
   <li><strong>Spaced repetition</strong> &mdash; Smart scheduling so kids review words right before they'd forget</li>
   <li><strong>Multiple player profiles</strong> &mdash; Siblings can each have their own progress</li>
   <li><strong>100% free, no ads</strong> &mdash; No paywalls or distractions</li>
-  <li><strong>Works offline</strong> &mdash; Practice anywhere, no internet needed</li>
+  <li><strong>Nothing to download</strong> &mdash; Runs in the browser on a phone, tablet or computer</li>
 </ul>
 <p>Start building your child's English vocabulary today &mdash; with the Hebrew support they need and the gradual independence they'll develop.</p>`,
       },
@@ -4740,7 +4764,7 @@ const GUIDES = [
   <li><strong>Price and ads</strong> &mdash; Is it truly free, or are there paywalls and distractions?</li>
   <li><strong>Offline access</strong> &mdash; Can kids learn without an internet connection?</li>
 </ul>
-<p>Here's what we found after testing each app with real kids over several weeks.</p>`,
+<p>Here is how the apps compare on these points.</p>`,
       },
       {
         h2: 'Quick Comparison Table',
@@ -4775,7 +4799,7 @@ const GUIDES = [
   <li><strong>Spaced repetition built in</strong> &mdash; the app schedules word reviews so kids keep what they learn.</li>
   <li><strong>An 11-step practice ladder</strong> &mdash; flashcards, listening and reading quizzes, missing-letter spelling games, sentence practice and arcade games take each group of words from first meeting to mastery.</li>
   <li><strong>Free</strong> &mdash; no premium tier, no ads, no in-app purchases, no account.</li>
-  <li><strong>Works offline</strong> &mdash; after the first visit, the app works without internet.</li>
+  <li><strong>Partly works offline</strong> &mdash; after the first visit the app opens without internet, with the words already played on that device.</li>
   <li><strong>Multiple player profiles</strong> &mdash; siblings can each track their own progress on the same device.</li>
 </ul>
 <p><strong>Limitations:</strong> vocabulary only (${WORDS_N} words), so kids who want grammar lessons or conversation practice need another resource alongside it.</p>
@@ -4815,7 +4839,7 @@ const GUIDES = [
         h2: 'Which App Should You Choose?',
         content: `<p>The best app depends on your family&rsquo;s needs:</p>
 <ul>
-  <li><strong>Hebrew-speaking family looking for a free vocabulary app?</strong> &rarr; <a href="/">Children Do English</a> is free, ad-free, in Hebrew, and works offline.</li>
+  <li><strong>Hebrew-speaking family looking for a free vocabulary app?</strong> &rarr; <a href="/">Children Do English</a> is free, ad-free, in Hebrew, and has nothing to download.</li>
   <li><strong>Want a full language course for an older kid?</strong> &rarr; Duolingo covers grammar and conversation too; expect ads on the free plan.</li>
   <li><strong>Have a very young child (under 6)?</strong> &rarr; Khan Academy Kids (free) or Lingokids (free version, or paid Plus) are made for this age.</li>
   <li><strong>Need phonics and early reading?</strong> &rarr; Starfall focuses on this.</li>
@@ -4872,9 +4896,9 @@ const GUIDE_GEO = {
     ],
   },
   'best-english-learning-apps-for-kids': {
-    answer: 'For Hebrew-speaking families, Children Do English is a free, ad-free vocabulary app in Hebrew that also works offline; Duolingo is a broad language course whose free plan shows ads, and Lingokids and Khan Academy Kids are made for ages 2-8. The deciding factor is consistency: ten minutes a day on any good app beats an hour of sporadic use.',
+    answer: 'For Hebrew-speaking families, Children Do English is a free, ad-free vocabulary app in Hebrew with nothing to download; Duolingo is a broad language course whose free plan shows ads, and Lingokids and Khan Academy Kids are made for ages 2-8. The deciding factor is consistency: ten minutes a day on any good app beats an hour of sporadic use.',
     faq: [
-      { q: 'What is the best free English learning app for kids?', a: `For vocabulary, Children Do English: free, no ads, ${WORDS_N} words with ${pics(WORDS)}, spoken audio, Hebrew and Spanish translations, and it works offline. For a broad language course, Duolingo has a free plan that shows ads.` },
+      { q: 'What is the best free English learning app for kids?', a: `For vocabulary, Children Do English: free, no ads, ${WORDS_N} words with ${pics(WORDS)}, spoken audio, Hebrew and Spanish translations, and nothing to download. For a broad language course, Duolingo has a free plan that shows ads.` },
       { q: 'Is Duolingo good for kids learning English?', a: 'Its gamified lessons help build a daily habit and it covers grammar and conversation, not just vocabulary. The free plan shows ads between lessons; no ads and offline lessons come with the paid Super plan. For young children learning to read, Duolingo makes a separate app, Duolingo ABC.' },
       { q: 'Which English app is best for ages 2-8?', a: 'Lingokids (songs, animated characters and mini-games; a free version and a paid Plus plan) and Khan Academy Kids (free, no ads, no subscriptions). Starfall offers early-reading activities, some free.' },
     ],
@@ -4963,7 +4987,7 @@ for (const guide of GUIDES) {
   const midCta = `
     <div class="mid-cta">
       <a href="/?utm_source=seo&utm_medium=cta&utm_content=guide_mid">Try Children Do English Free &rarr;</a>
-      <p>${WORDS_N} words &middot; No ads &middot; Works offline</p>
+      <p>${WORDS_N} words &middot; No ads &middot; Nothing to download</p>
     </div>`;
 
   // Build table of contents
@@ -5090,7 +5114,7 @@ ${GUIDE_QUIZ_CSS}
 
     <div class="cta">
       <a href="/?utm_source=seo&utm_medium=cta&utm_content=guide">Try Children Do English &mdash; Free &rarr;</a>
-      <p style="margin-top:0.5rem;font-size:0.8rem;color:#4b5a6e">No ads &middot; No account needed &middot; Works offline</p>
+      <p style="margin-top:0.5rem;font-size:0.8rem;color:#4b5a6e">No ads &middot; No account needed &middot; Nothing to download</p>
     </div>
 
     <div class="guides-nav">
@@ -5380,10 +5404,13 @@ const { buildBand1Pages, BAND_CHIPS } = await import(join(ROOT, 'scripts', 'buil
 const band1ChipFor = (w) => BAND_CHIPS[(w.wordId && BAND1_BY_ID[w.wordId]) || BAND1_BY_TEXT[w.en.toLowerCase().trim()]] || null;
 const { battleUnits } = await import(join(ROOT, 'scripts', 'gen-battle-words.mjs'));
 const unitUrls = buildUnitPages({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml, WORDS, collides, BOOKS, UNITS, chipFor: band1ChipFor, battleUnitIds: new Set(Object.keys(battleUnits())) });
+// Arabic trial for three textbook units (owner 12-22)
+const { buildArUnits } = await import(join(ROOT, 'scripts', 'build-ar-units.mjs'));
+unitUrls.push(...buildArUnits({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml, WORDS, collides, BOOKS, UNITS }));
 const band1Pages = buildBand1Pages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, BAND1_BY_ID, BAND1_TOTAL, CATEGORY_NAMES_HE });
 const { buildHeTopicPages } = await import(join(ROOT, 'scripts', 'build-he-topic-pages.mjs'));
 const { HE_TOPICS } = await import(join(ROOT, 'src', 'data', 'heTopics.js'));
-const heTopicPages = buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, HE_TOPICS, headterm: heHeadterm });
+const heTopicPages = buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, HE_TOPICS, HE_SEASONAL, headterm: heHeadterm });
 console.log(`Hebrew topic pages: ${heTopicPages}`);
 const { buildGradePages } = await import(join(ROOT, 'scripts', 'build-grade-pages.mjs'));
 console.log(`Grade pages: ${buildGradePages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, BAND1_BY_ID, BAND_CHIPS, UNITS, BOOKS, headterm: heHeadterm })}`);
@@ -5441,7 +5468,7 @@ console.log(`Sitemap: ${totalUrls} URLs`);
 const llmsFull = [
   '# Children Do English — Complete Word Data',
   '',
-  '> Full vocabulary dataset of https://childrendoenglish.com — a free, ad-free English learning app for kids ages 6-12 with Hebrew translations, spaced repetition, and offline PWA support. See /llms.txt for the app overview.',
+  '> Full vocabulary dataset of https://childrendoenglish.com — a free, ad-free English learning app for kids ages 6-12 with Hebrew translations, and spaced repetition. See /llms.txt for the app overview.',
   '',
   `Total words: ${WORDS.length} across ${CATEGORIES.length} categories: ${CATEGORIES.map((c) => CATEGORY_NAMES[c] || c).join(', ')}.`,
   'Every word has a dedicated page at https://childrendoenglish.com/vocabulary/{category}/{word}/ with a picture, phonetics and its translations.',

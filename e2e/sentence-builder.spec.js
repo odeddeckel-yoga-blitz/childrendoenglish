@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 import { cold } from './lib/cold-net.mjs';
+import { wideFont } from './lib/game-checks.mjs';
 
 const URL = '/games/sentence-builder/index.html';
 const PUB = path.resolve('public');
@@ -144,9 +145,10 @@ test('full run: 3 levels to the end card, zero errors, no /api/land under automa
   expect(land).toEqual([]);
 });
 
-for (const vp of [{ width: 360, height: 640 }, { width: 390, height: 844 }]) {
-  test(`phone fit ${vp.width}x${vp.height}: picture, slots, tiles and Next on screen, every control ≥ 44 px`, async ({ page }) => {
-    await page.setViewportSize(vp);
+for (const vp of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { width: 360, height: 640, wide: true }]) {
+  test(`phone fit ${vp.width}x${vp.height}${vp.wide ? ' wide font' : ''}: picture, slots, tiles and Next on screen, every control ≥ 44 px`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    if (vp.wide) await wideFont(page);
     await open(page);
     const sb = await page.locator('#startBtn').boundingBox();
     expect(sb.y + sb.height).toBeLessThanOrEqual(vp.height);

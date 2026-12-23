@@ -8,6 +8,8 @@ import { playSound, speakWord, isTTSAvailable } from '../utils/sound';
 import { haptic } from '../utils/haptic';
 import { t } from '../utils/i18n';
 import { getLightningSecs } from '../utils/arcade';
+import { isSoundEnabled } from '../utils/storage';
+import useSoundFallback from '../hooks/useSoundFallback';
 
 /**
  * ⚡ Lightning Round — 60s "how many can you solve" rush (kidsdomath crossover).
@@ -42,6 +44,16 @@ export default function LightningRound({ words, mode, level, knownLetters = null
   const currentWord = pool.length > 0
     ? pool[orderRef.current[qIndex - cycleStartRef.current] ?? 0]
     : null;
+
+  // Audio mode hides the word: show it when the kid can't hear it (hooks/useSoundFallback.js, 11-21).
+  const fb = useSoundFallback({
+    qKey: qIndex,
+    answered: !!answered,
+    soundOn: isSoundEnabled(),
+    surface: 'lr',
+    disabled: mode !== 'audio' || !ttsOk || phase !== 'play',
+  });
+  const { onPlayed } = fb;
 
   // Background pool expansion (skipped when no level, e.g. personal-list rounds)
   useEffect(() => {
@@ -97,11 +109,14 @@ export default function LightningRound({ words, mode, level, knownLetters = null
     setSelectedAnswer(null);
     setLoadedImages(new Set());
     if ((mode === 'audio' || mode === 'listen') && ttsOk) {
-      const timer = setTimeout(() => speakWord(currentWord.word), 250);
-      return () => clearTimeout(timer);
+      let alive = true;
+      const timer = setTimeout(() => {
+        Promise.resolve(speakWord(currentWord.word)).then((played) => { if (alive) onPlayed(played); });
+      }, 250);
+      return () => { alive = false; clearTimeout(timer); };
     }
     return undefined;
-  }, [qIndex, currentWord, phase, mode, ttsOk]);
+  }, [qIndex, currentWord, phase, mode, ttsOk, onPlayed]);
 
   // Countdown
   useEffect(() => {
@@ -232,14 +247,22 @@ export default function LightningRound({ words, mode, level, knownLetters = null
       ) : (
         <div className="text-center py-3">
           {ttsOk ? (
+            <>
             <button
-              onClick={() => speakWord(currentWord.word)}
+              onClick={() => { fb.onReplay(); speakWord(currentWord.word); }}
               className="mx-auto w-20 h-20 rounded-full bg-linear-to-br from-amber-400 to-amber-600
                          flex items-center justify-center shadow-lg active:scale-95 transition-transform"
               aria-label={t('hearAgain', lang)}
             >
               <Volume2 className="w-9 h-9 text-white" />
             </button>
+            {fb.revealed && (
+              <div className="animate-fade-in mt-2" data-testid="sound-fallback" data-reason={fb.reason}>
+                <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">{t('cantHearWord', lang)}</p>
+                <p className="text-2xl font-black text-slate-800 dark:text-slate-100" dir="ltr">{currentWord.word}</p>
+              </div>
+            )}
+            </>
           ) : (
             <h2 className="text-4xl font-black text-slate-800 dark:text-slate-100">{currentWord.word}</h2>
           )}

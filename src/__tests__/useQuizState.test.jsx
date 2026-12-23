@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../utils/sound', () => ({
@@ -122,5 +122,31 @@ describe('useQuizState (via ImageQuiz)', () => {
     // Should show quit confirmation dialog
     const dialog = screen.queryByRole('dialog');
     expect(dialog).toBeInTheDocument();
+  });
+
+  // A813 (owner 12-02): after a miss the next question waits 2.5 s, a right answer keeps ~1.2 s.
+  describe('feedback pause', () => {
+    const pauseUntilAdvance = (click) => {
+      vi.useFakeTimers();
+      try {
+        renderQuiz();
+        click();
+        const snap = () => document.body.innerHTML;
+        const afterClick = snap();
+        let ms = 0;
+        while (snap() === afterClick && ms < 5000) { act(() => { vi.advanceTimersByTime(50); }); ms += 50; }
+        return ms;
+      } finally { vi.useRealTimers(); }
+    };
+
+    it('a miss waits at least 2.5 s before the next question', () => {
+      const ms = pauseUntilAdvance(() => fireEvent.click(screen.getByRole('button', { name: /skip/i })));
+      expect(ms).toBeGreaterThanOrEqual(2500);
+    });
+
+    it('a right answer still moves on after about 1.2 s', () => {
+      const ms = pauseUntilAdvance(() => fireEvent.click(screen.getByRole('button', { name: testWords[0].word })));
+      expect(ms).toBeLessThan(2000);
+    });
   });
 });

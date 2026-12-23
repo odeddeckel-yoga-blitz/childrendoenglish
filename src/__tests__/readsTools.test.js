@@ -6,6 +6,9 @@ import fs from 'fs';
 import path from 'path';
 import { toRows } from '../../tools/reads/counts.mjs';
 import { pageKey, fingerprint, changedUnits } from '../../tools/reads/locks.mjs';
+import { toArmRows, armTotals } from '../../tools/reads/ladder-arm-counts.mjs';
+import * as knownCounts from '../../tools/reads/known-arm-counts.mjs';
+import * as nosetupCounts from '../../tools/reads/nosetup-arm-counts.mjs';
 
 const read = { id: 'step4-prepost', units: ['vocabulary_word'], start: '2026-11-16' };
 
@@ -28,6 +31,72 @@ describe('counts exporter rows', () => {
       { day: '2026-11-16', ev: 'pg', item: 'units_jet-1', n: 5 }, { day: '2026-11-16', ev: 'pg', item: 'games', n: 7 },
     ], { units: ['printable-flashcards*'], start: '2026-11-11' }, { ctrl: ['units*'] });
     expect(rows.map((r) => `${r.unit}:${r.group}:${r.n}:${r.k}`)).toEqual(['printable-flashcards_food:treat:2:2', 'units_jet-1:ctrl:5:0']);
+  });
+});
+
+describe('ladder-next arm counts (split by device, 11-27)', () => {
+  const tallies = [
+    { day: '2026-12-01', ev: 'cyd', item: 'start1~0', lang: 'he', n: 10 }, { day: '2026-12-01', ev: 'cyd', item: 'start1~1', lang: 'he', n: 12 },
+    { day: '2026-12-01', ev: 'cyd', item: 'done1~1', lang: 'he', n: 3 }, { day: '2026-12-01', ev: 'cyd', item: 'done1~0', lang: 'he', n: 1 },
+    { day: '2026-12-02', ev: 'cyd', item: 'start2~1', lang: 'he', n: 2 }, { day: '2026-12-01', ev: 'cyc_done', item: 'b0~1', lang: 'he', n: 4 },
+    { day: '2026-12-01', ev: 'cyc_start', item: 'b0~1', lang: 'he', n: 30 }, { day: '2026-12-01', ev: 'cyc_start', item: 'b0', lang: 'he', n: 99 },
+  ];
+  it('n = devices with a first set start, k = first-set finishes per arm and language (post-only A/B rows)', () => {
+    expect(toArmRows(tallies)).toEqual([
+      { unit: 'he', day: '2026-12-01', arm: 0, phase: 'post', n: 10, k: 1 },
+      { unit: 'he', day: '2026-12-01', arm: 1, phase: 'post', n: 12, k: 3 },
+    ]);
+    expect(toArmRows(tallies, { metric: 'start2' }).find((r) => r.day === '2026-12-02')).toEqual({ unit: 'he', day: '2026-12-02', arm: 1, phase: 'post', n: 0, k: 2 });
+    expect(toArmRows(tallies, { metric: 'done' }).find((r) => r.arm === 1).k).toBe(4);
+  });
+  it('totals per arm skip unsuffixed (uncounted) tallies', () => {
+    const t = armTotals(tallies);
+    expect(t[1]).toEqual({ start1: 12, done1: 3, start2: 2, cyc_done: 4, cyc_start: 30 });
+    expect(t[0]).toEqual({ start1: 10, done1: 1 });
+  });
+});
+
+describe('known arm counts (split by device, salt known: tools/reads/known-arm-counts.mjs)', () => {
+  const T = (day, ev, item, n, lang = 'he') => ({ day, ev, item, lang, n });
+  const t = [T('2026-12-01', 'kna', 'ok~0', 30), T('2026-12-01', 'kna', 'no~0', 10), T('2026-12-01', 'kna', 'ok~1', 33),
+    T('2026-12-01', 'kna', 'no~1', 7), T('2026-12-01', 'knd', 'ans~1', 50), T('2026-12-01', 'knd', 'ret~1', 6), T('2026-12-01', 'wkn', 'n1~1', 4),
+    T('2026-12-01', 'wkn', 'n2-5~1', 3), T('2026-12-01', 'kna', 'ok', 99), T('2026-12-01', 'cyd', 'start1~1', 12)];
+  it('acc = later-day first tries right (kna ok / ok+no); ret = devices back to an earlier-day word; wkn per answering device', () => {
+    expect(knownCounts.toArmRows(t)).toEqual([
+      { unit: 'he', day: '2026-12-01', arm: 0, phase: 'post', n: 40, k: 30 },
+      { unit: 'he', day: '2026-12-01', arm: 1, phase: 'post', n: 40, k: 33 },
+    ]);
+    expect(knownCounts.toArmRows(t, { metric: 'ret' }).map((r) => [r.arm, r.n, r.k])).toEqual([[1, 50, 6]]);
+    expect(knownCounts.toArmRows(t, { metric: 'wkn' }).map((r) => [r.arm, r.n, r.k])).toEqual([[1, 50, 7]]);
+    expect(() => knownCounts.toArmRows(t, { metric: 'nope' })).toThrow();
+  });
+  it('totals per arm skip unsuffixed (uncounted) tallies and other splits\' events', () => {
+    const tot = knownCounts.armTotals(t);
+    expect(tot[0]).toEqual({ acc: { n: 40, k: 30 } });
+    expect(tot[1]).toEqual({ acc: { n: 40, k: 33 }, ret: { n: 50, k: 6 }, wkn: { n: 50, k: 7 } });
+  });
+});
+
+describe('nosetup arm counts (split by device, salt nosetup: tools/reads/nosetup-arm-counts.mjs)', () => {
+  const T = (day, ev, item, n, lang = 'en') => ({ day, ev, item, lang, n });
+  const t = [T('2026-12-08', 'nsd', 'land~0', 40), T('2026-12-08', 'nsd', 'land~1', 42), T('2026-12-08', 'nsd', 'tap~1', 15),
+    T('2026-12-08', 'nsf', 'app~0', 14), T('2026-12-08', 'nsf', 'page~0', 2), T('2026-12-08', 'nsf', 'app~1', 9),
+    T('2026-12-08', 'nsf', 'door~1', 12), T('2026-12-08', 'nsf', 'page~1', 1), T('2026-12-08', 'nsd', 'land', 99),
+    T('2026-12-08', 'knd', 'ans~1', 50)];
+  it('ans = landing devices with a first answer (nsf any / nsd land); tap and where per arm', () => {
+    expect(nosetupCounts.toArmRows(t)).toEqual([
+      { unit: 'en', day: '2026-12-08', arm: 0, phase: 'post', n: 40, k: 16 },
+      { unit: 'en', day: '2026-12-08', arm: 1, phase: 'post', n: 42, k: 22 },
+    ]);
+    expect(nosetupCounts.toArmRows(t, { metric: 'tap' }).map((r) => [r.arm, r.n, r.k])).toEqual([[0, 40, 0], [1, 42, 15]]);
+    expect(nosetupCounts.toArmRows(t, { metric: 'door' }).map((r) => [r.arm, r.n, r.k])).toEqual([[0, 40, 0], [1, 42, 12]]);
+    expect(nosetupCounts.toArmRows(t, { metric: 'app' }).map((r) => [r.arm, r.k])).toEqual([[0, 14], [1, 9]]);
+    expect(() => nosetupCounts.toArmRows(t, { metric: 'nope' })).toThrow();
+  });
+  it('totals per arm skip unsuffixed (uncounted) tallies and other splits\' events', () => {
+    const tot = nosetupCounts.armTotals(t);
+    expect(tot[0].ans).toEqual({ n: 40, k: 16 });
+    expect(tot[1]).toEqual({ ans: { n: 42, k: 22 }, tap: { n: 42, k: 15 }, app: { n: 42, k: 9 }, door: { n: 42, k: 12 }, page: { n: 42, k: 1 } });
   });
 });
 

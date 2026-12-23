@@ -4,6 +4,7 @@
  * Generate 512x512 color swatch images for all color words.
  * Each image is a solid circle of the color on a subtle checkerboard background,
  * making them visually clear and consistent.
+ * `node scripts/generate-color-images.js brown` regenerates only the named colours (no name = all of them).
  */
 
 import sharp from 'sharp';
@@ -23,7 +24,7 @@ const COLORS = {
   orange:    '#ED8936',
   purple:    '#805AD5',
   pink:      '#ED64A6',
-  brown:     '#8B6914',
+  brown:     '#8B4513',
   gray:      '#A0AEC0',
   silver:    '#C0C0C0',
   golden:    '#DAA520',
@@ -73,8 +74,10 @@ function createColorSvg(hex) {
 
 async function main() {
   let count = 0;
+  const only = process.argv.slice(2);
 
   for (const [name, hex] of Object.entries(COLORS)) {
+    if (only.length && !only.includes(name)) continue;
     const svg = createColorSvg(hex);
     const outputPath = join(imagesDir, `${name}.webp`);
 

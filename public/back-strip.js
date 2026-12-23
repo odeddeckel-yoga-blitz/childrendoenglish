@@ -1,0 +1,25 @@
+/* "My menu" strip for static pages (vocabulary, language, unit, hub pages): a child who already has a player on this
+   device sees one slim link back to the app. It shows no name, score or word, so the next child on a shared
+   device learns nothing about the last one. It reads the one key the app and the game end cards already read
+   (childrendoenglish-players) and stores nothing; there is no beacon.
+   SHIPPED DARK (return research 12-13, A1470): BACKSTRIP_ON is false, so nothing changes for anyone. Turning it on
+   is a per-push OK. Strings are the ones public/games/end-card.js already carries in en/he/es. */
+(function(){
+  var BACKSTRIP_ON=false;
+  if(!BACKSTRIP_ON) return;
+  try{
+    var p=location.pathname;
+    // the app itself and the game pages have their own menu pill and end card
+    if(p==='/app'||p.indexOf('/app/')===0||p.indexOf('/games/')===0||p.indexOf('/he/games/')===0||p.indexOf('/es/games/')===0) return;
+    if(localStorage.getItem('cde_internal')==='1'||document.getElementById('cde-back-strip')) return;
+    var r=JSON.parse(localStorage.getItem('childrendoenglish-players')||'null');
+    if(!(r&&r.players&&r.players.length)) return;
+    var lang=(document.documentElement.getAttribute('lang')||'en').slice(0,2);
+    var STR={en:'My menu',he:'לתפריט שלי',es:'Mi menú'};
+    var a=document.createElement('a');
+    a.id='cde-back-strip'; a.href='/app'; a.textContent=STR[lang]||STR.en;
+    a.style.cssText='display:block;text-align:center;padding:10px 12px;font:600 15px/1.3 system-ui,sans-serif;color:inherit;text-decoration:underline';
+    var head=document.querySelector('.site-head');
+    if(head&&head.parentNode) head.parentNode.insertBefore(a,head.nextSibling); else document.body.insertBefore(a,document.body.firstChild);
+  }catch(e){}
+})();

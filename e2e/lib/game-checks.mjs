@@ -39,6 +39,14 @@ export function chiOk(positions, n) {
   return { ok: chi < [0, 0, 10.83, 13.82, 16.27, 18.47, 20.52, 22.46, 24.32, 26.12][n], chi, counts };
 }
 
+// Phones and Linux draw the system font wider than a Mac does, so a line that fits here wraps there (12-22: two layout
+// faults only ever showed on CI and passed on its second try). A phone-fit test runs once with this font too.
+export async function wideFont(page) {
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('style'); s.textContent = '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}'; document.head.appendChild(s);
+  }));
+}
+
 // Controls off screen, under 44 px, or a sideways scroll. sels = CSS selectors of what must be on screen;
 // tap = the subset that are tap targets.
 export async function fitProblems(page, sels, tap = sels) {

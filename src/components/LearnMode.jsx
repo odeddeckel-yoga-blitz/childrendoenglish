@@ -5,6 +5,7 @@ import { filterByKnownLetters } from '../utils/letterFilter';
 import { getImageUrl } from '../utils/images';
 import { speakWord } from '../utils/sound';
 import { t, isRTL, gloss } from '../utils/i18n';
+import { isKnownCard } from '../utils/spaced-repetition';
 
 export default function LearnMode({ stats, lang = 'en', canRead = true, words: customWords, knownLetters = null, onBack }) {
   const wordPool = customWords || filterByKnownLetters(WORDS, knownLetters);
@@ -190,7 +191,7 @@ export default function LearnMode({ stats, lang = 'en', canRead = true, words: c
         <div className="grid grid-cols-3 gap-2">
           {filtered.map((word, i) => {
             const wp = stats?.wordProgress?.[word.id];
-            const dotColor = !wp ? null : wp.interval >= 14 ? 'bg-emerald-500' : 'bg-amber-500';
+            const dotColor = !wp ? null : isKnownCard(wp) ? 'bg-emerald-500' : 'bg-amber-500';
             return (
               <button
                 key={word.id}
@@ -249,7 +250,7 @@ export default function LearnMode({ stats, lang = 'en', canRead = true, words: c
                 <Grid3X3 className="w-4 h-4" />
                 {t('backToList', lang)}
               </button>
-              <span className="text-sm text-slate-500">{detailIndex + 1} / {filtered.length}</span>
+              <span className="text-sm text-slate-500" dir="ltr">{detailIndex + 1} / {filtered.length}</span>
             </div>
             <button
               onClick={goNext}
@@ -276,7 +277,7 @@ export default function LearnMode({ stats, lang = 'en', canRead = true, words: c
                 height={384}
               />
               <span className="absolute top-3 left-3 px-2 py-1 rounded-full bg-black/40 text-white text-xs font-semibold capitalize">
-                {currentWord.category}
+                {t(`cat_${currentWord.category}`, lang)}
               </span>
             </div>
             {/* English box */}
@@ -296,9 +297,9 @@ export default function LearnMode({ stats, lang = 'en', canRead = true, words: c
             </div>
             {/* Info box */}
             <div className="px-5 py-4 space-y-2">
-              <p className="text-sm text-slate-500 font-mono">{currentWord.phonetic}</p>
-              <p className="text-slate-600 dark:text-slate-300">{currentWord.definition}</p>
-              <p className="text-sm text-slate-500 italic">"{currentWord.exampleSentence}"</p>
+              <p className="text-sm text-slate-500 font-mono" dir="ltr">{currentWord.phonetic}</p>
+              <p className="text-slate-600 dark:text-slate-300" dir="ltr" lang="en">{currentWord.definition}</p>
+              <p className="text-sm text-slate-500 italic" dir="ltr" lang="en">"{currentWord.exampleSentence}"</p>
             </div>
           </div>
           <p className="text-center text-xs text-slate-400"><span className="inline-flex items-center justify-center gap-1">{rtl && <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />}{t('swipeToBrowse', lang)}{!rtl && <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}</span></p>

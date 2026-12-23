@@ -276,12 +276,11 @@
  },
  "bee": {
   "source": "wikimedia-commons",
-  "title": "File:Berteroa incana - Syrphus ribesii - Tallinn.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Berteroa_incana_-_Syrphus_ribesii_-_Tallinn.jpg",
-  "author": "Ivar Leidus",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "match": 0.986
+  "title": "File:Macrobee (189934259).jpeg",
+  "url": "https://commons.wikimedia.org/wiki/File:Macrobee_(189934259).jpeg",
+  "author": "Filip Trefil",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
  "beetle": {
   "source": "wikimedia-commons",
@@ -412,9 +411,10 @@
  },
  "brave": {
   "source": "twemoji",
+  "title": "superhero (1f9b8)",
   "licence": "CC BY 4.0",
   "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
+  "url": "https://github.com/jdecked/twemoji",
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
  },
  "bread": {
@@ -566,12 +566,12 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5"
  },
  "can": {
-  "source": "wikimedia-commons",
-  "title": "File:Konservendose-1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Konservendose-1.jpg",
-  "author": "No machine-readable author provided. Rainer Zenz assumed (based on copyright claims).",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  "source": "pixabay",
+  "title": "can, tin, tin-can, metal, food, container",
+  "url": "https://pixabay.com/photos/can-old-rusty-historical-tin-can-4990721/",
+  "author": "Damian_Konietzny",
+  "licence": "Pixabay Content License",
+  "licenceUrl": "https://pixabay.com/service/license-summary/"
  },
  "candle": {
   "source": "wikimedia-commons",
@@ -609,8 +609,12 @@
   "match": 0.977
  },
  "carpet": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "wikimedia-commons",
+  "title": "File:Rug (AM 1967.71-1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Rug_(AM_1967.71-1).jpg",
+  "author": "Pellow",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
  },
  "carrot": {
   "source": "wikimedia-commons",
@@ -780,7 +784,7 @@
  },
  "clock": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Wall clock by Finn Juhl, V&A London.jpg, CC0, fingerprint 0.994) but the clock is a Finn Juhl design (design-copyright question), so not credited; to be replaced (owner 11-27)"
  },
  "cloud": {
   "source": "pixabay",
@@ -892,7 +896,7 @@
  },
  "cucumber": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Green Cucumbers 1.jpg, fingerprint 0.948) but below the 0.99 credit bar, so not credited; to be replaced (owner 11-27)"
  },
  "cup": {
   "source": "wikimedia-commons",
@@ -1387,12 +1391,11 @@
  },
  "forest": {
   "source": "wikimedia-commons",
-  "title": "File:Caldera de Taburiente La Palma.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Caldera_de_Taburiente_La_Palma.jpg",
-  "author": "Luc Viatour",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-  "match": 0.994
+  "title": "File:Nature-forest-trees-fog.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Nature-forest-trees-fog.jpg",
+  "author": "Jaymantri",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
  "fork": {
   "source": "wikimedia-commons",
@@ -1855,7 +1858,7 @@
  },
  "jacket": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Leather jacket.jpg, fingerprint 0.98) but below the 0.99 credit bar, so not credited; to be replaced (owner 11-27)"
  },
  "jam": {
   "source": "wikimedia-commons",
@@ -1960,12 +1963,11 @@
  },
  "key": {
   "source": "wikimedia-commons",
-  "title": "File:Safe deposit key.agr.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Safe_deposit_key.agr.jpg",
-  "author": "ArnoldReinhold",
+  "title": "File:Metal brass keys.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Metal_brass_keys.jpg",
+  "author": "Gausanchennai",
   "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "match": 0.979
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  "keyboard": {
   "source": "wikimedia-commons",
@@ -2179,7 +2181,7 @@
  },
  "magnet": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:A-1 horseshoe-magnet-red-silver-iron-filings-AHD.jpg, fingerprint 0.993 at 64 px, 0.987 on the full-size file) below the 0.99 bar on that measure, so not credited; to be replaced (owner 11-27)"
  },
  "magnifier": {
   "source": "wikimedia-commons",
@@ -2574,8 +2576,13 @@
   "match": 0.929
  },
  "panda": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "wikimedia-commons",
+  "title": "File:Giant panda eating bamboo.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Giant_panda_eating_bamboo.jpg",
+  "author": "Kevin Dooley",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "match": 0.99
  },
  "pants": {
   "source": "unknown",
@@ -2813,9 +2820,10 @@
  },
  "proud": {
   "source": "twemoji",
+  "title": "smiling face (1f60a) with sports medal (1f3c5), combined by us",
   "licence": "CC BY 4.0",
   "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
+  "url": "https://github.com/jdecked/twemoji",
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
  },
  "pumpkin": {
@@ -2925,8 +2933,13 @@
   "match": 0.987
  },
  "read_verb": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "wikimedia-commons",
+  "title": "File:Jeanne-Elisabeth Chaudet - A child showing pictures from a book (Un enfant qui montre les images d'un livre).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Jeanne-Elisabeth_Chaudet_-_A_child_showing_pictures_from_a_book_(Un_enfant_qui_montre_les_images_d%27un_livre).jpg",
+  "author": "Jeanne-Élisabeth Chaudet",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "match": 0.992
  },
  "red": {
   "source": "own",
@@ -2975,8 +2988,13 @@
   "licenceUrl": "https://pixabay.com/service/license-summary/"
  },
  "rocket": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "wikimedia-commons",
+  "title": "File:Space Shuttle Columbia launching.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg",
+  "author": "NASA",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "match": 0.996
  },
  "rooster": {
   "source": "wikimedia-commons",
@@ -3333,12 +3351,11 @@
  },
  "soup": {
   "source": "wikimedia-commons",
-  "title": "File:The homemade soup in lunch.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:The_homemade_soup_in_lunch.jpg",
-  "author": "City Foodsters",
-  "licence": "CC BY 2.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
-  "match": 0.964
+  "title": "File:Суп Мастава.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%A1%D1%83%D0%BF_%D0%9C%D0%B0%D1%81%D1%82%D0%B0%D0%B2%D0%B0.jpg",
+  "author": "Olexdj",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
  "spaghetti": {
   "source": "wikimedia-commons",
@@ -3362,8 +3379,12 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
  },
  "spoon": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "wikimedia-commons",
+  "title": "File:Set van 6 zilveren lepeltjes 18de eeuw - Guido jr Verlaere - Musea Brugge - 6.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Set_van_6_zilveren_lepeltjes_18de_eeuw_-_Guido_jr_Verlaere_-_Musea_Brugge_-_6.jpg",
+  "author": "Dominique Provost",
+  "licence": "Public domain",
+  "licenceUrl": ""
  },
  "stadium": {
   "source": "pixabay",
@@ -3462,8 +3483,13 @@
   "match": 0.963
  },
  "surfing": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "wikimedia-commons",
+  "title": "File:A surfer at the wave edit.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:A_surfer_at_the_wave_edit.jpg",
+  "author": "Brocken Inaglory, edit by Kallerna",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "match": 0.995
  },
  "surprised": {
   "source": "twemoji",
@@ -3614,7 +3640,7 @@
  },
  "tiger": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Tiger Face (10971343685).jpg, fingerprint 0.884) but below the 0.99 credit bar, so not credited; to be replaced (owner 11-27)"
  },
  "tired": {
   "source": "twemoji",
@@ -3652,7 +3678,7 @@
  },
  "toothbrush": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match traced it to File:Oral-B Pro 2 2500 Electric Toothbrush - 41646996702.jpg, a branded product photo: replace, never credit (owner 11-27)"
  },
  "towel": {
   "source": "wikimedia-commons",
@@ -3727,7 +3753,7 @@
  },
  "turtle": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Sea turtle swimming.jpg, fingerprint 0.968) but below the 0.99 credit bar, so not credited; to be replaced (owner 11-27)"
  },
  "twelve": {
   "source": "own",
@@ -3951,7 +3977,7 @@
  },
  "window": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Double window of the D.A. Sturdza House, from Bucharest (Romania) 1.jpg, fingerprint 0.982) but below the 0.99 credit bar, so not credited; to be replaced (owner 11-27)"
  },
  "wizard": {
   "source": "fluent-emoji",
@@ -3986,7 +4012,7 @@
  },
  "write": {
   "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Young female day school student concentrating on spelling work book - NARA - 295169.jpg, fingerprint 0.984) but below the 0.99 credit bar, so not credited; to be replaced (owner 11-27)"
  },
  "x-ray": {
   "source": "wikimedia-commons",

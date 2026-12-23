@@ -1,6 +1,6 @@
 /* Missing Letter (/games/missing-letter/, wave 1, 11-07). A picture, the word spoken (/audio/<word>.mp3, Piper TTS,
    via word-audio.js) and the word with one letter missing (c_t). The child taps the missing letter.
-   Level 1: the short vowel of a 3-letter word (4 vowel buttons).
+   Level 1: the short vowel of a 3-letter word (3 vowel buttons; audio = the vowel-checked /audio/cvc/ clips).
    Level 2: the first or last letter; the decoys are its look-alike / sound-alike group (b d p · m n w · c k s).
    Level 3: a letter inside a 4–6 letter word; a vowel gap gets vowel decoys, a consonant gap its group's letters.
    Oracle rules (asserted in e2e/missing-letter.spec.js over many deals):
@@ -21,7 +21,11 @@ var ID='missing-letter';
 var GROUPS={V:'aeiou',BDP:'bdp',MN:'mnw',CK:'cks'};
 // [word, gap index, letter group] — words = CDE app words with a picture and audio (checked in the spec)
 var LEVELS=[
-  {id:'vowel', opts:4, items:'cat dog pig hen bed bus van sun pen bat net fox jam nut jet bag box fan map cab hat yak'.split(' ').map(function(w){ return [w,1,'V']; })},
+  // Level 1 is an ear test for the short vowel, so it plays the vowel-checked clips in /audio/cvc/ (Read It!'s set:
+  // whisper hears each as itself and never as its one-vowel neighbour, cat ≠ cot/cut). hen, nut and van never passed
+  // that check and cab/yak were never checked, so they are not level-1 words (review 12-11: 58% of the kids who saw
+  // level 1 never reached level 2). 3 buttons, not 4: the first level is the gentlest (two vowel decoys).
+  {id:'vowel', opts:3, cvc:1, items:'cat dog pig bed bus sun pen bat net fox jam jet bag box fan map hat'.split(' ').map(function(w){ return [w,1,'V']; })},
   {id:'edge', opts:3, items:[
     ['bed',0,'BDP'],['bag',0,'BDP'],['bat',0,'BDP'],['ball',0,'BDP'],['book',0,'BDP'],['bell',0,'BDP'],['boat',0,'BDP'],['dog',0,'BDP'],
     ['duck',0,'BDP'],['door',0,'BDP'],['doll',0,'BDP'],['pig',0,'BDP'],['pen',0,'BDP'],['potato',0,'BDP'],['pizza',0,'BDP'],['panda',0,'BDP'],
@@ -60,7 +64,8 @@ beacon('g_open',ID);
 function tts(w){
   try{ if(!window.speechSynthesis) return; var u=new SpeechSynthesisUtterance(w); u.lang='en-US'; u.rate=0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
 }
-function say(w){ if(window.cdeSay) window.cdeSay(w,function(){ tts(w); }); else tts(w); }
+// src: level 1 plays /audio/cvc/<word>.mp3 (vowel-checked); other levels the app clip /audio/<word>.mp3
+function say(w){ var src=LEVELS[S.lvl]&&LEVELS[S.lvl].cvc?'/audio/cvc/'+w+'.mp3':undefined; if(window.cdeSay) window.cdeSay(w,function(){ tts(w); },src); else tts(w); }
 function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
 function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
 // own static strings only (they carry drawn-icon markup) — never words or scores
@@ -132,6 +137,7 @@ function render(){
       if(l===r.answer){
         S.done=true;
         if(!S.missed){ S.score++; S.total++; }
+        /* word memory (public/word-mem.js): first-try result per word */ if(window.CDE_WORD) CDE_WORD(r.word,!S.missed);
         b.classList.add('ok'); blank.textContent=l; blank.className='blank filled';
         fb.innerHTML=T('right');
         say(r.word);

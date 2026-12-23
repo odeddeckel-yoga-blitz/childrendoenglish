@@ -1,24 +1,24 @@
 import { useState, useEffect } from 'react';
 import { sendLearn } from '../utils/learnBeacon';
-import { Play, ArrowLeft, ArrowRight, Check, X as XIcon, Zap, Flame, Star, Repeat, PartyPopper } from 'lucide-react';
+import { Play, ArrowLeft, ArrowRight, Check, X as XIcon, Zap, Flame, Star, Repeat, PartyPopper, Layers } from 'lucide-react';
 import { getWordById } from '../data/words';
 import { LIGHTNING_SECS } from '../utils/arcade';
+import { PASS_PCT } from '../utils/learningCycle';
 import { t, isRTL } from '../utils/i18n';
 import { ARCADE } from '../data/arcadeGames';
 import ArcadeIcon from './ArcadeIcon';
-
-// PASS_PCT: the ladder's bar to move on (7 of 10), the same bar as level unlocks.
-export const PASS_PCT = 70;
+import ReviewTodayCard from './ReviewTodayCard';
 
 // One primary action, picked by the score (persona standard P1): under the bar →
 // the same words again; at or over it → the next ladder step (or a new quiz).
 // Everything else sits behind one "More choices" disclosure.
-export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, results, lang = 'en', level: _level, mode: _mode, canRead = true, onPlayAgain, onRetrySame, onMenu, onLightning }) {
+export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, results, lang = 'en', level: _level, mode: _mode, canRead = true, onPlayAgain, onRetrySame, onLearnMissed, onMenu, onLightning, reviewCount = 0, onReview }) {
   const { score, total, answers = [], arcade, arcadeNewBest, quit } = results;
   const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
   const passed = !quit && percentage >= PASS_PCT;
   const praise = percentage >= 50;
   const ArrowIcon = isRTL(lang) ? ArrowLeft : ArrowRight;
+  const learnFirst = !passed && !!onRetrySame && !!onLearnMissed; // a new child sees the missed words, then the same quiz
   const primaryIsPlayAgain = passed ? !cycleNext : !onRetrySame;
   // rs beacon: what a child does from here, by score band (UX baseline/after-read)
   const band = quit ? 'quit' : passed ? 'hi' : 'lo';
@@ -49,7 +49,7 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
       {/* Score */}
       <div className="glass rounded-3xl p-6 text-center space-y-3">
         <p className={`text-2xl font-black ${headlineColor}`}>{headline}</p>
-        <div className="flex items-baseline justify-center gap-1">
+        <div className="flex items-baseline justify-center gap-1" dir="ltr">
           <span className="text-5xl font-black text-blue-600">{score}</span>
           <span className="text-2xl text-slate-400 font-bold">/ {total}</span>
         </div>
@@ -130,6 +130,7 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
       {(() => {
         const primary = passed
           ? (cycleNext ? { ...cycleNext, onClick: track('next', cycleNext.onClick) } : { label: t('nextQuiz', lang), icon: 'play', onClick: track('nextquiz', onPlayAgain) })
+          : learnFirst ? { label: t('learnMissedFirst', lang), icon: 'cards', onClick: track('retry', onLearnMissed) }
           : onRetrySame ? { label: t('retrySameWords', lang), icon: 'repeat', onClick: track('retry', onRetrySame) }
           : { label: t('playAgain', lang), onClick: track('again', onPlayAgain) };
         return (
@@ -141,6 +142,7 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
                          active:scale-95 transition-all shadow-md text-lg flex items-center justify-center gap-2"
             >
               {(primary.icon === 'play' || (!passed && !onRetrySame)) && <Play className="w-4 h-4" aria-hidden="true" />}
+              {primary.icon === 'cards' && <Layers className="w-4 h-4" aria-hidden="true" />}
               {primary.icon === 'repeat' && <Repeat className="w-4 h-4" aria-hidden="true" />}
               {primary.label}
               {primary.icon === 'arrow' && <ArrowIcon className="w-4 h-4" aria-hidden="true" />}
@@ -156,12 +158,15 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
         );
       })()}
 
+      {/* One word memory: the words due or just missed, as a short review (not on ladder steps) */}
+      {!quit && <ReviewTodayCard count={reviewCount} lang={lang} surface="app" onOpen={onReview} />}
+
       <details className="glass rounded-xl group">
         <summary className="cursor-pointer list-none py-2.5 px-3 text-center text-sm font-bold text-slate-600 dark:text-slate-300">
           {t('moreChoices', lang)} <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-180">▾</span>
         </summary>
         <div className="space-y-2 p-3 pt-0">
-          {passed && onRetrySame && (
+          {(passed || learnFirst) && onRetrySame && (
             <button onClick={track('retry', onRetrySame)}
               className="w-full py-2.5 px-3 rounded-xl text-sm font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 active:scale-95 transition-all flex items-center justify-center gap-2">
               <Repeat className="w-4 h-4" aria-hidden="true" /> {t('retrySameWords', lang)}

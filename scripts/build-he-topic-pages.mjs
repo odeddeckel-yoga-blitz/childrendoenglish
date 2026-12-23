@@ -4,8 +4,23 @@
 // 100, ABC. Same page body as the unit and Band I pages (wordSetKit): word table
 // with 🔊, practice (hear / spell / dictation / sentence modes), cards, sheets.
 import { join } from 'path';
+import process from 'process';
 import { mkdirSync } from 'fs';
 import { wordSetKit } from './build-unit-pages.mjs';
+import { gameForWordIds, gameFirstCard } from './game-first.mjs';
+import { HE_GAMEFIRST_HOLD } from './he-gamefirst-hold.mjs';
+const ROOT = new URL('..', import.meta.url).pathname;
+// the same Hebrew 'play with these words' card the unit pages carry; none on pages whose title test is still reading (see the hold file)
+const gameFirstFor = (path, ids, content) => HE_GAMEFIRST_HOLD.has(path) && process.env.CDE_GAMEFIRST_NOHOLD !== '1' ? '' : gameFirstCard(gameForWordIds(ROOT, ids.filter(Boolean)), { lang: 'he', scope: 'category', content });
+
+// A024 (12-12): the page listed 29 numbers while people search for 11, 19, 50: a compact 1-100 grid (digits + English words), no new Hebrew beyond its heading.
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+export const numberWord = (n) => (n === 100 ? 'one hundred' : n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''));
+export function numbersGrid() {
+  const items = Array.from({ length: 100 }, (_, i) => i + 1).map((n) => `<li><span class="num" dir="ltr">${n}</span> <span lang="en" dir="ltr">${numberWord(n)}</span></li>`).join('');
+  return `<section class="aligned numbers-grid"><h2>כל המספרים מ-1 עד 100 באנגלית</h2><ol class="numbers-100" style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.35rem .75rem">${items}</ol></section>`;
+}
 
 export function heTopicWords(topic, byId) {
   return topic.words.map((w) => {
@@ -20,16 +35,20 @@ export function heTopicWords(topic, byId) {
   });
 }
 
-export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, HE_TOPICS, headterm }) {
+// English names inside a Hebrew link label run LTR (same rule as the grade pages' "more" row)
+const ltrNames = (escapeHtml, label) => escapeHtml(label).replace(/[A-Za-z][A-Za-z !]*[A-Za-z!]/g, (m) => `<bdi lang="en" dir="ltr">${m}</bdi>`);
+
+// HE_SEASONAL (C028 Hanukkah): built like a topic, outside the "next topic" chain, listed first on the hub.
+export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, HE_TOPICS, HE_SEASONAL = [], headterm }) {
   const kit = wordSetKit({ SITE, writePage, escapeHtml, WORDS, collides });
   const { byId } = kit;
   const footerNote = 'רשימות המילים, התרגום והמשפטים הם שלנו. ההשמעה היא קול ממוחשב (TTS), אחיד לכל המילים.';
   const hubPath = '/he/english-words/';
-  for (const [i, t] of HE_TOPICS.entries()) {
+  const pages = [...HE_SEASONAL.map((t) => [t, null, true]), ...HE_TOPICS.map((t, i) => [t, HE_TOPICS[i + 1], false])];
+  for (const [t, nt, seasonal] of pages) {
     const path = `${hubPath}${t.slug}/`;
     const words = heTopicWords(t, byId);
     const sample = words.slice(0, 6).map((w) => w.en).join(', ');
-    const nt = HE_TOPICS[i + 1];
     // he-headterms test: headterm() returns these unchanged unless HE_HEADTERM_TEST is on (generate-seo-pages.js)
     const head = (headterm || ((p, title, description) => ({ title, description })))(path,
       `${t.query} — ${words.length} מילים עם הגייה, תרגום ותרגול לילדים | Children Do English`,
@@ -45,6 +64,10 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
       answer: `${t.intro} לוחצים על כפתור ההשמעה כדי לשמוע, ומתרגלים למטה.`,
       listHeading: `${t.name} באנגלית: ${words.length} מילים`,
       words,
+      afterTable: (t.slug === 'numbers-1-100' ? numbersGrid(escapeHtml) : '') + (t.games?.length
+        ? `<div class="aligned grade-more"><p><strong>עוד משחקים לחופשה:</strong> ${t.games.map(([href, label]) => `<a href="${href}">${ltrNames(escapeHtml, label)}</a>`).join(' · ')}</p></div>`
+        : ''),
+      gameFirst: gameFirstFor(path, words.map((w) => w.wordId), `he_${t.slug}`),
       practiceKey: `he-${t.slug}`,
       faqPairs: [
         [`איך אומרים ${t.name} באנגלית?`, words.slice(0, 8).map((w) => `${w.he} = ${w.en}`).join(', ') + (words.length > 8 ? '… הרשימה המלאה בטבלה.' : '.')],
@@ -56,13 +79,15 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
       ctaUtm: `utm_medium=he_topic&amp;utm_content=${t.slug}`,
       afterPractice: nt
         ? `<p class="center"><a class="cta" href="${hubPath}${nt.slug}/">הנושא הבא: ${escapeHtml(nt.name)} ←</a></p>`
-        : `<p class="center"><a class="cta" href="/he/english-games/">עוד נושאים ומשחקים ←</a></p>`,
+        : seasonal
+          ? `<p class="center"><a class="cta" href="${hubPath}">עוד מילים באנגלית לפי נושא ←</a></p>`
+          : `<p class="center"><a class="cta" href="/he/english-games/">עוד נושאים ומשחקים ←</a></p>`,
     });
   }
   // hub
   const dir = join(distDir, 'he', 'english-words');
   mkdirSync(dir, { recursive: true });
-  const cards = HE_TOPICS.map((t) => `
+  const cards = [...HE_SEASONAL, ...HE_TOPICS].map((t) => `
         <a class="unit-card" href="${hubPath}${t.slug}/"><strong>${escapeHtml(t.query)}</strong><span>${t.words.length} מילים · ${escapeHtml(heTopicWords(t, byId).slice(0, 4).map((w) => w.en).join(', '))}…</span></a>`).join('');
   writePage(join(dir, 'index.html'), kit.shell({
     path: hubPath, test: false, footerNote,
@@ -79,5 +104,5 @@ export function buildHeTopicPages({ SITE, distDir, writePage, escapeHtml, WORDS,
   <p class="aligned">עוד נושאים עם תמונות ומשחקים: <a href="/he/english-games/">משחקים ללימוד אנגלית לילדים</a> · <a href="/band-1/">רשימת <bdi>Band I</bdi> לפי נושאים</a> · <a href="/units/">יחידות לימוד</a>.</p>
   </section></main>`,
   }));
-  return HE_TOPICS.length + 1;
+  return HE_SEASONAL.length + HE_TOPICS.length + 1;
 }

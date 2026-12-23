@@ -15,6 +15,12 @@
  * Automation and owner devices are excluded, as everywhere else. */
 (function () {
   'use strict';
+  // one word memory: load /word-mem.js (CDE_WORD + the review link) once per page, no extra tag in the page
+  try {
+    if (!window.CDE_WORDMEM && !document.querySelector('script[src="/word-mem.js"]')) {
+      var wmS = document.createElement('script'); wmS.src = '/word-mem.js'; wmS.async = true; document.head.appendChild(wmS);
+    }
+  } catch (e) { /* no memory on this page — practice still works */ }
 
   function excluded() {
     try {
@@ -164,7 +170,9 @@
   function usable(it) { return !!it.ex && it.ex.trim().split(/\s+/).length <= SENT_MAX && wordRe(it.en).test(it.ex); }
   function start(m) {
     mode = m; order = shuffle(items); pos = 0; score = 0; begun = false;
-    if (m === 'dict') order = order.slice(0, DICT_N);
+    // A1121/A2023 (B7, 12-19): hear and spell used to run through ALL the unit's words (35-99), so almost nobody reached
+    // the end screen. Every round is now 10 words; "עוד סיבוב" reshuffles to others.
+    if (m === 'dict' || m === 'hear' || m === 'spell') order = order.slice(0, DICT_N);
     if (m === 'gap' || m === 'build') order = shuffle(items.filter(usable)).slice(0, SENT_N);
     var btns = document.querySelectorAll('.mode');
     for (var i = 0; i < btns.length; i++) {
@@ -188,6 +196,7 @@
     var again = el('button', { type: 'button', class: 'next' }, 'עוד סיבוב');
     again.addEventListener('click', function () { start(mode); });
     box.appendChild(again);
+    if (window.CDE_WORDMEM) window.CDE_WORDMEM.card(box, 'unit', 'he');
     announce('סיימתם: ' + score + ' מתוך ' + order.length);
     again.focus();
   }
@@ -227,6 +236,8 @@
     if (!begun) { begun = true; beacon('quiz_start', 'unit-' + mode); }
     if (ok) score += 1;
     if (it.id) beacon(ok ? 'ans_ok' : 'ans_no', it.id);
+    // one word memory (/word-mem.js): app words only (it.id), kept on this device
+    if (it.id && window.CDE_WORD) window.CDE_WORD(it.id, ok);
   }
 
   function render() {

@@ -3,22 +3,26 @@ import { Check, X as XIcon, ArrowLeft, Sun, Trophy, Volume2, Delete } from 'luci
 import { getDistractors } from '../data/words';
 import { fisherYatesShuffle } from '../utils/shuffle';
 import { getImageUrl } from '../utils/images';
-import { updateWordSR } from '../utils/spaced-repetition';
 import { playSound, speakWord } from '../utils/sound';
 import { haptic } from '../utils/haptic';
 import { t, gloss } from '../utils/i18n';
 import { sendLearn } from '../utils/learnBeacon';
 import { probeFor, spellTiles } from '../utils/todayRun';
+import { isSoundEnabled } from '../utils/storage';
+import useSoundFallback from '../hooks/useSoundFallback';
+import { HINT_EXTRA_MS } from '../utils/l1Hint';
+import useL1Hint from '../hooks/useL1Hint';
+import MissHelp from './MissHelp';
 
 /**
  * "Today" run (roadmap M1): the day's ~12 words from pickTodayWords(), each
  * asked in the form its history calls for (utils/todayRun.js probeFor):
- * picture → word, hear → picture, or spell from tiles. Same SR update and
- * completion contract as DailyReview (onComplete({ score, total, answers,
- * wordProgress })). Beacons: quiz_start/quiz_done @ today, ans_ok/ans_no @ word,
+ * picture → word, hear → picture, or spell from tiles. Same contract as
+ * DailyReview: onAnswer(wordId, correct, { firstTry }) saves each answer as it is
+ * given, onComplete({ score, total, answers }) ends the run. Beacons: quiz_start/quiz_done @ today, ans_ok/ans_no @ word,
  * and qs @ today_<start|done|quit> for the quiz-source funnel.
  */
-export default function TodayRun({ words, stats, lang = 'en', canRead = true, onComplete, onBack }) {
+export default function TodayRun({ words, stats, lang = 'en', canRead = true, onAnswer, onComplete, onBack }) {
   const run = useRef(words);
   const total = run.current.length;
   const [i, setI] = useState(0);
@@ -27,49 +31,57 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const [picked, setPicked] = useState(null);
   const [results, setResults] = useState([]);
   const [phase, setPhase] = useState('quiz');
-  const [wordProgress, setWordProgress] = useState(() => ({ ...stats.wordProgress }));
   const [typed, setTyped] = useState([]); // spell: tile ids in order
   const [tries, setTries] = useState(0);
   const begun = useRef(false);
   const timer = useRef(null);
+  const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
 
   const word = run.current[i];
-  // The probe is fixed per word from the history at the START of the run.
-  const probes = useMemo(() => run.current.map((w) => probeFor(w, stats.wordProgress || {}, canRead)), [stats.wordProgress, canRead]);
+  // The probe is fixed per word from the history at the START of the run (stats move with every answer).
+  const [probes] = useState(() => run.current.map((w) => probeFor(w, stats.wordProgress || {}, canRead)));
   const probe = probes[i];
   const glossOf = useMemo(() => (lang === 'en' ? null : (x) => gloss(x, lang)), [lang]);
   const options = useMemo(() => (word && probe !== 'spell' ? fisherYatesShuffle([word, ...getDistractors(word, 3, null, glossOf)]) : []), [word, probe, glossOf]);
   const tiles = useMemo(() => (word && probe === 'spell' ? spellTiles(word.word) : []), [word, probe]);
 
+  // The "hear" probe hides the word: show it when the kid can't hear it (hooks/useSoundFallback.js, 11-21).
+  // Never on "spell": there the word IS the answer.
+  const fb = useSoundFallback({ qKey: i, answered: !!answered, soundOn: isSoundEnabled(), surface: 'tr', disabled: probe !== 'hear' || phase !== 'quiz' });
+
   useEffect(() => {
-    setAnswered(null); setPicked(null); setTyped([]); setTries(0);
-    if (word && probe !== 'picture') speakWord(word.word);
+    setAnswered(null); setPicked(null); setTyped([]); setTries(0); clearHint();
+    if (!word || probe === 'picture') return undefined;
+    let alive = true;
+    Promise.resolve(speakWord(word.word)).then((played) => { if (alive && probe === 'hear') fb.onPlayed(played); });
+    return () => { alive = false; };
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps -- once per question
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const finish = useCallback((newResults, newScore, wp) => {
+  const finish = useCallback((newResults, newScore) => {
     setPhase('summary');
     sendLearn('quiz_done', 'today');
     sendLearn('qs', 'today_done');
-    onComplete({ score: newScore, total, answers: newResults, wordProgress: wp });
+    onComplete({ score: newScore, total, answers: newResults });
   }, [onComplete, total]);
 
-  const record = useCallback((correct, selected) => {
+  const record = useCallback((correct, selected, firstTry = true) => {
     if (!begun.current) { begun.current = true; sendLearn('quiz_start', 'today'); sendLearn('qs', 'today_start'); }
     sendLearn(correct ? 'ans_ok' : 'ans_no', word.id);
     const newResults = [...results, { wordId: word.id, correct, selected, probe }];
     const newScore = score + (correct ? 1 : 0);
-    const wp = updateWordSR(wordProgress, word.id, correct);
-    setResults(newResults); setScore(newScore); setWordProgress(wp);
+    onAnswer?.(word.id, correct, { firstTry });
+    setResults(newResults); setScore(newScore);
     setAnswered(correct ? 'correct' : 'wrong');
+    const hint = noteL1(word, correct);
     if (correct) { playSound('correct'); haptic('success'); speakWord(word.word); }
     else { playSound('wrong'); haptic('error'); setTimeout(() => speakWord(word.word), 600); }
     timer.current = setTimeout(() => {
-      if (i + 1 >= total) finish(newResults, newScore, wp);
+      if (i + 1 >= total) finish(newResults, newScore);
       else setI(i + 1);
-    }, correct ? 1200 : 2200);
-  }, [word, results, score, wordProgress, probe, i, total, finish]);
+    }, correct ? 1200 : 2200 + (hint ? HINT_EXTRA_MS : 0));
+  }, [word, results, score, onAnswer, probe, i, total, finish, noteL1]);
 
   const choose = (opt) => { if (answered) return; setPicked(opt.id); record(opt.id === word.id, opt.id); };
 
@@ -79,7 +91,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
     setTyped(next);
     if (next.length !== word.word.length) return;
     const spelled = next.map((id) => tiles.find((x) => x.id === id).ch).join('');
-    if (spelled === word.word.toLowerCase()) record(true, spelled);
+    if (spelled === word.word.toLowerCase()) record(true, spelled, tries === 0); // a second spelling try is not a first-try right
     else if (tries === 0) { setTries(1); playSound('wrong'); setTimeout(() => setTyped([]), 500); }
     else record(false, spelled);
   };
@@ -123,7 +135,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
 
   const prompt = { picture: t('todayPicture', lang), hear: t('todayHear', lang), spell: t('todaySpell', lang) }[probe];
   const sayBtn = (
-    <button onClick={() => speakWord(word.word)} aria-label={t('hearAgain', lang)} data-testid="today-say"
+    <button onClick={() => { if (probe === 'hear') fb.onReplay(); speakWord(word.word); }} aria-label={t('hearAgain', lang)} data-testid="today-say"
       className="mx-auto flex items-center justify-center w-16 h-16 rounded-full bg-linear-to-br from-violet-500 to-indigo-500 text-white shadow-lg active:scale-95">
       <Volume2 className="w-8 h-8" />
     </button>
@@ -144,7 +156,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
       <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow={i} aria-valuemin={0} aria-valuemax={total} aria-label={t('quizProgress', lang)}>
         <div className="h-full bg-linear-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-300" style={{ width: `${(i / total) * 100}%` }} />
       </div>
-      <p className="text-center font-semibold text-slate-600 dark:text-slate-300">{prompt}</p>
+      <p data-quiz-prompt className="text-center font-semibold text-slate-600 dark:text-slate-300">{prompt}</p>
 
       {probe === 'picture' && (
         <>
@@ -166,6 +178,12 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
       {probe === 'hear' && (
         <>
           {sayBtn}
+          {fb.revealed && !answered && (
+            <div className="animate-fade-in text-center" data-testid="sound-fallback" data-reason={fb.reason}>
+              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t('cantHearWord', lang)}</p>
+              <p className="text-2xl font-black text-slate-800 dark:text-slate-100" dir="ltr">{word.word}</p>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
             {options.map((o) => (
               <button key={o.id} data-word={o.id} onClick={() => choose(o)} disabled={!!answered} aria-label={answered ? o.word : t('pickPicture', lang)}
@@ -174,7 +192,8 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
               </button>
             ))}
           </div>
-          {answered && <p className="text-center text-xl font-black" dir="ltr">{word.word}</p>}
+          {/* on a miss the card carries the word */}
+          {answered === 'correct' && <p className="text-center text-xl font-black" dir="ltr">{word.word}</p>}
         </>
       )}
 
@@ -210,6 +229,8 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
           )}
         </>
       )}
+
+      <MissHelp word={answered === 'wrong' ? word : null} hint={answered === 'wrong' ? l1Hint : null} lang={lang} />
     </div>
   );
 }

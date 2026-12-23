@@ -35,6 +35,7 @@
   #homePill{position:absolute;left:10px;top:10px;z-index:40;font:bold 13px/1 inherit;color:var(--blue2);
     text-decoration:none;background:rgba(255,255,255,.92);border:2px solid var(--line);border-radius:999px;
     padding:8px 13px;box-shadow:0 2px 8px rgba(37,99,235,.15);}
+  #homePill{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;}
   #homePill:hover{background:#fff;}
   #homePill.leave{background:#dc2626;color:#fff;border-color:#b91c1c;}
   #hud{position:absolute;right:10px;top:10px;z-index:40;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
@@ -67,6 +68,10 @@
     text-align:center;gap:14px;padding:22px;background:linear-gradient(180deg,rgba(239,246,255,.97),rgba(219,234,254,.97));
     overflow:auto;}
   .overlay.show{display:flex;}
+  /* the home pill sits at top:10px (about 33px tall) under this overlay and showed through the title on a short phone (12-13 catalogue check): start at the top below it, auto margins keep the column centred when there is room, scroll when there is not */
+  .overlay{padding-top:56px;justify-content:flex-start;}
+  .overlay>:first-child{margin-top:auto;}
+  .overlay>:last-child{margin-bottom:auto;}
   /* menu / game-over overlays cover the HUD: hide it there rather than show buttons that cannot be tapped */
   body:has(.overlay.show) #hud{visibility:hidden;}
   .overlay h1,.overlay h2{margin:0;font-size:clamp(30px,7vw,58px);letter-spacing:1px;color:var(--blue2);

@@ -1,26 +1,58 @@
 /** @module learningCycle — the guided learn→practice→advance loop.
  *
- * v2 (plans/learning-cycle: full practice ladder, 2026-10-07): each ~10-word SET
- * climbs an 11-step ladder — meet → understand → spell → use → master — built
- * from existing quiz modes, two new in-app games (Letter Fix, Sentence Gap) and
- * the three arcade games scoped to the set. Sets come from four sources: the
- * cycle batch (default, persisted in stats.cycle), chosen letter(s), a surprise
- * draw, or the least-practiced words. SOFT gate throughout: finishing a step
- * advances; true mastery accrues across days via SRS resurfacing.
+ * v3 (owner 11-12, built 11-18): each ~10-word SET climbs a 5-step ladder made
+ * only of the steps kids finish — meet → understand → master — and the spelling
+ * and sentence steps are an optional BONUS row that never blocks the batch.
+ * Why: 1 of 57 batch starts finished the 11-step v2 ladder, and the funnel fell
+ * off at the first spelling step (conv 13 → lf1 4, 11-14 read), while
+ * listen-and-tap (84 % done), Category Conveyor (best completion) and Word Zapper
+ * (most played) held kids. Sets come from four sources: the cycle batch
+ * (default, persisted in stats.cycle), chosen letter(s), a surprise draw, or the
+ * least-practiced words. SOFT gate throughout: finishing a step advances; true
+ * mastery accrues across days via SRS resurfacing.
  *
- * Cycle position lives in per-player stats as stats.cycle = { batch, stage },
- * where stage is an index into stepsFor(...). Older players lack the key —
- * always read through cycleState().
+ * Cycle position lives in per-player stats as stats.cycle = { batch, stage, v },
+ * where stage is an index into stepsFor(...). v = CYCLE_V marks the 5-step
+ * ladder; an older record (no v) indexes the 11-step LADDER_V1 and is mapped
+ * forward by cycleState()/migrateCycle() — always read through cycleState().
+ *
+ * Split by device (11-27, src/utils/ladderArm.js): v3 and the mixed order are the TREATMENT arm. The control arm
+ * keeps main's 11-step ladder (LADDER_V1, PHASES_V1), its { batch, stage } record (no v, never migrated) and the
+ * alphabetical order. The switch points take `treat` as their last argument (default: this device's arm).
  */
 import { WORDS } from '../data/words';
+import { ladderTreat } from './ladderArm';
+import { knownCount } from './spaced-repetition';
 
 export const BATCH_SIZE = 10;
 const LEVEL_RANK = { beginner: 0, intermediate: 1, advanced: 2 };
 
 /** The canonical ladder. kind: 'flashcards' | 'quiz' | 'letterfix' | 'sentence'
- *  | 'arcade'. needsReading steps are auto-skipped for pre-readers; writing
- *  steps carry a user-facing skip affordance (explainer says writing is optional). */
+ *  | 'arcade'. needsReading steps are auto-skipped for pre-readers. The order is
+ *  a SUBSEQUENCE of LADDER_V1, so an old position maps forward without losing a
+ *  finished step (migrateCycle). */
 export const LADDER = [
+  { key: 'fc',    kind: 'flashcards', labelKey: 'stepFlashcards' },
+  { key: 'aud',   kind: 'quiz', mode: 'audio', preReaderMode: 'listen', labelKey: 'stepAudio' },
+  { key: 'wq',    kind: 'quiz', mode: 'word',  needsReading: true, labelKey: 'stepWordQuiz' },
+  { key: 'conv',  kind: 'arcade', game: 'category-conveyor', needsCategories: 2, labelKey: 'stepConveyor' },
+  { key: 'zap',   kind: 'arcade', game: 'word-zapper', labelKey: 'stepZapper' },
+];
+
+/** Optional extras: playable from the step map at any time, never part of the
+ *  batch position (finishing one is tallied as cyc_stage; skipping costs nothing). */
+export const BONUS = [
+  { key: 'lf1',   kind: 'letterfix', mode: 'easy', needsReading: true, writing: true, bonus: true, labelKey: 'stepLetterFix1' },
+  { key: 'forge', kind: 'arcade', game: 'spelling-forge', needsReading: true, writing: true, bonus: true, labelKey: 'stepForge' },
+  { key: 'sent',  kind: 'sentence', needsReading: true, bonus: true, labelKey: 'stepSentence' },
+];
+
+/** Every launchable step (core + bonus), for look-ups by key. */
+export const ALL_STEPS = [...LADDER, ...BONUS];
+
+/** v2's 11-step ladder (2026-10-07 → 11-18): main's ladder, so the CONTROL arm of the ladder-next split
+ *  (src/utils/ladderArm.js) climbs it unchanged, and the one migrateCycle() maps a stored position from. */
+export const LADDER_V1 = [
   { key: 'fc',    kind: 'flashcards', labelKey: 'stepFlashcards' },
   { key: 'aud',   kind: 'quiz', mode: 'audio', preReaderMode: 'listen', labelKey: 'stepAudio' },
   { key: 'wq',    kind: 'quiz', mode: 'word',  needsReading: true, labelKey: 'stepWordQuiz' },
@@ -33,9 +65,16 @@ export const LADDER = [
   { key: 'sent',  kind: 'sentence', needsReading: true, labelKey: 'stepSentence' },
   { key: 'zap',   kind: 'arcade', game: 'word-zapper', labelKey: 'stepZapper' },
 ];
+export const CYCLE_V = 2;
 
-/** Phases for the step map UI (keys must cover LADDER exactly). */
+/** Phases for the step map UI (keys must cover LADDER exactly; BONUS renders apart). */
 export const PHASES = [
+  { labelKey: 'phaseMeet', steps: ['fc'] },
+  { labelKey: 'phaseUnderstand', steps: ['aud', 'wq', 'conv'] },
+  { labelKey: 'phaseMaster', steps: ['zap'] },
+];
+/** main's phases for the 11-step ladder (control arm). */
+export const PHASES_V1 = [
   { labelKey: 'phaseMeet', steps: ['fc'] },
   { labelKey: 'phaseUnderstand', steps: ['aud', 'wq', 'iq', 'conv'] },
   { labelKey: 'phaseSpell', steps: ['lf1', 'lf2', 'lf3', 'forge'] },
@@ -43,33 +82,115 @@ export const PHASES = [
   { labelKey: 'phaseMaster', steps: ['zap'] },
 ];
 
-/** The ladder for a given learner + word set: pre-readers lose needsReading
- *  steps; the conveyor needs the set to span ≥2 categories or its bins starve. */
-export function stepsFor(canRead, setWords = null) {
+// The ladder-next split (ladderArm.js): treat = the 5-step ladder + bonus row, control = main's 11 steps. Each switch
+// point takes `treat` as its last argument (default: this device's arm), so tests inject the arm.
+/** The core ladder of an arm. */
+export const ladderFor = (treat = ladderTreat()) => (treat ? LADDER : LADDER_V1);
+/** The step-map phases of an arm. */
+export const phasesFor = (treat = ladderTreat()) => (treat ? PHASES : PHASES_V1);
+/** A launchable step by key (control: main's 11 steps, none of them a bonus). */
+export const findStep = (key, treat = ladderTreat()) => (treat ? ALL_STEPS : LADDER_V1).find((st) => st.key === key);
+
+function filterSteps(list, canRead, setWords) {
   const cats = new Set((setWords || []).map((w) => w.category));
-  return LADDER.filter((s) => {
+  return list.filter((s) => {
     if (s.needsReading && !canRead) return false;
     if (s.needsCategories && setWords && cats.size < s.needsCategories) return false;
     return true;
   });
 }
 
-/** Deterministic full-catalog sequence (same inputs → same order, always). */
-export function cycleSequence(knownLetters = null) {
+/** The ladder for a given learner + word set: pre-readers lose needsReading
+ *  steps; the conveyor needs the set to span ≥2 categories or its bins starve. */
+export function stepsFor(canRead, setWords = null, treat = ladderTreat()) {
+  return filterSteps(ladderFor(treat), canRead, setWords);
+}
+
+/** The bonus row this learner + set can play (pre-readers get none; the control arm has no bonus row). */
+export function bonusFor(canRead, setWords = null, treat = ladderTreat()) {
+  return treat ? filterSteps(BONUS, canRead, setWords) : [];
+}
+
+/** Map a stored cycle position onto the 5-step ladder. A v1 (11-step) stage
+ *  counts every v1 step before it as done; the new stage is the first new step
+ *  not done. LADDER is a subsequence of LADDER_V1 and both end on zap, so nothing
+ *  a child finished is lost and nobody is sent back before a step they did. The
+ *  batch (and with it every word already practiced) is kept as is. */
+export function migrateCycle(cycle, canRead = true, setWords = null) {
+  const batch = cycle?.batch ?? 0;
+  const stage = cycle?.stage ?? 0;
+  const ord = cycle?.ord === ORDER_MIX ? { ord: ORDER_MIX } : {};
+  if (cycle?.v === CYCLE_V) return { batch, stage, v: CYCLE_V, ...ord };
+  const oldSteps = filterSteps(LADDER_V1, canRead, setWords);
+  const upTo = Math.max(0, Math.min(stage, oldSteps.length - 1));
+  const done = new Set(oldSteps.slice(0, upTo).map((s) => s.key));
+  const steps = stepsFor(canRead, setWords, true);
+  const idx = steps.findIndex((s) => !done.has(s.key));
+  return { batch, stage: idx < 0 ? steps.length - 1 : idx, v: CYCLE_V, ...ord };
+}
+
+/** Word order of the cycle (owner D4 via A254, 11-27). 'abc' = level, then alphabetical (2026-10 → 11-27):
+ *  kids kept practising A/B words (11-26 engagement review: the 18 A words, 3% of the catalogue, got 24.5% of
+ *  all answers; 3 of 190 cycles reached batch 2). 'mix' = level, then every letter's words dealt evenly across
+ *  that level (a stride: the i-th of a letter's n words sits at (i + ½)/n), so each batch spans the alphabet and
+ *  a letter's share of any stretch is its share of the level. Same order on every device (no seed, nothing
+ *  stored), so a batch token b<i> names the same words everywhere.
+ *  A player whose stats.cycle was saved before 11-27 (no ord) keeps 'abc', so nobody's current batch changes
+ *  under them; a player with no cycle yet (or one marked ord: 'mix') gets 'mix'. Read it with cycleOrder(). */
+export const ORDER_ABC = 'abc';
+export const ORDER_MIX = 'mix';
+
+export function cycleOrder(stats, treat = ladderTreat()) {
+  if (!treat) return ORDER_ABC; // control arm: main's alphabetical order
+  const c = stats?.cycle;
+  if (!c) return ORDER_MIX;
+  return c.ord === ORDER_MIX ? ORDER_MIX : ORDER_ABC;
+}
+
+const LETTER_RANK = (w) => 'abcdefghijklmnopqrstuvwxyz'.indexOf(w.word[0].toLowerCase());
+const alpha = (a, b) => {
+  const aw = a.word.toLowerCase();
+  const bw = b.word.toLowerCase();
+  return aw < bw ? -1 : aw > bw ? 1 : 0;
+};
+
+/** Deal one group (same known-letter partition and level, alphabetical) evenly by first letter. */
+function dealByLetter(group) {
+  const byLetter = new Map();
+  for (const w of group) {
+    const k = w.word[0].toLowerCase();
+    if (!byLetter.has(k)) byLetter.set(k, []);
+    byLetter.get(k).push(w);
+  }
+  const keyed = [];
+  for (const list of byLetter.values()) list.forEach((w, i) => keyed.push({ w, k: (i + 0.5) / list.length }));
+  // ties (letters of equal size): a fixed stride through the alphabet (×7 mod 26), not a → z again
+  return keyed.sort((x, y) => x.k - y.k || ((LETTER_RANK(x.w) * 7) % 26) - ((LETTER_RANK(y.w) * 7) % 26) || alpha(x.w, y.w))
+    .map((x) => x.w);
+}
+
+const SEQ_CACHE = new Map();
+
+/** Deterministic full-catalog sequence (same inputs → same order, always). order: ORDER_ABC (default, the
+ *  pre-11-27 order) | ORDER_MIX. Call sites pass cycleOrder(stats). */
+export function cycleSequence(knownLetters = null, order = ORDER_ABC) {
+  const ck = `${order}|${(knownLetters || []).map((l) => l.toLowerCase()).sort().join('')}`;
+  if (SEQ_CACHE.has(ck)) return [...SEQ_CACHE.get(ck)];
   const known = knownLetters?.length ? new Set(knownLetters.map((l) => l.toLowerCase())) : null;
-  return [...WORDS].sort((a, b) => {
-    if (known) {
-      const ak = known.has(a.word[0].toLowerCase()) ? 0 : 1;
-      const bk = known.has(b.word[0].toLowerCase()) ? 0 : 1;
-      if (ak !== bk) return ak - bk;
+  const group = (w) => (known && !known.has(w.word[0].toLowerCase()) ? 3 : 0) + (LEVEL_RANK[w.level] ?? 1);
+  const abc = [...WORDS].sort((a, b) => group(a) - group(b) || alpha(a, b));
+  let seq = abc;
+  if (order === ORDER_MIX) {
+    seq = [];
+    for (let i = 0; i < abc.length;) {
+      let j = i;
+      while (j < abc.length && group(abc[j]) === group(abc[i])) j++;
+      seq.push(...dealByLetter(abc.slice(i, j)));
+      i = j;
     }
-    const al = LEVEL_RANK[a.level] ?? 1;
-    const bl = LEVEL_RANK[b.level] ?? 1;
-    if (al !== bl) return al - bl;
-    const aw = a.word.toLowerCase();
-    const bw = b.word.toLowerCase();
-    return aw < bw ? -1 : aw > bw ? 1 : 0;
-  });
+  }
+  SEQ_CACHE.set(ck, seq);
+  return [...seq];
 }
 
 export function batchCount(knownLetters = null) {
@@ -77,14 +198,16 @@ export function batchCount(knownLetters = null) {
 }
 
 /** The words of batch i (clamped; the last batch may be short). */
-export function batchWords(batchIdx, knownLetters = null) {
-  const seq = cycleSequence(knownLetters);
+export function batchWords(batchIdx, knownLetters = null, order = ORDER_ABC) {
+  const seq = cycleSequence(knownLetters, order);
   const i = Math.max(0, Math.min(batchIdx, Math.ceil(seq.length / BATCH_SIZE) - 1));
   return seq.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
 }
 
-/** Letter span label for a batch, e.g. "A" or "A–B" — the kid-facing batch name. */
-export function batchLabel(batchIdx, knownLetters = null) {
+/** Letter span label for a batch, e.g. "A" or "A–B" — the kid-facing batch name. A mixed batch spans the
+ *  alphabet, so it has no letter label ('' → the title without "letter …", cycleBatchTitleNum). */
+export function batchLabel(batchIdx, knownLetters = null, order = ORDER_ABC) {
+  if (order === ORDER_MIX) return '';
   const words = batchWords(batchIdx, knownLetters);
   if (words.length === 0) return '';
   const first = words[0].word[0].toUpperCase();
@@ -106,7 +229,7 @@ export function buildSet(source, opts = {}) {
   const size = opts.size || BATCH_SIZE;
   if (source === 'batch') {
     const { batch } = cycleState(opts.stats);
-    return { words: batchWords(batch, opts.knownLetters), token: 'b' + batch };
+    return { words: batchWords(batch, opts.knownLetters, cycleOrder(opts.stats)), token: 'b' + batch };
   }
   if (source === 'starter') {
     const byId = new Map(WORDS.map((w) => [w.id, w]));
@@ -139,7 +262,7 @@ export function buildSet(source, opts = {}) {
   if (source === 'fresh') {
     // Least-practiced: fewest recorded attempts; ties broken by cycle order
     const prog = opts.stats?.wordProgress || {};
-    const order = cycleSequence(opts.knownLetters);
+    const order = cycleSequence(opts.knownLetters, cycleOrder(opts.stats));
     const attempts = (w) => {
       const p = prog[w.id];
       return p ? (p.correct || 0) + (p.wrong || 0) : 0;
@@ -151,6 +274,33 @@ export function buildSet(source, opts = {}) {
     return { words: ranked.slice(0, size), token: 'adhoc' };
   }
   throw new Error('unknown set source: ' + source);
+}
+
+// The title of a set that is not the cycle batch (i18n key, translated where it is shown).
+const SET_LABELS = { starter: 'ladderSetStarter', letters: 'ladderSetLetters', surprise: 'ladderSetSurprise', fresh: 'ladderSetFresh' };
+const MIN_SET = 4; // a saved set with fewer words left than this (words removed from the app) is dropped
+
+/** A set other than the cycle batch (starter, letters, surprise, fresh) lives in the player's record as
+ *  stats.set = { src, ids, done } until another set is picked, so a reload or a game step (a separate page)
+ *  resumes it. No `set` = the cycle batch, as in every record saved before 12-22. */
+export const packSet = (source, built) => ({ src: source, ids: built.words.map((w) => w.id), done: [] });
+
+/** The saved set as { source, words, token, labelKey, done }, or null (none, malformed, or its words are gone). */
+export function savedSet(stats) {
+  const s = stats?.set;
+  if (!s || !SET_LABELS[s.src] || !Array.isArray(s.ids)) return null;
+  const words = s.ids.map((id) => WORDS.find((w) => w.id === id)).filter(Boolean);
+  if (words.length < MIN_SET) return null;
+  return { source: s.src, words, token: s.src === 'starter' ? 'starter' : 'adhoc', labelKey: SET_LABELS[s.src], done: Array.isArray(s.done) ? s.done : [] };
+}
+
+/** The first step of the saved set not done yet, as { set, steps, idx }; null when there is no set or it is finished. */
+export function openSet(stats, canRead, treat = ladderTreat()) {
+  const set = savedSet(stats);
+  if (!set) return null;
+  const steps = stepsFor(canRead, set.words, treat);
+  const idx = steps.findIndex((s) => !set.done.includes(s.key));
+  return idx < 0 ? null : { set, steps, idx };
 }
 
 /** Repeat draws for "again with different/more words" on a step.
@@ -168,30 +318,41 @@ export function repeatSet(currentWords, source, opts = {}) {
   return buildSet('surprise', { ...opts, seed, size: currentWords.length }).words;
 }
 
-/** Safe read of the per-player cycle position (older stats lack the key). */
-export function cycleState(stats) {
+/** Safe read of the per-player cycle position. Older stats lack the key; a v1
+ *  record (11-step ladder, no v) is mapped onto the 5-step ladder on the fly —
+ *  pass the learner's canRead and the set's words for an exact mapping. The control arm reads the record as main
+ *  does (stage = an index into the 11-step ladder). */
+export function cycleState(stats, canRead = true, setWords = null, treat = ladderTreat()) {
   const c = stats?.cycle;
-  return { batch: c?.batch ?? 0, stage: c?.stage ?? 0 };
+  if (!c) return { batch: 0, stage: 0 };
+  if (!treat) return { batch: c.batch ?? 0, stage: c.stage ?? 0 };
+  if (c.v === CYCLE_V) return { batch: c.batch ?? 0, stage: c.stage ?? 0 };
+  const m = migrateCycle(c, canRead, setWords || batchWords(c.batch ?? 0));
+  return { batch: m.batch, stage: m.stage };
 }
 
-/** Advance after a COMPLETED (not quit/skipped-backward) ladder step. */
-export function advanceCycle(stats, canRead, setWords = null) {
-  const { batch, stage } = cycleState(stats);
-  const ladder = stepsFor(canRead, setWords || batchWords(batch));
+/** Advance after a COMPLETED (not quit/skipped-backward) ladder step. The result
+ *  carries v, so writing { batch, stage, v } back as stats.cycle keeps it migrated. The control arm's result has
+ *  no v (main's { batch, stage } record on the 11-step ladder). */
+export function advanceCycle(stats, canRead, setWords = null, treat = ladderTreat()) {
+  const words = setWords || batchWords(stats?.cycle?.batch ?? 0, null, cycleOrder(stats, treat));
+  const { batch, stage } = cycleState(stats, canRead, words, treat);
+  const ladder = stepsFor(canRead, words, treat);
+  const v = treat ? { v: CYCLE_V } : {};
   if (stage + 1 < ladder.length) {
-    return { batch, stage: stage + 1, batchDone: false };
+    return { batch, stage: stage + 1, ...v, batchDone: false };
   }
   const last = batchCount() - 1;
-  return { batch: Math.min(batch + 1, last + 1), stage: 0, batchDone: true };
+  return { batch: Math.min(batch + 1, last + 1), stage: 0, ...v, batchDone: true };
 }
 
 /** Back-compat alias used by pre-ladder call sites/tests. */
 export const stagesFor = (canRead) =>
   stepsFor(canRead).filter((s) => s.kind === 'quiz').map((s) => (canRead ? s.mode : s.preReaderMode || s.mode));
 
-/** Mastered-words count (same definition the Progress dashboard uses). */
+/** Mastered-words count = KNOWN words (two first-try-right days; same definition the Progress dashboard uses). */
 export function masteredCount(stats) {
-  return Object.values(stats?.wordProgress || {}).filter((w) => w.interval >= 14).length;
+  return knownCount(stats?.wordProgress);
 }
 
 /** Spelling mastery (fed by Letter Fix results): ok − no ≥ 3. */
@@ -297,3 +458,13 @@ export function letterFixPlan(word, mode) {
   const rarest = [...candidates].sort((a, b) => FREQ.indexOf(text[b]) - FREQ.indexOf(text[a]))[0];
   return { blanks: [{ index: rarest, letter: text[rarest], options: optionsFor(text[rarest]) }] };
 }
+
+// The ladder's bar to move on (7 of 10), the same bar as level unlocks.
+export const PASS_PCT = 70;
+/** Has this child reached the bar in any finished quiz? Until then a failed quiz teaches the missed words first. */
+export const hasPassedQuiz = (stats) => (stats?.quizHistory || []).some((h) => h.total > 0 && (h.score / h.total) * 100 >= PASS_PCT);
+
+// Batch steps finished out of order, saved as stats.early = { batch, keys } (12-22: kept in memory only, so a new child who
+// did the first quiz before the flashcards had to repeat it after a reload). Another batch's list is ignored.
+export const outOfOrder = (stats, batch) => (stats?.early?.batch === batch && Array.isArray(stats.early.keys) ? stats.early.keys : []);
+export const noteOutOfOrder = (stats, batch, key) => ({ ...stats, early: { batch, keys: [...new Set([...outOfOrder(stats, batch), key])] } });

@@ -35,6 +35,10 @@ const LATIN_RUN = /[A-Za-z](?:[A-Za-z0-9'’-]|[ ,.:·/&+](?=[ ,.:·/&+]*[A-Za-z
 // Lucide check from the icon sprite; answer text carries \u0001 where it belongs (heBidi escapes markup).
 const CHECK_ICON = '<svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-check"/></svg>';
 export const ltrRun =(html) => `<bdi lang="en" dir="ltr">${html}</bdi>`;
+
+// The "next unit" link at the end of a live unit page (teacher track T2). Pure, so a test can pin it.
+export const nextUnitLink = (book, unit) =>
+  `<p class="center next-unit"><a href="/units/${book}/unit-${unit}/?utm_source=seo&amp;utm_medium=next_unit">היחידה הבאה: ${ltrRun(`Unit ${unit}`)} ←</a></p>`;
 export function heBidi(text) {
   const s = String(text);
   let out = '', at = 0;
@@ -101,6 +105,21 @@ export function sheetData(words, { def = false } = {}) {
   });
   return `<script type="application/json" id="sheet-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
+
+// "Practice for the test" on a unit page (owner 12-22: people search "מבחן באנגלית לכיתה ה fantastic five unit 1"): our own
+// 10-question check, new questions on every print, answers on a separate page (public/unit-sheets.js, kind = check).
+// Only for a unit whose words can fill it: 10 questions plus wrong options, single words of 3-10 letters.
+export function testReady(words) {
+  return new Set(words.filter((w) => /^[a-z]{3,10}$/i.test(w.en) && w.he).map((w) => w.he)).size >= 14;
+}
+export const testFaq = (unitName, grade) => [`איך מתכוננים למבחן באנגלית על ${unitName}${grade ? ` (כיתה ${grade})` : ''}?`,
+  'שומעים את המילים בטבלה, מתרגלים "כותבים מה ששומעים" ו"הכתבה", ואז מדפיסים בוחן קצר עם 10 שאלות ובודקים מול דף התשובות. הבוחן הוא תרגול שלנו, לא המבחן של בית הספר.'];
+export const testSection = (unitName) => `<section class="section no-print" aria-labelledby="test-h">
+      <h2 id="test-h" class="section-title">${heBidi(`מתכוננים למבחן: ${unitName}`)}</h2>
+      <p class="center">בוחן קצר עם <bdi dir="ltr">10</bdi> שאלות מהמילים של היחידה: כותבים באנגלית, מקיפים את המילה הנכונה, והכתבה קצרה. בכל הדפסה יוצאות שאלות אחרות, ודף התשובות נפרד.</p>
+      <p class="center"><button type="button" class="print-btn" data-sheet="check"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-printer"/></svg> הדפסת בוחן קצר (עם דף תשובות)</button></p>
+      <p class="center sheet-hint">זה תרגול שלנו, לא המבחן של בית הספר או של הספר.</p>
+    </section>`;
 
 export function wordSetKit({ SITE, writePage, escapeHtml, WORDS, collides }) {
   const byId = new Map(WORDS.map((w) => [w.id, w]));
@@ -255,10 +274,10 @@ ${body}
       <p class="center sheet-hint">המורה פותח/ת חדר על המקרן, והילדים מצטרפים מהטלפון או מהטאבלט עם קוד.</p>
       <p class="center"><a href="${battleHref.replace('/battle/', '/projector/')}&amp;lang=he"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-projector"/></svg> או בלי מכשירים: מצב מקרן, כל הכיתה עונה יחד בקול</a></p>` : ''}
       <p class="center">
-        <a class="share-btn" href="https://wa.me/?text=${shareText}%20${pageUrl}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
-        <a class="share-btn" href="https://classroom.google.com/share?url=${pageUrl}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Google Classroom')}</a>
-        <a class="share-btn" href="https://teams.microsoft.com/share?href=${pageUrl}&amp;msgText=${shareText}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Teams')}</a>
-        <button type="button" class="share-btn" data-copy="${SITE}${path}">העתקת קישור</button>
+        <a class="share-btn" data-share="wa" href="https://wa.me/?text=${shareText}%20${pageUrl}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
+        <a class="share-btn" data-share="gc" href="https://classroom.google.com/share?url=${pageUrl}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Google Classroom')}</a>
+        <a class="share-btn" data-share="teams" href="https://teams.microsoft.com/share?href=${pageUrl}&amp;msgText=${shareText}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Teams')}</a>
+        <button type="button" class="share-btn" data-share="copy" data-copy="${SITE}${path}">העתקת קישור</button>
         <button type="button" class="share-btn" data-copy-list><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-clipboard-list"/></svg> העתקת הרשימה (אנגלית ⇥ עברית)</button>
       </p>
       <p class="center sheet-hint">${heBidi('"העתקת הרשימה" מעתיקה את המילים בשתי עמודות (אנגלית, עברית) — מדביקים ב-Google Sheets, ב-Excel, או ב-Quizlet ובכלים דומים דרך "ייבוא".')}</p>
@@ -317,6 +336,11 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
   // --- unit pages ---
   const books = Object.keys(BOOKS);
   const liveUnitsOf = (b) => UNITS.filter((u) => u.book === b && !isTest(u));
+  // T2 (teacher track 12-12): weekly return follows the teacher's pacing, so a live unit page ends with a link to the book's next live unit.
+  const nextUnitFor = (u, test) => {
+    const nx = liveUnitsOf(u.book).filter((x) => x.unit > u.unit).sort((a, c) => a.unit - c.unit)[0];
+    return nx && !test ? nextUnitLink(u.book, nx.unit) : '';
+  };
   for (const u of UNITS) {
     const book = BOOKS[u.book];
     const test = isTest(u);
@@ -334,14 +358,16 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
       answer: `כל ${u.words.length} המילים של היחידה עם הגייה באנגלית ותרגום לעברית${u.grade ? ` (כיתה ${u.grade})` : ''}. לוחצים על כפתור ההשמעה כדי לשמוע, ואז מתרגלים למטה.`,
       listHeading: 'המילים של היחידה',
       words: u.words.map((w) => ({ ...w, chip: chipFor(w) })),
-      afterTable: u.source ? `<p class="aligned">הרשימה תואמת לרשימת המילים של <span lang="en" dir="ltr">${escapeHtml(unitName)}</span>. התרגום לעברית, משפטי הדוגמה, ההשמעות והתמונות הם של <span lang="en" dir="ltr">Children Do English</span>.</p>` : '',
+      afterTable: (u.source ? `<p class="aligned">הרשימה תואמת לרשימת המילים של <span lang="en" dir="ltr">${escapeHtml(unitName)}</span>. התרגום לעברית, משפטי הדוגמה, ההשמעות והתמונות הם של <span lang="en" dir="ltr">Children Do English</span>.</p>` : '') + nextUnitFor(u, test),
       practiceKey: `${u.book}-${u.unit}`,
       faqPairs: [
         [`אילו מילים יש ב-${unitName}?`, `ב-${unitName} יש ${u.words.length} מילים, למשל: ${u.words.slice(0, 8).map((w) => `${w.en} (${w.he})`).join(', ')}. הרשימה המלאה עם הגייה ותרגום נמצאת בטבלה בעמוד.`],
         ['איך מתרגלים את המילים?', 'לוחצים על כפתור ההשמעה כדי לשמוע כל מילה, ואז בוחרים תרגול: "שומעים ובוחרים" — שומעים מילה באנגלית ובוחרים את הפירוש בעברית; "כותבים מה ששומעים" — מאייתים את המילה; ו"הכתבה" — 10 מילים בקול, כותבים במחברת ובודקים מול הרשימה. אפשר גם להדפיס כרטיסיות.'],
+        ...(testReady(u.words) ? [testFaq(unitName, u.grade)] : []),
         ['האם זה בחינם?', 'כן. בלי הרשמה, בלי פרסומות ובלי להוריד אפליקציה — עובד בדפדפן במחשב, בטאבלט ובטלפון.'],
         [`האם האתר קשור להוצאת ${book.publisher}?`, `לא. Children Do English אינו קשור להוצאה. אנחנו מציגים רק את רשימת המילים לתרגול, בלי תרגילים, קטעים או מבחנים מהספר.`],
       ],
+      afterPractice: testReady(u.words) ? testSection(unitName) : '',
       sheetsName: unitName,
       shareTitle: `${unitName} — מילים באנגלית עם הגייה ותרגול`,
       ctaUtm: `utm_medium=unit&amp;utm_content=${u.book}-${u.unit}`,
@@ -405,6 +431,7 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
   <div class="unit-grid">${withUnits.map((b) => `
         <a class="unit-card" href="/units/${b}/"><strong lang="en" dir="ltr">${escapeHtml(BOOKS[b].name)}</strong><span>${(live.length ? liveUnitsOf(b) : UNITS.filter((u) => u.book === b)).length} יחידות</span></a>`).join('')}
   </div>
+  <p class="center" lang="ar" dir="rtl">بالعربية: ${[['jet-1', 1], ['jet-1', 2], ['fantastic-five', 1]].map(([b, n]) => `<a href="/ar/units/${b}/unit-${n}/">${ltrRun(`${BOOKS[b].name} Unit ${n}`)}</a>`).join(' · ')}</p>
   <p class="center pack-row"><a class="cta" href="/he/printables/">דפי עבודה להדפסה: חבילה לשבוע לכל יחידה ←</a></p>
   <p class="center pin-hint">בעמוד של כל יחידה אפשר ללחוץ <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-pin"/></svg> "זו היחידה שלנו השבוע", והאפליקציה תיפתח עם כרטיס אליה.</p></section></main>
   <script defer src="/unit-practice.js"></script>`,
@@ -464,7 +491,7 @@ const LTR_CSS = `
     body { direction: ltr; text-align: left; }
     .col-en { text-align: left; } .sheet-note { direction: ltr; }
 `;
-const UNIT_CSS = `
+export const UNIT_CSS = `
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #eff6ff; color: #1e293b; line-height: 1.7; direction: rtl; text-align: right; }
     a { color: #2563eb; }

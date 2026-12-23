@@ -1,0 +1,383 @@
+{
+  "site": "cde",
+  "sheets": [
+    {
+      "files": [
+        "pink.webp",
+        "kite.webp",
+        "sticker.webp",
+        "comb.webp",
+        "thousand.webp",
+        "fifty.webp"
+      ],
+      "set": false,
+      "sheet": "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/sheet-rand-0.png",
+      "result": {
+        "tiles": [
+          {
+            "name": "pink",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "kite",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "sticker",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "comb",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "thousand",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "fifty",
+            "issues": [],
+            "aiFeel": 0
+          }
+        ],
+        "setConsistency": null,
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "files": [
+        "globe.webp",
+        "bowtie.webp",
+        "happy.webp",
+        "shorts.webp",
+        "paper.webp",
+        "smile.webp"
+      ],
+      "set": false,
+      "sheet": "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/sheet-rand-1.png",
+      "result": {
+        "tiles": [
+          {
+            "name": "globe",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "bowtie",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "happy",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "shorts",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "paper",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "smile",
+            "issues": [],
+            "aiFeel": 0
+          }
+        ],
+        "setConsistency": null,
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "files": [
+        "pumpkin.webp",
+        "cereal.webp",
+        "thirty.webp",
+        "tongue.webp",
+        "embarrassed.webp",
+        "robot.webp"
+      ],
+      "set": false,
+      "sheet": "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/sheet-rand-2.png",
+      "result": {
+        "tiles": [
+          {
+            "name": "pumpkin",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "cereal",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "thirty",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "tongue",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "embarrassed",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "robot",
+            "issues": [
+              "glossy 3D render look"
+            ],
+            "aiFeel": 1
+          }
+        ],
+        "setConsistency": null,
+        "_model": "sonnet",
+        "_ladder": "second",
+        "_first": {
+          "tiles": [
+            {
+              "name": "pumpkin",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "cereal",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "thirty",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "tongue",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "embarrassed",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "robot",
+              "issues": [
+                "glossy 3D-render sheen on body"
+              ],
+              "aiFeel": 1
+            }
+          ],
+          "setConsistency": null,
+          "_model": "haiku"
+        }
+      }
+    },
+    {
+      "files": [
+        "dolphin.webp",
+        "bone.webp",
+        "proud.webp",
+        "dice.webp",
+        "stepmother.webp",
+        "teal.webp"
+      ],
+      "set": false,
+      "sheet": "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/sheet-rand-3.png",
+      "result": {
+        "tiles": [
+          {
+            "name": "dolphin",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "bone",
+            "issues": [
+              "flat simplistic icon, slightly odd merged bone shape"
+            ],
+            "aiFeel": 0
+          },
+          {
+            "name": "proud",
+            "issues": [
+              "emoji-style face, cropped at the edge of the tile"
+            ],
+            "aiFeel": 0
+          },
+          {
+            "name": "dice",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "stepmother",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "teal",
+            "issues": [
+              "glossy gradient sphere with faint banding"
+            ],
+            "aiFeel": 1
+          }
+        ],
+        "setConsistency": null,
+        "_model": "sonnet",
+        "_ladder": "second",
+        "_first": {
+          "tiles": [
+            {
+              "name": "dolphin",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "bone",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "proud",
+              "issues": [
+                "glossy emoji sheen"
+              ],
+              "aiFeel": 1
+            },
+            {
+              "name": "dice",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "stepmother",
+              "issues": [],
+              "aiFeel": 0
+            },
+            {
+              "name": "teal",
+              "issues": [],
+              "aiFeel": 0
+            }
+          ],
+          "setConsistency": null,
+          "_model": "haiku"
+        }
+      }
+    },
+    {
+      "files": [
+        "cat.webp",
+        "dog.webp",
+        "horse.webp",
+        "fox.webp",
+        "penguin.webp",
+        "bird.webp"
+      ],
+      "set": true,
+      "sheet": "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/sheet-set-4.png",
+      "result": {
+        "tiles": [
+          {
+            "name": "cat",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "dog",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "horse",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "fox",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "penguin",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "bird",
+            "issues": [],
+            "aiFeel": 0
+          }
+        ],
+        "setConsistency": 2,
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "files": [
+        "apple.webp",
+        "bread.webp",
+        "cheese.webp",
+        "egg.webp",
+        "juice.webp",
+        "meat.webp"
+      ],
+      "set": true,
+      "sheet": "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/sheet-set-5.png",
+      "result": {
+        "tiles": [
+          {
+            "name": "apple",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "bread",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "cheese",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "egg",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "juice",
+            "issues": [],
+            "aiFeel": 0
+          },
+          {
+            "name": "meat",
+            "issues": [],
+            "aiFeel": 0
+          }
+        ],
+        "setConsistency": 3,
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "site": "cde",
+  "jobs": [
+    {
+      "page": "/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_-390x844-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_-390x844-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "Stat-pill row (560+ Words, 13 Categories, 11-Step Ladder) is a common hero badge pattern, though the figures are concrete",
+          "Headline 'English Vocabulary for Kids — Free & Fun' is a slightly stock marketing phrasing",
+          "Small line icons (book, tag, gamepad, globe, play) are a generic icon set, though they are used consistently"
+        ],
+        "good": [
+          "Specific, honest copy: 'Free vocabulary app for kids ages 6-12. No ads, no signup.'",
+          "The language picker shows each option in its own language (English, עברית, Español) with a translated sub-line, which is a thoughtful, functional touch",
+          "Clear single primary action: a full-width Start button with the other choices visibly secondary",
+          "Teacher links (Band I word list, Textbook units, Class Battle, Printable flashcards) are concrete and useful, not padded",
+          "Light and dark themes are both finished, with matching hierarchy, radii and spacing",
+          "No gradient-text headings, emoji icons, invented testimonials or filler feature cards on the first screen"
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_-1280x800-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_-1280x800-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "The hero headline breaks with a single orphan word, \"Fun\", alone on the second line.",
+          "The three stat chips (560+ Words, 13 Categories, 11-Step Ladder) and the three language cards sit in tidy three-up rows, a faint echo of the generic template layout."
+        ],
+        "good": [
+          "Concrete, checkable claims instead of hype: 560+ words, 13 categories, an 11-step ladder, ages 6-12, no ads, no signup.",
+          "Language picker shows each option in its own script (English, עברית, Español) with the instruction language explained in plain words.",
+          "Clear single primary action: one large Start button with secondary choices below it.",
+          "Useful teacher shortcuts (Band I word list, Textbook units, Class Battle, Printable flashcards) show the product was built for a real classroom use.",
+          "Restrained, consistent styling: one blue accent, matching corner radii on cards and chips, no gradient text, no emoji icons, and a single line-icon set.",
+          "Dark theme keeps the same hierarchy, contrast and spacing as light rather than being an inverted afterthought.",
+          "Copy is short and direct with no over-explaining. The first screen shows no invented testimonials or badges. Who made it is not visible in these screenshots, so I can't judge that from them."
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/games/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_games_-390x844-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_games_-390x844-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "Dark screenshot looks identical to the light one (same white cards and light-blue sky), so the dark theme either isn't applied or isn't being captured",
+          "Default-looking blue and teal palette with a stock sans-serif UI font; nothing visually distinctive beyond the game mockups",
+          "Play and bolt glyphs in the card headings and buttons are generic icon-set shapes",
+          "Navigation has no visible About, contact, or author link, so who made this isn't shown on the first screen"
+        ],
+        "good": [
+          "Specific, honest copy: '19 quick games with pictures and spoken words. No ads, no sign-up, nothing to install'",
+          "Concrete audience detail on each game card ('Ages 6-12 · no reading needed') instead of vague marketing",
+          "Game preview mockups are drawn to match the actual game (cow picture, Hebrew translation 'פרה', sound button, lives and level HUD), not stock photos",
+          "Multilingual navigation (עברית, Español) shows the site is built for real classroom and family audiences",
+          "Clear single primary action ('Play today's game: Odd One Out') with a readable hierarchy and no feature-card grid or invented testimonials",
+          "Consistent card radii, spacing, and left alignment across the game cards in the visible area"
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/games/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_games_-1280x800-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_games_-1280x800-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "Uniform three-across card grid of repeated game cards, the one repeated layout pattern on the page",
+          "Generic line icons (lightning bolt, cube, hammer) next to card titles, a stock-style icon set rather than custom art",
+          "The 'No ads, no sign-up, nothing to install' line is a stock benefits pitch, slightly marketing-flavored"
+        ],
+        "good": [
+          "Copy is specific and concrete: 'Ages 6-12 · no reading needed' and 'Ages 7-12 · for kids who know their letters' say who each game is for",
+          "Cards use real in-game screenshots (the COW word bubble, the zebra sorting bin, the letter-on-anvil scene) instead of stock photos",
+          "Each game description names its actual mechanic and skill (listening, word meaning, spelling) rather than vague praise",
+          "Consistent card anatomy across the grid: title, skill line, description, audience line, one clear 'Play free' button",
+          "Visible localization effort: Hebrew and Spanish in the nav, with the Hebrew-speaking audience clearly considered",
+          "Honest, plain headline 'Free English Vocabulary Games for Kids' with an accurate game count (19) and no invented testimonials or badges",
+          "Consistent radii, spacing, and a restrained two-color palette (blue headings, teal buttons, orange primary CTA)"
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/he/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_he_-390x844-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_he_-390x844-dark.png"
+      ],
+      "result": {
+        "score": 3,
+        "tells": [
+          "Generic blue gradient hero with a centered headline and a single white pill CTA, which is a very common template pattern",
+          "Hero headline ends in an exclamation mark and an em dash: \"Learn English for kids — free and fun!\". It reads like marketing copy rather than something specific",
+          "A stats strip (560+ words, 13 categories, 11 exercise stages, 3 difficulty levels) is a standard template pattern, though the numbers look plausible rather than invented",
+          "An emoji (🎮) is used as an icon in the yellow games banner",
+          "The reassurance line \"no ads · no sign-up · completely free\" is slightly over-explained, and the yellow banner repeats \"free, no sign-up\"",
+          "Teacher links are loosely styled, with uneven spacing and wrapping that leaves a ragged gap in the second row",
+          "The page has a sectioned stack of different background colors (blue, white, pale yellow, pale blue) with no clear visual system",
+          "The first screen shows no maker or provenance information",
+          "The light and dark screenshots look identical, so any dark theme isn't visible here"
+        ],
+        "good": [
+          "The copy states concretely what the app does: ages 6-12, pictures, pronunciation, example sentences and Hebrew translation",
+          "The \"no ads, no sign-up\" line is honest and gives parents a clear trust signal",
+          "The teacher-specific links (Band I word list, learning units, classroom corner, printable cards) show a real audience and purpose",
+          "The Hebrew is RTL-correct, with a clear heading hierarchy and readable type",
+          "The top nav is simple, with a language switch (EN, ES) that fits a multilingual audience",
+          "The page uses one consistent blue accent and rounded corners, so it looks tidy and uncluttered",
+          "The CTA is prominent and clear, with good contrast"
+        ],
+        "_model": "sonnet",
+        "_ladder": "second",
+        "_first": {
+          "score": 3,
+          "tells": [
+            "Generic hero: centered two-line headline, one-paragraph subhead and a single blue CTA with an arrow, the standard landing-page opener",
+            "Upbeat exclamation copy in the headline (\"בחינם ובכיף!\") reads as stock marketing tone",
+            "Stat strip (3 / 11 / 13 / 560+) with small captions is a common template pattern and the figures are not explained or sourced on screen",
+            "Stock-style icons (house, game controller) are small and generic, with no custom illustration on the first screen",
+            "No visible \"who made this\" or maker/contact line in the first screen"
+          ],
+          "good": [
+            "Specific, concrete copy: age range 6-12, Hebrew and English targets, \"ללא פרסומות · ללא רישום · חינם לגמרי\" states exactly what the user gets",
+            "Honest, plain disclaimer banner about the kids' games and their level and topic split, rather than vague promises",
+            "Concrete numbers that describe real content (3 difficulty levels, 11 practice stages, 13 categories) instead of invented social proof",
+            "Hebrew RTL layout is handled cleanly: nav, quick-links row, stats and body text all align right with readable Hebrew type",
+            "Restrained palette and consistent rounded corners on the CTA and cards; no gradient text, no emoji-as-icon, no fake testimonials or badges",
+            "Clear hierarchy from hero to quick links to stats to the audience question, with a usable light-weight nav and language switcher (HE/EN/ES)"
+          ],
+          "_model": "haiku"
+        }
+      }
+    },
+    {
+      "page": "/he/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_he_-1280x800-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_he_-1280x800-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "Standard hero, stats strip, then a row of three feature cards, a common landing-page template structure",
+          "Blue gradient hero background is a common default look",
+          "Four-stat row (+560, 13, 11, 3) is a familiar template pattern, though the numbers look specific rather than invented",
+          "The dark screenshot appears identical to the light one, so no dark theme is visible here"
+        ],
+        "good": [
+          "Copy is specific to the audience: Hebrew for ages 6-12, with concrete details like 'Band I' list, 11 practice stages, and 3 difficulty levels",
+          "Honest, plain claims in the hero subline: 'no ads · no sign-up · free'",
+          "No gradient text, no emoji used as icons; the three icons are simple, consistent line icons",
+          "Single clear primary call to action ('התחילו ללמוד עכשיו') with a secondary line that sets expectations",
+          "Clean, readable Hebrew typography with consistent blue accent used across nav, links, stats and button",
+          "Useful, clearly labelled notice bar for the games section, and a language switcher (ES/EN/Hebrew) in the nav",
+          "No invented testimonials or badges visible on the first screen"
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/about/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_about_-390x844-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_about_-390x844-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "Centered blue hero banner with a title and one-line tagline is a common landing-page pattern, though it is used sparingly here",
+          "Boxed card with a thick blue border around the main text is a familiar component look, not especially distinctive"
+        ],
+        "good": [
+          "Named, first-person author with a clear 'who makes it' section, which answers the provenance question directly",
+          "Honest 'Why' paragraph explaining the motivation (free, no ads, real learning) without marketing language",
+          "'How it is made' section discloses the audio is a computer voice (Piper TTS, named voice) and that some pictures are third-party photos under their licences, with a link to image credits",
+          "Contact email given in plain text, plus a cross-link to the author's other project",
+          "Specific, plain copy with no invented testimonials, badges or stats",
+          "Real breadcrumb navigation and a multilingual nav (Hebrew, Spanish) that suggests a real audience"
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/about/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_about_-1280x800-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_about_-1280x800-dark.png"
+      ],
+      "result": {
+        "score": 5,
+        "tells": [],
+        "good": [
+          "Named author in first person with a stated reason for the project (\"I could not find an English vocabulary app for my own kids that was free, had no ads and focused on real learning\")",
+          "Honest provenance: says the audio is a computer voice (Piper text-to-speech, named voice) and that some pictures are third-party photos under licence, with a link to Image credits",
+          "Concrete, specific copy about how content is made (every word has a picture, a short definition and an example sentence) instead of vague marketing claims",
+          "Clear contact route (a real email address) and a 'Who makes it' section near the top of the About page",
+          "Breadcrumb navigation and a plain, readable layout with a clear heading hierarchy",
+          "No invented testimonials, badges, or stock feature grid on this screen"
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/vocabulary/animals/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_vocabulary_animals_-390x844-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_vocabulary_animals_-390x844-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "The first screen doesn't show who made the site or an about link. Only the nav (Games, Printables, Teachers, עברית, Español) is visible, so this is a weak tell that can't be confirmed from one screen."
+        ],
+        "good": [
+          "Specific, honest copy: '73 words with definitions, sentences, phonetics & Hebrew translations' and 'Free, no sign-up' say exactly what the page offers.",
+          "Clear single-action hierarchy: a 'Try one word in 10 seconds' demo with a Listen button and three real animal photos, not a generic hero plus feature cards.",
+          "Real photographs of the animals (horse, goldfish, rabbit) instead of stock icons or emoji.",
+          "Useful wayfinding: breadcrumb (Home › Vocabulary › Animals), a language switcher, and a Word Zapper promo that is clearly labelled.",
+          "Helpful parent note ('tap Play, let your child listen and pick the picture for about 5 minutes') written for the actual user.",
+          "Consistent radii, spacing and type; no gradient text, emoji icons, invented testimonials or badges."
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/vocabulary/animals/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_vocabulary_animals_-1280x800-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_vocabulary_animals_-1280x800-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "Stock-style line icons (gamepad beside the 'Try one word in 10 seconds' heading, speaker icon on the Listen button) add a generic UI-kit feel",
+          "The blue full-width hero with centered title and subtitle is a common template pattern, though the copy in it is specific"
+        ],
+        "good": [
+          "Specific, checkable copy: '73 words with definitions, sentences, phonetics & Hebrew translations' says exactly what the page contains",
+          "Real photos of animals in the mini-game instead of decorative icons or placeholder art",
+          "Clear next step for both audiences: a Word Zapper call-to-action and a no-signup text link, with the parent note 'No account, no ads' stated plainly",
+          "Practical wayfinding: breadcrumb trail (Home › Vocabulary › Animals) and a language switcher that includes Hebrew and Spanish, matching the stated audience",
+          "Copy is short and plain, addressed to a parent and child, with no invented testimonials, badges, or marketing claims on this screen"
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/games/spelling-forge/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_games_spelling_forge_-390x844-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_games_spelling_forge_-390x844-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "Gradient-text title: 'SPELLING FORGE' fades from blue to pale gold, a common AI-template heading treatment.",
+          "Emoji as icon: the 🔨 hammer beside the title is an emoji, not a designed mark.",
+          "Over-explained intro: the hero copy, the 'Levels 1-2' note, and the 'Spelling Forge' and 'Questions parents ask' blocks restate the same features (hear the word, tiles, decoy letters, levels) in three places before the fold."
+        ],
+        "good": [
+          "Specific, honest copy: 'ages 6-12', 'b/d and tricky vowels', 'Real vocabulary words from Children Do English' says where the words come from.",
+          "Clear provenance: 'Part of childrendoenglish.com' links the game to a named site, so the reader knows who made it.",
+          "No invented social proof: no testimonials, fake user counts, or fabricated badges.",
+          "Not the three-card template: the feature list is a row of compact pills and a single primary CTA.",
+          "Consistent pill and button radii, and a clear primary-button hierarchy.",
+          "The light and dark screenshots match in layout and content, so the theme change was handled with care."
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    },
+    {
+      "page": "/games/spelling-forge/",
+      "files": [
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_games_spelling_forge_-1280x800-light.png",
+        "/Users/odeddeckelbaum/projects/childrendoenglish/.image-work/ai-feel/ui/_games_spelling_forge_-1280x800-dark.png"
+      ],
+      "result": {
+        "score": 4,
+        "tells": [
+          "gradient-text heading: \"SPELLING FORGE\" fades from blue to gold",
+          "over-explained copy: the intro, the \"Spelling Forge\" description and the \"Questions parents ask\" FAQ repeat the same points (decoy letters, photo, ear-only top levels, no ads)",
+          "vague who-made-this: the footer says \"Part of childrendoenglish.com\" but there is no maker name or contact"
+        ],
+        "good": [
+          "specific, honest promise: ages 6-12, real vocabulary words, named decoy letters (b/d), levels 1-8 explained with what changes at each step",
+          "clear single call to action (\"START FORGING\") with the three feature chips kept as plain labels, not invented badges or testimonials",
+          "no emoji icons or stock icon soup; the icons are small line icons used sparingly",
+          "no invented testimonials, stats, or fake social proof",
+          "consistent centered layout, spacing and pill/button radii; the light and dark captures look like one design system",
+          "practical trust signals stated plainly: \"No ads, no signup\", free, works in any browser, English/Hebrew/Spanish buttons",
+          "clear link back to the parent site (\"Children Do English\" home pill)"
+        ],
+        "_model": "haiku",
+        "_ladder": "first"
+      }
+    }
+  ]
+}

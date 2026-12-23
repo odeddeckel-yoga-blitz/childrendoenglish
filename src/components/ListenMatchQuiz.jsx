@@ -3,11 +3,12 @@ import { Volume2, RefreshCw } from 'lucide-react';
 import useQuizState from '../hooks/useQuizState';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
+import MissHelp from './MissHelp';
 import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable } from '../utils/sound';
 import { t } from '../utils/i18n';
 
-export default function ListenMatchQuiz({ words, lang = 'en', soundEnabled, onToggleSound, onComplete, onAnswer, onQuit: _onQuit }) {
+export default function ListenMatchQuiz({ words, lang = 'en', wordProgress, soundEnabled, onToggleSound, onComplete, onAnswer, quitRef }) {
   const [loadedImages, setLoadedImages] = useState(new Set());
 
   const ttsOk = isTTSAvailable();
@@ -16,8 +17,10 @@ export default function ListenMatchQuiz({ words, lang = 'en', soundEnabled, onTo
     words,
     mode: 'listen',
     lang,
+    wordProgress,
     onComplete,
     onAnswer,
+    quitRef,
     speakOnCorrect: false,
     speakDelay: 600,
   });
@@ -58,7 +61,7 @@ export default function ListenMatchQuiz({ words, lang = 'en', soundEnabled, onTo
       />
 
       {/* Word display + speaker */}
-      <div className="text-center py-4 space-y-3">
+      <div data-quiz-prompt className="text-center py-4 space-y-3">
         <h2 className="text-4xl font-black text-slate-800 dark:text-slate-100">{quiz.currentWord.word}</h2>
 
         {ttsOk && (
@@ -85,6 +88,8 @@ export default function ListenMatchQuiz({ words, lang = 'en', soundEnabled, onTo
         onImageLoad={(id) => setLoadedImages(prev => new Set(prev).add(id))}
         lang={lang}
       />
+
+      <MissHelp word={quiz.answered === 'wrong' ? quiz.currentWord : null} hint={quiz.answered === 'wrong' ? quiz.l1Hint : null} lang={lang} />
 
       {!quiz.answered && (
         <button

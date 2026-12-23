@@ -93,7 +93,7 @@ test('chant pilot: Start lights the first line', async ({ page }) => {
 });
 
 test('Spanish category twins and Spanish flashcards lead with Spanish titles', () => {
-  for (const [p, re] of [['vocabulary/colors/spanish', /^Colores en inglés y español para niños/], ['vocabulary/sports/spanish', /^Deportes y actividades en inglés y español/],
+  for (const [p, re] of [['vocabulary/colors/spanish', /^Colores en inglés y español para niños/], ['vocabulary/sports/spanish', /^Deportes en inglés y español para niños/],
     ['printable-flashcards/animals/spanish', /^Tarjetas de animales en inglés y español para imprimir/]]) {
     expect(html(p).match(/<title>([^<]*)<\/title>/)[1]).toMatch(re);
   }

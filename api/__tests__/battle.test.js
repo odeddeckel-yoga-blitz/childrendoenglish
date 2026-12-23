@@ -121,6 +121,8 @@ describe('battle rules', () => {
     expect(isValidCategory('mix')).toBe(true);
     expect(isValidCategory('multiplication')).toBe(false);
     expect(isValidCategory('')).toBe(false);
+    expect(isValidCategory('u-fantastic-five-1')).toBe(true);
+    expect(isValidCategory(`u-${'a'.repeat(200)}-9`)).toBe(false); // no unbounded text in a room row
   });
 
   it('server category ids match battle-words categories + mix (drift guard)', () => {
@@ -421,5 +423,18 @@ describe('team / class rooms (memory store)', () => {
     expect(res.code).toBe(400);
     await liveHandler({ method: 'POST', body: { action: 'create', category: 'animals', durationSec: 120 } }, res);
     expect(res.code).toBe(200);
+  });
+});
+
+describe('the teacher hears why a room was refused (review 12-22)', () => {
+  it('each refusal code from the API has its own text in en / he / es, and the page maps it', async () => {
+    const { readFileSync } = await import('node:fs');
+    const page = readFileSync('public/battle/battle.js', 'utf8'), l10n = readFileSync('public/battle/battle-l10n.js', 'utf8');
+    for (const [code, key] of [['too_many_rooms', 'tooManyRooms'], ['too_many_creates', 'tooManyCreates']]) {
+      expect(readFileSync('api/live.js', 'utf8')).toContain(`${code}:`);
+      expect(page).toMatch(new RegExp(`${code}: '${key}'`));
+      expect(l10n.match(new RegExp(`${key}: '`, 'g'))).toHaveLength(3);
+    }
+    expect(l10n.match(/tooManyCreates: '[^']*10[^']*'/g)).toHaveLength(3); // says how long to wait
   });
 });

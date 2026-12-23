@@ -1,6 +1,6 @@
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { speakWord } from '../utils/sound';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import AudioQuiz from '../components/AudioQuiz';
 
 vi.mock('../utils/sound', () => ({
@@ -128,10 +128,100 @@ describe('AudioQuiz', () => {
     vi.useRealTimers();
   });
 
+  // 11-20: a new player's first audio quiz shows the word before the answer (a muted device was a dead end).
+  it('first quiz: the word is on screen before answering; later quizzes keep it hidden', () => {
+    const { unmount } = render(<AudioQuiz {...defaultProps} firstQuiz />);
+    expect(screen.getByTestId('audio-word')).toHaveTextContent(testWords[0].word);
+    unmount();
+    render(<AudioQuiz {...defaultProps} />);
+    expect(screen.queryByTestId('audio-word')).toBeNull();
+  });
+
   it('first quiz: tallies how the tab arrived (q1_src_*), from the class land-beacon kept', () => {
     sessionStorage.setItem('cde_src', 'ai');
     render(<AudioQuiz {...defaultProps} firstQuiz />);
     expect(sendLearn).toHaveBeenCalledWith('onb', 'q1_src_ai');
     sessionStorage.clear();
+  });
+
+  // 11-21: every audio quiz shows the word when the kid may not hear it (hooks/useSoundFallback.js).
+  describe('sound fallback (word on screen when sound fails)', () => {
+    const fallback = () => screen.queryByTestId('sound-fallback');
+    const start = async () => { await act(async () => { await vi.advanceTimersByTimeAsync(400); }); };
+    const pick = () => fireEvent.click([...document.querySelectorAll('button')].find((b) => b.querySelector('img')));
+    beforeEach(() => { vi.useFakeTimers(); sendLearn.mockClear(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('no reveal before the kid had ~6 s after the word played; then the word, LTR', async () => {
+      speakWord.mockResolvedValue(true);
+      render(<AudioQuiz {...defaultProps} />);
+      await start();
+      await act(async () => { await vi.advanceTimersByTimeAsync(5500); });
+      expect(fallback()).toBeNull();
+      expect(screen.queryByTestId('audio-word')).toBeNull();
+      await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+      expect(fallback()).toHaveAttribute('data-reason', 'wait');
+      expect(screen.getByText("Can't hear it? Here's the word:")).toBeInTheDocument();
+      expect(screen.getByTestId('audio-word')).toHaveTextContent(testWords[0].word);
+      expect(screen.getByTestId('audio-word')).toHaveAttribute('dir', 'ltr');
+      expect(sendLearn).toHaveBeenCalledWith('sfb', 'aq_wait');
+    });
+
+    it('an answer inside the wait: no reveal and no count', async () => {
+      speakWord.mockResolvedValue(true);
+      render(<AudioQuiz {...defaultProps} />);
+      await start();
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+      pick();
+      await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+      expect(fallback()).toBeNull();
+      expect(sendLearn).not.toHaveBeenCalledWith('sfb', expect.anything());
+    });
+
+    it('a refused or failed playback reveals at once', async () => {
+      speakWord.mockResolvedValue(false);
+      render(<AudioQuiz {...defaultProps} />);
+      expect(fallback()).toBeNull(); // not before the play was even tried
+      await start();
+      expect(fallback()).toHaveAttribute('data-reason', 'fail');
+      expect(sendLearn).toHaveBeenCalledWith('sfb', 'aq_fail');
+    });
+
+    it('two replay taps reveal; one does not', async () => {
+      speakWord.mockResolvedValue(true);
+      render(<AudioQuiz {...defaultProps} />);
+      await start();
+      fireEvent.click(screen.getByLabelText('Tap to hear again'));
+      expect(fallback()).toBeNull();
+      fireEvent.click(screen.getByLabelText('Tap to hear again'));
+      expect(fallback()).toHaveAttribute('data-reason', 'replay');
+      expect(sendLearn).toHaveBeenCalledWith('sfb', 'aq_replay');
+      expect(sendLearn.mock.calls.filter((c) => c[0] === 'sfb')).toHaveLength(1); // once per question
+    });
+
+    it('app sound switched off: nothing to listen to, so the word shows', async () => {
+      speakWord.mockResolvedValue(true);
+      render(<AudioQuiz {...defaultProps} soundEnabled={false} />);
+      expect(fallback()).toHaveAttribute('data-reason', 'off');
+      expect(sendLearn).toHaveBeenCalledWith('sfb', 'aq_off');
+    });
+
+    it('a replaced word (null) never reveals', async () => {
+      speakWord.mockResolvedValue(null);
+      render(<AudioQuiz {...defaultProps} />);
+      await start();
+      await act(async () => { await vi.advanceTimersByTimeAsync(10000); });
+      expect(fallback()).toBeNull();
+    });
+
+    it('a first quiz already shows the word: no second word and no count', async () => {
+      speakWord.mockResolvedValue(false);
+      render(<AudioQuiz {...defaultProps} firstQuiz />);
+      await start();
+      await act(async () => { await vi.advanceTimersByTimeAsync(7000); });
+      expect(fallback()).toBeNull();
+      expect(screen.getAllByTestId('audio-word')).toHaveLength(1);
+      expect(sendLearn).not.toHaveBeenCalledWith('sfb', expect.anything());
+    });
   });
 });
