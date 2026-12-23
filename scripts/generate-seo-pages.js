@@ -1549,7 +1549,7 @@ function buildSpanishBilingualCategoryPage(slug, displayName, spanishName, words
 
     <div class="cta">
       <a href="/?lang=es&utm_source=seo&utm_medium=cta&utm_content=bilingual_category_es">Practica estas palabras en la app &rarr;</a>
-      <p class="cta-sub">Gratis &middot; Sin anuncios &middot; Interfaz en español &middot; Funciona sin conexión</p>
+      <p class="cta-sub">Gratis &middot; Sin anuncios &middot; Interfaz en español &middot; Nada que descargar</p>
     </div>
 
     <a href="/vocabulary/${slug}/" class="back-link">&larr; Ver ${escapeHtml(lowerEs)} solo en inglés</a>
@@ -2079,7 +2079,7 @@ function buildSpanishLandingPage() {
         name: '¿Funciona sin internet?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: '¡Sí! Es una Progressive Web App que guarda el contenido después de la primera visita, así los niños pueden practicar sin conexión a internet.',
+          text: 'En parte. Después de la primera visita, la app se abre sin internet y puedes repasar las palabras que ya practicaste en este dispositivo. Las imágenes y los sonidos nuevos, y casi todas las demás páginas, necesitan conexión.',
         },
       },
     ],
@@ -2314,7 +2314,7 @@ function buildSpanishLandingPage() {
         </div>
         <div class="faq-item">
           <div class="faq-q">¿Funciona sin internet?</div>
-          <div class="faq-a">¡Sí! Es una Progressive Web App que guarda el contenido después de la primera visita, así los niños pueden practicar sin conexión a internet.</div>
+          <div class="faq-a">En parte. Después de la primera visita, la app se abre sin internet y puedes repasar las palabras que ya practicaste en este dispositivo. Las imágenes y los sonidos nuevos, y casi todas las demás páginas, necesitan conexión.</div>
         </div>
       </div>
     </div>
@@ -3997,7 +3997,7 @@ function buildSpanishPrintableFlashcardsPage(slug, displayName, spanishName, wor
 
     <div class="cta">
       <a href="/?lang=es&utm_source=seo&utm_medium=cta&utm_content=flashcard_category_es">Practica estas palabras en la app &rarr;</a>
-      <p style="margin-top:0.5rem;font-size:0.8rem;color:#4b5a6e">Gratis &middot; Sin anuncios &middot; Funciona sin conexión &middot; Sin registro</p>
+      <p style="margin-top:0.5rem;font-size:0.8rem;color:#4b5a6e">Gratis &middot; Sin anuncios &middot; Nada que descargar &middot; Sin registro</p>
     </div>
 
     <div class="categories">

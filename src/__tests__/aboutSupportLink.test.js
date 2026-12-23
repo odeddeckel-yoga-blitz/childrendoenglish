@@ -1,4 +1,4 @@
-// A1826 (owner 12-17): the Buy Me a Coffee link is on the About page only, in en and he (es waits until after 12-31),
+// A1826 (owner 12-17): the Buy Me a Coffee link is on the About page only, in all three languages (es since the 12-31 freeze ended),
 // as a plain outbound link: no script, no embed, no tracking.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -16,11 +16,11 @@ describe('About page support link', () => {
     expect(builder.match(/buymeacoffee/g).length).toBe(1);
     expect(builder).not.toMatch(/buymeacoffee[^\n]*(<script|<iframe)/);
   });
-  it('has en and he copy, and no es copy yet', () => {
+  it('has copy in en, he and es', () => {
     const block = (l) => copy.slice(copy.indexOf(`  ${l}: {`), copy.indexOf('  },', copy.indexOf(`  ${l}: {`)));
     expect(block('en')).toContain('supportText');
     expect(block('he')).toContain('supportText');
-    expect(block('es')).not.toContain('supportText');
+    expect(block('es')).toContain('supportText');
   });
   it('is not on any game page', () => {
     for (const g of ['word-zapper', 'read-it', 'odd-one-out']) {
