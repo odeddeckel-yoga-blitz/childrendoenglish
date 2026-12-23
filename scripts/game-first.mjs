@@ -107,6 +107,36 @@ export function gameFirstCard(game, { lang = 'en', scope = 'category', content }
     </a>`;
 }
 
+// Grade pages 3-6 (A2577, owner 12-22): the big card plus three more games = four. The lines are the games' own start-screen Hebrew.
+// None of these is a game gameForWordIds() can pick, so the row never repeats the big card.
+const SHELF_HE = {
+  'read-it': ['Read It!', 'קוראים מילים קצרות צליל אחרי צליל ומקישים על התמונה הנכונה.'],
+  'sound-pairs': ['Sound Pairs', 'שתי מילים שנשמעות כמעט אותו דבר: מקשיבים ובוחרים את המילה ששמעתם.'],
+  'word-memory': ['Word Memory', SUB['word-memory'].he],
+  'missing-letter': ['Missing Letter', 'חסרה אות אחת: מסתכלים בתמונה, מקשיבים למילה ולוחצים על האות שחסרה.'],
+  'sentence-builder': ['Sentence Builder', 'מסתכלים על התמונה ומקישים על המילים לפי הסדר כדי לבנות את המשפט.'],
+  'true-or-false': ['True or False', 'מסתכלים על התמונה, קוראים את המשפט ובוחרים: נכון או לא נכון.'],
+};
+export const GRADE_SHELF = {
+  3: ['read-it', 'sound-pairs', 'word-memory'], 4: ['sound-pairs', 'word-memory', 'missing-letter'],
+  5: ['sentence-builder', 'true-or-false', 'missing-letter'], 6: ['sentence-builder', 'true-or-false', 'missing-letter'],
+};
+export function gradeShelf(n, he) {
+  const ids = GRADE_SHELF[n];
+  if (!ids) return '';
+  return `<nav class="gf-shelf" lang="he" dir="rtl" aria-label="עוד משחקים לכיתה ${he}"><strong class="gfs-h">עוד משחקים לכיתה ${he}</strong>${ids.map((id) => `<a class="gfs" data-shelf="${id}" href="/games/${id}/?lang=he&amp;utm_source=seo&amp;utm_medium=game_shelf&amp;utm_content=grade_${n}"><img src="/games/${id}/shot.webp" alt="" width="128" height="80" loading="lazy" /><span><bdi lang="en" dir="ltr">${SHELF_HE[id][0]}</bdi><small>${SHELF_HE[id][1]}</small></span></a>`).join('')}</nav>`;
+}
+export const GRADE_SHELF_CSS = `
+    .gf-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; max-width: 640px; margin: 0 auto 1.25rem; }
+    .gfs-h { grid-column: 1 / -1; color: #1e3a8a; }
+    .gfs { display: flex; flex-direction: column; background: #fff; border: 2px solid #cbd5e1; border-radius: 0.9rem; overflow: hidden; text-decoration: none; color: #1e293b; }
+    .gfs:hover, .gfs:focus-visible { border-color: #b45309; }
+    .gfs img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: #e2e8f0; }
+    .gfs span { padding: 0.5rem 0.6rem 0.6rem; font-weight: 800; display: flex; flex-direction: column; gap: 0.15rem; }
+    .gfs small { font-weight: 400; font-size: 0.85rem; color: #475569; line-height: 1.4; }
+    @media (max-width: 520px) { .gf-shelf { grid-template-columns: 1fr; } .gfs { flex-direction: row; align-items: center; } .gfs img { width: 96px; height: 60px; flex: none; } }
+`;
+
 export const GAME_FIRST_CSS = `
     .game-first { display: flex; align-items: center; gap: 0.85rem; background: #fff; border: 3px solid #f59e0b; border-radius: 1rem; padding: 0.75rem; margin: 0 auto 1.25rem; max-width: 640px; text-decoration: none; color: #1e293b; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
     .game-first:hover, .game-first:focus-visible { border-color: #b45309; }
