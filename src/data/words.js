@@ -792,6 +792,7 @@ export const getWordByName = (name) => WORD_NAME_MAP.get(name?.toLowerCase());
 // wrong, cap 46% wrong under Hebrew while 0% under English = the OTHER word
 // was among the options with the same meaning).
 export const CONFUSABLE_PAIRS = [
+  ['bored', 'tired'], // two sleepy faces: 5 of 17 misses of bored in 6 weeks (12-22)
   // 1,000-word batch 1 (11-07): -teen and -ty sound alike to a beginner
   // batch 1 photo words (11-08): flour/flower sound the same; a storm photo shows rain, a speaker looks like a radio, a plant like a flower
   ['flour', 'flower'], ['storm', 'rain'], ['speaker', 'radio'], ['plant', 'flower'], ['plant', 'tree'], ['path', 'forest'], ['cage', 'bird'], ['cage', 'parrot'], ['fly', 'bee'], ['fly', 'insect'], ['city', 'street'], ['snow', 'ice'], ['pyramid', 'desert'], ['pyramid', 'camel'], ['rock', 'mountain'], ['wave', 'ocean'], ['wave', 'beach'], ['shower', 'bathtub'], ['circle', 'ball'], ['circle', 'ring'], ['circle', 'moon'], ['cereal', 'milk'],

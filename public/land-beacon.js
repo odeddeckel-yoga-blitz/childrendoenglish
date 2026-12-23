@@ -31,7 +31,7 @@
   var RET_KEY = 'cde_ret';
   // Mirrors NOSETUP_ARM_ON in src/utils/noSetupGame.js (src/__tests__/returnMeasure.test.js keeps them equal): nsd ret
   // items are sent only while the no-setup arm runs.
-  var NOSETUP_RET_ON = true;
+  var NOSETUP_RET_ON = false;
   function ymdLocal() {
     var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -160,6 +160,11 @@
           var sh = t.closest('[data-share]'), ch = sh && sh.getAttribute('data-share');
           if (ch && /^(wa|gc|teams|copy)$/.test(ch)) {
             if (!shared[ch]) { shared[ch] = true; navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'cta', i: 'share-' + ch }], l: l })); }
+            return;
+          }
+          // "My menu" line (public/back-strip.js, A2631): its own name, so it never counts as the page's play click.
+          if (t.closest('#cde-back-strip')) {
+            if (!shared.menu) { shared.menu = true; navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'cta', i: 'menu-strip' }], l: l })); }
             return;
           }
           if (!tapped && t.closest('.mq-opt')) { tapped = true; send('mq'); return; }
