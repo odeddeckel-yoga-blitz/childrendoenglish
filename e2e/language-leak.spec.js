@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 
 const GAMES = ['letter-twins', 'read-it', 'sound-pairs', 'spelling-forge', 'word-zapper', 'category-conveyor', 'rhyme-time', 'odd-one-out', 'word-memory', 'missing-letter', 'picture-bingo', 'opposites', 'true-or-false', 'feelings', 'sentence-builder', 'beginning-sounds', 'simon-says', 'letter-drop', 'shopping-list',
   // grammar pilot (held until it ships; e2e/grammar-games.spec.js has the per-level checks)
-  'where-is-it', 'pronoun-swap', 'yesterday-i'];
+  'where-is-it', 'pronoun-swap', 'yesterday-i', 'is-are-can'];
 const HEB = /[֐-׿]/;
 
 // Visible text outside elements that declare themselves Hebrew.

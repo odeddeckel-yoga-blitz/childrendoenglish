@@ -15,8 +15,8 @@
   var LOOPS=[['sound-pairs','read-it','letter-twins','spelling-forge','word-zapper','category-conveyor','picture-bingo','word-memory','rhyme-time','odd-one-out','missing-letter'],
     ['beginning-sounds','simon-says','opposites','feelings','true-or-false','sentence-builder'],
     ['letter-drop','shopping-list'],
-    ['where-is-it','pronoun-swap','yesterday-i']];
-  var NAMES={'sound-pairs':'Sound Pairs','read-it':'Read It!','letter-twins':'Letter Twins','spelling-forge':'Spelling Forge','word-zapper':'Word Zapper','category-conveyor':'Category Conveyor','picture-bingo':'Picture Bingo','word-memory':'Word Memory','rhyme-time':'Rhyme Time','odd-one-out':'Odd One Out','missing-letter':'Missing Letter','opposites':'Opposites','true-or-false':'True or False','feelings':'Feelings','sentence-builder':'Sentence Builder','beginning-sounds':'Beginning Sounds','simon-says':'Simon Says','letter-drop':'Letter Drop','shopping-list':'Shopping List','where-is-it':'Where Is It?','pronoun-swap':'Pronoun Swap','yesterday-i':'Yesterday I…'};
+    ['where-is-it','pronoun-swap','yesterday-i','is-are-can']];
+  var NAMES={'sound-pairs':'Sound Pairs','read-it':'Read It!','letter-twins':'Letter Twins','spelling-forge':'Spelling Forge','word-zapper':'Word Zapper','category-conveyor':'Category Conveyor','picture-bingo':'Picture Bingo','word-memory':'Word Memory','rhyme-time':'Rhyme Time','odd-one-out':'Odd One Out','missing-letter':'Missing Letter','opposites':'Opposites','true-or-false':'True or False','feelings':'Feelings','sentence-builder':'Sentence Builder','beginning-sounds':'Beginning Sounds','simon-says':'Simon Says','letter-drop':'Letter Drop','shopping-list':'Shopping List','where-is-it':'Where Is It?','pronoun-swap':'Pronoun Swap','yesterday-i':'Yesterday I…','is-are-can':'Is, Are, Can'};
   // Plain labels; the drawn icons (CDE_IC from cde-l10n.js) are added as markup next to them.
   var STR={
     en:{next:'Next game: ',menu:'My menu',start:'More English practice',home:'Children Do English',ladder:'Back to my words'},

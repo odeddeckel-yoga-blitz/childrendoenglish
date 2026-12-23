@@ -7,7 +7,7 @@ import { printQrBlock, PRINT_QR_CSS } from './qr-svg.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { withArticle, isPhoto, pictureClaim, truthfulPictureText, countWord } from './page-copy.mjs';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../src/data/arcadeGames.js';
-import { grammarLinks, GRAMMAR_HOLD as GR_HOLD } from './build-grammar-pages.mjs';
+import { grammarLinks, GRAMMAR_HOLD as GR_HOLD, GRAMMAR_HUB_HE, GRAMMAR_HUB_PATH } from './build-grammar-pages.mjs';
 import { WORD_COUNT } from '../src/data/wordCount.js';
 import { gameForCategory, gameFirstCard, GAME_FIRST_CSS } from './game-first.mjs';
 import { DRAWN, pictureStyle } from '../src/data/imageStyle.js';
@@ -1921,7 +1921,8 @@ function buildHebrewLandingPage() {
       <div class="cat-grid">
         <a href="/units/" class="cat-item"><span class="cat-name">מילים לפי ספר ויחידה</span><span class="cat-count" dir="ltr">Jet 1 · Jet 2 · Fantastic Five</span></a>
         <a href="/band-1/" class="cat-item"><span class="cat-name">מילים לפי <span dir="ltr">Band I</span></span><span class="cat-count">לפי נושאים, עם הגייה ותרגול</span></a>
-        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${GR_HOLD ? '' : grammarLinks('he').map((g) => `
+        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${GR_HOLD ? '' : `
+        <a href="${GRAMMAR_HUB_PATH}" class="cat-item"><span class="cat-name">${GRAMMAR_HUB_HE.name}</span><span class="cat-count">${GRAMMAR_HUB_HE.card}</span></a>` + grammarLinks('he').map((g) => `
         <a href="${g.href}" class="cat-item"><span class="cat-name">${g.name}</span><span class="cat-count">דקדוק לכיתות ד׳–ו׳: משחק ודף עבודה</span></a>`).join('')}
       </div>
     </div>
@@ -5580,7 +5581,7 @@ console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
   </section>${GR_HOLD ? '' : `
   <section class="more">
     <h2>English grammar games</h2>
-    <p>Three short grammar games for kids learning English, each with the rule and a printable worksheet:</p>
+    <p>Short grammar games for kids learning English, each with the rule and a printable worksheet:</p>
     <ul>${grammarLinks('en').map((g) => `<li><a href="/games/${g.game}/">${g.gameName}</a> (${g.name.toLowerCase()}): <a href="${g.href}">rule and worksheet</a></li>`).join('')}</ul>
   </section>`}
   <section class="more faq">

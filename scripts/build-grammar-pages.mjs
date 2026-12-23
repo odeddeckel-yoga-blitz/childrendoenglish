@@ -7,8 +7,9 @@
 //   en  /grammar/<topic>/                (lean: rule, game, worksheet; kill rule in the plan)
 // Self canonical + hreflang en / he / es / x-default on every page.
 //
-// Wave 1 (prepositions, pronouns, past simple) ships with GRAMMAR_HOLD = false (owner OK 11-21); wave 2 (is-are-can,
-// what-are-they-doing) stays on hold/grammar-pilot-1118. While GRAMMAR_HOLD is true the pages and games are
+// Wave 1 (prepositions, pronouns, past simple) ships with GRAMMAR_HOLD = false (owner OK 11-21). Added after it: am / is /
+// are (is-are-can) and the Hebrew list page /he/english-grammar/ (A2814, owner 12-23). what-are-they-doing stays on
+// hold/grammar-pilot-1118. While GRAMMAR_HOLD is true the pages and games are
 // HELD: built with noindex (generate-sitemap.js skips noindex pages) and linked from NO other page —
 // only the topic pages link to each other and to their games, which are noindex too (public/games/<game>/index.html,
 // "GRAMMAR_HOLD" comment) and in no registry (src/data/arcadeGames.js), so /games/ and the home spotlight don't change.
@@ -136,6 +137,42 @@ export const GRAMMAR_TOPICS = [
       ],
     },
   },
+  {
+    id: 'to-be', game: 'is-are-can', gameName: 'Is, Are, Can',
+    slug: { en: 'am-is-are', he: 'to-be', es: 'verbo-to-be' },
+    en: {
+      name: 'Am, is, are', h1: 'Am, Is, Are, There Is / There Are and Can',
+      title: 'Am, Is, Are for Kids: There Is, There Are, Can (Rule, Game, Worksheet) | Children Do English',
+      description: 'The verb to be for kids: am, is, are, plus there is / there are and can / can\'t. A short rule with examples, a free game and a printable worksheet with answers.',
+      rule: [
+        `${I('I <b>am</b> · he / she / it <b>is</b> · you / we / they <b>are</b>')}: ${I('I am ten. The cats are black.')}`,
+        `${I('There is')} for one thing, ${I('there are')} for more: ${I('There is a cat. There are three dogs.')}`,
+        `${I('can')} says someone is able to do something, ${I("can't")} says they are not. The verb after it does not change: ${I("A bird can sing. A cat can't fly.")}`,
+      ],
+    },
+    he: {
+      name: `הפועל ${B('to be')} באנגלית`, h1: `הפועל ${B('to be')} באנגלית: ${B('am, is, are')}`,
+      title: 'הפועל to be באנגלית: am, is, are – כלל, משחק ודף עבודה | Children Do English',
+      description: 'הפועל to be באנגלית לכיתות ד׳–ו׳: am, is, are, וגם there is / there are ו־can. כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
+      rule: [
+        `${B('I <b>am</b> · he / she / it <b>is</b> · you / we / they <b>are</b>')}: ${B('I am ten. The cats are black.')}`,
+        `בעברית אומרים "אני בבית" בלי פועל, ובאנגלית חייבים אותו: ${B('I <b>am</b> at home.')}`,
+        `${B('there is')} = יש (דבר אחד), ${B('there are')} = יש (כמה): ${B('There is a cat. There are three dogs.')}`,
+        `${B('can')} אומר שאפשר, ${B("can't")} אומר שאי אפשר. הפועל שאחריו לא משתנה: ${B("A bird can sing. A cat can't fly.")}`,
+      ],
+    },
+    es: {
+      name: 'El verbo to be', h1: `El verbo ${I('to be')}, ${I('there is / there are')} y ${I('can')}`,
+      title: 'Verbo to be en inglés para primaria: am, is, are, there is y can | Children Do English',
+      description: 'El verbo to be en inglés para niños de primaria: am, is, are, there is / there are y can / can\'t. Una regla corta en español, un juego gratis y una ficha para imprimir con soluciones.',
+      rule: [
+        `${I('I <b>am</b> · he / she / it <b>is</b> · you / we / they <b>are</b>')}: ${I('I am ten. The cats are black.')}`,
+        `${I('there is')} = hay (una cosa), ${I('there are')} = hay (varias): ${I('There is a cat. There are three dogs.')}`,
+        `En español «hay» sirve para todo; en inglés depende de si es una cosa o varias.`,
+        `${I('can')} = puede(n), ${I("can't")} = no puede(n). El verbo de después no cambia: ${I("A bird can sing. A cat can't fly.")}`,
+      ],
+    },
+  },
 ];
 
 // page chrome per language
@@ -145,7 +182,7 @@ export const UI = {
     wsH: 'Printable worksheet', wsNote: 'One A4 page, then the answer key on page 2.', print: 'Print the worksheet', more: 'More grammar topics',
     home: ['Home', '/'],
     sheet: { sheet: 'Worksheet', name: 'Name:', date: 'Date:', taskA: 'A. Circle the right word.', key: 'Answer key', keyA: 'A.', keyB: 'B.', wordBox: 'Words:' },
-    taskB: { prep: 'B. Look at the picture and write the preposition.', swap: 'B. Write the pronoun for the underlined words.', 'yesterday-i': 'B. Write the verb in the past.' },
+    taskB: { prep: 'B. Look at the picture and write the preposition.', swap: 'B. Write the pronoun for the underlined words.', 'yesterday-i': 'B. Write the verb in the past.', 'is-are-can': 'B. Write am, is or are.' },
     taskASwap: 'A. Circle the pronoun for the underlined words.',
   },
   he: {
@@ -153,7 +190,7 @@ export const UI = {
     wsH: 'דף עבודה להדפסה', wsNote: `עמוד ${B('A4')} אחד, ובעמוד השני הפתרונות.`, print: 'להדפסת דף העבודה', more: 'עוד נושאים בדקדוק',
     home: ['דף הבית', '/he/'],
     sheet: { sheet: 'דף עבודה', name: 'שם:', date: 'תאריך:', taskA: 'א. הקיפו את המילה הנכונה.', key: 'פתרונות', keyA: 'א.', keyB: 'ב.', wordBox: 'מילים:' },
-    taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.' },
+    taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.', 'is-are-can': `ב. כתבו ${B('am')}, ${B('is')} או ${B('are')}.` },
     taskASwap: 'א. הקיפו את כינוי הגוף שמתאים למילים המסומנות בקו.',
   },
   es: {
@@ -161,11 +198,27 @@ export const UI = {
     wsH: 'Ficha para imprimir', wsNote: 'Una página A4 y, en la segunda, las soluciones.', print: 'Imprimir la ficha', more: 'Más temas de gramática',
     home: ['Inicio', '/es/'],
     sheet: { sheet: 'Ficha', name: 'Nombre:', date: 'Fecha:', taskA: 'A. Rodea con un círculo la palabra correcta.', key: 'Soluciones', keyA: 'A.', keyB: 'B.', wordBox: 'Palabras:' },
-    taskB: { prep: 'B. Mira el dibujo y escribe la preposición.', swap: 'B. Escribe el pronombre en lugar de las palabras subrayadas.', 'yesterday-i': 'B. Escribe el verbo en pasado.' },
+    taskB: { prep: 'B. Mira el dibujo y escribe la preposición.', swap: 'B. Escribe el pronombre en lugar de las palabras subrayadas.', 'yesterday-i': 'B. Escribe el verbo en pasado.', 'is-are-can': 'B. Escribe am, is o are.' },
     taskASwap: 'A. Rodea con un círculo el pronombre de las palabras subrayadas.',
   },
 };
 export const grammarPath = (t, lang) => (lang === 'en' ? `/grammar/${t.slug.en}/` : lang === 'es' ? `/es/gramatica/${t.slug.es}/` : `/he/english-grammar/${t.slug.he}/`);
+// The Hebrew list page of all topics (Hebrew only): easiest first; a topic missing here fails the tests.
+export const GRAMMAR_HUB_PATH = '/he/english-grammar/';
+export const GRAMMAR_HUB_HE = {
+  title: 'דקדוק באנגלית לכיתות ד׳–ו׳: כללים, משחקים ודפי עבודה | Children Do English',
+  description: 'דקדוק באנגלית לילדים, בעברית פשוטה: am, is, are, כינויי גוף, מילות יחס וזמן עבר. בכל נושא כלל קצר, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
+  name: 'דקדוק באנגלית', h1: 'דקדוק באנגלית לילדים',
+  intro: 'בכל נושא יש כלל קצר בעברית, משחק ודף עבודה להדפסה עם פתרונות.',
+  start: 'לא יודעים מאיפה להתחיל? מתחילים בנושא הראשון וממשיכים לפי הסדר.',
+  rule: 'לכלל ולדף העבודה', play: 'למשחק', card: 'כל הנושאים: כללים, משחקים ודפי עבודה',
+  topics: [
+    ['to-be', `מתי אומרים ${B('am')}, מתי ${B('is')} ומתי ${B('are')}, ומה ההבדל בין ${B('there is')} ל־${B('there are')}.`, 'I <b>am</b> ten. The cats <b>are</b> black.'],
+    ['pronouns', 'איך אומרים הוא, היא והם, ואיך אומרים אותו, אותה ואותם.', 'I see Tom. → I see <b>him</b>.'],
+    ['prepositions', 'איך אומרים איפה משהו נמצא: בתוך, על, מתחת, ליד, מאחורי ובין.', 'The cat is <b>under</b> the table.'],
+    ['past-simple', `איך מספרים על מה שקרה אתמול: פעלים עם ${B('-ed')}, וגם ${B('was')} ו־${B('were')}.`, 'Yesterday I <b>played</b> football.'],
+  ],
+};
 // The doors into the pilot from other pages (/he/, /es/, /es/primaria/, /games/): [{href, name (plain text), game, gameName}]
 export const grammarLinks = (lang) => GRAMMAR_TOPICS.map((t) => ({ href: grammarPath(t, lang), name: t[lang].name.replace(/<[^>]+>/g, ''), game: t.game, gameName: t.gameName }));
 export const grammarPaths = () => GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l)));
@@ -189,6 +242,8 @@ const CSS = `
     .play-btn { display: inline-flex; align-items: center; gap: 0.4rem; background: #0f766e; color: #fff; font-weight: 800; font-size: 1.1rem; text-decoration: none; padding: 0.7rem 1.4rem; border-radius: 999px; min-height: 44px; }
     .note { font-size: 0.85rem; color: #475569; margin-top: 0.5rem; }
     .print-btn { display: inline-block; background: #2563eb; color: #fff; padding: 0.7rem 1.5rem; border-radius: 0.5rem; font-weight: 700; font-size: 1rem; cursor: pointer; border: 0; min-height: 44px; margin: 0.4rem 0; }
+    .gt-ex { margin: 0.3rem 0 0.7rem; color: #0f4c81; text-align: start; }
+    .gt-go { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; } .gt-go a:not(.play-btn) { color: #1d4ed8; font-weight: 700; padding: 0.6rem 0.2rem; min-height: 44px; }
     .topics a { color: #1d4ed8; font-weight: 600; margin-inline-end: 1rem; }
     footer { text-align: center; font-size: 0.85rem; color: #5b6779; padding: 1.5rem 1rem; }
     footer a { color: #5b6779; }
@@ -209,7 +264,8 @@ function pageHtml({ SITE, t, lang, publicDir, escapeHtml }) {
   if (t.game === 'pronoun-swap') T.taskA = U.taskASwap;
   const ws = grammarWorksheetHtml({ publicDir, game: t.game, T, esc: escapeHtml, lang });
   const alt = ['en', 'he', 'es'].map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${grammarPath(t, l)}">`).join('\n  ');
-  const crumbs = [[U.home[0], SITE + U.home[1]], [L.name.replace(/<[^>]+>/g, ''), url]];
+  const hub = lang === 'he' ? [GRAMMAR_HUB_HE.name, GRAMMAR_HUB_PATH] : null;
+  const crumbs = [[U.home[0], SITE + U.home[1]], ...(hub ? [[hub[0], SITE + hub[1]]] : []), [L.name.replace(/<[^>]+>/g, ''), url]];
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
   const others = GRAMMAR_TOPICS.filter((x) => x !== t).map((x) => `<a href="${grammarPath(x, lang)}">${x[lang].name}</a>`).join(' ');
   const plainTitle = L.title, desc = L.description;
@@ -233,7 +289,7 @@ ${GRAMMAR_HOLD ? '  <meta name="robots" content="noindex">\n' : ''}  <link rel="
 </head>
 <body>
   <header class="hero"><span class="grade">${U.grade}</span><h1>${L.h1}</h1></header>
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="${U.home[1]}">${U.home[0]}</a> › ${L.name}</nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="${U.home[1]}">${U.home[0]}</a>${hub ? ` › <a href="${hub[1]}">${hub[0]}</a>` : ''} › ${L.name}</nav>
   <main class="container">
     <section class="box rule" id="rule"><h2>${U.ruleH}</h2><ul>${L.rule.map((r) => `<li>${r}</li>`).join('')}</ul>${L.gloss ? `
       <dl class="gloss">${L.gloss.map(([en, tr]) => `<div><dt dir="ltr" lang="en">${en}</dt><dd>${tr}</dd></div>`).join('')}</dl>` : ''}</section>
@@ -249,6 +305,41 @@ ${GRAMMAR_HOLD ? '  <meta name="robots" content="noindex">\n' : ''}  <link rel="
 `;
 }
 
+function hubHtml({ SITE, escapeHtml }) {
+  const H = GRAMMAR_HUB_HE, U = UI.he, url = SITE + GRAMMAR_HUB_PATH;
+  const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[U.home[0], SITE + U.home[1]], [H.name, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
+  const cards = H.topics.map(([id, what, ex], i) => { const t = GRAMMAR_TOPICS.find((x) => x.id === id);
+    return `
+    <section class="box" id="${id}"><h2>${i + 1}. ${t.he.name}</h2><p>${what}</p><p class="gt-ex">${B(ex)}</p>
+      <p class="gt-go"><a class="play-btn" href="/games/${t.game}/?lang=he">${H.play}</a><a href="${grammarPath(t, 'he')}">${H.rule}</a></p></section>`; }).join('');
+  return `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(H.title)}</title>
+  <meta name="description" content="${escapeHtml(H.description)}">
+${GRAMMAR_HOLD ? '  <meta name="robots" content="noindex">\n' : ''}  <link rel="canonical" href="${url}">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta property="og:title" content="${escapeHtml(H.title.replace(/ \| Children Do English$/, ''))}">
+  <meta property="og:description" content="${escapeHtml(H.description)}">
+  <meta property="og:url" content="${url}"><meta property="og:type" content="website">
+  <meta property="og:image" content="${SITE}/og-image.png">
+  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+  <style>${CSS}</style>
+</head>
+<body>
+  <header class="hero"><span class="grade">${U.grade}</span><h1>${H.h1}</h1></header>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="${U.home[1]}">${U.home[0]}</a> › ${H.name}</nav>
+  <main class="container">
+    <section class="box"><p>${H.intro}</p><p>${H.start}</p></section>${cards}
+  </main>
+  <footer><a href="${U.home[1]}">Children Do English</a> &middot; <a href="/privacy">Privacy</a></footer>
+</body>
+</html>
+`;
+}
+
 export function buildGrammarPages({ SITE, distDir, publicDir, writePage, escapeHtml }) {
   let n = 0;
   for (const t of GRAMMAR_TOPICS) {
@@ -259,5 +350,7 @@ export function buildGrammarPages({ SITE, distDir, publicDir, writePage, escapeH
       n++;
     }
   }
-  return n;
+  mkdirSync(join(distDir, GRAMMAR_HUB_PATH), { recursive: true });
+  writePage(join(distDir, GRAMMAR_HUB_PATH, 'index.html'), hubHtml({ SITE, escapeHtml }));
+  return n + 1;
 }

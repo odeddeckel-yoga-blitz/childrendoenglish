@@ -1,6 +1,6 @@
 /* global GR */
 // Grammar pilot games (public/games/grammar-engine.js + each game's items.js; held until they ship). One spec, run for
-// all three wave-1 games: clips and pictures exist, oracle rules over thousands of dealt levels (presolved / one-answer levels /
+// all grammar games: clips and pictures exist, oracle rules over thousands of dealt levels (presolved / one-answer levels /
 // answer position), no giveaway before the tap (look-alike options, no early clip in a gap round), the miss flow, a full
 // run to the end card with zero errors, phone fit + tap size, language leak, contrast and speech sync.
 // The item banks' grammar itself (one right answer per item) is the ambiguity gate: src/__tests__/grammarItems.test.js.

@@ -49,7 +49,7 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // n<2-4>_<ok|no>, bi = Blend It <cvc word>_<ok|no>.
   'ld', 'sl', 'bi',
   // Grammar pilot (held until it ships, public/games/grammar-engine.js): gr = an answer, <game code>_l<1-3>_<ok|no>
-  // (wi Where Is It?, ps Pronoun Swap, yi Yesterday I...) pinned in EV_ITEM.
+  // (wi Where Is It?, ps Pronoun Swap, yi Yesterday I..., ic Is Are Can) pinned in EV_ITEM.
   'gr',
   // Standing optimizer sections (kit 1.59 §5.55, owner 11-04): movement between activities, page class → game,
   // returning-day start surface, script errors, phone load-speed buckets. Item shapes are pinned in EV_ITEM below.
@@ -82,7 +82,7 @@ const EV_ITEM = {
   ld: /^l[1-3]_(word|miss|over)$/,
   sl: /^n[2-4]_(ok|no)$/,
   bi: /^[a-z]{3}_(ok|no)$/,
-  gr: /^(wi|ps|yi)_l[1-3]_(ok|no)$/,
+  gr: /^(wi|ps|yi|ic)_l[1-3]_(ok|no)$/,
 };
 
 // Classify a DB failure so the function log names the REAL cause — the beacon

@@ -114,11 +114,11 @@ describe('generated pages: picture claims', () => {
 });
 
 describe('grammar pilot hold (scripts/build-grammar-pages.mjs GRAMMAR_HOLD)', () => {
-  const GRAMMAR = /href="(\/grammar\/|\/es\/gramatica\/|\/he\/english-grammar\/|\/games\/(where-is-it|pronoun-swap|yesterday-i)\/)/;
+  const GRAMMAR = /href="(\/grammar\/|\/es\/gramatica\/|\/he\/english-grammar\/|\/games\/(where-is-it|pronoun-swap|yesterday-i|is-are-can)\/)/;
   const isGrammarPage = (p) => /^\/(grammar|es\/gramatica|he\/english-grammar)\//.test(p);
-  it('the 9 topic pages are built; while held, no other page links to them or to the grammar games', async () => {
+  it('the 12 topic pages and the Hebrew list are built; while held, no other page links to them or to the grammar games', async () => {
     const { GRAMMAR_HOLD } = await import('../../scripts/build-grammar-pages.mjs');
-    expect([...pages.keys()].filter(isGrammarPage)).toHaveLength(9);
+    expect([...pages.keys()].filter(isGrammarPage)).toHaveLength(13);
     if (!GRAMMAR_HOLD) return;
     const leaks = [...pages].filter(([p, html]) => !isGrammarPage(p) && GRAMMAR.test(html)).map(([p]) => p);
     expect(leaks).toEqual([]);
@@ -132,6 +132,7 @@ describe('grammar pilot hold (scripts/build-grammar-pages.mjs GRAMMAR_HOLD)', ()
     for (const [p, html] of pages) if (isGrammarPage(p)) expect(html, p).not.toContain('name="robots" content="noindex"');
     const doors = { '/he/': 'he', '/es/': 'es', '/es/primaria/': 'es', '/games/': 'en' };
     for (const [p, lang] of Object.entries(doors)) for (const g of grammarLinks(lang)) expect(page(p), `${p} → ${g.href}`).toContain(`href="${g.href}"`);
+    expect(page('/he/')).toContain('href="/he/english-grammar/"');
     const locked = [...pages.keys()].filter((p) => /^\/vocabulary\/[^/]+\/[^/]+\/$/.test(p) || /^\/he\/(english-games|grade-\d)/.test(p));
     expect(locked.length).toBeGreaterThan(100);
     expect(locked.filter((p) => GRAMMAR.test(page(p)))).toEqual([]);
