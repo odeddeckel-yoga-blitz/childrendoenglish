@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import NamedIcon from './NamedIcon';
 import { BADGES } from '../data/badges';
 import { t } from '../utils/i18n';
+import { DAYS_PLAYED_ON, daysPlayedCount } from '../utils/daysPlayed';
 import { knownCount } from '../utils/spaced-repetition';
 
 function getBadgeProgress(badge, stats) {
@@ -21,7 +22,9 @@ function getBadgeProgress(badge, stats) {
     case 'vocab_champion':
       return { done: Math.min(wordsMastered, 50), total: 50, key: 'badgeProgressMastered' };
     case 'week_warrior':
-      return { done: Math.min(stats.currentStreak || 0, 7), total: 7, key: 'badgeProgressStreak' };
+      return DAYS_PLAYED_ON
+        ? { done: Math.min(daysPlayedCount(stats), 7), total: 7, key: 'badgeProgressDays' }
+        : { done: Math.min(stats.currentStreak || 0, 7), total: 7, key: 'badgeProgressStreak' };
     case 'polyglot':
       return { done: Math.min(wordsLearned, 100), total: 100, key: 'badgeProgressWords' };
     default:

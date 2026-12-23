@@ -1,3 +1,4 @@
+import { DAYS_PLAYED_ON, daysPlayedCount } from '../utils/daysPlayed';
 import { knownCount } from '../utils/spaced-repetition';
 export const BADGES = [
   {
@@ -39,10 +40,10 @@ export const BADGES = [
   },
   {
     id: 'week_warrior',
-    nameKey: 'badge_week_warrior',
-    descKey: 'badge_week_warrior_desc',
+    nameKey: DAYS_PLAYED_ON ? 'badge_days7' : 'badge_week_warrior',
+    descKey: DAYS_PLAYED_ON ? 'badge_days7_desc' : 'badge_week_warrior_desc',
     icon: 'flame',
-    check: (stats) => stats.currentStreak >= 7,
+    check: (stats) => (DAYS_PLAYED_ON ? daysPlayedCount(stats) >= 7 : stats.currentStreak >= 7),
   },
   {
     id: 'polyglot',

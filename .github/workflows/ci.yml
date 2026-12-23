@@ -18,6 +18,10 @@ on:
       - '.recurring-*.jsonl'
       - 'tools/seo/snapshots/**'
 
+# The tests only read the code (A2513, 12-22).
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

@@ -4,6 +4,7 @@ import { loadStats } from '../utils/storage';
 import { WORDS } from '../data/words';
 import { filterByKnownLetters, letterCounts } from '../utils/letterFilter';
 import { t } from '../utils/i18n';
+import { DAYS_PLAYED_ON, daysPlayedCount } from '../utils/daysPlayed';
 import { knownCount } from '../utils/spaced-repetition';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -67,8 +68,8 @@ export default function ParentDashboard({ players = [], lang = 'en', onUpdatePla
                 </div>
                 <div className="text-center space-y-0.5">
                   <Flame className="w-4 h-4 text-amber-500 mx-auto" />
-                  <p className="text-lg font-black text-amber-600">{stats.currentStreak}</p>
-                  <p className="text-[10px] text-slate-500">{t('dayStreakLabel', lang)}</p>
+                  <p className="text-lg font-black text-amber-600">{DAYS_PLAYED_ON ? daysPlayedCount(stats) : stats.currentStreak}</p>
+                  <p className="text-[10px] text-slate-500">{t(DAYS_PLAYED_ON ? 'daysPlayedLabel' : 'dayStreakLabel', lang)}</p>
                 </div>
               </div>
 
