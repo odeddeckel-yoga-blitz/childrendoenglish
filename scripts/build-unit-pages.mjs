@@ -98,10 +98,11 @@ export function sheetsOut(name, lang) {
 // [{ en, he, img, def?, x? }]. x = the page's other words a child can't tell apart
 // from this one (collides(): same Hebrew, CONFUSABLE_PAIRS such as crocodile /
 // alligator) — a picture crossword never uses both (public/crossword.js).
-export function sheetData(words, { def = false } = {}) {
+// he: false = an English page: no Hebrew in the data, so none on the call list or the word search (owner 12-23).
+export function sheetData(words, { def = false, he = true } = {}) {
   const data = words.map((w) => {
     const x = words.filter((o) => o !== w && collides(w, o)).map((o) => o.word);
-    return { en: w.word, he: w.hebrewTranslation, img: `/images/${w.id}.webp`, ...(def ? { def: w.definition } : {}), ...(x.length ? { x } : {}) };
+    return { en: w.word, ...(he ? { he: w.hebrewTranslation } : {}), img: `/images/${w.id}.webp`, ...(def ? { def: w.definition } : {}), ...(x.length ? { x } : {}) };
   });
   return `<script type="application/json" id="sheet-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
