@@ -109,6 +109,9 @@ export function sheetData(words, { def = false } = {}) {
 // "Practice for the test" on a unit page (owner 12-22: people search "מבחן באנגלית לכיתה ה fantastic five unit 1"): our own
 // 10-question check, new questions on every print, answers on a separate page (public/unit-sheets.js, kind = check).
 // Only for a unit whose words can fill it: 10 questions plus wrong options, single words of 3-10 letters.
+/** Where a live unit's list came from: a public https URL, or the owner's own photo of the book (A2580, 12-22). */
+export const unitSourceOk = (s) => /^https:\/\/\S+$/.test(s || '') || /^owner photo 20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s || '');
+
 export function testReady(words) {
   return new Set(words.filter((w) => /^[a-z]{3,10}$/i.test(w.en) && w.he).map((w) => w.he)).size >= 14;
 }
@@ -119,6 +122,20 @@ export const testSection = (unitName) => `<section class="section no-print" aria
       <p class="center">בוחן קצר עם <bdi dir="ltr">10</bdi> שאלות מהמילים של היחידה: כותבים באנגלית, מקיפים את המילה הנכונה, והכתבה קצרה. בכל הדפסה יוצאות שאלות אחרות, ודף התשובות נפרד.</p>
       <p class="center"><button type="button" class="print-btn" data-sheet="check"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-printer"/></svg> הדפסת בוחן קצר (עם דף תשובות)</button></p>
       <p class="center sheet-hint">זה תרגול שלנו, לא המבחן של בית הספר או של הספר.</p>
+    </section>`;
+
+// A ready 10-minute lesson for the teacher (T1 of the teacher ideas, owner 12-20): three steps with what the page already has.
+// battle = the unit's Class Battle link, when it has enough photo words (the projector mode takes the same unit).
+export const lessonSection = (battle, test) => `<section class="section no-print" aria-labelledby="lesson-h">
+      <h2 id="lesson-h" class="section-title">למורים: שיעור מוכן של <bdi dir="ltr">10</bdi> דקות</h2>
+      <ol class="lesson">
+        <li><strong><bdi dir="ltr">3</bdi> דקות:</strong> מקרינים את <a href="#words-h">טבלת המילים</a>, שומעים כל מילה וחוזרים עליה יחד.</li>
+        <li><strong><bdi dir="ltr">5</bdi> דקות:</strong> ${battle
+    ? `משחקים יחד: <a href="${battle.replace('/battle/', '/projector/')}&amp;lang=he">מצב מקרן</a> עם מסך אחד, או <a href="${battle}">קרב כיתתי</a> אם יש מכשירים.`
+    : 'מתרגלים יחד על המסך: <a href="#practice-h">שומעים ובוחרים</a>, והכיתה עונה בקול.'}</li>
+        <li><strong><bdi dir="ltr">2</bdi> דקות:</strong> מחלקים ${test ? '<a href="#test-h">בוחן קצר</a> או ' : ''}<a href="#cards-h">כרטיסיות</a> להמשך בבית.</li>
+      </ol>
+      <p class="center sheet-hint">בלי הרשמה ובלי חשבונות לתלמידים.</p>
     </section>`;
 
 export function wordSetKit({ SITE, writePage, escapeHtml, WORDS, collides }) {
@@ -203,7 +220,7 @@ ${body}
   // step → a set on the Band I review path: finishing a round ticks it off on this device.
   // pin → "this week in class" (RC12): the unit name; the button saves the page on this
   // device and the app's home then opens with a one-tap card to it.
-  function setPage({ dir, path, title, description, test, crumbItems, navHtml, h1Html, answer, listHeading, words, afterTable = '', practiceKey, faqPairs, sheetsName, shareTitle, ctaUtm, footerNote, battleHref = null, step = null, pin = null, afterPractice = '', gameFirst = '', packHref = null }) {
+  function setPage({ dir, path, title, description, test, crumbItems, navHtml, h1Html, answer, listHeading, words, afterTable = '', practiceKey, faqPairs, sheetsName, shareTitle, ctaUtm, footerNote, battleHref = null, step = null, pin = null, afterPractice = '', gameFirst = '', packHref = null, packRow = '' }) {
     const items = words.map((w) => {
       const base = byId.get(w.wordId);
       return { en: w.en, he: w.he, ex: w.ex || null, chip: w.chip || null, id: w.wordId || null, audio: `/audio/${audioKey(w.en)}.mp3`, img: base?.imageUrl || null, ...hebrewOptions(w, words) };
@@ -262,7 +279,7 @@ ${body}
     <section class="section" aria-labelledby="cards-h">
       <h2 id="cards-h" class="section-title">כרטיסיות להדפסה</h2>
       <p class="center"><button type="button" class="print-btn" data-print><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-printer"/></svg> הדפסת הכרטיסיות</button></p>${packHref ? `
-      <p class="center pack-row"><a class="cta" href="${packHref}"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-file-text"/></svg> חבילת דפי עבודה לשבוע: <bdi dir="ltr">5</bdi> עמודים עם דף פתרון</a></p>` : ''}
+      <p class="center pack-row"><a class="cta" href="${packHref}"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-file-text"/></svg> חבילת דפי עבודה לשבוע: <bdi dir="ltr">5</bdi> עמודים עם דף פתרון</a></p>` : ''}${packRow}
       ${printQrBlock(`${SITE}${path}`, 'סרקו כדי לשמוע את המילים ולתרגל באתר — חינם, בלי הרשמה', 'rtl')}
       <div class="cards">${cards}
       </div>
@@ -313,8 +330,8 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
     if (!BOOKS[u.book]) throw new Error(`${where}: unknown book '${u.book}'`);
     if (!Number.isInteger(u.unit) || u.unit < 1) throw new Error(`${where}: unit must be a positive integer`);
     if (!Array.isArray(u.words) || u.words.length < 4) throw new Error(`${where}: needs at least 4 words`);
-    // Every live list must be re-checkable against the public source it came from.
-    if (!isTest(u) && !/^https:\/\/\S+$/.test(u.source || '')) throw new Error(`${where}: needs source (the public word-list URL)`);
+    // Every live list must be re-checkable: the public URL, or the date of the owner's photo of the book's New Words page.
+    if (!isTest(u) && !unitSourceOk(u.source)) throw new Error(`${where}: needs source (the public word-list URL, or 'owner photo YYYY-MM-DD')`);
     const seen = new Set();
     for (const w of u.words) {
       if (!w.en?.trim() || !w.he?.trim()) throw new Error(`${where}: every word needs en + he (${JSON.stringify(w)})`);
@@ -348,10 +365,15 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
     const unitName = `${book.name} Unit ${u.unit}`;
     const fullName = u.title ? `${unitName}: ${u.title}` : unitName;
     const sample = u.words.slice(0, 6).map((w) => w.en).join(', ');
+    // A2575 (owner 12-22): people search "מבחן באנגלית לכיתה ה fantastic five unit 1"; say both words, only where the practice
+    // test is on the page. Title and description only: the H1 is page text, held by next-unit-link-tap to 01-16.
+    const forTest = testReady(u.words) && u.grade;
     kit.setPage({
       dir: join(distDir, 'units', u.book, `unit-${u.unit}`), path, test, footerNote,
-      title: `${fullName} – מילים באנגלית עם הגייה, תרגום ומשחקים`,
-      description: `כל ${u.words.length} המילים של ${unitName}: הגייה באנגלית, תרגום לעברית ומשחקי תרגול — ${sample}… חינם, בלי הרשמה.`,
+      title: forTest ? `${unitName} כיתה ${u.grade}: מילים באנגלית, תרגול למבחן ובוחן להדפסה` : `${fullName} – מילים באנגלית עם הגייה, תרגום ומשחקים`,
+      description: forTest
+        ? `כל ${u.words.length} המילים של ${unitName} לכיתה ${u.grade}: הגייה, תרגום לעברית, תרגול למבחן ובוחן להדפסה שכתבנו — ${sample}… חינם, בלי הרשמה.`
+        : `כל ${u.words.length} המילים של ${unitName}: הגייה באנגלית, תרגום לעברית ומשחקי תרגול — ${sample}… חינם, בלי הרשמה.`,
       crumbItems: [['עברית', '/he/'], ['יחידות לימוד', '/units/'], [book.name, `/units/${u.book}/`], [`Unit ${u.unit}`, path]],
       navHtml: `<a href="/he/">עברית</a> › <a href="/units/">יחידות לימוד</a> › <a href="/units/${u.book}/">${heBidi(book.name)}</a> › ${ltrRun(`Unit ${u.unit}`)}`,
       h1Html: `<span lang="en" dir="ltr">${escapeHtml(fullName)}</span> – מילים באנגלית עם הגייה, תרגום ומשחקים`,
@@ -367,7 +389,7 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
         ['האם זה בחינם?', 'כן. בלי הרשמה, בלי פרסומות ובלי להוריד אפליקציה — עובד בדפדפן במחשב, בטאבלט ובטלפון.'],
         [`האם האתר קשור להוצאת ${book.publisher}?`, `לא. Children Do English אינו קשור להוצאה. אנחנו מציגים רק את רשימת המילים לתרגול, בלי תרגילים, קטעים או מבחנים מהספר.`],
       ],
-      afterPractice: testReady(u.words) ? testSection(unitName) : '',
+      afterPractice: lessonSection(battleUnitIds.has(`u-${u.book}-${u.unit}`) ? `/battle/?unit=u-${u.book}-${u.unit}` : null, testReady(u.words)) + (testReady(u.words) ? testSection(unitName) : ''),
       sheetsName: unitName,
       shareTitle: `${unitName} — מילים באנגלית עם הגייה ותרגול`,
       ctaUtm: `utm_medium=unit&amp;utm_content=${u.book}-${u.unit}`,
@@ -566,6 +588,7 @@ export const UNIT_CSS = `
     .unit-card { display: block; background: #fff; border-radius: 0.75rem; padding: 1rem 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-decoration: none; color: inherit; }
     .unit-card strong { display: block; color: #2563eb; font-size: 1.1rem; } .unit-card span { font-size: 0.85rem; color: #475569; }
     .pin-row { margin-top: 0.75rem; } .pin-btn { font: inherit; font-weight: 700; padding: 0.5rem 1rem; min-height: 44px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; } .pin-btn[aria-pressed="true"] { background: #fff; color: #1d4ed8; } .hero .pin-hint { font-size: 0.9rem; margin-top: 0.4rem; }
+    .lesson { max-width: 640px; margin: 0 auto 0.6rem; padding-inline-start: 1.4rem; } .lesson li { margin-bottom: 0.5rem; }
     .week-unit a { font-weight: 700; }
     .step-card .step-done { display: none; } .step-card.done .step-done { display: inline; font-size: 1.1rem; color: #15803d; } .step-card.done { box-shadow: inset 0 0 0 2px #15803d; }
     .more { padding-bottom: 2rem; }

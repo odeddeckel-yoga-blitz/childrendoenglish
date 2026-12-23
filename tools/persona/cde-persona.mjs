@@ -48,6 +48,7 @@ async function playRounds(p, dir) {
       await p.locator('.card .primary').first().click(); continue; // level done → next level
     }
     await p.waitForSelector('.opt', { timeout: 8000 }); await p.waitForTimeout(450);
+    if (await p.locator('#teachGo').count()) { await p.click('#teachGo'); continue; } // Sound Pairs teach step
     const read = await p.$('#readWord');
     const target = read ? await read.textContent() : await p.evaluate(() => window.__last);
     await p.click(`.opt[data-word="${target}"]`); await p.waitForTimeout(1100);

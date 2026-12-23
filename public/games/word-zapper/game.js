@@ -355,7 +355,7 @@ function learnBeacon(ev,item){
   try{
     if(navigator.webdriver) return;
     if(localStorage.getItem('cde_internal')==='1') return;
-    var l = 'en'; try { var sl = localStorage.getItem('cde_lang'); if (['he','es','ar'].indexOf(sl) >= 0) l = sl; } catch(e) {}
+    var l = window.CDE_LANG || 'en';   // the language shown: ?lang= first, then the saved one (../cde-l10n.js)
     if(navigator.sendBeacon) navigator.sendBeacon('/api/land', JSON.stringify({batch:[{e:ev,i:item||'word-zapper'}], l:l}));
   }catch(e){}
 }

@@ -36,4 +36,6 @@ try {
   const start = new Date(d.consumption_period_start), days = Math.max(1, (Date.now() - start) / 864e5);
   const cuh = d.compute_time_seconds / 3600, act = d.active_time_seconds / 3600;
   console.log(`Neon ${d.name}: ${cuh.toFixed(1)} CU-h since ${d.consumption_period_start.slice(0, 10)} (~${Math.round((cuh / days) * 30)} CU-h/month pace) · active ${Math.round((100 * act) / (days * 24))}% of the time`);
-} catch (e) { console.log(`Neon: could not read usage (${String(e.message).split('\n')[0]}) — Neon usage needs the owner to log in; scripts never open the consent page`); }
+} catch (e) { console.log(`Neon: could not read usage (${String(e.message).split('\n')[0]}) — Neon usage needs the owner to log in; scripts never open the consent page`);
+  process.exitCode = 1; // half a check is not an ok (12-06 and 12-14 were logged ok without the Neon numbers)
+}

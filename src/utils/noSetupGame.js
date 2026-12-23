@@ -7,7 +7,7 @@
  *  SHIPPED DARK: NOSETUP_ON is false, so nothing changes for anyone. A tester switches it on per device with
  *  `?nosetup=1` (kept in sessionStorage for that tab). The preview sends no beacon.
  *
- *  The A/B arm (12-07, salt 'nosetup', utils/visitorArm.js; DARK until NOSETUP_ARM_ON is switched on with its own owner OK):
+ *  The A/B arm (12-07, salt 'nosetup', utils/visitorArm.js; OFF since the owner ended the test, NOSETUP_ARM_ON):
  *    arm 1 = the landing (no player yet on this device) shows the door; arm 0 = no door, main's landing byte for byte;
  *    null  = crawlers, our harness, the owner's ?internal=1 device, blocked storage: no door, never counted.
  *  With NOSETUP_ARM_ON false the arm is never read (no kit_arm_nosetup is stored) and nothing is sent.
@@ -28,8 +28,9 @@ import { armFor, tagFor, onceForDevice, sendArmOnce, fnKey } from './visitorArm'
 import { sendLearnBatch } from './learnBeacon';
 
 export const NOSETUP_ON = false;
-/** The visitor-arm test. LAUNCHED 12-11 (owner OK, read arm-nosetup). false = dark: the arm is not read, the door stays preview-only, nothing is sent. */
-export const NOSETUP_ARM_ON = true;
+/** The visitor-arm test. Ran 12-11..12-22, ended early by the owner (A2624): 2 taps from 69 devices, first answers 27/69 with the door
+ *  and 24/62 without. false = the arm is not read, no door (a tester's ?nosetup=1 still shows it), nothing is sent. */
+export const NOSETUP_ARM_ON = false;
 export const NOSETUP_SALT = 'nosetup';
 export const NOSETUP_FUNNEL_EV = 'nsd';
 export const NOSETUP_FIRST_EV = 'nsf';
