@@ -12,7 +12,7 @@ import { join, resolve } from 'path';
 import { tmpdir } from 'os';
 import { gateBank } from '../../scripts/grammar-gate.mjs';
 import { grammarSentences, loadBank, GRAMMAR_GAMES } from '../../scripts/grammar-sentences.mjs';
-import { buildGrammarPages, GRAMMAR_HOLD, GRAMMAR_TOPICS, GRAMMAR_HUB_HE, GRAMMAR_HUB_PATH, grammarLinks, grammarPath } from '../../scripts/build-grammar-pages.mjs';
+import { buildGrammarPages, GRAMMAR_HOLD, GRAMMAR_TOPICS, grammarLinks, grammarPath } from '../../scripts/build-grammar-pages.mjs';
 import { grammarWorksheetData } from '../../scripts/build-worksheets.mjs';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES, ARCADE } from '../data/arcadeGames';
 
@@ -118,16 +118,16 @@ describe('grammar pilot hold', () => {
   });
   // Wave 1 shipped (owner OK 11-21): indexable, but still in no registry, so the /games/ cards, the counts on other
   // pages and the home spotlight do not change (the hub links them in its own grammar section); wave 2 is not here.
-  it.runIf(!GRAMMAR_HOLD)('released: games are indexable, in no registry, not the spotlight; What Are They Doing? is not on this branch', () => {
+  it.runIf(!GRAMMAR_HOLD)('released: games are indexable, in no registry, not the spotlight; wave 2 is not on this branch', () => {
     const ids = [...ARCADE, ...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES].map((g) => g.id);
     const spot = JSON.parse(readFileSync(join(ROOT, 'src/data/spotlight.json'), 'utf-8'));
-    expect(GRAMMAR_GAMES).toEqual(['where-is-it', 'pronoun-swap', 'yesterday-i', 'is-are-can']);
+    expect(GRAMMAR_GAMES).toEqual(['where-is-it', 'pronoun-swap', 'yesterday-i']);
     for (const g of GRAMMAR_GAMES) {
       expect(readFileSync(join(PUB, 'games', g, 'index.html'), 'utf-8'), g).not.toContain('name="robots" content="noindex"');
       expect(ids).not.toContain(g);
       expect(spot.game?.id).not.toBe(g);
     }
-    for (const g of ['what-are-they-doing']) expect(existsSync(join(PUB, 'games', g)), g).toBe(false);
+    for (const g of ['is-are-can', 'what-are-they-doing']) expect(existsSync(join(PUB, 'games', g)), g).toBe(false);
   });
   it('end card: the grammar games are one loop of their own; no other game leads into it', () => {
     const next = (id) => { const l = loops.find((x) => x.includes(id)); return l[(l.indexOf(id) + 1) % l.length]; };
@@ -145,10 +145,10 @@ describe('grammar topic pages', () => {
     writePage: (path, html) => pages.set(path.slice(dist.length).replace(/index\.html$/, ''), html) });
   rmSync(dist, { recursive: true, force: true });
 
-  it('13 pages: 4 topics × en / he / es at the planned URLs, and the Hebrew list', () => {
-    expect(n).toBe(13);
-    expect([...pages.keys()].sort()).toEqual(GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l))).concat(GRAMMAR_HUB_PATH).sort());
-    for (const p of pages.keys()) if (p !== GRAMMAR_HUB_PATH) expect(p).toMatch(/^\/(grammar|es\/gramatica|he\/english-grammar)\/[a-z-]+\/$/);
+  it('9 pages: 3 topics × en / he / es at the planned URLs', () => {
+    expect(n).toBe(9);
+    expect([...pages.keys()].sort()).toEqual(GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l))).sort());
+    for (const p of pages.keys()) expect(p).toMatch(/^\/(grammar|es\/gramatica|he\/english-grammar)\/[a-z-]+\/$/);
   });
   it('self canonical, reciprocal hreflang (en, he, es, x-default), noindex while held, lang + dir', () => {
     for (const t of GRAMMAR_TOPICS) for (const lang of ['en', 'he', 'es']) {
@@ -185,20 +185,6 @@ describe('grammar topic pages', () => {
         expect(key).toEqual(answers);
       }
     }
-  });
-  it('the Hebrew list has every topic once, with its page and its game; every topic page links back to it', () => {
-    const html = pages.get(GRAMMAR_HUB_PATH);
-    expect(GRAMMAR_HUB_HE.topics.map((x) => x[0]).sort()).toEqual(GRAMMAR_TOPICS.map((t) => t.id).sort());
-    expect(html).toContain(`<link rel="canonical" href="https://childrendoenglish.com${GRAMMAR_HUB_PATH}">`);
-    expect(html).toContain('<html lang="he" dir="rtl"');
-    for (const t of GRAMMAR_TOPICS) {
-      expect(html.split(`href="${grammarPath(t, 'he')}"`)).toHaveLength(2);
-      expect(html.split(`href="/games/${t.game}/?lang=he"`)).toHaveLength(2);
-      expect(pages.get(grammarPath(t, 'he'))).toContain(`href="${GRAMMAR_HUB_PATH}"`);
-      expect(pages.get(grammarPath(t, 'en'))).not.toContain(`href="${GRAMMAR_HUB_PATH}"`);
-    }
-    const bare = html.match(/<body>[\s\S]*<\/main>/)[0].replace(/<bdi[^>]*>[\s\S]*?<\/bdi>/g, ' ').replace(/<[^>]+>/g, ' ');
-    expect(bare.match(/[A-Za-z]{2,}/g)).toBeNull();
   });
   it('the rule, printed above the worksheet, solves none of its sentences', () => {
     const hits = [];

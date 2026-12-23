@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url';
 import vm from 'vm';
 import { fullSentence } from './grammar-gate.mjs';
 
-export const GRAMMAR_GAMES = ['where-is-it', 'pronoun-swap', 'yesterday-i', 'is-are-can'];
+export const GRAMMAR_GAMES = ['where-is-it', 'pronoun-swap', 'yesterday-i'];
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function loadBank(game, publicDir = join(ROOT, 'public')) {
