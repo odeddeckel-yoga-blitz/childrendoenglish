@@ -263,7 +263,7 @@ function indexPage(SITE) {
     intro: 'Each worksheet is one A4 page with pictures, plus an answer key on page 2. They use the words and pictures from our online games, so children can print the sheet and then play the game.',
     // audit 11-18 idea 6: the 5-page week packs (scripts/build-week-packs.mjs)
     body: `<div class="cards">${cards}</div>
-<p class="intro" style="margin-top:1.25rem">Need a whole week? Our printable week packs have 5 pages each (flashcards, matching, missing letters, a word search, read and draw, and an answer key): <a href="/he/printables/" lang="he" dir="rtl">דפי עבודה לכל יחידה וכיתה</a> in Hebrew for Israeli textbook units and grades 3–6, and <a href="/es/fichas/" lang="es">fichas de inglés para primaria</a> in Spanish for 13 topics.</p>`, crumb: 'Printable worksheets' })
+<p class="intro" style="margin-top:1.25rem">Need a whole week? Our printable week packs have 5 pages each (flashcards, matching, missing letters, a word search, read and draw, and an answer key): <a href="/he/printables/" lang="he" dir="rtl">דפי עבודה לכל יחידה וכיתה</a> in Hebrew for grades 1–6, Israeli textbook units, 12 topics and the ABC, and <a href="/es/fichas/" lang="es">fichas de inglés para primaria</a> in Spanish for 13 topics.</p>`, crumb: 'Printable worksheets' })
     .replace('<button class="print-btn" type="button" data-print>Print the worksheet</button>', '');
 }
 

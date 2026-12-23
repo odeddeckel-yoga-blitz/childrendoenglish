@@ -19,7 +19,7 @@ const KEYS = {
   'childrendoenglish-word-inbox': 'progress', 'childrendoenglish-spelling-forge': 'progress', cde_arcade: 'progress',
   cde_l1h_pending: 'progress', cde_b1review: 'progress',
   cde_bs_best: 'progress', cde_fe_best: 'progress', cde_oo_best: 'progress', cde_op_best: 'progress', cde_sb_best: 'progress',
-  cde_ss_best: 'progress', cde_sp_best: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
+  cde_ss_best: 'progress', cde_sp_best: 'progress', cde_t6: 'progress', cde_unit_missed: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
   cde_lang: 'settings', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
   'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings', cde_nosetup_preview: 'settings',
@@ -31,6 +31,7 @@ const KEYS = {
 const BUILT = {
   'public/arm-bit.js': ['kit_arm_*'], 'src/utils/visitorArm.js': ['cde_*_fn'],
   'public/component-clicks.js': ['cde_internal'],
+  'public/reading.js': ['cde_slow', 'cde_t6'], // data-keep="t6" on the Tnufa pages → cde_t6
 };
 
 const files = (dir) => readdirSync(dir).flatMap((n) => {
