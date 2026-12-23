@@ -102,7 +102,7 @@ var CHECK_SHEET_ON = true;   // on since the unit pages carry its button (owner 
       var li = el('li');
       li.appendChild(el('span', 'call-box', '☐'));
       li.appendChild(el('span', 'call-en', w.en));
-      li.appendChild(el('span', 'call-he', w.he));
+      if (w.he) li.appendChild(el('span', 'call-he', w.he));
       list.appendChild(li);
     });
     calls.appendChild(list);
@@ -204,7 +204,7 @@ var CHECK_SHEET_ON = true;   // on since the unit pages carry its button (owner 
     s.placed.forEach(function (x) {
       var li = el('li');
       li.appendChild(el('span', 'call-en', x.w.en));
-      li.appendChild(el('span', 'call-he', x.w.he));
+      if (x.w.he) li.appendChild(el('span', 'call-he', x.w.he));
       list.appendChild(li);
     });
     p.appendChild(list);

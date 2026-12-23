@@ -331,7 +331,7 @@ function printGlanceEn(lower, words) {
   return glanceHtml({
     caption: `${escapeHtml(lower.charAt(0).toUpperCase() + lower.slice(1))} flashcards at a glance`,
     rows: [
-      ['What prints', `${words.length} ${pics(words, 'adj')} flashcards (picture, English word, pronunciation, short definition, Hebrew translation), 3 across with cutting lines. The same page prints bingo cards, a word search and a picture crossword, each with an answer key.`],
+      ['What prints', `${words.length} ${pics(words, 'adj')} flashcards (picture, English word, pronunciation, short definition), 3 across with cutting lines. The same page prints bingo cards, a word search and a picture crossword, each with an answer key.`],
       ['How many words', `${words.length} ${escapeHtml(lower)} words${sp ? `: ${sp.counts.map(([l, n]) => `${n} ${LEVEL_EN[l]}`).join(', ')}` : ''}.`],
       ['Ages and grades', sp ? `Ages ${sp.ages} (about grades ${sp.grades}). Start with the beginner words for ages 6-8.` : 'Ages 6-12.'],
     ],
@@ -3680,7 +3680,7 @@ const FC_SHEETS_CSS = `
 function buildPrintableFlashcardsPage(slug, displayName, words) {
   const url = `${SITE}/printable-flashcards/${slug}/`;
   const title = `Printable ${displayName} Flashcards for Kids | Children Do English`;
-  const description = `Free printable ${displayName.toLowerCase()} flashcards for kids. ${words.length} English words with pictures, definitions, and Hebrew translations. Just print and cut!`;
+  const description = `Free printable ${displayName.toLowerCase()} flashcards for kids. ${words.length} English words with pictures, pronunciation and definitions. Just print and cut!`;
 
   const breadcrumbSchema = JSON.stringify({
     '@context': 'https://schema.org',
@@ -3697,16 +3697,16 @@ function buildPrintableFlashcardsPage(slug, displayName, words) {
   const steps = PRINT_STEPS_EN(lower);
   const howToSchema = howToSchemaFor({
     name: `How to print ${lower} flashcards for kids`,
-    description: `Print ${words.length} free ${lower} flashcards with ${pics(words)}, English words, pronunciation, definitions and Hebrew translations, then cut along the dashed lines.`,
+    description: `Print ${words.length} free ${lower} flashcards with ${pics(words)}, English words, pronunciation and definitions, then cut along the dashed lines.`,
     steps, supplies: ['Printer paper or card stock (A4 or Letter)'], tools: ['Printer', 'Scissors'],
   });
   const faqSchema = faqSchemaFor([
-    { q: `How many ${lower} flashcards are in this set?`, a: `${words.length} cards. Each one has ${pics(words, 'one')}, the English word, its phonetic pronunciation, a kid-friendly definition and the Hebrew translation. They print 3 across with dashed cutting borders.` },
+    { q: `How many ${lower} flashcards are in this set?`, a: `${words.length} cards. Each one has ${pics(words, 'one')}, the English word, its phonetic pronunciation and a kid-friendly definition. They print 3 across with dashed cutting borders.` },
     { q: `Are these ${lower} flashcards free to print?`, a: 'Yes. No login, no watermark and no paid tier: open the page, press print, cut.' },
     { q: 'Can I print the flashcards double-sided?', a: 'This set prints single-sided with everything on the front. For double-sided cards with the translation on the back, use the free Flashcard Maker at /tools/flashcard-maker/, which mirrors the back pages so duplex printing lines up.' },
     { q: `Is there a Spanish version of the ${lower} flashcards?`, a: `Yes: /printable-flashcards/${slug}/spanish/ has the same ${words.length} cards with English words and Spanish translations.` },
   ]);
-  const answerFirst = `${displayName} flashcards to print: ${words.length} cards, each with ${pics(words, 'one')}, the English word, its pronunciation, a kid-friendly definition and the Hebrew translation. Click Print, choose A4 or Letter, and cut along the dashed lines; the cards come out 3 across.`;
+  const answerFirst = `${displayName} flashcards to print: ${words.length} cards, each with ${pics(words, 'one')}, the English word, its pronunciation and a kid-friendly definition. Click Print, choose A4 or Letter, and cut along the dashed lines; the cards come out 3 across.`;
 
   const flashcardCards = words
     .map(
@@ -3716,7 +3716,6 @@ function buildPrintableFlashcardsPage(slug, displayName, words) {
         <div class="fc-word">${escapeHtml(w.word)}</div>
         <div class="fc-phonetic">${escapeHtml(w.phonetic)}</div>
         <div class="fc-def">${escapeHtml(w.definition)}</div>
-        <div class="fc-he">${escapeHtml(w.hebrewTranslation)}</div>
       </div>`
     )
     .join('\n');
@@ -3787,7 +3786,6 @@ function buildPrintableFlashcardsPage(slug, displayName, words) {
     .fc-word { font-size: 1.4rem; font-weight: 800; color: #1e293b; margin-bottom: 0.15rem; }
     .fc-phonetic { font-size: 0.8rem; color: #5b6779; margin-bottom: 0.35rem; }
     .fc-def { font-size: 0.85rem; color: #475569; margin-bottom: 0.25rem; }
-    .fc-he { color: #475569; direction: rtl; font-size: 0.9rem; font-weight: 600; }
     .cta { text-align: center; margin: 2rem 0; }
     .cta a { display: inline-block; background: #2563eb; color: #fff; padding: 0.75rem 2rem; border-radius: 0.5rem; text-decoration: none; font-weight: 600; font-size: 1rem; }
     .cta a:hover { background: #1d4ed8; }
@@ -3825,7 +3823,8 @@ ${FC_SHEETS_CSS}
     <script defer src="/print-btn.js"></script>
     ${printGlanceEn(lower, words)}
     ${howToHtml(`How to print the ${lower} flashcards`, steps)}
-    <p class="lang-variant"><a href="/printable-flashcards/${slug}/spanish/">View these flashcards in English and Spanish &rarr;</a></p>
+    <p class="lang-variant no-print"><a href="/printable-flashcards/${slug}/spanish/">View these flashcards in English and Spanish &rarr;</a></p>
+    <p class="lang-variant no-print"><a href="/printable-flashcards/${slug}/hebrew/">View these flashcards in English and Hebrew &rarr;</a></p>
     ${printQrBlock(`${SITE}/printable-flashcards/${slug}/`, 'Scan to play these words online &mdash; free, no sign-up')}
 
     <div class="grid">
@@ -3833,7 +3832,7 @@ ${FC_SHEETS_CSS}
     </div>
 
     ${sheetsSection('en')}
-    ${sheetData(words, { def: true })}
+    ${sheetData(words, { def: true, he: false })}
 
     <div class="cta">
       <a href="/?utm_source=seo&utm_medium=cta&utm_content=flashcard_category">Practice These Words in the App &rarr;</a>
@@ -4068,20 +4067,20 @@ console.log(`  \u2713 /printable-worksheets/ (${worksheetsGenerated} pages${WORK
 // Printable flashcards index page
 const fcIndexUrl = `${SITE}/printable-flashcards/`;
 const fcIndexTitle = 'Free Printable English Flashcards for Kids | Children Do English';
-const fcIndexDesc = `Free printable English vocabulary flashcards for kids ages 6-12. ${WORDS_N} words across ${CATEGORIES.length} categories with pictures, definitions, and Hebrew translations. Just print and cut!`;
+const fcIndexDesc = `Free printable English vocabulary flashcards for kids ages 6-12. ${WORDS_N} words across ${CATEGORIES.length} categories with pictures, pronunciation and definitions. Just print and cut!`;
 
 const fcIndexSteps = PRINT_STEPS_EN('English');
 const fcIndexHowTo = howToSchemaFor({
   name: 'How to print free English flashcards for kids',
   description: `Pick one of ${CATEGORIES.length} categories (${WORDS_N} words), press print, and cut along the dashed lines.`,
-  steps: [{ name: 'Pick a category', text: `Choose one of the ${CATEGORIES.length} sets below (animals, food, colors and more); every card has ${pics(WORDS, 'one')}, the English word, pronunciation, definition and Hebrew translation.` }, ...fcIndexSteps.slice(1)],
+  steps: [{ name: 'Pick a category', text: `Choose one of the ${CATEGORIES.length} sets below (animals, food, colors and more); every card has ${pics(WORDS, 'one')}, the English word, pronunciation and definition.` }, ...fcIndexSteps.slice(1)],
   supplies: ['Printer paper or card stock (A4 or Letter)'], tools: ['Printer', 'Scissors'],
 });
 const fcIndexFaq = faqSchemaFor([
-  { q: 'How many printable English flashcards are there?', a: `${WORDS_N} cards in ${CATEGORIES.length} category sets, all free. Each card has ${pics(WORDS, 'one')}, the English word, its pronunciation, a kid-friendly definition and the Hebrew translation; a Spanish version of every set is at /printable-flashcards/spanish/.` },
+  { q: 'How many printable English flashcards are there?', a: `${WORDS_N} cards in ${CATEGORIES.length} category sets, all free. Each card has ${pics(WORDS, 'one')}, the English word, its pronunciation and a kid-friendly definition. Every set also comes with Spanish (/printable-flashcards/spanish/) or Hebrew (/printable-flashcards/hebrew/) on the cards.` },
   { q: 'Can I print the flashcards double-sided?', a: 'The category sets print single-sided. For double-sided cards with the translation on the back, or your own word list, use the free Flashcard Maker at /tools/flashcard-maker/.' },
 ]);
-const fcIndexAnswer = `Free printable English flashcards for kids: ${WORDS_N} cards in ${CATEGORIES.length} sets, each with ${pics(WORDS, 'one')}, the English word, pronunciation, definition and Hebrew translation. Pick a category, press print, cut along the dashed lines.`;
+const fcIndexAnswer = `Free printable English flashcards for kids: ${WORDS_N} cards in ${CATEGORIES.length} sets, each with ${pics(WORDS, 'one')}, the English word, pronunciation and definition. Pick a category, press print, cut along the dashed lines.`;
 const fcIndexBreadcrumb = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -4601,7 +4600,7 @@ const GUIDES = [
   <li><strong>Sort by category</strong> &mdash; Mix cards from different categories and ask kids to sort them</li>
   <li><strong>Play memory match</strong> &mdash; Lay cards face down, flip two at a time to match picture + word</li>
 </ul>
-<p>You can <a href="/printable-flashcards/">download and print free flashcards</a> with pictures, phonetics, and Hebrew translations for every category.</p>`,
+<p>You can <a href="/printable-flashcards/">download and print free flashcards</a> with pictures, pronunciation and definitions for every category.</p>`,
       },
       {
         h2: 'Picture Quizzes: From Passive to Active Learning',
