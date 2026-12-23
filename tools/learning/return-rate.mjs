@@ -30,3 +30,13 @@ export function returnRateLine({ d1, d7 }) {
   const f = (c) => (c.rate === null ? `n/a (no h1 ${c.from}..${c.to})` : `${(100 * c.rate).toFixed(1)}% (${c.ret}/${c.h1}, h1 days ${c.from}..${c.to})`);
   return `D1 ${f(d1)} · D7 ${f(d7)}`;
 }
+
+// One browser-day = one of these six buckets. h1 and fr* (since 12-12) are extra marks on the same day: counting them
+// too made returning visitors look too many (12-21: 36.8% instead of 22%).
+export const VIS_DAY = ['new', 'r1', 'r2-7', 'r8-30', 'r31p', 'rpre'];
+export function visDaySummary(rows) {
+  const by = Object.fromEntries(VIS_DAY.map((b) => [b, 0]));
+  for (const r of rows) if (r.item in by) by[r.item] += r.n;
+  const total = VIS_DAY.reduce((a, b) => a + by[b], 0);
+  return { by, total, returning: total - by.new };
+}

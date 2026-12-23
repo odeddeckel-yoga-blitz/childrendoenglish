@@ -42,7 +42,7 @@
 import { neon } from '@neondatabase/serverless';
 import { WORDS } from '../../src/data/words.js';
 import { printPageDepth, printWordAb, DEPTH_SINCE } from './standing-sections.mjs';
-import { returnRates, returnRateLine } from './return-rate.mjs';
+import { returnRates, returnRateLine, visDaySummary } from './return-rate.mjs';
 import { wordPageUrls } from '../../src/data/wordPageVariant.js';
 import { PAGES_HOLD } from '../../src/data/pagesHold.js';
 import { dbUrl } from '../../scripts/db-url.mjs';
@@ -472,10 +472,7 @@ if (picks.length > 0) {
 // so in the first ~week every pre-existing visitor reads as rpre or new:
 // trust the returning share only once rpre has faded (~Oct 25+).
 {
-  const B = ['new', 'r1', 'r2-7', 'r8-30', 'r31p', 'rpre'];
-  const vis = Object.fromEntries(B.map((b) => [b, 0]));
-  for (const r of rows) if (r.ev === 'vis' && r.item in vis) vis[r.item] += r.n;
-  const total = B.reduce((a, b) => a + vis[b], 0);
+  const { by: vis, total } = visDaySummary(rows.filter((r) => r.ev === 'vis'));
   if (total > 0) {
     const ret = total - vis.new;
     const pct = (n) => `${Math.round((100 * n) / total)}%`;
@@ -487,11 +484,10 @@ if (picks.length > 0) {
     const byLang = {};
     for (const r of await q`SELECT lang, item, sum(n)::int AS n FROM cde_learn
       WHERE ev = 'vis' AND day >= CURRENT_DATE - ${days}::int GROUP BY lang, item`) {
-      const x = (byLang[r.lang] = byLang[r.lang] || { t: 0, nw: 0 });
-      x.t += r.n; if (r.item === 'new') x.nw += r.n;
+      (byLang[r.lang] ||= []).push(r);
     }
-    console.log('  by interface language: ' + Object.entries(byLang).sort((a, b) => b[1].t - a[1].t)
-      .map(([lg, x]) => `${lg} ${x.t} (${Math.round((100 * (x.t - x.nw)) / x.t)}% returning)`).join(' · '));
+    console.log('  by interface language: ' + Object.entries(byLang).map(([lg, rs]) => [lg, visDaySummary(rs)]).filter(([, x]) => x.total)
+      .sort((a, b) => b[1].total - a[1].total).map(([lg, x]) => `${lg} ${x.total} (${Math.round((100 * x.returning) / x.total)}% returning)`).join(' · '));
   } else {
     console.log('\n— return visits: no vis data yet (return bucket ships 2026-10-18)');
   }

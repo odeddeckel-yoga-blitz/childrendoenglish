@@ -1,6 +1,7 @@
 // B1b site D1/D7 for the optimizer (tools/learning/return-rate.mjs): fr ÷ h1, lagged so each cohort is complete.
 import { describe, it, expect } from 'vitest';
-import { returnRates, returnRateLine } from '../../tools/learning/return-rate.mjs';
+import { readFileSync } from 'node:fs';
+import { returnRates, returnRateLine, visDaySummary } from '../../tools/learning/return-rate.mjs';
 
 const R = (day, item, n) => ({ day, item, n });
 
@@ -34,5 +35,19 @@ describe('returnRates', () => {
   it('prints percentages with the counts', () => {
     const rows = [R('2026-12-01', 'h1', 8), R('2026-12-02', 'fr1', 2)];
     expect(returnRateLine(returnRates(rows, { today, days: 40 }))).toMatch(/^D1 25\.0% \(2\/8, h1 days 2026-11-21\.\.2026-12-29\) · D7 25\.0% \(2\/8/);
+  });
+});
+
+describe('browser-days (A2623)', () => {
+  const rows = [{ item: 'new', n: 78 }, { item: 'r1', n: 15 }, { item: 'r2-7', n: 7 }, { item: 'h1', n: 20 }, { item: 'fr1', n: 3 }];
+  it('counts a day once: first-play and first-return marks are not visitors', () => {
+    expect(visDaySummary(rows)).toMatchObject({ total: 100, returning: 22 });
+  });
+  it('the reports take their total from here, never from every vis row', () => {
+    for (const f of ['optimizer.mjs', 'standing-sections.mjs']) {
+      const src = readFileSync(`tools/learning/${f}`, 'utf8');
+      expect(src, f).toMatch(/visDaySummary\(/);
+      expect(src, f).not.toMatch(/of\('vis'\)\.reduce|x\.nw/);
+    }
   });
 });
