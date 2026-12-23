@@ -14,6 +14,7 @@ import { PILL_CSS, buildTeachersHtml } from './build-teachers-page.mjs';
 import { wordPageLayout } from '../src/data/wordPageVariant.js';
 import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
 import { addLegalRow, buildTrustPages, buildLlmsTxt } from './build-trust-pages.mjs';
+import { thumbSet } from './build-thumbs.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
 import { HE_SEASONAL } from '../src/data/heTopics.js';
 
@@ -471,7 +472,7 @@ function buildCategoryPage(slug, displayName, words) {
     .map(
       (w) => `
       <a href="/vocabulary/${slug}/${w.id}/" class="card">
-        <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="card-img" loading="lazy" width="128" height="128" />
+        <img src="/images/${w.id}.webp" ${thumbSet(w.id, 'm')} alt="${escapeHtml(w.word)}" class="card-img" loading="lazy" width="128" height="128" />
         <div class="card-word">${escapeHtml(w.word)}</div>
         <div class="card-phonetic">${escapeHtml(w.phonetic)}</div>
         <div class="card-pos">${escapeHtml(w.partOfSpeech)}</div>
@@ -1011,7 +1012,7 @@ function buildAgeBracketPage(bracket, allWords) {
         .map(
           (w) => `
           <a href="/vocabulary/${w.category}/${w.id}/" class="card">
-            <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="card-img" loading="lazy" width="128" height="128" />
+            <img src="/images/${w.id}.webp" ${thumbSet(w.id, 'm')} alt="${escapeHtml(w.word)}" class="card-img" loading="lazy" width="128" height="128" />
             <div class="card-word">${escapeHtml(w.word)}</div>
             <div class="card-phonetic">${escapeHtml(w.phonetic)}</div>
             <div class="card-pos">${escapeHtml(w.partOfSpeech)}</div>
@@ -1212,7 +1213,7 @@ function buildBilingualCategoryPage(slug, displayName, hebrewName, words) {
     .map(
       (w) => `
       <div class="bilingual-card">
-        <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="bi-img" loading="lazy" width="96" height="96" />
+        <img src="/images/${w.id}.webp" ${thumbSet(w.id, 'm')} alt="${escapeHtml(w.word)}" class="bi-img" loading="lazy" width="96" height="96" />
         <div class="bi-content">
           <div class="bi-en">
             <a href="/vocabulary/${slug}/${w.id}/" class="bi-word">${escapeHtml(w.word)}</a>
@@ -1407,7 +1408,7 @@ function buildSpanishBilingualCategoryPage(slug, displayName, spanishName, words
     .map(
       (w) => `
       <div class="bilingual-card">
-        <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="bi-img" loading="lazy" width="96" height="96" />
+        <img src="/images/${w.id}.webp" ${thumbSet(w.id, 'm')} alt="${escapeHtml(w.word)}" class="bi-img" loading="lazy" width="96" height="96" />
         <div class="bi-content">
           <div class="bi-en" lang="en">
             <a href="/vocabulary/${slug}/${w.id}/" class="bi-word">${escapeHtml(w.word)}</a>${hasAudio(w) ? `<button type="button" class="bi-say" data-say="${audioFor(w)}" aria-label="Escuchar ${escapeHtml(w.word)}" lang="es">${gameIcon('volume-2')}</button>` : ''}
@@ -2595,7 +2596,7 @@ ${body}
 function heGamesWordCard(w) {
   return `
         <div class="word-card">
-          <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)} — ${escapeHtml(w.hebrewTranslation)}" loading="lazy" width="96" height="96" />
+          <img src="/images/${w.id}.webp" ${thumbSet(w.id)} alt="${escapeHtml(w.word)} — ${escapeHtml(w.hebrewTranslation)}" loading="lazy" width="96" height="96" />
           <div class="word-en">${escapeHtml(w.word)}</div>
           <div class="word-he">${escapeHtml(w.hebrewTranslation)}</div>
         </div>`;
@@ -3326,7 +3327,7 @@ const categoryCards = CATEGORIES.map((slug) => {
   const previewWords = words.slice(0, 4);
   const sampleWords = words.slice(0, 5).map((w) => w.word).join(', ');
   const previewImgs = previewWords
-    .map((w) => `<img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="cat-preview-img" loading="lazy" width="48" height="48" />`)
+    .map((w) => `<img src="/images/${w.id}.webp" ${thumbSet(w.id, 's')} alt="${escapeHtml(w.word)}" class="cat-preview-img" loading="lazy" width="48" height="48" />`)
     .join('\n            ');
   return `
       <a href="/vocabulary/${slug}/" class="cat-card">
