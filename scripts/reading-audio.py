@@ -20,6 +20,10 @@ opt = {a[2:].split('=')[0]: a.split('=', 1)[1] for a in sys.argv[1:] if a.starts
 readings = json.loads(subprocess.run(['node', '--input-type=module', '-e',
     "const m = await import(process.argv[1]); console.log(JSON.stringify(m.READINGS))", os.path.join(ROOT, 'src', 'data', 'readings.js')],
     capture_output=True, text=True, check=True).stdout)
+# the first-reading stories (src/data/decodableReaders.js): text only, no questions
+readings += [{**r, 'questions': []} for r in json.loads(subprocess.run(['node', '--input-type=module', '-e',
+    "const m = await import(process.argv[1]); console.log(JSON.stringify(m.DECODABLE_READERS))", os.path.join(ROOT, 'src', 'data', 'decodableReaders.js')],
+    capture_output=True, text=True, check=True).stdout)]
 if opt.get('only'): readings = [r for r in readings if r['slug'] == opt['only']]
 
 skey = lambda s: hashlib.sha1(s.strip().encode()).hexdigest()[:10]       # = sentenceKey in sentence-audio.mjs
