@@ -14,8 +14,10 @@ import { PILL_CSS, buildTeachersHtml } from './build-teachers-page.mjs';
 import { wordPageLayout } from '../src/data/wordPageVariant.js';
 import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
 import { addLegalRow, buildTrustPages, buildLlmsTxt } from './build-trust-pages.mjs';
+import { thumbSet } from './build-thumbs.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
 import { HE_SEASONAL } from '../src/data/heTopics.js';
+import { TOPIC_PACKS, topicPackPath } from './build-he-packs-wave2.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -471,7 +473,7 @@ function buildCategoryPage(slug, displayName, words) {
     .map(
       (w) => `
       <a href="/vocabulary/${slug}/${w.id}/" class="card">
-        <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="card-img" loading="lazy" width="128" height="128" />
+        <img src="/images/${w.id}.webp" ${thumbSet(w.id, 'm')} alt="${escapeHtml(w.word)}" class="card-img" loading="lazy" width="128" height="128" />
         <div class="card-word">${escapeHtml(w.word)}</div>
         <div class="card-phonetic">${escapeHtml(w.phonetic)}</div>
         <div class="card-pos">${escapeHtml(w.partOfSpeech)}</div>
@@ -1011,7 +1013,7 @@ function buildAgeBracketPage(bracket, allWords) {
         .map(
           (w) => `
           <a href="/vocabulary/${w.category}/${w.id}/" class="card">
-            <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="card-img" loading="lazy" width="128" height="128" />
+            <img src="/images/${w.id}.webp" ${thumbSet(w.id, 'm')} alt="${escapeHtml(w.word)}" class="card-img" loading="lazy" width="128" height="128" />
             <div class="card-word">${escapeHtml(w.word)}</div>
             <div class="card-phonetic">${escapeHtml(w.phonetic)}</div>
             <div class="card-pos">${escapeHtml(w.partOfSpeech)}</div>
@@ -1212,7 +1214,7 @@ function buildBilingualCategoryPage(slug, displayName, hebrewName, words) {
     .map(
       (w) => `
       <div class="bilingual-card">
-        <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="bi-img" loading="lazy" width="96" height="96" />
+        <img src="/images/${w.id}.webp" ${thumbSet(w.id, 'm')} alt="${escapeHtml(w.word)}" class="bi-img" loading="lazy" width="96" height="96" />
         <div class="bi-content">
           <div class="bi-en">
             <a href="/vocabulary/${slug}/${w.id}/" class="bi-word">${escapeHtml(w.word)}</a>
@@ -1407,7 +1409,7 @@ function buildSpanishBilingualCategoryPage(slug, displayName, spanishName, words
     .map(
       (w) => `
       <div class="bilingual-card">
-        <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="bi-img" loading="lazy" width="96" height="96" />
+        <img src="/images/${w.id}.webp" ${thumbSet(w.id, 'm')} alt="${escapeHtml(w.word)}" class="bi-img" loading="lazy" width="96" height="96" />
         <div class="bi-content">
           <div class="bi-en" lang="en">
             <a href="/vocabulary/${slug}/${w.id}/" class="bi-word">${escapeHtml(w.word)}</a>${hasAudio(w) ? `<button type="button" class="bi-say" data-say="${audioFor(w)}" aria-label="Escuchar ${escapeHtml(w.word)}" lang="es">${gameIcon('volume-2')}</button>` : ''}
@@ -2595,7 +2597,7 @@ ${body}
 function heGamesWordCard(w) {
   return `
         <div class="word-card">
-          <img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)} — ${escapeHtml(w.hebrewTranslation)}" loading="lazy" width="96" height="96" />
+          <img src="/images/${w.id}.webp" ${thumbSet(w.id)} alt="${escapeHtml(w.word)} — ${escapeHtml(w.hebrewTranslation)}" loading="lazy" width="96" height="96" />
           <div class="word-en">${escapeHtml(w.word)}</div>
           <div class="word-he">${escapeHtml(w.hebrewTranslation)}</div>
         </div>`;
@@ -2967,7 +2969,8 @@ function buildHebrewGamesTopicPage(slug) {
       <h2 class="section-title">עוד בנושא ${hebrewName}</h2>
       <div class="res-links">
         <a href="/vocabulary/${slug}/hebrew/">רשימת מילים אנגלית-עברית — ${hebrewName}</a>
-        <a href="/printable-flashcards/${slug}/">כרטיסיות ${hebrewName} להדפסה</a>
+        <a href="/printable-flashcards/${slug}/">כרטיסיות ${hebrewName} להדפסה</a>${TOPIC_PACKS.includes(slug) ? `
+        <a href="${topicPackPath(slug)}">דפי עבודה להדפסה — ${hebrewName}</a>` : ''}
       </div>
       <p style="text-align:center;margin-top:1.25rem;color:#475569">נושאים נוספים:</p>
       <div class="res-links" style="margin-top:0.5rem">
@@ -3326,7 +3329,7 @@ const categoryCards = CATEGORIES.map((slug) => {
   const previewWords = words.slice(0, 4);
   const sampleWords = words.slice(0, 5).map((w) => w.word).join(', ');
   const previewImgs = previewWords
-    .map((w) => `<img src="/images/${w.id}.webp" alt="${escapeHtml(w.word)}" class="cat-preview-img" loading="lazy" width="48" height="48" />`)
+    .map((w) => `<img src="/images/${w.id}.webp" ${thumbSet(w.id, 's')} alt="${escapeHtml(w.word)}" class="cat-preview-img" loading="lazy" width="48" height="48" />`)
     .join('\n            ');
   return `
       <a href="/vocabulary/${slug}/" class="cat-card">
@@ -4163,7 +4166,7 @@ const fcIndexHtml = `<!DOCTYPE html>
     ${howToHtml('How to print the flashcards', [{ name: 'Pick a category', text: `Choose one of the ${CATEGORIES.length} sets below.` }, ...fcIndexSteps.slice(1)])}
     <p style="font-size:0.9rem;margin-bottom:1rem"><a href="/printable-flashcards/spanish/" style="color:#2563eb;text-decoration:none">Ver tarjetas imprimibles en inglés y español &rarr;</a></p>
     ${WORKSHEETS_HOLD ? '' : '<p style="font-size:0.9rem;margin-bottom:1rem"><a href="/printable-worksheets/" style="color:#2563eb;text-decoration:none">Printable worksheets from the games: match opposites, name the feeling, act it out &rarr;</a></p>'}
-    <p style="font-size:0.9rem;margin-bottom:1rem">Printable week packs (5 pages with an answer key): <a href="/he/printables/" lang="he" dir="rtl" style="color:#2563eb;text-decoration:none">דפי עבודה לכל יחידה וכיתה</a> (Hebrew, Israeli textbook units and grades 3–6) &middot; <a href="/es/fichas/" lang="es" style="color:#2563eb;text-decoration:none">Fichas de inglés para primaria</a> (Spanish, 13 topics)</p>
+    <p style="font-size:0.9rem;margin-bottom:1rem">Printable week packs (5 pages with an answer key): <a href="/he/printables/" lang="he" dir="rtl" style="color:#2563eb;text-decoration:none">דפי עבודה לכל יחידה וכיתה</a> (Hebrew: grades 1–6, Israeli textbook units, 12 topics and the ABC) &middot; <a href="/es/fichas/" lang="es" style="color:#2563eb;text-decoration:none">Fichas de inglés para primaria</a> (Spanish, 13 topics)</p>
 
     <div class="grid">
       ${fcCategoryCards}
@@ -5406,9 +5409,14 @@ const { READINGS, READING_STAGES, READING_NAMES } = await import(join(ROOT, 'src
 const { READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES } = await import(join(ROOT, 'src', 'data', 'readingGlosses.js'));
 console.log(`Reading pages (he /band-1/reading/ + es /es/lecturas/): ${buildReadingPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, READINGS, READING_STAGES, READING_NAMES, READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES })}`);
 // Printable week packs (audit 11-18 idea 6): /he/printables/ (units + grades 3–6) and /es/fichas/ (13 topics)
+// + wave 2 (idea I559, 11-27): grades 1–2, 12 topics, 5 letter groups (scripts/build-he-packs-wave2.mjs), on the same hub
 const { buildWeekPacks } = await import(join(ROOT, 'scripts', 'build-week-packs.mjs'));
-const weekPacks = buildWeekPacks({ SITE, distDir, writePage, escapeHtml, WORDS, collides, UNITS, BOOKS, BAND1_BY_ID, ES_GLOSSES, CATEGORIES, CATEGORY_NAMES_ES });
-console.log(`Week packs: ${weekPacks.he.length} Hebrew + ${weekPacks.es.length} Spanish (+2 hubs)`);
+const { buildHePacksWave2 } = await import(join(ROOT, 'scripts', 'build-he-packs-wave2.mjs'));
+const { wordSetKit } = await import(join(ROOT, 'scripts', 'build-unit-pages.mjs'));
+const IMAGE_SOURCES = JSON.parse(readFileSync(join(ROOT, 'scripts', 'IMAGE_SOURCES.json'), 'utf8'));
+const wave2 = buildHePacksWave2({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml, WORDS, collides, BAND1_BY_ID, IMAGE_SOURCES, HE_TOPICS, CATEGORY_NAMES_HE, HE_TOPIC_QUERY, wordSetKit });
+const weekPacks = buildWeekPacks({ SITE, distDir, writePage, escapeHtml, WORDS, collides, UNITS, BOOKS, BAND1_BY_ID, ES_GLOSSES, CATEGORIES, CATEGORY_NAMES_ES, wave2 });
+console.log(`Week packs: ${weekPacks.he.length} Hebrew + ${weekPacks.es.length} Spanish (+2 hubs); wave 2: ${wave2.early.length} grade 1–2 + ${wave2.topics.length} topic + ${wave2.letters.length} letter packs`);
 // /es/primaria/ — the Spanish primary hub (audit 11-18 idea 12); its readings section lists every Spanish reading
 const { buildEsHub } = await import(join(ROOT, 'scripts', 'build-es-hub.mjs'));
 console.log(`  ✓ ${buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collides, CATEGORIES, CATEGORY_NAMES_ES, ES_GLOSSES, GAMES: [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES], READINGS })} (Spanish primary hub)`);
