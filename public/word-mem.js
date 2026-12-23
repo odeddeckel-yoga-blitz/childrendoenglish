@@ -68,7 +68,9 @@
   // No-setup arm (src/utils/noSetupGame.js, salt 'nosetup'): a device whose funnel `cde_nosetup_fn` has `land` (it saw the
   // first-visit landing while the test ran; nothing else ever writes it) sends its FIRST answer once, here or in the app:
   // nsf @ door~a (Word Zapper after a door tap) | page~a (any other page). Same `ans` step as the app, so once per device.
+  var NOSETUP_ARM_ON = false; // mirrors src/utils/noSetupGame.js: the test ended 12-22
   function nosetupFirst() {
+    if (!NOSETUP_ARM_ON) return;
     try {
       var FN = 'cde_nosetup_fn', have = (get(FN) || '').split(',').filter(Boolean);
       if (have.indexOf('land') < 0 || have.indexOf('ans') >= 0) return;

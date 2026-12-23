@@ -130,3 +130,9 @@ describe('unit-lock fingerprints', () => {
     expect(pageKey('/')).toBe('root');
   });
 });
+
+it('browser-days leave out the first-visit marks (A2623: h1 and fr* were added in)', async () => {
+  const { browserDays } = await import('../../tools/learning/standing-sections.mjs');
+  // 12-21, live counts: 98 new + 28 returning = 126 browser-days, plus 29 marks
+  expect(browserDays([{ item: 'new', n: 98 }, { item: 'r1', n: 10 }, { item: 'r2-7', n: 18 }, { item: 'h1', n: 20 }, { item: 'fr1', n: 9 }])).toBe(126);
+});

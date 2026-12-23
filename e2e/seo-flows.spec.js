@@ -162,7 +162,7 @@ const gameFirstPages = async () => {
 };
 const cardHref = (html) => new URL((html.match(/class="game-first" data-game-first="[^"]*" href="([^"]*)"/) || [])[1].replace(/&amp;/g, '&'), 'https://x');
 
-test('game-first: every category and unit page has exactly one game card, above the word list, into a real game', async () => {
+test('game-first: every category and unit page has exactly one game card, into a real game; above the word list, on unit pages below it (question first)', async () => {
   const { gameWords } = await import('../scripts/game-first.mjs');
   const beacon = readFileSync(join(process.cwd(), 'public', 'land-beacon.js'), 'utf8');
   const PLAY = new RegExp(beacon.match(/var PLAY = \/(.*)\/;/)[1]);
@@ -173,7 +173,8 @@ test('game-first: every category and unit page has exactly one game card, above 
     expect(html.match(CARD) || [], path).toHaveLength(1);
     const at = html.indexOf('class="game-first"'), list = html.indexOf(LIST_START[kind]);
     expect(list, `${path}: word list`).toBeGreaterThan(0);
-    expect(at, `${path}: card above the list`).toBeLessThan(list);
+    if (kind === 'unit') expect(at, `${path}: question, list, then the card`).toBeGreaterThan(list);
+    else expect(at, `${path}: card above the list`).toBeLessThan(list);
     const u = cardHref(html);
     const id = (u.pathname.match(/^\/games\/([a-z0-9-]+)\/$/) || [])[1];
     expect(id, `${path}: ${u.pathname}`).toBeTruthy();
@@ -216,7 +217,8 @@ test('game-first: the card is on a phone screen and its link opens the game with
     const card = page.locator('a.game-first');
     await expect(card).toHaveCount(1);
     await expect(card).toContainText(text);
-    await expect(card).toBeInViewport();
+    // a unit page has its first question there, and the card comes after the word list
+    await expect(path.startsWith('/units/') ? page.locator('#practice .big-say') : card).toBeInViewport();
     const u = new URL(await card.getAttribute('href'), 'http://localhost');
     // vite serves the frozen game from public/ (no directory index in dev)
     await page.goto(`${u.pathname}index.html${u.search}`);
@@ -227,3 +229,23 @@ test('game-first: the card is on a phone screen and its link opens the game with
     if (id === 'word-memory') await expect.poll(() => page.evaluate(() => window.WM.S.topic)).toBe(topic);
   }
 });
+
+// Question first (A2663, live 01-18): the practice moved up because most visitors never reached it, so it has to be on the first screen.
+for (const vp of [{ width: 360, height: 640 }, { width: 390, height: 844 }]) {
+  test(`unit page ${vp.width}x${vp.height}: the first question is on the first screen, the word list follows, one tap answers`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    for (const u of ['fantastic-five/unit-1', 'jet-2/unit-4']) {
+      await page.goto(`/units/${u}/`);
+      const opts = page.locator('#practice .opt');
+      await expect(opts).toHaveCount(4);
+      const speaker = await page.locator('#practice .big-say').boundingBox(), second = await opts.nth(1).boundingBox();
+      expect(speaker.y + speaker.height, `${u} speaker`).toBeLessThanOrEqual(vp.height);
+      expect(second.y + second.height, `${u} first two answers`).toBeLessThanOrEqual(vp.height);
+      expect((await page.locator('table.words').boundingBox()).y).toBeGreaterThan((await page.locator('.modes').boundingBox()).y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      await opts.first().click();
+      await expect(page.locator('#practice .opt.ok')).toHaveCount(1);
+      await expect(page.locator('#practice .next')).toBeVisible();
+    }
+  });
+}

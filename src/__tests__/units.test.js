@@ -5,7 +5,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { WORDS, collides } from '../data/words';
 import { BOOKS, UNITS } from '../data/units';
-import { buildUnitPages } from '../../scripts/build-unit-pages.mjs';
+import { unitSourceOk, buildUnitPages } from '../../scripts/build-unit-pages.mjs';
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
@@ -58,7 +58,7 @@ describe('textbook-unit pages', () => {
     expect(urls.sort()).toEqual(['/units/', '/units/jet-2/', '/units/jet-2/unit-3/']);
     const html = read('/units/jet-2/unit-3/');
     expect(html).toContain('content="index, follow"');
-    expect(html).toContain('<title>Jet 2 Unit 3 – מילים באנגלית עם הגייה, תרגום ומשחקים</title>');
+    expect(html).toContain('<title>Jet 2 Unit 3 כיתה ד׳: מילים באנגלית, תרגול למבחן ובוחן להדפסה</title>');
     expect(html).toContain('"@type":"FAQPage"');
     expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('Eric Cohen Books');
@@ -67,8 +67,13 @@ describe('textbook-unit pages', () => {
     expect(html).toContain('href="https://wa.me/?text=');
     expect(html).toContain('data-copy="https://childrendoenglish.com/units/jet-2/unit-3/"');
     expect(html).toContain('data-mode="dict"');
-    // CUX9: a '▶ Practise' jump in the hero (practice sits below a long table)
-    expect(html).toContain('<a class="jump-btn" href="#practice-h">');
+    // Question first (A2663, live 01-18): title, first question, kinds of practice, word list, game card; the jump goes to the list
+    expect(html).toContain('<a class="jump-btn" href="#words-h">');
+    const at = ['<h1>', 'id="practice"', 'id="unit-tools-slot"', 'class="modes"', '<table class="words">', 'class="gf-wrap"', 'id="cards-h"'].map((x) => html.indexOf(x));
+    expect(at.every((x) => x > 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(html.match(/id="practice"/g)).toHaveLength(1);
+    expect(html.match(/class="modes"/g)).toHaveLength(1);
     expect(html).toContain('data-sheet="bingo"');
     expect(html).toContain('data-sheet="search"');
     expect(html).toContain('data-sheet="cross"'); // E2: picture crossword + answer key
@@ -96,7 +101,7 @@ describe('textbook-unit pages', () => {
 
   it('every live unit: source recorded, and every word has our own example sentence', () => {
     for (const u of UNITS.filter((x) => !(x.test || BOOKS[x.book].test))) {
-      expect(u.source).toMatch(/^https:\/\//);
+      expect(unitSourceOk(u.source), u.source).toBe(true);
       for (const w of u.words) expect(w.ex, `${u.book} ${u.unit} ${w.en}`).toMatch(/\w/);
     }
   });
@@ -136,4 +141,9 @@ describe('textbook-unit pages', () => {
     expect(() => build([{ ...base, words: [...base.words, { en: 'xyzzyword', he: 'בדיקה' }] }])).toThrow(/no audio/);
     expect(() => build([{ ...base, words: [...base.words, { en: 'cat', he: 'חתול', wordId: 'not-a-word' }] }])).toThrow(/not in words.js/);
   });
+});
+
+it('a unit source is a public https URL or a dated owner photo, nothing else (A2580)', () => {
+  for (const ok of ['https://example.com/u1.pdf', 'owner photo 2026-12-29']) expect(unitSourceOk(ok), ok).toBe(true);
+  for (const bad of [undefined, '', 'owner photo', 'photo 2026-12-29', 'owner photo 2026-13-01', 'http://example.com/a.pdf', 'quizlet', 'https://a b']) expect(unitSourceOk(bad), String(bad)).toBe(false);
 });

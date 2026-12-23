@@ -6,6 +6,11 @@
 
 import { parseWordPageKey, WORD_PAGE_AB } from '../../src/data/wordPageVariant.js';
 
+/** Browser-days in the vis tallies: one bucket per browser per day. h1 and fr* are extra marks on a day already counted
+ *  (since 12-19); adding them in made each share per browser-day too low (A2623). */
+export const VIS_DAYS = ['new', 'r1', 'r2-7', 'r8-30', 'r31p', 'rpre'];
+export const browserDays = (rows) => rows.reduce((a, r) => a + (VIS_DAYS.includes(r.item) ? r.n : 0), 0);
+
 export const SECTIONS_SINCE = '2026-11-04';
 const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '—');
 
@@ -153,7 +158,7 @@ export async function standingSections(q, days) {
   const land = await q.query(`SELECT page, src, sum(n)::int AS n FROM cde_land WHERE day >= ${since} AND src NOT LIKE '%@%' GROUP BY page, src`, []);
   const of = (ev) => learn.filter((r) => r.ev === ev);
   const loads = {}; for (const r of land) loads[r.page] = (loads[r.page] || 0) + r.n;
-  const visDays = of('vis').reduce((a, r) => a + r.n, 0);
+  const visDays = browserDays(of('vis'));
   console.log(`\n══ standing sections (kit §5.55; tallies from ${SECTIONS_SINCE} — thin until ~Nov 11) ══`);
 
   // 1. Movement between activities

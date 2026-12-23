@@ -168,12 +168,88 @@
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function wordRe(en) { return new RegExp('\\b' + esc(en) + '\\b', 'i'); }
   function usable(it) { return !!it.ex && it.ex.trim().split(/\s+/).length <= SENT_MAX && wordRe(it.en).test(it.ex); }
+
+  // Unit pages only (A2576, owner 12-22): pick ten words of the list, and practise what is still missed. Kept on this device in
+  // cde_unit_missed = { '<book>/unit-<n>': [words] }: a wrong answer adds a word, a right one takes it off. Never sent, and not
+  // put in the shared word memory (CDE_WORD takes app words only). Built here, not in the page: units_* is under a read lock.
+  var MISSED_KEY = 'cde_unit_missed', GROUP = 10;
+  var um = /^\/units\/([a-z0-9-]+\/unit-\d+)\/$/.exec(location.pathname), unitKey = um && um[1];
+  var group = 0, only = null, roundMissed = [], leftBox = null, leftN = 0;
+  var groups = unitKey ? Math.ceil(items.length / GROUP) : 0;
+  function missedAll() {
+    try { var v = JSON.parse(localStorage.getItem(MISSED_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+    catch (e) { return {}; }
+  }
+  function missedItems() {
+    var v = unitKey && missedAll()[unitKey];
+    return Array.isArray(v) ? items.filter(function (it) { return v.indexOf(it.en) >= 0; }) : [];
+  }
+  function saveMissed(words) {
+    try {
+      var all = missedAll();
+      if (words.length) all[unitKey] = words; else delete all[unitKey];
+      if (Object.keys(all).length) localStorage.setItem(MISSED_KEY, JSON.stringify(all)); else localStorage.removeItem(MISSED_KEY);
+    } catch (e) { /* storage off: this round only */ }
+  }
+  function noteAnswer(it, ok) {
+    if (!unitKey) return;
+    var words = missedItems().map(function (x) { return x.en; }), at = words.indexOf(it.en);
+    if (ok) { if (at >= 0) { words.splice(at, 1); saveMissed(words); } return; }
+    if (roundMissed.indexOf(it) < 0) roundMissed.push(it);
+    if (at < 0) { words.push(it.en); saveMissed(words); }
+  }
+  function pool() { return only || (group ? items.slice((group - 1) * GROUP, group * GROUP) : items); }
+  function startOnly(list, from) { only = list; beacon('wk', from); start(mode); }
+  function showLeft() {
+    if (!leftBox) return;
+    var left = missedItems(); leftN = left.length;
+    leftBox.textContent = ''; leftBox.hidden = !leftN;
+    if (!leftN) return;
+    var go = el('button', { type: 'button', class: 'next', 'data-left': '' }, leftN === 1 ? 'נשארה מילה אחת לחזרה' : 'נשארו ' + leftN + ' מילים לחזרה');
+    go.addEventListener('click', function () { interacted = true; startOnly(missedItems(), 'left'); });
+    var clear = el('button', { type: 'button', class: 'slow-say', 'data-clear': '' }, 'ניקוי הרשימה');
+    clear.style.margin = '.6rem auto 0'; // .slow-say pulls itself up, onto the button above
+    clear.addEventListener('click', function () { saveMissed([]); only = null; showLeft(); start(mode); });
+    leftBox.appendChild(go); leftBox.appendChild(document.createTextNode(' ')); leftBox.appendChild(clear);
+  }
+  function groupFromHash() {
+    var h = /^#g(\d{1,2})$/.exec(location.hash), n = h ? +h[1] : 0; // the link carries a group number only
+    return n >= 1 && n <= groups ? n : 0;
+  }
+  if (groups > 1) {
+    var tools = el('div', { class: 'unit-tools' });
+    tools.style.cssText = 'text-align:center;margin:0 0 .8rem';
+    var lab = el('label', { for: 'unit-group' }, 'מתרגלים: ');
+    var sel = el('select', { id: 'unit-group' });
+    sel.style.cssText = 'font:inherit;min-height:44px;max-width:100%;padding:.3rem .6rem;border-radius:.6rem;border:2px solid #2563eb;background:#fff;color:#1e293b';
+    sel.appendChild(el('option', { value: '0' }, 'כל ' + items.length + ' המילים'));
+    for (var gi = 1; gi <= groups; gi++) {
+      var from = (gi - 1) * GROUP + 1, to = Math.min(gi * GROUP, items.length);
+      sel.appendChild(el('option', { value: String(gi) }, 'מילים \u2066' + from + '–' + to + '\u2069: \u2066' + items[from - 1].en + '…\u2069'));
+    }
+    group = groupFromHash(); sel.value = String(group);
+    sel.addEventListener('change', function () {
+      group = +sel.value; only = null; interacted = true;
+      try { history.replaceState(history.state, '', group ? '#g' + group : location.pathname + location.search); } catch (e) { /* the link just won't remember */ }
+      if (group) beacon('wk', 'group');
+      start(mode);
+    });
+    leftBox = el('p', { class: 'unit-left' }); leftBox.hidden = true;
+    tools.appendChild(lab); tools.appendChild(sel); tools.appendChild(leftBox);
+    var slot = document.getElementById('unit-tools-slot'); // question first: under the question
+    if (slot) slot.appendChild(tools); else box.parentNode.insertBefore(tools, box);
+    showLeft();
+  }
+
   function start(m) {
-    mode = m; order = shuffle(items); pos = 0; score = 0; begun = false;
+    mode = m; order = shuffle(pool()); pos = 0; score = 0; begun = false; roundMissed = [];
     // A1121/A2023 (B7, 12-19): hear and spell used to run through ALL the unit's words (35-99), so almost nobody reached
     // the end screen. Every round is now 10 words; "עוד סיבוב" reshuffles to others.
     if (m === 'dict' || m === 'hear' || m === 'spell') order = order.slice(0, DICT_N);
-    if (m === 'gap' || m === 'build') order = shuffle(items.filter(usable)).slice(0, SENT_N);
+    if (m === 'gap' || m === 'build') {
+      order = shuffle(pool().filter(usable)).slice(0, SENT_N);
+      if (!order.length) order = shuffle(items.filter(usable)).slice(0, SENT_N); // no short sentence in these words
+    }
     var btns = document.querySelectorAll('.mode');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-mode') === m;
@@ -194,7 +270,14 @@
     box.textContent = '';
     box.appendChild(elh('p', { class: 'feedback' }, 'סיימתם! ' + (+score) + ' מתוך ' + (+order.length) + ' ' + ic('star')));
     var again = el('button', { type: 'button', class: 'next' }, 'עוד סיבוב');
-    again.addEventListener('click', function () { start(mode); });
+    again.addEventListener('click', function () { only = null; start(mode); });
+    if (unitKey && roundMissed.length) {
+      var miss = roundMissed.slice();
+      var redo = el('button', { type: 'button', class: 'next', 'data-redo': '' }, 'שוב, רק מה שטעיתי (\u2066' + miss.length + '\u2069)');
+      redo.addEventListener('click', function () { startOnly(miss, 'redo'); });
+      box.appendChild(redo); box.appendChild(document.createTextNode(' '));
+    }
+    showLeft();
     box.appendChild(again);
     if (window.CDE_WORDMEM) window.CDE_WORDMEM.card(box, 'unit', 'he');
     announce('סיימתם: ' + score + ' מתוך ' + order.length);
@@ -225,7 +308,9 @@
     box.appendChild(list);
     var done = el('button', { type: 'button', class: 'next' }, 'סיימתי לבדוק');
     done.addEventListener('click', function () {
-      score = box.querySelectorAll('.dict-list input:checked').length;
+      var ticks = box.querySelectorAll('.dict-list input');
+      score = 0;
+      for (var ti = 0; ti < ticks.length; ti++) { if (ticks[ti].checked) score += 1; noteAnswer(order[ti], ticks[ti].checked); }
       finish();
     });
     box.appendChild(done);
@@ -236,6 +321,7 @@
     if (!begun) { begun = true; beacon('quiz_start', 'unit-' + mode); }
     if (ok) score += 1;
     if (it.id) beacon(ok ? 'ans_ok' : 'ans_no', it.id);
+    noteAnswer(it, ok);
     // one word memory (/word-mem.js): app words only (it.id), kept on this device
     if (it.id && window.CDE_WORD) window.CDE_WORD(it.id, ok);
   }
@@ -245,6 +331,7 @@
     tries = 0;
     box.textContent = '';
     box.appendChild(el('p', { class: 'progress', dir: 'ltr' }, (pos + 1) + ' / ' + order.length));
+    if (mode === 'hear' && pos === 0 && box.hasAttribute('data-first')) box.appendChild(el('p', { class: 'dict-hint' }, 'שמעו את המילה ובחרו את הפירוש.'));
     // In the gap game the clue is the meaning; hearing the word would give it away.
     if (mode !== 'gap') {
       var big = elh('button', { type: 'button', class: 'big-say', 'aria-label': 'השמעת המילה' }, ic('volume-2'));
@@ -398,7 +485,7 @@
   box.addEventListener('click', function () { interacted = true; }, true);
   var modeBtns = document.querySelectorAll('.mode');
   for (var i = 0; i < modeBtns.length; i++) {
-    modeBtns[i].addEventListener('click', function () { interacted = true; start(this.getAttribute('data-mode')); });
+    modeBtns[i].addEventListener('click', function () { interacted = true; only = null; start(this.getAttribute('data-mode')); });
   }
   start('hear');
 })();
