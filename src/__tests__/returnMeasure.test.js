@@ -16,7 +16,7 @@ const TODAY = () => ymd(new Date());
 const LISTENERS = [];
 let sent = [];
 // One page load of the beacon; returns its t1 (pointerdown, capture) listener.
-function load(pathname = '/games/word-zapper/') {
+function load(pathname = '/games/word-zapper/', on = false) {
   window.history.replaceState(null, '', pathname);
   document.body.innerHTML = '<div id="stage"></div>';
   sent = [];
@@ -24,7 +24,8 @@ function load(pathname = '/games/word-zapper/') {
   const orig = document.addEventListener;
   document.addEventListener = function (...a) { LISTENERS.push([document, ...a]); return orig.apply(this, a); };
   delete window.__cdeLand;
-  try { new Function(SRC)(); } finally { document.addEventListener = orig; }
+  // the no-setup test ended 12-22 (switch off in the shipped file); `on` runs the file as it was during the test
+  try { new Function(on ? SRC.replace('var NOSETUP_RET_ON = false;', 'var NOSETUP_RET_ON = true;') : SRC)(); } finally { document.addEventListener = orig; }
   const t1 = LISTENERS.filter(([t, type, , opt]) => t === document && type === 'pointerdown' && opt === true).map((x) => x[2]).pop();
   return () => t1({ isTrusted: true, target: document.getElementById('stage') });
 }
@@ -110,7 +111,7 @@ describe('B1a: nsd ret1 / ret7 for no-setup landing devices', () => {
     'flag %s, back after %i days → %s, once', (flag, n, want) => {
       localStorage.setItem('cde_seen', daysAgo(n));
       localStorage.setItem(RET_KEY, flag);
-      load();
+      load(undefined, true);
       expect(b1()).toEqual(want ? [want] : []);
       expect(localStorage.getItem(RET_KEY)).toBeNull();
       localStorage.setItem('cde_seen', daysAgo(1));
@@ -121,9 +122,17 @@ describe('B1a: nsd ret1 / ret7 for no-setup landing devices', () => {
   it('a device in both cohorts sends both, in the same once-a-day vis beacon', () => {
     localStorage.setItem('cde_seen', daysAgo(1));
     localStorage.setItem(RET_KEY, 'h,l0');
-    load();
+    load(undefined, true);
     expect(sent.filter((b) => b.batch?.[0]?.e === 'vis').map((b) => b.batch.map((x) => `${x.e}@${x.i}`)))
       .toEqual([['vis@r1', 'vis@fr1', 'nsd@ret1~0']]);
+  });
+
+  it('as shipped (test over): a device from the test sends nothing for it, and its flag is cleared', () => {
+    localStorage.setItem('cde_seen', daysAgo(1));
+    localStorage.setItem(RET_KEY, 'l1');
+    load();
+    expect(b1()).toEqual([]);
+    expect(localStorage.getItem(RET_KEY)).toBeNull();
   });
 
   it('the beacon switch mirrors NOSETUP_ARM_ON', () => {

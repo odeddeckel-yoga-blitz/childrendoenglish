@@ -18,7 +18,8 @@ import LandingPage from '../components/LandingPage';
 const ARM_SRC = readFileSync(resolve(import.meta.dirname, '../../public/arm-bit.js'), 'utf8');
 const WM_SRC = readFileSync(resolve(import.meta.dirname, '../../public/word-mem.js'), 'utf8');
 const loadKit = () => { delete window.kitArm; (0, eval)(ARM_SRC); };
-const loadWordMem = () => { delete window.CDE_WORD; delete window.CDE_WORDMEM; (0, eval)(WM_SRC); };
+// the test ended 12-22 (switch off in the shipped file); `on` runs the file as it was during the test
+const loadWordMem = (on = true) => { delete window.CDE_WORD; delete window.CDE_WORDMEM; (0, eval)(on ? WM_SRC.replace('var NOSETUP_ARM_ON = false;', 'var NOSETUP_ARM_ON = true;') : WM_SRC); };
 const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
 const sink = () => { const sent = []; const send = (ev) => sent.push(...ev); return { sent, send }; };
 const ON = { on: true };
@@ -27,8 +28,9 @@ describe('no-setup arm: flag off (the rollback state)', () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); setArmForTests(); delete window.kitArm; });
   afterEach(() => { setArmForTests(); delete window.kitArm; });
 
-  it('launched: the flag is on (12-11); with it forced off the arm is not read (no kit_arm_nosetup stored), no door, nothing sent', () => {
-    expect(NOSETUP_ARM_ON).toBe(true);
+  it('ended 12-22: the flag is off everywhere, so the arm is not read (no kit_arm_nosetup stored), no door, nothing sent', () => {
+    expect(NOSETUP_ARM_ON).toBe(false);
+    expect(readFileSync('public/word-mem.js', 'utf8')).toContain('var NOSETUP_ARM_ON = false;');
     const OFF = { on: false };
     loadKit();
     const spy = vi.spyOn(window, 'kitArm');
@@ -44,21 +46,17 @@ describe('no-setup arm: flag off (the rollback state)', () => {
     expect(localStorage.getItem('kit_arm_nosetup')).toBeNull();
   });
 
-  it('flag on: a forced arm 1 landing shows the door and sends nsd land~1; a forced arm 0 landing has no door and sends nsd land~0', () => {
+  it('test over: the landing is the same in both arms, with no door and nothing sent for it', () => {
     const props = { lang: 'en', onLanguageStart() {}, onPrivacy() {}, onTerms() {}, onOpenSpotlightWord() {} };
     const beacon = vi.fn(() => true);
     Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
-    const bodies = () => beacon.mock.calls.map(([, b]) => String(b)).filter((b) => /"nsd"/.test(b));
-    setArmForTests(NOSETUP_SALT, 1);
-    const one = render(<LandingPage {...props} />);
-    expect(screen.queryByTestId('landing-nosetup')).not.toBeNull();
-    one.unmount();
-    expect(bodies().some((b) => b.includes('land~1'))).toBe(true);
-    localStorage.clear(); beacon.mockClear();
-    setArmForTests(NOSETUP_SALT, 0);
-    render(<LandingPage {...props} />);
-    expect(screen.queryByTestId('landing-nosetup')).toBeNull();
-    expect(bodies().some((b) => b.includes('land~0'))).toBe(true);
+    for (const arm of [1, 0]) {
+      setArmForTests(NOSETUP_SALT, arm);
+      const one = render(<LandingPage {...props} />);
+      expect(screen.queryByTestId('landing-nosetup')).toBeNull();
+      one.unmount();
+    }
+    expect(beacon.mock.calls.filter(([, b]) => /"nsd"/.test(String(b)))).toEqual([]);
     delete navigator.sendBeacon;
   });
 
@@ -165,6 +163,15 @@ describe('no-setup arm: the first answer on a page (public/word-mem.js)', () => 
     const { sent, send } = sink();
     expect(noteNoSetupAnswer('app', { ...ON, arm: 1, send })).toBeNull();
     expect(sent).toEqual([]);
+  });
+
+  it('as shipped (test over): a device from the test sends nothing', () => {
+    localStorage.setItem('kit_arm_nosetup', '0.75');
+    localStorage.setItem(fnKey('nosetup'), 'land,tap');
+    loadKit(); loadWordMem(false);
+    window.CDE_WORD('banana', true);
+    expect(nsf()).toEqual([]);
+    expect(localStorage.getItem(fnKey('nosetup'))).toBe('land,tap');
   });
 
   it('page: any other page (or Word Zapper without a door tap); nothing without the landing or for an uncounted device', () => {
