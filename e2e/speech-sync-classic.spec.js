@@ -28,6 +28,8 @@ for (const g of GAMES) for (const mode of ['warm', 'cold']) {
     await page.goto(`/games/${g.id}/index.html`);
     if (mode === 'cold') await cold(page);
     await page.click('#startBtn');
+    // Sound Pairs opens with a teach step: leave it while its demo is speaking, so a demo word over round 1 is caught
+    if (g.id === 'sound-pairs') { await page.waitForSelector('#teachGo'); await page.waitForTimeout(900); await page.click('#teachGo'); }
     for (let i = 0; i < 6; i++) {
       await page.waitForSelector('#app .opt');
       const before = await page.evaluate(visual);
