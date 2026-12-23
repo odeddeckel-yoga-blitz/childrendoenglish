@@ -14,5 +14,13 @@
     "rate": 0.76,
     "severity": "watch",
     "at": "2026-12-06T11:47:24.577Z"
+  },
+  {
+    "lane": "game",
+    "id": "sound-pairs",
+    "exposure": 54,
+    "rate": 0.87,
+    "severity": "watch",
+    "at": "2026-12-23T09:53:36.872Z"
   }
 ]
