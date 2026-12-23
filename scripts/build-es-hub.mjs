@@ -9,6 +9,7 @@ import { mkdirSync } from 'fs';
 import { wordSetKit } from './build-unit-pages.mjs';
 import { WORD_COUNT } from '../src/data/wordCount.js';
 import { readingOrder } from './build-reading-pages.mjs';
+import { grammarLinks, GRAMMAR_HOLD } from './build-grammar-pages.mjs';
 
 // Game names stay English (they are the games' names); one line each in Spanish.
 const GAME_ES = {
@@ -39,6 +40,7 @@ export function buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collid
   const count = (c) => WORDS.filter((w) => w.category === c && ES_GLOSSES[w.id]).length;
 
   const games = GAMES.filter((g) => GAME_ES[g.id]);
+  const GRAMMAR = GRAMMAR_HOLD ? null : grammarLinks('es');   // grammar pilot wave 1 (scripts/build-grammar-pages.mjs)
   const faq = [
     ['¿Es gratis?', 'Sí. Todo es gratis: sin anuncios, sin compras dentro de la app y sin registro. Las fichas y las tarjetas se imprimen desde el navegador.'],
     ['¿Para qué edad es?', 'Para niños de primaria, de 6 a 12 años. Los más pequeños empiezan con colores, animales y números; los mayores siguen con lecturas cortas y las fichas de ejercicios.'],
@@ -72,7 +74,12 @@ export function buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collid
       <div class="unit-grid">${games.map((g) => card(`/games/${g.id}/?lang=es`, `<span lang="en">${escapeHtml(g.name)}</span>`, escapeHtml(GAME_ES[g.id]))).join('\n        ')}
       </div>
     </section>
-    <section class="section" aria-labelledby="read-h">
+${GRAMMAR ? `    <section class="section" aria-labelledby="gram-h">
+      <h2 id="gram-h" class="section-title">Gramática en inglés para primaria</h2>
+      <div class="unit-grid">${GRAMMAR.map((g) => card(g.href, escapeHtml(g.name), `La regla en español, el juego <span lang="en">${escapeHtml(g.gameName)}</span> y una ficha para imprimir con soluciones.`)).join('\n        ')}
+      </div>
+    </section>
+` : ''}    <section class="section" aria-labelledby="read-h">
       <h2 id="read-h" class="section-title">Lecturas cortas en inglés</h2>
       <p class="center">Textos cortos con audio frase por frase: toca cualquier palabra para verla en español y responde 3 preguntas.</p>
       <div class="unit-grid">${readingOrder(READINGS).map((r) => card(`/es/lecturas/${r.slug}/`, `<span lang="en">${escapeHtml(r.title)}</span>`, escapeHtml(r.es))).join('\n        ')}

@@ -18,10 +18,13 @@
   // wave1-judge read (11-28): that read and ladder-return (11-14) measure the older games' next-game flow, so no older
   // game may lead into a new one yet. After 11-28, merge the loops. Wave 3 (11-12) is a third loop for the same reason:
   // wave 2's own next-game flow is judged at that read too (src/__tests__/wave3Hold.test.js).
+  // The grammar pilot (held, noindex until it ships) is a fourth loop: its games lead only to each other, and no live
+  // game leads into them (src/__tests__/grammarItems.test.js).
   var LOOPS=[['sound-pairs','read-it','letter-twins','spelling-forge','word-zapper','category-conveyor','picture-bingo','word-memory','rhyme-time','odd-one-out','missing-letter'],
     ['beginning-sounds','simon-says','opposites','feelings','true-or-false','sentence-builder'],
-    ['letter-drop','shopping-list']];
-  var NAMES={'sound-pairs':'Sound Pairs','read-it':'Read It!','letter-twins':'Letter Twins','spelling-forge':'Spelling Forge','word-zapper':'Word Zapper','category-conveyor':'Category Conveyor','picture-bingo':'Picture Bingo','word-memory':'Word Memory','rhyme-time':'Rhyme Time','odd-one-out':'Odd One Out','missing-letter':'Missing Letter','opposites':'Opposites','true-or-false':'True or False','feelings':'Feelings','sentence-builder':'Sentence Builder','beginning-sounds':'Beginning Sounds','simon-says':'Simon Says','letter-drop':'Letter Drop','shopping-list':'Shopping List'};
+    ['letter-drop','shopping-list'],
+    ['where-is-it','pronoun-swap','yesterday-i']];
+  var NAMES={'sound-pairs':'Sound Pairs','read-it':'Read It!','letter-twins':'Letter Twins','spelling-forge':'Spelling Forge','word-zapper':'Word Zapper','category-conveyor':'Category Conveyor','picture-bingo':'Picture Bingo','word-memory':'Word Memory','rhyme-time':'Rhyme Time','odd-one-out':'Odd One Out','missing-letter':'Missing Letter','opposites':'Opposites','true-or-false':'True or False','feelings':'Feelings','sentence-builder':'Sentence Builder','beginning-sounds':'Beginning Sounds','simon-says':'Simon Says','letter-drop':'Letter Drop','shopping-list':'Shopping List','where-is-it':'Where Is It?','pronoun-swap':'Pronoun Swap','yesterday-i':'Yesterday I…'};
   // Plain labels; the drawn icons (CDE_IC from cde-l10n.js) are added as markup next to them.
   var STR={
     en:{next:'Next game: ',menu:'My menu',start:'More English practice',home:'Children Do English',ladder:'Back to my words'},

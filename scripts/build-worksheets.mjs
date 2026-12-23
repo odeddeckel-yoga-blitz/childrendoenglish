@@ -281,3 +281,120 @@ export function buildWorksheets({ SITE, distDir, publicDir, writePage, escapeHtm
   }
   return out.length;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Grammar pilot worksheets (plan briefs/grammar-learners-pilot-2026-11-17.md): one A4 sheet + an answer key per topic
+// and language, printed from the grammar topic pages (scripts/build-grammar-pages.mjs, held with them). The items are
+// the game's own bank (public/games/<game>/items.js), so every one has passed the ambiguity gate
+// (scripts/grammar-gate.mjs); the pick is a fixed seeded shuffle, so the key always matches and en / he / es sheets
+// carry the same items. A = circle the right word (the item's own options); B = write the word.
+// The English sentences stay English (LTR, lang="en") on he and es sheets; instructions are in the page language.
+const GR_SEED = { 'where-is-it': 3, 'pronoun-swap': 5, 'yesterday-i': 7 };
+function grBank(publicDir, game) {
+  const sb = { window: {} };
+  vm.runInNewContext(readFileSync(join(publicDir, 'games', game, 'items.js'), 'utf-8'), sb);
+  return sb.window.GR_BANK;
+}
+let sceneFn = null;
+function grScene(publicDir, sc) {
+  if (!sceneFn) { const sb = { window: {} }; vm.runInNewContext(readFileSync(join(publicDir, 'games/where-is-it/scene.js'), 'utf-8'), sb); sceneFn = sb.window.WI_SCENE; }
+  return sceneFn(sc);
+}
+// n items of a level, seeded, with at least two different answers
+function grTake(items, n, seed) {
+  for (let k = 0; k < 50; k++) {
+    const p = shuffle(items, seed + k * 101).slice(0, n);
+    if (new Set(p.map((x) => String(x.a).toLowerCase())).size > 1) return p;
+  }
+  throw new Error('grammar worksheet: one answer only');
+}
+// which levels feed task A (circle) and task B (write), per game
+const GR_PLAN = {
+  'where-is-it': { a: [['gap', 4], ['mix', 4]], b: [['gap', 2], ['mix', 2]], bKind: 'prep' },
+  'pronoun-swap': { a: [['subject', 4], ['object', 4]], b: [['subject', 2], ['object', 2]], bKind: 'swap' },
+  'yesterday-i': { a: [['ed', 4], ['was', 4]], b: [['spell', 4]], bKind: 'verb' },
+};
+export function grammarWorksheetData(publicDir, game) {
+  const bank = grBank(publicDir, game), plan = GR_PLAN[game], seed = GR_SEED[game];
+  const level = (id) => bank.levels.find((l) => l.id === id);
+  const used = new Set();
+  const pickFrom = (spec, s0) => spec.flatMap(([id, n], i) => {
+    const L = level(id);
+    const p = grTake(L.items.filter((it) => !used.has(it)), n, s0 + i * 7);
+    p.forEach((it) => used.add(it));
+    return p.map((it) => ({ ...it, mode: L.mode }));
+  });
+  const a = pickFrom(plan.a, seed).map((it, i) => ({ ...it, opts: shuffle(it.o, seed * 31 + i) }));
+  const b = pickFrom(plan.b, seed + 1000);
+  return { game, a, b, bKind: plan.bKind };
+}
+
+export const GR_SHEET_CSS = `
+    .gsheet { background: #fff; border-radius: 0.75rem; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+    .gsheet h2 { font-size: 1.25rem; margin-bottom: 0.2rem; }
+    .gsheet .grade { display: inline-block; font-size: 0.8rem; font-weight: 700; color: #1e40af; background: #dbeafe; border-radius: 999px; padding: 0.1rem 0.6rem; margin-bottom: 0.4rem; }
+    .gsheet .task { color: #334155; margin: 0.6rem 0 0.4rem; font-weight: 700; }
+    .gsheet ol { margin: 0; padding-inline-start: 1.6rem; }
+    .gsheet li { margin-bottom: 0.45rem; line-height: 1.5; }
+    .gsheet .en { font-size: 1.05rem; }
+    .gsheet .ch { font-weight: 800; color: #1e3a8a; white-space: nowrap; }
+    .gsheet .blank { display: inline-block; min-width: 5.5rem; border-bottom: 1.5px solid #334155; }
+    .gsheet .scn { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; }
+    .gsheet .scn li { display: flex; flex-direction: column; gap: 0.2rem; }
+    .gsheet .scn svg { width: 150px; height: auto; border-radius: 0.4rem; border: 1px solid #e2e8f0; }
+    .gsheet .wordbox { border: 1.5px dashed #64748b; border-radius: 0.5rem; padding: 0.35rem 0.75rem; margin: 0.4rem 0; font-weight: 700; }
+    .gkey ol { margin: 0.3rem 0 0.6rem; padding-inline-start: 1.6rem; }
+    .name-line { display: flex; gap: 1.5rem; margin-bottom: 0.6rem; color: #334155; font-size: 0.95rem; flex-wrap: wrap; }
+    .name-line span { flex: 1; min-width: 8rem; border-bottom: 1.5px solid #94a3b8; padding-bottom: 0.1rem; }
+    @media (max-width: 480px) { .gsheet .scn { grid-template-columns: 1fr; } .gsheet { padding: 1rem 0.75rem; } }
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      .gsheet { box-shadow: none; border-radius: 0; padding: 0; margin: 0; }
+      .gsheet.gkey { break-before: page; page-break-before: always; }
+      .gsheet .scn { grid-template-columns: 1fr 1fr; }
+      .gsheet .scn svg { width: 128px; }
+      svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+`;
+
+// T = the page language's sheet strings: {sheet, grade, name, date, taskA, taskB, key, wordBox}
+export function grammarWorksheetHtml({ publicDir, game, T, esc, lang }) {
+  const d = grammarWorksheetData(publicDir, game);
+  const E = (s) => `<span class="en" dir="ltr" lang="en">${s}</span>`;
+  const gapped = (s, fill) => esc(s).replace('___', fill);
+  const underline = (it) => esc(it.s).replace(esc(it.t), `<u>${esc(it.t)}</u>`);
+  const choice = (opts) => `<span class="ch">( ${opts.map(esc).join(' / ')} )</span>`;
+  const blank = '<span class="blank">&nbsp;</span>';
+  const scene = (it) => (it.scene ? grScene(publicDir, it.scene) : '');
+  const isScene = game === 'where-is-it';
+  const aItems = d.a.map((it) => {
+    const line = it.mode === 'swap' ? `${underline(it)} ${choice(it.opts)}` : `${gapped(it.s, blank)} ${choice(it.opts)}`;
+    return `<li data-answer="${esc(it.a)}">${isScene ? scene(it) : ''}${E(line)}</li>`;
+  }).join('');
+  const verbOf = (it) => it.v || '';
+  const bItems = d.b.map((it) => {
+    let line;
+    if (d.bKind === 'swap') line = `${underline(it)} → ${esc(it.s).replace(esc(it.t), blank)}`;
+    else if (d.bKind === 'verb') line = gapped(it.s, `${blank} (${esc(verbOf(it))})`);
+    else line = gapped(it.s, blank);
+    return `<li data-answer="${esc(it.a)}">${isScene ? scene(it) : ''}${E(line)}</li>`;
+  }).join('');
+  const box = isScene ? `<p class="wordbox">${T.wordBox} ${E('in · on · under · next to · behind · between')}</p>` : '';
+  const sheet = `<section class="gsheet" id="sheet" data-game="${game}">
+  <span class="grade">${T.grade}</span>
+  <h2>${T.sheet}</h2>
+  <div class="name-line"><span>${T.name}</span><span>${T.date}</span></div>
+  <p class="task">${T.taskA}</p>
+  <ol class="a${isScene ? ' scn' : ''}">${aItems}</ol>
+  <p class="task">${T.taskB}</p>${box}
+  <ol class="b${isScene ? ' scn' : ''}">${bItems}</ol>
+</section>`;
+  const keyList = (list) => `<ol>${list.map((it) => `<li>${E(`<b>${esc(it.a)}</b>`)}</li>`).join('')}</ol>`;
+  const key = `<section class="gsheet gkey" id="key">
+  <h2>${T.key}</h2>
+  <p class="task">${T.keyA}</p>${keyList(d.a)}
+  <p class="task">${T.keyB}</p>${keyList(d.b)}
+</section>`;
+  void lang;
+  return { html: sheet + '\n' + key, data: d };
+}
