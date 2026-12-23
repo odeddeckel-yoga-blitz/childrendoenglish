@@ -127,7 +127,7 @@ export const READING_UI = {
 };
 
 // The Hebrew hub sorts the texts by school grade (A2802, owner 12-23): parents type "טקסטים באנגלית לכיתה ד" and the page
-// said neither. Level → grade is our own estimate, and the page says so. Hebrew only; the Spanish hub keeps its levels.
+// said neither. Level → grade is our own estimate, and the page says so. The Spanish hub: READING_GRADES_ES below.
 export const READING_GRADES_HE = [
   { n: 3, he: 'ג׳', stages: [1] },
   { n: 4, he: 'ד׳', stages: [2] },
@@ -143,6 +143,24 @@ export const READING_HUB_HE = {
   chip: 'כיתה {g}',
   gradeH: 'טקסטים באנגלית לכיתה {g}',
   note: 'החלוקה לכיתות היא הערכה שלנו. אם טקסט קשה מדי, מתחילים בכיתה שלפניו.',
+};
+
+// The Spanish hub by primary grade (A2846, owner 12-23): 8 of 28 visible Bing clicks on reading searches named a grade
+// ("lectura en ingles para ninos de segundo grado") and the page named none. One level = one grade step, both names
+// (tercero de primaria in Spain, tercer grado in Latin America). Title, H1 and description stay: they already earn.
+export const READING_GRADES_ES = [
+  { n: 1, chip: '1.º y 2.º', es: 'primero y segundo de primaria', alt: '1.º y 2.º grado', stages: [1] },
+  { n: 3, chip: '3.º', es: 'tercero de primaria', alt: '3.er grado', stages: [2] },
+  { n: 4, chip: '4.º', es: 'cuarto de primaria', alt: '4.º grado', stages: [3] },
+  { n: 5, chip: '5.º', es: 'quinto de primaria', alt: '5.º grado', stages: [4] },
+  { n: 6, chip: '6.º', es: 'sexto de primaria', alt: '6.º grado', stages: [5] },
+];
+export const READING_HUB_ES = {
+  intro: '{n} lecturas cortas que escribimos, ordenadas por grado de primaria, de fácil a difícil. En cada lectura, escucha, toca cualquier palabra para verla en español y responde 3 preguntas. También puedes imprimir cada lectura, con las preguntas y las respuestas.',
+  pick: 'Elige un grado',
+  chip: '{chip}',
+  gradeH: 'Lecturas en inglés para {es} ({alt})',
+  note: 'La división por grados es una estimación nuestra. Si una lectura te resulta difícil, empieza por el grado anterior.',
 };
 
 export const fillUi = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
