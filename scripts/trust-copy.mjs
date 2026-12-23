@@ -60,6 +60,9 @@ export const ABOUT = {
     privacyTitle: 'Privacidad',
     privacyText: 'No hay cuentas ni registro, y no recogemos nada personal. El progreso se queda en el dispositivo. Contamos las visitas con Vercel Web Analytics, que no usa cookies, y con un contador anónimo propio que solo guarda totales diarios, y los informes de errores nos ayudan a corregir fallos. [[/es/privacy/|Lee la política de privacidad completa]]',
     cta: 'Empezar a aprender',
+    supportTitle: 'Apoya el sitio',
+    supportText: 'Children Do English sigue siendo gratis y sin anuncios. Si le sirve a tu familia y quieres aportar algo para los gastos del sitio, puedes hacerlo en Buy Me a Coffee. Es opcional, y el sitio funciona igual si no aportas nada.',
+    supportLink: 'Apoya el sitio en Buy Me a Coffee',
   },
 };
 
