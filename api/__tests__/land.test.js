@@ -256,6 +256,22 @@ describe('api/land no-setup door split (salt nosetup, src/utils/noSetupGame.js +
   });
 });
 
+describe('api/land game look split (12-24, salt look, public/games/look.js)', () => {
+  it('keeps lk open / tap / lvl with an arm, drops everything else', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const good = [['lk', 'open~0'], ['lk', 'open~1'], ['lk', 'tap~0'], ['lk', 'lvl~1']];
+    const bad = [['lk', 'open'], ['lk', 'open~2'], ['lk', 'odd-one-out~1'], ['lk', 'tap~1~0'], ['g_lvl', 'feelings~1']];
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch: [...good, ...bad].map(([e, i]) => ({ e, i })), l: 'he' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    expect(written.sort()).toEqual(good.map((x) => x.join(':')).sort());
+  });
+});
+
 describe('api/land B1 return measurement (12-12): nsd ret1/ret7 with an arm, vis h1/fr pinned', () => {
   it('keeps the return items in their pinned shapes and drops everything else', async () => {
     vi.resetModules();

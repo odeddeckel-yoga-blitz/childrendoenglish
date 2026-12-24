@@ -160,7 +160,7 @@ function next(){
   if(clip){ clip.onended=null; clip.pause(); }
   S.round++;
   if(S.round<S.items.length) return render();
-  beacon('g_lvl','read-it');
+  beacon('g_lvl','read-it'); if(window.cdeLookStep) window.cdeLookStep('lvl');
   var stars=S.score===S.items.length?3:S.score>=S.items.length-2?2:1;
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp','read-it'); return renderEnd(); }

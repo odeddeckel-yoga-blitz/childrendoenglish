@@ -209,7 +209,7 @@ function next(){
   roundId++; stop();
   S.round++;
   if(S.round<ROUNDS) return render();
-  beacon('g_lvl',GAME);
+  beacon('g_lvl',GAME); if(window.cdeLookStep) window.cdeLookStep('lvl');
   app.textContent=''; field=null;
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
   var box=el('div','card');

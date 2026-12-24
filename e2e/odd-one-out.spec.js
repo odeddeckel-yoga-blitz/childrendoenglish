@@ -83,9 +83,8 @@ test('oracle: over 7,200 dealt rounds — one clean odd one, no lone drawing/pho
           if (inG.length !== 3 || inO.length !== 1 || inO[0] !== odd) out.bad.push(`two possible odd ones: ${c} (${rd.g}/${rd.o})`);
           const d = c.filter((w) => OO.dbg.style(w) === 'D').length;
           out.styles[d] = (out.styles[d] || 0) + 1;
-          if (d === 1 || d === 3) out.bad.push(`lone style card: ${c}`);
+          if (d && (d < 4 || rd.pair !== 'colors-numbers')) out.bad.push(`photos and drawings in one round, or drawings outside colours and numbers: ${c}`);
           if (OO.dbg.style(odd) === 'D') out.drawnOdd[lv]++;
-          if (d === 2) { out.mixed = (out.mixed || 0) + 1; if (OO.dbg.style(odd) === 'D') out.mixedOddDrawn = (out.mixedOddDrawn || 0) + 1; }
           out.pos[lv][c.indexOf(odd)]++;
           const L = c.map((w) => w.length), mx = Math.max(...L), mn = Math.min(...L);
           if (odd.length === mx && L.filter((x) => x === mx).length === 1) out.longest[lv]++;
@@ -107,12 +106,8 @@ test('oracle: over 7,200 dealt rounds — one clean odd one, no lone drawing/pho
   expect(Object.keys(r.pairs[0]).length).toBe(6);
   expect(Object.keys(r.pairs[1]).length).toBe(3);
   expect(Object.keys(r.pairs[2]).length).toBe(5);
-  expect(r.styles[1] || 0).toBe(0);
-  expect(r.styles[3] || 0).toBe(0);
-  // 2 drawings + 2 photos: the odd one is a drawing about half the time, so the style pairs never narrow the choice
-  expect(r.mixed).toBeGreaterThan(100);
-  expect(r.mixedOddDrawn / r.mixed).toBeGreaterThan(0.35);
-  expect(r.mixedOddDrawn / r.mixed).toBeLessThan(0.65);
+  // one picture style per round (owner 12-24): photos, drawings only for colours and numbers
+  expect(Object.keys(r.styles).sort()).toEqual(['0', '4']);
 });
 
 test('nothing marks the odd one before the answer (also after a 3 s idle)', async ({ page }) => {

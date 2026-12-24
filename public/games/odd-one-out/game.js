@@ -7,8 +7,8 @@
    groups (farm vs sea animals, fruit vs vegetables, colours vs numbers, land / water /
    air vehicles). 8 rounds per level.
    Oracle guards (kit "no giveaway"), all asserted in e2e/odd-one-out.spec.js:
-   · picture style: the CDE pictures are mostly photos, some are drawn. A round's styles are
-     4-0 or 2-2, never 3-1, so no card is the only drawing / only photo (the odd one never is).
+   · picture style: every round is one style (owner 12-24): photos, and drawings only for colours and
+     numbers, so no card stands out and no question looks patched together.
    · ambiguity: words that fit two groups of any pair (orange = colour + fruit, drone = toy +
      vehicle, hen = animal + food, tomato = fruit + vegetable, …) are left out of every
      group (AMBIGUOUS below, with the reason), and each pair's two groups share no word.
@@ -26,12 +26,12 @@ var GAME='odd-one-out';
 // Group words: ids of src/data/words.js (picture /images/<id>.webp, audio /audio/<id>.mp3).
 var GROUPS={
   animals:['cat','dog','horse','cow','elephant','giraffe','lion','monkey','zebra','rabbit','bear','sheep','penguin','frog','owl','fox','camel','kangaroo','koala','gorilla','tiger','pig','hippo','panda','hedgehog','peacock','parrot','eagle','wolf','deer','goat','donkey','snake','crocodile','butterfly','ladybug'],
-  food:['apple','banana','bread','egg','rice','pizza','sandwich','watermelon','carrot','cheese','cookie','cake','pear','strawberry','pineapple','cherry','mango','kiwi','grapes','potato','broccoli','onion','donut','muffin','pancake','pretzel','spaghetti','soup','popcorn','burger','sausage','pie','ketchup'],
-  transport:['car','bus','bicycle','airplane','train','boat','helicopter','motorcycle','submarine','ambulance','tractor','van','truck','ship','taxi','sailboat','firetruck','jet','jeep','kayak','canoe','rocket','unicycle'],
-  clothing:['hat','shirt','shoes','dress','jacket','gloves','scarf','sweater','sunglasses','belt','socks','tie','hoodie','raincoat','vest','mittens','sandals','boot','shorts','pants','cap','jeans'],
-  home:['bed','chair','table','lamp','sofa','armchair','bathtub','pillow','mirror','clock','bookshelf','fireplace','curtain','vase','kettle','toaster','fridge','iron','hanger','fan','door','window','oven','box'],
-  school:['book','pen','ruler','pencil','eraser','notebook','scissors','calculator','globe','microscope','stapler','paintbrush','crayons','folder'],
-  toys:['doll','robot','puzzle','kite','dollhouse','dice','board-game'],   // balloon left out: the only drawn toy, so it could never be dealt without standing out
+  food:['apple','banana','bread','egg','rice','pizza','sandwich','watermelon','carrot','cheese','cookie','cake','pear','strawberry','pineapple','cherry','mango','kiwi','grapes','potato','broccoli','onion','donut','muffin','pancake','pretzel','spaghetti','soup','popcorn','burger','sausage','pie'],
+  transport:['car','bus','bicycle','airplane','train','boat','helicopter','motorcycle','submarine','ambulance','tractor','van','truck','ship','taxi','sailboat','firetruck','jet','jeep','kayak','canoe','rocket'],
+  clothing:['hat','shirt','shoes','dress','jacket','gloves','scarf','sweater','sunglasses','belt','socks','tie','hoodie','raincoat','vest','mittens','sandals','boot','shorts','pants'],
+  home:['bed','chair','lamp','sofa','armchair','bathtub','pillow','mirror','clock','bookshelf','fireplace','curtain','vase','kettle','toaster','fridge','iron','hanger','fan','door','window'],
+  school:['book','pen','ruler','eraser','notebook','scissors','calculator','globe','stapler','paintbrush','crayons'],
+  toys:['doll','kite','dollhouse','dice','board-game'],   // photos only (owner 12-24)
   sports:['soccer','tennis','swimming','volleyball','gymnastics','hockey','skiing','bowling','archery','surfing','running','climbing','table-tennis','skateboarding'],
   farm:['cow','pig','sheep','horse','goat','donkey','rooster'],
   sea:['dolphin','whale','shark','octopus','jellyfish'],
@@ -39,7 +39,7 @@ var GROUPS={
   veg:['carrot','potato','broccoli','onion','pea','bean'],
   colors:['red','blue','green','yellow','black','white','purple','pink','brown','gray'],
   numbers:['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','twenty'],
-  land:['car','bus','train','truck','taxi','van','tractor','jeep','motorcycle','bicycle','ambulance','firetruck','unicycle'],
+  land:['car','bus','train','truck','taxi','van','tractor','jeep','motorcycle','bicycle','ambulance','firetruck'],
   water:['boat','ship','submarine','kayak','canoe','sailboat'],
   air:['airplane','helicopter','jet','rocket']
 };
@@ -119,13 +119,10 @@ function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.classNam
 function elh(tag,cls,html){ var n=document.createElement(tag); if(cls) n.className=cls; n.innerHTML=html; return n; }
 var IC=window.CDE_IC||function(){ return ''; };
 
-// A round: 3 words of group g + 1 of group o, styles 4-0 or 2-2, shuffled. `used` = words already dealt this level
+// A round: 3 words of group g + 1 of group o, all one style, shuffled. `used` = words already dealt this level
 // (avoided while possible). Returns {g,o,odd,cards:[ids]}.
 function dealRound(pair, used){
-  // Built, not sampled (11-07): pick a style structure the pair can fill, then the cards for it.
-  //   all photos · all drawings · 2+2 with a drawn odd one · 2+2 with a photo odd one
-  // A 2+2 round is only dealt when BOTH 2+2 kinds are possible, and then each half the time, so the style mix never
-  // points at the odd one; a lone drawing or lone photo never happens.
+  // Built, not sampled (11-07): all photos or all drawings, never mixed (owner 12-24), so the style never points at the odd one.
   var flip=Math.random()<0.5, g=flip?pair[1]:pair[0], o=flip?pair[0]:pair[1];
   for(var pass=0;pass<2;pass++){
     var fresh=pass===0;
@@ -136,13 +133,10 @@ function dealRound(pair, used){
     var modes=[];
     if(Gp.length>=3&&Op.length) modes.push('P');
     if(Gd.length>=3&&Od.length) modes.push('D');
-    if(Od.length&&Gd.length>=1&&Gp.length>=2&&Op.length&&Gd.length>=2&&Gp.length>=1) modes.push('mD','mP');
     if(!modes.length) continue;
     var m=pick(modes), three, odd;
     if(m==='P'){ three=shuffle(Gp).slice(0,3); odd=pick(Op); }
-    else if(m==='D'){ three=shuffle(Gd).slice(0,3); odd=pick(Od); }
-    else if(m==='mD'){ three=shuffle(Gd).slice(0,1).concat(shuffle(Gp).slice(0,2)); odd=pick(Od); }
-    else { three=shuffle(Gd).slice(0,2).concat(shuffle(Gp).slice(0,1)); odd=pick(Op); }
+    else { three=shuffle(Gd).slice(0,3); odd=pick(Od); }
     return {g:g,o:o,odd:odd,pair:pair[0]+'-'+pair[1],cards:shuffle(three.concat([odd]))};
   }
   return null;
@@ -248,7 +242,7 @@ function next(){
   roundId++;
   S.round++;
   if(S.round<ROUNDS) return renderRound();
-  beacon('g_lvl',GAME);
+  beacon('g_lvl',GAME); if(window.cdeLookStep) window.cdeLookStep('lvl');
   var st=S.score===ROUNDS?3:S.score>=6?2:1;
   try{ var best=JSON.parse(localStorage.getItem('cde_oo_best')||'{}'); var k=LEVELS[S.lvl].id; if(!(best[k]>=st)){ best[k]=st; localStorage.setItem('cde_oo_best',JSON.stringify(best)); } }catch(e){}
   app.textContent='';

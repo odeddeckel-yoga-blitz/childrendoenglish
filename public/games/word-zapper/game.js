@@ -368,7 +368,7 @@ function tierUp(){
   S.speedMul=Math.min(2.6,S.speedMul*1.12);
   S.spawnInt=Math.max(1.3,S.spawnInt*0.92);
   toast(L10N('speedUp',CDE_IC('zap')+' SPEED UP — LV ')+S.tier);
-  learnBeacon('g_lvl');
+  learnBeacon('g_lvl'); if(window.cdeLookStep) window.cdeLookStep('lvl');
   chord(659); shakeIt(5); updateHUD();
 }
 
@@ -416,10 +416,11 @@ function roundRect(x,y,w,h,r){
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
+const STK=document.documentElement.getAttribute('data-look')==='sticker';   // the Sticker Album look (../look.js): colours only
 function render(dt){
   const bg=ctx.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,'#eef2ff'); bg.addColorStop(0.6,'#e0e7ff'); bg.addColorStop(1,'#dbeafe');
-  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=STK?'#B9DBFF':bg; ctx.fillRect(0,0,W,H);
   ctx.save();
   if(S.shake>0.2) ctx.translate(rnd(-S.shake,S.shake),rnd(-S.shake,S.shake));
   /* soft drifting clouds */
@@ -438,8 +439,8 @@ function render(dt){
 }
 function drawGround(){
   const g=geo(), y=g.lineY;
-  ctx.fillStyle='rgba(79,70,229,.10)'; ctx.fillRect(0,y,W,H-y);
-  ctx.strokeStyle='rgba(239,68,68,.55)'; ctx.lineWidth=2.5; ctx.setLineDash([12,9]);
+  ctx.fillStyle=STK?'#9FE0C6':'rgba(79,70,229,.10)'; ctx.fillRect(0,y,W,H-y);
+  ctx.strokeStyle=STK?'#17213A':'rgba(239,68,68,.55)'; ctx.lineWidth=STK?4:2.5; ctx.setLineDash([12,9]);
   ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); ctx.setLineDash([]);
 }
 function drawSprite(s){
@@ -450,17 +451,18 @@ function drawSprite(s){
   if(flash) ctx.translate(rnd(-2,2),0);
   ctx.shadowColor=flash?'rgba(239,68,68,.55)':'rgba(79,70,229,.30)';
   ctx.shadowBlur=flash?20:12; ctx.shadowOffsetY=5;
+  if(STK&&!flash){ ctx.shadowColor='rgba(23,33,58,.2)'; ctx.shadowBlur=0; }
   ctx.fillStyle='#fff';
   roundRect(x,y,sz,sz,16); ctx.fill();
   ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-  ctx.strokeStyle=flash?'#ef4444':'rgba(99,102,241,.55)'; ctx.lineWidth=flash?4:2.5;
+  ctx.strokeStyle=flash?'#ef4444':STK?'#fff':'rgba(99,102,241,.55)'; ctx.lineWidth=flash?4:2.5;
   roundRect(x,y,sz,sz,16); ctx.stroke();
   /* word-card mode: the English word, sized to fit the card */
   if(WORDMODE()){
     const txt=s.word.en; let fs=Math.min(sz*0.34, 30);
     ctx.font='900 '+fs+'px system-ui,-apple-system,sans-serif';
     while(ctx.measureText(txt).width>sz-14 && fs>10){ fs-=1; ctx.font='900 '+fs+'px system-ui,-apple-system,sans-serif'; }
-    ctx.fillStyle=flash?'#ef4444':'#312e81'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=flash?'#ef4444':STK?'#17213A':'#312e81'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(txt, s.x, s.y);
     ctx.restore();
     return;
