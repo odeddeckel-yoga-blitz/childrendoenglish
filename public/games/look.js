@@ -39,7 +39,7 @@
   }[id];
   if (!G) return;
   var h = document.documentElement;
-  h.setAttribute('data-look', 'sticker'); h.setAttribute('data-page', G[0]);
+  h.setAttribute('data-look', 'sticker'); h.setAttribute('data-page', G[0]); h.setAttribute('data-game', id);
   // Dressed as the menu is parsed, before it is painted: added later, the stickers would push the page down.
   function dress(done) {
     var menu = document.getElementById('menu'), h1 = menu && menu.querySelector('h1');
