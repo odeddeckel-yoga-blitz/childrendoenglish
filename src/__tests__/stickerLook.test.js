@@ -1,4 +1,4 @@
-// The "Sticker Album" look of the games (owner 12-24): off by default, look only. Proves that the switch is off, that every rule of
+// The "Sticker Album" look of the games (owner 12-24): half the devices from 01-05, look only. Proves that the switch is off, that every rule of
 // the style needs the switch, that each game has its page colour and pictures, and that text on the page colours is readable.
 /* global process */
 import { describe, it, expect } from 'vitest';
@@ -12,8 +12,8 @@ const games = readdirSync(G).filter((d) => existsSync(join(G, d, 'index.html')))
 const open = (game, search = '', code = js) => { const d = new JSDOM('<html><head></head><body><div id="menu"><h1>x</h1></div></body></html>', { runScripts: 'outside-only', url: `https://example.test/games/${game}/${search}` }); d.window.eval(code); d.window.document.dispatchEvent(new d.window.Event('DOMContentLoaded')); return d.window.document; };
 
 describe('sticker look', () => {
-  it('is off: a normal visit gets no attribute and no picture', () => {
-    expect(js).toMatch(/var ON = false, SPLIT = false;/);
+  it('a device outside the split (crawler, owner, no storage) gets no attribute and no picture', () => {
+    expect(js).toMatch(/var ON = false, SPLIT = true;/);
     for (const g of games) { const d = open(g); expect(d.documentElement.hasAttribute('data-look'), g).toBe(false); expect(d.querySelector('.stk'), g).toBeNull(); }
   });
   it('?look=sticker turns it on for every game, with three real pictures; ?look=old keeps the old one when it is on', () => {
@@ -33,7 +33,7 @@ describe('sticker look', () => {
     expect(name('true-or-false', '?look=sticker')).toBe('True or False');
   }, 60000);
   it('split: arm 1 gets the look, arm 0 and uncounted devices do not; each step is counted once per device', () => {
-    const visit = (arm, code = js.replace('SPLIT = false', 'SPLIT = true'), store = {}) => {
+    const visit = (arm, code = js, store = {}) => {
       const d = new JSDOM('<html><head></head><body><div id="menu"><h1>X</h1></div></body></html>', { runScripts: 'outside-only', url: 'https://example.test/games/feelings/' }), w = d.window, sent = [];
       for (const [k, v] of Object.entries(store)) w.localStorage.setItem(k, v);
       w.navigator.sendBeacon = (_u, b) => sent.push(...JSON.parse(b).batch.map((x) => `${x.e}:${x.i}`));
@@ -47,7 +47,7 @@ describe('sticker look', () => {
     expect(visit(0)).toMatchObject({ look: false, sent: ['lk:open~0', 'lk:lvl~0'] });
     expect(visit(null)).toMatchObject({ look: false, sent: [] });
     expect(visit(undefined)).toMatchObject({ look: false, sent: [] });
-    expect(visit(1, js)).toMatchObject({ look: false, sent: [] }); // as committed: nothing changes, nothing is sent
+    expect(visit(1, js.replace('SPLIT = true', 'SPLIT = false'))).toMatchObject({ look: false, sent: [] }); // the way back: nothing changes, nothing is sent
     for (const g of games) expect(readFileSync(join(G, g, 'game.js'), 'utf8').match(/cdeLookStep\('lvl'\)/g), g).toHaveLength(1);
   });
   it('every rule needs the switch, so the file changes nothing while it is off', () => {

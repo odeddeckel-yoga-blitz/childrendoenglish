@@ -6,7 +6,7 @@
    page opened, Start tapped, a level finished). Nothing else about the device or the child is sent. */
 (function () {
   'use strict';
-  var ON = false, SPLIT = false;
+  var ON = false, SPLIT = true;
   var q = /[?&]look=(sticker|old)\b/.exec(location.search), arm = null, FN = 'cde_look_fn';
   if (SPLIT && !q) {
     try { arm = window.kitArm && window.kitArm('look'); if ((arm !== 0 && arm !== 1) || !window.kitArm.stable('look')) arm = null; } catch (e) { arm = null; }
