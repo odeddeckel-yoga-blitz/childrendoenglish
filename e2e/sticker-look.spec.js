@@ -8,6 +8,25 @@ const DIR = path.resolve('public/games');
 const GAMES = fs.readdirSync(DIR).filter((d) => fs.existsSync(path.join(DIR, d, 'index.html')));
 const SIZES = [[320, 568], [390, 844], [1366, 768]];
 
+// Readable: every visible text on the play screen and after an answer has 4.5:1 (3:1 when large) on the nearest solid ground.
+// The games' own contrast tests compare with the old dark ground, so they say nothing about this look.
+const lowContrast = () => {
+  const rgb = (c) => { const n = (c.match(/[\d.]+/g) || []).map(Number); return n.length < 4 ? [...n.slice(0, 3), 1] : n; };
+  const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
+  const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ground = (e) => { const st = []; for (let n = e; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c[3] > 0) st.push(c); if (c[3] === 1) break; } return st.reverse().reduce((b, c) => over(c, b), [255, 255, 255]); };
+  const out = new Set();
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const e = n.parentElement, s = getComputedStyle(e);
+    if (!n.nodeValue.trim() || !e.getClientRects().length || s.visibility === 'hidden' || !e.checkVisibility({ checkOpacity: true }) || e.closest('script,style,:disabled')) continue;
+    const bg = ground(e), a = lum(over(rgb(s.color), bg)), b = lum(bg), r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);
+    if (r < (big ? 3 : 4.5)) out.add(`${e.tagName}.${e.className} "${n.nodeValue.trim().slice(0, 20)}" ${r.toFixed(2)}`);
+  }
+  return [...out];
+};
+
 for (const g of GAMES) {
   test(`sticker look: ${g}`, async ({ page }) => {
     test.setTimeout(120000);
@@ -37,6 +56,10 @@ for (const g of GAMES) {
       await start.click();
       await page.waitForTimeout(700);
       const play = await measure();
+      const dim = await page.evaluate(lowContrast);
+      const opt = page.locator('#app .opt:visible, .bin:visible').first();
+      if (await opt.count()) { await opt.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(250); dim.push(...await page.evaluate(lowContrast)); }
+      if (dim.length) bad.push(`${at}: hard to read: ${[...new Set(dim)].join(' | ')}`);
       if (play.side > 0) bad.push(`${at}: game ${play.side}px too wide`);
       if (play.under.length) bad.push(`${at}: in the game, under the home button: ${play.under}`);
     }
@@ -44,3 +67,18 @@ for (const g of GAMES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('sticker look: the longest words of Beginning Sounds fit three narrow cards', async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/games/beginning-sounds/index.html?look=sticker&internal=1');
+    await page.click('#startBtn');
+    const r = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const out = [];
+      for (let k = 0; k < 40; k++) { BS.dbg.startLevel(k % 3); for (const e of document.querySelectorAll('.opt .word')) if (e.scrollWidth > e.clientWidth + 1) out.push(e.textContent); }
+      return [...new Set(out)];
+    });
+    expect(r, `${width}px`).toEqual([]);
+  }
+});
