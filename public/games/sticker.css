@@ -140,3 +140,6 @@ html[data-look="sticker"]{--bg0:var(--page);--bg1:var(--page);--ink:#17213A;--di
 @media(max-height:620px) and (max-width:620px){[data-look="sticker"][data-game="word-zapper"] .overlay .crewrow{display:none;}[data-look="sticker"][data-game="word-zapper"] .overlay{gap:6px;}[data-look="sticker"][data-game="word-zapper"] .overlay .sub{font-size:15px;}}
 /* three narrow cards: the longest word (watermelon) fits its card */
 @media(max-width:620px){[data-look="sticker"][data-game="beginning-sounds"] .grid.three{gap:8px;}[data-look="sticker"][data-game="beginning-sounds"] .grid.three .opt{padding:4px 0;border-width:3px;}[data-look="sticker"][data-game="beginning-sounds"] .grid.three .opt img{width:calc(100% - 8px);margin:0 4px;}[data-look="sticker"][data-game="beginning-sounds"] .grid.three .opt .word{font-size:clamp(14px,4.5vw,19px);letter-spacing:-.01em;}}
+/* the letters a word is about (Read It!): purple, 5:1 or more on white, mint and the answer colours; yellow was 1.6:1 */
+[data-look="sticker"] .hl{color:#7A1FA2;}
+[data-look="sticker"][data-game="beginning-sounds"] .opt .word{overflow-x:clip;}

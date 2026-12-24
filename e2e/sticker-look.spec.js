@@ -74,7 +74,7 @@ test('sticker look: the longest words of Beginning Sounds fit three narrow cards
     await page.goto('/games/beginning-sounds/index.html?look=sticker&internal=1');
     await page.click('#startBtn');
     const r = await page.evaluate(async () => {
-      await document.fonts.ready;
+      await document.fonts.load('400 19px "Secular One"', 'watermelon');
       const out = [];
       for (let k = 0; k < 40; k++) { BS.dbg.startLevel(k % 3); for (const e of document.querySelectorAll('.opt .word')) if (e.scrollWidth > e.clientWidth + 1) out.push(e.textContent); }
       return [...new Set(out)];
