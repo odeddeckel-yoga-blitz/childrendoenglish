@@ -92,14 +92,17 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1 | ret1 / ret7 its first return came
   // the next local day / on day 2-7, B1a 12-12, public/land-beacon.js); nsf = its first answered question
   // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
-  'nsd', 'nsf']);
+  'nsd', 'nsf',
+  // Game look split (owner 12-24, salt 'look', public/games/look.js): lk = once per device per step: open a game page |
+  // tap Start | lvl a level finished. Sent only with an arm (1 = the new look), only while SPLIT is on in look.js.
+  'lk']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
 // tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the no-setup
 // split); anywhere else the item is rejected. cyd, knd, kna, wkn, nsd and nsf exist only for their
 // split, so they must carry the arm; l1n_ok / l1n_no may (main's plain items stay valid).
-export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
+export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf', 'lk']);
 const ARM_SUFFIX = /~[01]$/;
-const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
+const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf', 'lk']);
 /** The item without its arm suffix, or null when the suffix isn't allowed here (or is missing where required). */
 export function baseItem(e, i) {
   if (typeof i !== 'string') return null;
@@ -184,6 +187,7 @@ const EV_ITEM = {
   // day; fr<gap> = that browser's first return, by days since that day. Site D1/D7 = fr ÷ h1 (optimizer.mjs).
   vis: /^(new|r1|r2-7|r8-30|r31p|rpre|h1|fr1|fr2-7|fr8-30)$/,
   nsf: /^(app|door|page)$/,
+  lk: /^(open|tap|lvl)$/,
   // qs: the start-source funnel [new-]<source>_<start|done|quit> (source = one lowercase word), plus the map/letter
   // answer counter <map|letter>_a<1-10> (12-19, owner OK as a branch build): which first-try answer a quiz started from
   // the topic map or the letter path reached — the trace for why ~35% of map starts and ~12% of letter starts never

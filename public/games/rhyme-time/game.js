@@ -216,7 +216,7 @@ function next(){
   roundId++;
   S.round++;
   if(S.round<S.rounds.length) return render();
-  beacon('g_lvl',GAME);
+  beacon('g_lvl',GAME); if(window.cdeLookStep) window.cdeLookStep('lvl');
   var n=S.rounds.length, stars=S.score===n?3:S.score>=n-2?2:1;
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }

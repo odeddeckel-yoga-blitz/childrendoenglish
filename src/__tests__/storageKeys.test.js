@@ -25,7 +25,7 @@ const KEYS = {
   'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings', cde_nosetup_preview: 'settings',
   'childrendoenglish-last-active': 'visit', cde_seen: 'visit', cde_ret: 'visit', 'cde-hn-gday': 'visit',
   cde_src: 'tab', cde_acts: 'tab', cde_last: 'tab', 'cde-m1': 'tab', 'cde-chunk-reload': 'tab', 'cde-battle-v1': 'tab',
-  'cde-hn-sent': 'tab', 'cde-hn-games': 'progress', 'cde-wkn': 'compare', cde_ladder_fn: 'compare', cde_nosetup_fn: 'compare', 'cde_*_fn': 'compare', 'kit_arm_*': 'compare',
+  'cde-hn-sent': 'tab', 'cde-hn-games': 'progress', 'cde-wkn': 'compare', cde_ladder_fn: 'compare', cde_nosetup_fn: 'compare', 'cde_*_fn': 'compare', cde_look_fn: 'compare', 'kit_arm_*': 'compare',
 };
 // setItem calls whose key is built or passed in: file → the key(s) it writes.
 const BUILT = {

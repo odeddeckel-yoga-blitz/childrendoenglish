@@ -177,7 +177,7 @@ function next(){
   roundId++;
   S.round++;
   if(S.round<ROUNDS) return renderRound();
-  beacon('g_lvl',GAME);
+  beacon('g_lvl',GAME); if(window.cdeLookStep) window.cdeLookStep('lvl');
   var st=S.score===ROUNDS?3:S.score>=6?2:1;
   try{ var best=JSON.parse(localStorage.getItem('cde_op_best')||'{}'); var k=LEVELS[S.lvl].id; if(!(best[k]>=st)){ best[k]=st; localStorage.setItem('cde_op_best',JSON.stringify(best)); } }catch(e){}
   app.textContent='';

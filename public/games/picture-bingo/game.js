@@ -243,7 +243,7 @@ function starRow(n){
 
 function levelDone(){
   token++; stopSpeech(); S.busy=true; S.call=null;
-  beacon('g_lvl',ID);
+  beacon('g_lvl',ID); if(window.cdeLookStep) window.cdeLookStep('lvl');
   app.textContent=''; app.className='';
   var last=S.lvl===LEVELS.length-1;
   if(last){ beacon('g_cmp',ID); return renderEnd(); }
