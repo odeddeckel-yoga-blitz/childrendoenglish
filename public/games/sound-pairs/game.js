@@ -265,7 +265,7 @@ function nextRound(){
   if(clip){ clip.onended=null; clip.pause(); }
   S.round++;
   if(S.round<ROUNDS) return renderRound();
-  beacon('g_lvl','sound-pairs');
+  beacon('g_lvl','sound-pairs'); if(window.cdeLookStep) window.cdeLookStep('lvl');
   var stars=S.score===ROUNDS?3:S.score>=6?2:1;
   try{ var best=JSON.parse(localStorage.getItem('cde_sp_best')||'{}'); var k=LEVELS[S.lvl].id; if(!(best[k]>=stars)){ best[k]=stars; localStorage.setItem('cde_sp_best',JSON.stringify(best)); } }catch(e){}
   app.textContent='';

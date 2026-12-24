@@ -173,7 +173,7 @@ function next(){
   S.round++;
   if(S.round<ROUNDS) return render();
   cur=null;
-  beacon('g_lvl',ID);
+  beacon('g_lvl',ID); if(window.cdeLookStep) window.cdeLookStep('lvl');
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',ID); return renderEnd(); }
   var box=el('div','card');

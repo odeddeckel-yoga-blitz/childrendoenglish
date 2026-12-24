@@ -404,7 +404,7 @@ function nextWord(){
     S.wordIdx=0; S.level++;
     if(S.level>MAXLV){ winGame(); return; }
     toast(L10N('level',CDE_IC('arrow-up')+' LEVEL ')+S.level+(S.level>=7?L10N('listenOnly',' — '+CDE_IC('headphones')+' listen-only!'):''));
-    learnBeacon('g_lvl');
+    learnBeacon('g_lvl'); if(window.cdeLookStep) window.cdeLookStep('lvl');
     chord(659);
   }
   buildRound();

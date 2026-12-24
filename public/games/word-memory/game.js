@@ -327,7 +327,7 @@ function levelDone(){
   boardId++;
   var n=LEVELS[S.lvl], st=starsFor(n,S.moves);
   S.stars[S.lvl]=st; S.totalMoves+=S.moves;
-  beacon('g_lvl','word-memory');
+  beacon('g_lvl','word-memory'); if(window.cdeLookStep) window.cdeLookStep('lvl');
   try{ var best=JSON.parse(localStorage.getItem('cde_wm_best')||'{}'); var k=S.topic+'_'+S.lvl; if(!(best[k]>=st)){ best[k]=st; localStorage.setItem('cde_wm_best',JSON.stringify(best)); } }catch(e){}
   app.textContent=''; board=null; cards=[];
   if(S.lvl===LEVELS.length-1){ S.phase='end'; beacon('g_cmp','word-memory'); return renderEnd(); }

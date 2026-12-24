@@ -140,7 +140,7 @@ function next(){
   if(clip) clip.pause();
   S.round++;
   if(S.round<S.items.length) return render();
-  beacon('g_lvl','letter-twins');
+  beacon('g_lvl','letter-twins'); if(window.cdeLookStep) window.cdeLookStep('lvl');
   var stars=S.score===S.items.length?3:S.score>=S.items.length-2?2:1;
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp','letter-twins'); return renderEnd(); }

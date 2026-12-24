@@ -368,7 +368,7 @@ function tierUp(){
   S.speedMul=Math.min(2.6,S.speedMul*1.12);
   S.spawnInt=Math.max(1.3,S.spawnInt*0.92);
   toast(L10N('speedUp',CDE_IC('zap')+' SPEED UP — LV ')+S.tier);
-  learnBeacon('g_lvl');
+  learnBeacon('g_lvl'); if(window.cdeLookStep) window.cdeLookStep('lvl');
   chord(659); shakeIt(5); updateHUD();
 }
 

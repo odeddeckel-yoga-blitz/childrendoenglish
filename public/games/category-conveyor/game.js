@@ -372,7 +372,7 @@ function levelUp(){
     S.items.length = 0; S.spawnT = 0.6;                      // sweep the belt — new bins
     renderBins(); preloadCats(bins());
     toast(CDE_IC('zap')+' ' + L10N('lv','LV ') + S.level + ' — ' + (bins().length) + L10N('bins',' BINS!'));
-    learnBeacon('g_lvl');
+    learnBeacon('g_lvl'); if(window.cdeLookStep) window.cdeLookStep('lvl');
   } else {
     toast(L10N('fasterBelt',CDE_IC('zap')+' FASTER BELT!'));
   }
