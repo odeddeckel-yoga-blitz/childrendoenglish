@@ -47,6 +47,7 @@
     'true-or-false':{p:'/images/lion',n:'True or False',s:'sentences',e:4,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
     'shopping-list':{p:'/images/bread',n:'Shopping List',s:'listen',e:4,en:'Hear the list and find everything.',he:'שומעים את הרשימה ומוצאים הכול.',es:'Escucha la lista y encuentra todo.'},
     'word-world':{p:'/games/word-world/shot',n:'Word World',s:'sentences',e:3,en:'Tap English words and the world does what they say.',he:'לוחצים על מילים באנגלית והעולם עושה מה שאמרתם.',es:'Toca palabras en inglés y el mundo hace lo que dicen.'},
+    'treasure-map':{p:'/games/treasure-map/shot',n:'Treasure Map',s:'listen',e:3,en:'Hear the way in English and find the treasure.',he:'שומעים את הדרך באנגלית ומוצאים את האוצר.',es:'Escucha el camino en inglés y encuentra el tesoro.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
   var TOPIC={

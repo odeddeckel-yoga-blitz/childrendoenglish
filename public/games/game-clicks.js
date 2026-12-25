@@ -32,6 +32,7 @@
         if (window.SL) return SL.S.lvl + 1;
         if (window.BI) return BI.S.lvl + 1;
         if (window.WW) return WW.S.free ? 12 : WW.S.lvl + 1;   // word-world: 12 = free play
+        if (window.TM) return TM.S.free ? 12 : TM.S.lvl + 1;   // treasure-map: the same
         if (window.S && typeof S.lvl === 'number') return S.lvl + 1;   // letter-twins / read-it / sound-pairs (0-based)  (+ rhyme-time, missing-letter, picture-bingo)
       } catch (e) { /* game not up yet */ }
       return 1;
