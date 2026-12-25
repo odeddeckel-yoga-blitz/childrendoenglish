@@ -5,7 +5,8 @@ clip on the site is another voice. ONE voice only: Jenny (scripts/site_voice.py)
 reported, never replaced by another voice. Pipeline as word-world-audio.py: Piper -> lead-in + tail -> mono 22.05 kHz mp3
 -> heard back by faster-whisper small.en (the expected text is never given to it).
 The orders are many (every action with every food), so they are first heard twelve at a time by the lighter base.en, in mixed
-order, with silence between them; one that is not heard word for word there is made again and heard on its own by small.en.
+order, with silence between them; one that is not heard word for word there is made again more slowly and heard by small.en, in a
+group, and if that fails too on its own at every pace.
 The two halves of an order meet without a pause: the first has no tail, the second no lead-in.
 
   ~/.venvs/whisper/bin/python scripts/robot-chef-audio.py [--recheck] [--prune] [--kind=say,line,order,where,word] [--heard=file]
@@ -30,11 +31,13 @@ if '--prune' in sys.argv:
 only = next((a[7:].split(',') for a in sys.argv if a.startswith('--kind=')), None)
 
 SPEEDS = (1.15, 1.1, 1.0, 1.25, 0.95, 1.35)
+SLOW = 1.35   # Jenny's quick "cut" is heard as "put", the one mix-up this game cannot have: every "cut" order is said slowly
+pace = lambda text: SLOW if text.startswith('cut ') else SPEEDS[0]
 PAD = {'order': 'adelay=280|280,apad=pad_dur=0.02', 'where': 'apad=pad_dur=0.28'}
 voice = PiperVoice.load(site_voice.model_path(site_voice.SITE_VOICE))
 model = WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=2)
 # the same sounds written another way: "to eggs", "flower", "a peace of"; joined without spaces, "red fish" = "redfish"
-SAME = {'one': '1', 'two': '2', 'to': '2', 'too': '2', 'three': '3', 'flower': 'flour', 'peaces': 'pieces', 'cooky': 'cookie', 'cookies': 'cookies', 'lets': 'lets', 'brrr': 'brr', 'br': 'brr', 'burr': 'brr', 'mm': 'hmm', 'mmm': 'hmm', 'hm': 'hmm', 'hmmm': 'hmm', 'poor': 'pour', 'pore': 'pour', 'an': 'an', 'im': 'im', 'uh': 'a', 'bred': 'bread'}
+SAME = {'one': '1', 'two': '2', 'to': '2', 'too': '2', 'three': '3', 'flower': 'flour', 'peaces': 'pieces', 'cooky': 'cookie', 'cookies': 'cookies', 'lets': 'lets', 'mm': 'hmm', 'mmm': 'hmm', 'hm': 'hmm', 'hmmm': 'hmm', 'poor': 'pour', 'pore': 'pour', 'an': 'an', 'im': 'im', 'uh': 'a', 'bred': 'bread'}
 tokens = lambda s: [SAME.get(w, w) for w in re.sub(r'[^a-z0-9 ]', '', s.lower().replace('-', ' ').replace("'", '').replace('’', '')).split()]
 norm = lambda s: ''.join(tokens(s))
 
@@ -65,8 +68,8 @@ def keep(files):
     passed.update(files)
     if HEARD: open(HEARD, 'w').write('\n'.join(sorted(passed)))
 
-def together(jobs):   # -> the files heard word for word among the others
-    good = set(); light = WhisperModel('base.en', device='cpu', compute_type='int8', cpu_threads=2)
+def together(jobs, name='base.en'):   # -> the files heard word for word among the others
+    good = set(); light = WhisperModel(name, device='cpu', compute_type='int8', cpu_threads=2)
     for i in range(0, len(jobs), 12):
         part = jobs[i:i + 12]
         pcm = np.concatenate([np.concatenate([sound(os.path.join(OUT, j['file'])), np.zeros(9600, np.float32)]) for j in part])
@@ -83,13 +86,16 @@ def together(jobs):   # -> the files heard word for word among the others
 missed, made, checked = [], 0, 0
 JOBS = [j for j in JOBS if (not only or j['kind'] in only) and j['file'] not in passed]
 batch = [j for j in JOBS if j['kind'] in ('order', 'line') and (HEARD or '--recheck' in sys.argv or not os.path.exists(os.path.join(OUT, j['file'])))]
-if len(batch) > 8:
+if batch:
     random.Random(7).shuffle(batch)
     if '--recheck' not in sys.argv:
         for j in batch:
-            if not os.path.exists(os.path.join(OUT, j['file'])): render(j['text'][0].upper() + j['text'][1:].rstrip('.!') + (j['text'][-1] if j['text'][-1] in '.!' else '.'), j['kind'], os.path.join(OUT, j['file']), SPEEDS[0])
+            if not os.path.exists(os.path.join(OUT, j['file'])): render(j['text'][0].upper() + j['text'][1:].rstrip('.!') + (j['text'][-1] if j['text'][-1] in '.!' else '.'), j['kind'], os.path.join(OUT, j['file']), pace(j['text']))
         made += len(batch); print(made, 'made', flush=True)
     good = together(batch); checked += len(batch)
+    again = [j for j in batch if j['file'] not in good]
+    for j in again: render(j['text'][0].upper() + j['text'][1:].rstrip('.!') + (j['text'][-1] if j['text'][-1] in '.!' else '.'), j['kind'], os.path.join(OUT, j['file']), SLOW)
+    good |= together(again, 'small.en')
     for j in batch:
         if j['file'] not in good: os.remove(os.path.join(OUT, j['file']))   # made and heard again on its own below
     JOBS = [j for j in JOBS if j['file'] not in good]
@@ -104,7 +110,7 @@ for j in JOBS:
     forms = [text.capitalize() + '.', text + '.', text.capitalize() + '!'] if kind in ('word', 'where') else [text.capitalize() + '.', text.capitalize() + '!'] if kind == 'order' else [text]
     heard, ok = [], False
     for form in forms:
-        for sp in SPEEDS:
+        for sp in (SLOW, *SPEEDS[:-1]) if text.startswith('cut') else SPEEDS:
             render(form, kind, mp3, sp); checked += 1; h = hear(mp3)
             if norm(h) == norm(text): ok = True; break
             heard.append(h)
