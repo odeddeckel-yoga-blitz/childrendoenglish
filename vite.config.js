@@ -27,7 +27,7 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.png', 'icon-192.png', 'icon-512.png', 'og-image.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html}', 'favicon.png', 'icon-192.png', 'icon-512.png', 'og-image.png'],
+        globPatterns: ['**/*.{js,css,html}', 'images/avatars/*.svg', 'favicon.png', 'icon-192.png', 'icon-512.png', 'og-image.png'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         clientsClaim: true,
         skipWaiting: true,
@@ -42,7 +42,7 @@ export default defineConfig({
             urlPattern: SW_IMAGE_RE,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'word-images-v11',
+              cacheName: 'word-images-v12' /* 12-25: 41 word pictures were redrawn under the same names */,
               expiration: {
                 // Must exceed the full image set or the cache thrashes and quizzes re-fetch.
                 maxEntries: SW_CAPS.imageCap,

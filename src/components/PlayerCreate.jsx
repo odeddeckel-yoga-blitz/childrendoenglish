@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { t } from '../utils/i18n';
 import { sendLearn } from '../utils/learnBeacon';
-
-const AVATARS = ['🦊', '🐱', '🦁', '🐶', '🦄', '🐼', '🐸', '🦋', '🌟', '🚀', '🎨', '🎵'];
+import { AVATARS, avatarName } from '../utils/avatars';
+import Avatar from './Avatar';
 
 export default function PlayerCreate({ lang = 'en', onCreatePlayer, onBack, first = false }) {
   // First-visit funnel (cookieless onb tally): screen shown → player created
@@ -11,7 +11,7 @@ export default function PlayerCreate({ lang = 'en', onCreatePlayer, onBack, firs
   // sibling is not onboarding.
   useEffect(() => { if (first) sendLearn('onb', 'create_view'); }, [first]);
   const [name, setName] = useState('');
-  const [avatar, setAvatar] = useState('🦊');
+  const [avatar, setAvatar] = useState(AVATARS[0].was);
   const [canRead, setCanRead] = useState(true);
 
   // Play-first: the FIRST player may skip the name (a typed name was the
@@ -68,17 +68,18 @@ export default function PlayerCreate({ lang = 'en', onCreatePlayer, onBack, firs
       <div className="glass rounded-2xl p-5 space-y-3">
         <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t('chooseAvatar', lang)}</p>
         <div className="grid grid-cols-6 gap-2">
-          {AVATARS.map(emoji => (
+          {AVATARS.map(({ was, id }) => (
             <button
-              key={emoji}
-              onClick={() => setAvatar(emoji)}
-              aria-label={t('selectAvatarLabel', lang, { avatar: emoji })}
-              className={`w-12 h-12 rounded-xl text-2xl flex items-center justify-center transition-all
-                         ${avatar === emoji
+              key={id}
+              onClick={() => setAvatar(was)}
+              aria-label={t('selectAvatarLabel', lang, { avatar: avatarName(was, lang) })}
+              aria-pressed={avatar === was}
+              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all
+                         ${avatar === was
                            ? 'bg-blue-100 ring-2 ring-blue-500 scale-110'
                            : 'bg-white/60 hover:bg-white/80 active:scale-95'}`}
             >
-              {emoji}
+              <Avatar of={was} className="w-11 h-11" />
             </button>
           ))}
         </div>

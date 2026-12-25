@@ -14,11 +14,10 @@ picture) and are shown on https://childrendoenglish.com/image-credits/. Pictures
   `scripts/IMAGE_SOURCES.json` and on the credits page.
 - **Pixabay photos:** Pixabay Content License, https://pixabay.com/service/license-summary/ . The photographer and
   photo page of each are listed on the credits page.
-- **Twemoji:** Copyright Twitter, Inc and other contributors, CC BY 4.0, https://github.com/twitter/twemoji
 - **Fluent Emoji 3D:** Copyright Microsoft Corporation, MIT License, https://github.com/microsoft/fluentui-emoji .
-  Also used for the pictures in the Opposites, Feelings and Simon Says games (`public/games/*/img/`) and the
-  printable worksheets made from them.
-- **Own illustrations:** made for Children Do English.
+  Used for the pictures in the Opposites, Feelings and Simon Says games (`public/games/*/img/`) and the
+  printable worksheets made from them; no word picture uses it since 25 December 2026.
+- **Own illustrations:** made for Children Do English (feelings, people, toys and the player pictures: `scripts/art/`).
 - **Older photos with no recorded source:** some photos were added before sources were recorded. They are marked
   `"source": "unknown"` in `scripts/IMAGE_SOURCES.json`, are not listed on the credits page (which gives their
   number), and are being replaced with photos whose source and licence are recorded.

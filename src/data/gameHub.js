@@ -37,7 +37,7 @@ export const GAME_HUB = {
   'picture-bingo': { skill: 'listening', grades: [1, 4], color: C.yellow, pics: ['pizza', 'lion', 'bus'], en: 'Listen and fill your card', he: 'מקשיבים וממלאים את הלוח' },
   opposites: { skill: 'meaning', grades: [1, 4], color: C.blue, pics: ['elephant', 'mouse', 'snow'], en: 'Hot or cold? Big or small?', he: 'חם או קר? גדול או קטן?' },
   'true-or-false': { skill: 'reading', grades: [2, 5], color: C.green, pics: ['dog', 'cake', 'car'], en: 'Read the sentence. Is it true?', he: 'קוראים משפט. זה נכון?' },
-  feelings: { skill: 'meaning', grades: [1, 5], color: C.pink, pics: ['@happy', '@sad', '@surprised'], en: 'Match the word to the face', he: 'מתאימים מילה לפרצוף' },
+  feelings: { skill: 'meaning', grades: [1, 5], color: C.pink, pics: ['happy', 'sad', 'surprised'], en: 'Match the word to the face', he: 'מתאימים מילה לפרצוף' },
   'sentence-builder': { skill: 'sentences', grades: [3, 6], color: C.mint, pics: ['cat', 'tree', 'book'], en: 'Put the words in order', he: 'מסדרים את המילים למשפט' },
   'beginning-sounds': { skill: 'letters', grades: [1, 3], color: C.orange, pics: ['bus', 'moon', 'fish'], en: 'Which one starts with B?', he: 'מה מתחיל ב-B?' },
   'simon-says': { skill: 'listening', grades: [1, 4], color: C.green, pics: ['monkey', 'frog', 'horse'], en: 'Do it only when Simon says', he: 'עושים רק מה שסיימון אומר' },
