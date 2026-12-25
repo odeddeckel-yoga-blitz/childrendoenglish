@@ -77,6 +77,31 @@ test('one tap from the home and from a topic page into five questions, without a
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.view), { timeout: 15000 }).toMatch(/Quiz$/);
 });
 
+for (const [w, h, lang] of [[320, 568, 'en'], [390, 740, 'en'], [390, 740, 'he'], [768, 1024, 'en'], [844, 390, 'en']]) {
+  test(`practice at ${w}x${h} (${lang}): the word, the sound button and all four pictures are whole without scrolling, also after a miss`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(`/app?practice=animals${lang === 'he' ? '&lang=he' : ''}`);
+    await expect(page.locator('[data-option]')).toHaveCount(4, { timeout: 15000 });
+    await expect(page.locator('html')).toHaveClass(/practice-look/);
+    const cut = () => page.evaluate(() => {
+      const out = [];
+      for (const e of document.querySelectorAll('.pl-top button, .pl-hear, .pl-word, [data-option], .pl-foot > *')) {
+        const r = e.getBoundingClientRect();
+        if (r.top < 0 || r.left < 0 || r.bottom > innerHeight + 0.5 || r.right > innerWidth + 0.5 || r.width < 40) out.push(`${e.className || e.dataset.option}: ${Math.round(r.top)}-${Math.round(r.bottom)}`);
+      }
+      return { out, scroll: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect(await cut()).toEqual({ out: [], scroll: 0, wide: 0 });
+    const word = (await page.locator('.pl-word h2').textContent()).trim();
+    const grid = await page.locator('[data-quiz-grid]').boundingBox();
+    await page.locator(`[data-option]:not([aria-label="${word}"])`).first().click();
+    await expect(page.getByTestId('miss-help')).toContainText(word);
+    await expect(page.locator('[data-state="right"]')).toHaveAttribute('aria-label', new RegExp(`^${word}`));
+    expect(await cut()).toEqual({ out: [], scroll: 0, wide: 0 });
+    expect(await page.locator('[data-quiz-grid]').boundingBox()).toEqual(grid); // nothing moves under the finger
+  });
+}
+
 test('/games/: a skill shows its own games, All shows every one', async ({ page }) => {
   await page.goto('/games/#spelling');
   await expect(page.locator('#spelling')).toBeVisible();

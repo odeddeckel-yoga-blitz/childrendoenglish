@@ -30,6 +30,7 @@ import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor,
 import LadderMap from './components/LadderMap';
 import LadderStrip from './components/LadderStrip';
 
+import { PracticeLookContext } from './components/PracticeLook';
 import SetPicker from './components/SetPicker';
 import LetterFix from './components/LetterFix';
 import SentenceGap from './components/SentenceGap';
@@ -176,6 +177,9 @@ const launchIdx = (steps, idx, fresh) => (fresh && idx === 0 && steps[0]?.key ==
 // Screens with a run on them: another tab's save waits until the child leaves (usePlayerStats).
 const RUN_STATES = new Set(['loading', 'imageQuiz', 'wordQuiz', 'audioQuiz', 'listenMatchQuiz', 'lightning', 'flashcards',
   'letterFix', 'sentenceGap', 'today', 'dailyReview']);
+// The screens of a practice round (?practice=): they wear the hub's look (components/PracticeLook.jsx, src/practice.css).
+const PRACTICE_LOOK_STATES = new Set(['loading', 'audioQuiz', 'listenMatchQuiz', 'flashcards', 'finished']);
+const allGames = (lang) => (lang === 'he' ? '/he/english-games/' : '/games/');
 // Screens where nobody is known to be playing yet: the inbox waits.
 const NO_FOLD_STATES = new Set(['landing', 'playerSelect', 'playerCreate', 'onboarding', 'privacy', 'terms', 'admin']);
 
@@ -590,6 +594,11 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameState]);
   const practiceNow = practiceRun && quizFlow.customWords === practiceRun.words ? practiceRun.topic : null;
+  const practiceLook = !!practiceNow && PRACTICE_LOOK_STATES.has(gameState);
+  useLayoutEffect(() => {
+    // the menu that opens a round is never painted, so it keeps the class practice-first.js set
+    if (gameState !== 'menu' || !pendingPractice.current) document.documentElement.classList.toggle('practice-look', practiceLook);
+  }, [practiceLook, gameState]);
 
   // One word memory (src/utils/wordMemory.js): fold the game/page inbox into the
   // active player whenever the app knows who is playing. Guest answers (no player
@@ -1104,7 +1113,7 @@ export default function App() {
             ] : null}
             onPlayAgain={practiceNow ? () => startPractice(practiceNow, quizFlow.quizWords.map((w) => w.id))
               : () => quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, quizFlow.customWords, 'again')}
-            practice={practiceNow ? { gamesHref: practiceNow === 'mix' ? (lang === 'he' ? '/he/english-games/' : '/games/') : topicPath(practiceNow, lang) } : null}
+            practice={practiceNow ? { gamesHref: practiceNow === 'mix' ? allGames(lang) : topicPath(practiceNow, lang), allHref: allGames(lang) } : null}
             onRetrySame={quizFlow.quizWords.length > 0 && !quizFlow.quizResults?.quit ? retrySameWords : undefined}
             // A child who has not passed a quiz yet sees the missed words before trying again (12-22: the retry of a
             // failed first quiz was harder, because it hides the printed word, and taught nothing).
@@ -1387,7 +1396,7 @@ export default function App() {
                 onOpen={() => { setCycleRun(false); setFocusedWords(null); navigate('ladder'); }}
               />
             )}
-            {renderState()}
+            <PracticeLookContext.Provider value={practiceLook}>{renderState()}</PracticeLookContext.Provider>
           </ErrorBoundary>
         </Suspense>
       </main>

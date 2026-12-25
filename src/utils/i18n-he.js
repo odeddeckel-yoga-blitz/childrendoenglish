@@ -615,6 +615,9 @@ export default {
   nextQuiz: 'לחידון הבא',
   practiceMore: 'עוד חמש מילים', // after five questions opened from the hub
   practiceGames: 'משחקים עם המילים האלה',
+  practiceMiss: 'המילה היא {{word}}',
+  practiceAgainNote: 'המילים במסגרת הכתומה יחזרו בפעם הבאה.',
+  practiceAll: 'כל המשחקים',
   ladderPassHint: 'צריך {{need}} תשובות נכונות מתוך {{total}} כדי להתקדם',
   ladderPlayArcade: 'שחקו {{name}} עם המילים האלה',
   ladderSetBatch: 'המילים הבאות שלי',

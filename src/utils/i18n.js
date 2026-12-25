@@ -625,6 +625,9 @@ const translations = {
     nextQuiz: 'Next quiz',
     practiceMore: 'Five more words', // after five questions opened from the hub
     practiceGames: 'Games with these words',
+    practiceMiss: 'The word is {{word}}',
+    practiceAgainNote: 'The words with the orange frame come back next time.',
+    practiceAll: 'All games',
     ladderPassHint: 'Get {{need}} of {{total}} right to move on',
     ladderPlayArcade: 'Play {{name}} with these words',
     ladderSetBatch: 'My next words',

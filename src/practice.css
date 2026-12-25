@@ -1,0 +1,97 @@
+/* The practice round opened from the hub: components/PracticeLook.jsx. Every rule is under html.practice-look, so the rest of the
+   app is untouched. These rules stand outside Tailwind's layers and so win over its classes on the shared parts (pictures,
+   flashcards, the "end quiz?" box). The faces are the hub's (scripts/hub/fonts.mjs, compared by practiceLook.test.jsx). */
+@font-face{font-family:Fredoka;font-weight:500 600;font-display:swap;src:url(/fonts/fredoka-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Fredoka;font-weight:500 600;font-display:swap;src:url(/fonts/fredoka-hebrew.woff2) format("woff2");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:400 500;font-display:swap;src:url(/fonts/rubik-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Rubik;font-weight:400 500;font-display:swap;src:url(/fonts/rubik-hebrew.woff2) format("woff2");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Fredoka F";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold");unicode-range:U+0000-00FF,U+2000-206F;size-adjust:94.1%;ascent-override:103.5%;descent-override:25.1%;line-gap-override:0%}
+@font-face{font-family:"Fredoka F";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F;size-adjust:100.6%;ascent-override:96.8%;descent-override:23.5%;line-gap-override:0%}
+@font-face{font-family:"Rubik F";src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular");unicode-range:U+0000-00FF,U+2000-206F;size-adjust:103.8%;ascent-override:90.1%;descent-override:24.1%;line-gap-override:0%}
+@font-face{font-family:"Rubik F";src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular");unicode-range:U+0590-05FF,U+FB1D-FB4F;size-adjust:103.2%;ascent-override:90.6%;descent-override:24.2%;line-gap-override:0%}
+
+.practice-look { --ink: #18203a; --soft: #4a5270; --bg: #fff8e8; --card: #fff; --sun: #ffd23f; --line: #e6dcc4; --ok: #1f7a3a; color-scheme: light; background: var(--bg); }
+.practice-look body, .practice-look .app-bg { background: var(--bg); color: var(--ink); font-family: Rubik, "Rubik F", "Segoe UI", Arial, sans-serif; }
+.practice-look #main-content { max-width: none; padding: 0; }
+.practice-look :is(h1, h2, h3, b, button, .pl-main) { font-family: Fredoka, "Fredoka F", "Trebuchet MS", Arial, sans-serif; font-weight: 600; }
+.practice-look :is(a, button):focus-visible { outline: 4px solid #1c6fb8; outline-offset: 3px; }
+
+/* A question. Everything is on the screen at once, also at 320 x 568: the pictures take what the other rows leave.
+   --rest = top 44, ask 76, foot 48, the gaps and the page's own edge. */
+.practice-look .pl-q { --rest: 214px; --h: 100vh; --t: min(calc((100vw - 44px) / 2), calc((var(--h) - var(--rest)) / 2), 240px); min-height: var(--h); padding: 6px 16px; display: flex; flex-direction: column; gap: 8px; }
+@supports (height: 100dvh) { .practice-look .pl-q { --h: 100dvh; } }
+.practice-look .pl-top { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto; flex: none; }
+.practice-look .pl-top button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
+.practice-look .pl-top button svg { width: 24px; height: 24px; }
+.practice-look svg path:not([fill="currentColor"]) { fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; }
+.practice-look .pl-top button:first-child svg path { stroke-width: 3; }
+.practice-look .pl-steps { flex: 1; display: flex; gap: 6px; }
+.practice-look .pl-steps i { flex: 1; height: 12px; border-radius: 99px; background: var(--line); }
+.practice-look .pl-steps i.done { background: var(--ink); }
+.practice-look .pl-steps i.now { background: var(--sun); box-shadow: inset 0 0 0 2px var(--ink); }
+.practice-look .pl-mid { margin: auto; width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.practice-look .pl-ask { width: calc(var(--t) * 2 + 12px); min-width: min(100%, 288px); height: 76px; display: flex; align-items: center; gap: 12px; }
+.practice-look .pl-hear { width: 72px; height: 72px; flex: none; border-radius: 22px; background: var(--ink); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(24, 32, 58, .28); }
+.practice-look .pl-hear:active { transform: translateY(3px); box-shadow: none; }
+.practice-look .pl-hear svg { width: 46px; height: 46px; }
+.practice-look .pl-hear[data-need-tap] { box-shadow: 0 0 0 6px var(--sun); }
+.practice-look .pl-word { flex: 1; min-width: 0; }
+.practice-look .pl-word h2 { margin: 0; font-size: clamp(22px, 7.6vw, 38px); line-height: 1.1; overflow-wrap: anywhere; text-align: start; }
+[dir="rtl"].practice-look .pl-word h2 { text-align: right; }
+.practice-look .pl-word p { margin: 0; font-size: 15px; line-height: 1.25; color: var(--soft); }
+.practice-look .pl-slow { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 99px; background: var(--card); color: var(--ink); border: 2px solid var(--ink); font-size: 16px; }
+.practice-look .pl-slow[aria-pressed="true"] { background: var(--sun); }
+.practice-look [data-quiz-grid] { display: grid; grid-template-columns: repeat(2, var(--t)); gap: 12px; max-width: none; margin: 0; }
+.practice-look [data-option] { width: var(--t); height: var(--t); aspect-ratio: auto; padding: 0; border: 5px solid #fff; border-radius: 20px; background: #bfe6ff; box-shadow: 0 4px 12px rgba(24, 32, 58, .18); opacity: 1; animation: none; transition: transform .12s, opacity .2s; }
+.practice-look [data-option] img { border-radius: 14px; }
+.practice-look [data-option]:not(:disabled):active { transform: scale(.97); }
+.practice-look [data-option][data-state="right"] { border-color: #3fae5a; box-shadow: 0 0 0 4px #3fae5a, 0 4px 12px rgba(24, 32, 58, .18); }
+.practice-look [data-option][data-state="dim"], .practice-look [data-option][data-state="wrong"] { opacity: .38; }
+/* the mark sits in a corner and does not cover the picture; a wrong pick gets none: the green frame shows where to look */
+.practice-look [data-state="right"] > span[aria-hidden] { inset: auto 6px 6px auto; display: block; }
+.practice-look [data-state="right"] > span[aria-hidden] > span { width: 38px; height: 38px; background: var(--ok); }
+.practice-look [data-state="right"] > span[aria-hidden] svg path { stroke-width: 4; stroke: #fff; }
+.practice-look [data-state="wrong"] > span[aria-hidden] { display: none; }
+.practice-look .pl-foot { min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.practice-look .pl-foot button { min-height: 44px; padding: 0 16px; font: 400 16px Rubik, "Rubik F", Arial, sans-serif; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+.practice-look .pl-foot p { margin: 0; padding: 7px 18px; border-radius: 14px; background: #ffe9a3; font: 600 21px/1.2 Fredoka, "Fredoka F", Arial, sans-serif; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .practice-look .pl-q { --t: min(calc((var(--h) - 84px) / 2), 240px); }
+  .practice-look .pl-mid { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ask pics" "foot pics"; max-width: 760px; column-gap: 20px; align-content: center; }
+  .practice-look .pl-ask { grid-area: ask; width: auto; min-width: 0; align-self: end; } .practice-look [data-quiz-grid] { grid-area: pics; } .practice-look .pl-foot { grid-area: foot; align-self: start; }
+}
+
+/* The end and the loading screen */
+.practice-look :is(.pl-end, .pl-load) { max-width: 560px; margin: 0 auto; padding: 18px 16px 32px; text-align: center; }
+.practice-look .pl-load { padding-top: 30vh; }
+.practice-look .pl-end h1 { margin: 0 0 8px; font-size: clamp(30px, 9vw, 46px); line-height: 1.1; }
+.practice-look .pl-end p { margin: 0; font-size: 18px; color: var(--soft); }
+.practice-look .pl-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 4px; }
+.practice-look .pl-star { width: 46px; height: 46px; }
+.practice-look svg.pl-star path { fill: #fff; stroke: #cfc3a4; stroke-width: 1.6; }
+.practice-look svg.pl-star.on path { fill: var(--sun); stroke: #c99a10; }
+.practice-look .pl-words { list-style: none; margin: 14px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.practice-look .pl-words li { min-width: 0; }
+.practice-look .pl-words img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 4px solid #fff; border-radius: 14px; box-shadow: 0 3px 8px rgba(24, 32, 58, .16); }
+.practice-look .pl-words .again img { border-color: #ffb52e; }
+.practice-look .pl-words b { display: block; margin-top: 4px; font-size: clamp(12px, 3.5vw, 16px); line-height: 1.15; overflow-wrap: anywhere; }
+.practice-look .pl-note { padding-bottom: 4px; }
+.practice-look .pl-main { display: block; width: 100%; min-height: 60px; margin: 14px 0 8px; padding: 8px 20px; border-radius: 18px; background: var(--ink); color: #fff; font-size: 22px; line-height: 1.15; box-shadow: 0 4px 0 rgba(24, 32, 58, .28); }
+.practice-look .pl-main:active { transform: translateY(3px); box-shadow: none; }
+.practice-look .pl-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.practice-look .pl-more :is(a, button) { min-height: 48px; padding: 4px 18px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); font: 600 17px Fredoka, "Fredoka F", Arial, sans-serif; text-decoration: none; }
+.practice-look .pl-bar { height: 16px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 0 auto 14px; max-width: 280px; }
+.practice-look .pl-bar i { display: block; height: 100%; background: var(--sun); border-radius: 99px; transition: width .3s; }
+.practice-look .pl-load p { margin: 0; font-size: 18px; color: var(--soft); }
+
+/* The app's own parts that can come up inside a round: the cards of missed words and the "end quiz?" box */
+.practice-look #main-content > :not(.pl-q, .pl-end, .pl-load) { max-width: 520px; margin: 0 auto; padding: 14px 16px; }
+.practice-look .glass { background: #fff; border-color: var(--line); backdrop-filter: none; color: var(--ink); }
+.practice-look .bg-blue-600, .practice-look .bg-blue-500 { background: var(--ink); }
+.practice-look .animate-spin { border-color: var(--ink); border-top-color: transparent; }
+.practice-look .bg-emerald-500 { background: var(--ok); }
+.practice-look .bg-rose-500 { background: var(--ink); }
+.practice-look [data-state="right"] .bg-emerald-500 { background: var(--ok); }
+.practice-look :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-amber-600) { color: var(--soft); }
+.practice-look :is(.text-slate-700, .text-slate-800, .text-blue-600, .text-blue-500) { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .practice-look * { transition: none !important; animation: none !important; } }

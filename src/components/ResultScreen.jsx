@@ -8,6 +8,7 @@ import { t, isRTL } from '../utils/i18n';
 import { ARCADE } from '../data/arcadeGames';
 import ArcadeIcon from './ArcadeIcon';
 import ReviewTodayCard from './ReviewTodayCard';
+import { PracticeResult } from './PracticeLook';
 
 // One primary action, picked by the score (persona standard P1): under the bar →
 // the same words again; at or over it → the next ladder step (or a new quiz).
@@ -43,6 +44,23 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
     namePrompt.onSave(nameDraft.trim());
     setNameSaved(true);
   };
+
+  const primary = passed
+    ? (cycleNext ? { ...cycleNext, onClick: track('next', cycleNext.onClick) } : { label: t(practice ? 'practiceMore' : 'nextQuiz', lang), icon: 'play', onClick: track('nextquiz', onPlayAgain) })
+    : learnFirst ? { label: t('learnMissedFirst', lang), icon: 'cards', onClick: track('retry', onLearnMissed) }
+    : onRetrySame ? { label: t('retrySameWords', lang), icon: 'repeat', onClick: track('retry', onRetrySame) }
+    : { label: t('playAgain', lang), onClick: track('again', onPlayAgain) };
+
+  if (practice) {
+    return (
+      <PracticeResult
+        results={results} lang={lang} headline={headline} primary={primary}
+        retry={(passed || learnFirst) && onRetrySame ? track('retry', onRetrySame) : null}
+        more={primaryIsPlayAgain ? null : track('again', onPlayAgain)}
+        links={[[practice.gamesHref, t('practiceGames', lang), 'practice-games'], ...(practice.allHref !== practice.gamesHref ? [[practice.allHref, t('practiceAll', lang)]] : [])]}
+      />
+    );
+  }
 
   return (
     <div className="animate-fade-in space-y-4">
@@ -127,44 +145,24 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
 
 
       {/* The one primary action */}
-      {(() => {
-        const primary = passed
-          ? (cycleNext ? { ...cycleNext, onClick: track('next', cycleNext.onClick) } : { label: t(practice ? 'practiceMore' : 'nextQuiz', lang), icon: 'play', onClick: track('nextquiz', onPlayAgain) })
-          : learnFirst ? { label: t('learnMissedFirst', lang), icon: 'cards', onClick: track('retry', onLearnMissed) }
-          : onRetrySame ? { label: t('retrySameWords', lang), icon: 'repeat', onClick: track('retry', onRetrySame) }
-          : { label: t('playAgain', lang), onClick: track('again', onPlayAgain) };
-        return (
-          <>
-            <button
-              data-kdm-primary=""
-              onClick={primary.onClick}
-              className="w-full py-4 px-4 rounded-xl font-black text-white bg-blue-600 hover:bg-blue-700
-                         active:scale-95 transition-all shadow-md text-lg flex items-center justify-center gap-2"
+      <button
+        data-kdm-primary=""
+        onClick={primary.onClick}
+        className="w-full py-4 px-4 rounded-xl font-black text-white bg-blue-600 hover:bg-blue-700
+                   active:scale-95 transition-all shadow-md text-lg flex items-center justify-center gap-2"
             >
-              {(primary.icon === 'play' || (!passed && !onRetrySame)) && <Play className="w-4 h-4" aria-hidden="true" />}
-              {primary.icon === 'cards' && <Layers className="w-4 h-4" aria-hidden="true" />}
-              {primary.icon === 'repeat' && <Repeat className="w-4 h-4" aria-hidden="true" />}
-              {primary.label}
-              {primary.icon === 'arrow' && <ArrowIcon className="w-4 h-4" aria-hidden="true" />}
-              {primary.icon === 'check' && <Check className="w-4 h-4" aria-hidden="true" />}
-              {primary.icon === 'party' && <PartyPopper className="w-4 h-4" aria-hidden="true" />}
-            </button>
-            {cycleNext && !passed && !quit && (
-              <p className="text-center text-sm font-semibold text-slate-500">
-                {t('ladderPassHint', lang, { need: Math.ceil((total * PASS_PCT) / 100), total })}
-              </p>
-            )}
-          </>
-        );
-      })()}
-
-      {/* Opened from the hub or a topic page ("Learn words"): the way back to the games with these words */}
-      {practice && (
-        <a href={practice.gamesHref} data-testid="practice-games"
-          className="w-full py-3 px-4 rounded-xl font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700
-                     active:scale-95 transition-all flex items-center justify-center gap-2">
-          {t('practiceGames', lang)} <ArrowIcon className="w-4 h-4" aria-hidden="true" />
-        </a>
+        {(primary.icon === 'play' || (!passed && !onRetrySame)) && <Play className="w-4 h-4" aria-hidden="true" />}
+        {primary.icon === 'cards' && <Layers className="w-4 h-4" aria-hidden="true" />}
+        {primary.icon === 'repeat' && <Repeat className="w-4 h-4" aria-hidden="true" />}
+        {primary.label}
+        {primary.icon === 'arrow' && <ArrowIcon className="w-4 h-4" aria-hidden="true" />}
+        {primary.icon === 'check' && <Check className="w-4 h-4" aria-hidden="true" />}
+        {primary.icon === 'party' && <PartyPopper className="w-4 h-4" aria-hidden="true" />}
+      </button>
+      {cycleNext && !passed && !quit && (
+        <p className="text-center text-sm font-semibold text-slate-500">
+          {t('ladderPassHint', lang, { need: Math.ceil((total * PASS_PCT) / 100), total })}
+        </p>
       )}
 
       {/* One word memory: the words due or just missed, as a short review (not on ladder steps) */}
