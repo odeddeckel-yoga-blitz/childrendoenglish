@@ -44,7 +44,7 @@ window.RC_DATA = {
         { say: 'I want a banana, please.', steps: ['put the banana on plate'], he: 'אני רוצה בננה, בבקשה.', es: 'Quiero un plátano, por favor.' },
         { say: 'Now I want an apple.', steps: ['put the apple on plate'], c: 1, he: 'עכשיו אני רוצה תפוח.', es: 'Ahora quiero una manzana.' },
         { say: 'Can I have some cheese?', steps: ['put the cheese on plate'], he: 'אפשר לקבל גבינה?', es: '¿Me das un poco de queso?' },
-        { say: 'It is lunch time! I want a fish.', steps: ['put the fish on plate'], he: 'הגיע זמן ארוחת הצהריים! אני רוצה דג.', es: '¡Es la hora de comer! Quiero un pescado.' },
+        { say: 'It is lunch time! I want a fish.', steps: ['put the fish on plate'], he: 'הגיע זמן ארוחת הצהריים! אני רוצה דג.', es: '¡Es la hora del almuerzo! Quiero un pescado.' },
         { say: 'I want bread and a tomato.', steps: ['put the bread on plate', 'put the tomato on plate'], any: 1, he: 'אני רוצה לחם ועגבנייה.', es: 'Quiero pan y un tomate.' },
         { say: 'I want cheese, an apple and a fish!', steps: ['put the cheese on plate', 'put the apple on plate', 'put the fish on plate'], any: 1, he: 'אני רוצה גבינה, תפוח ודג!', es: '¡Quiero queso, una manzana y un pescado!' }
       ] },
