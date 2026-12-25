@@ -13,7 +13,7 @@ export const AVATARS = [
   { id: 'frog', was: '\u{1F438}', en: 'frog', he: 'צפרדע', es: 'rana' },
   { id: 'butterfly', was: '\u{1F98B}', en: 'butterfly', he: 'פרפר', es: 'mariposa' },
   { id: 'star', was: '\u{1F31F}', en: 'star', he: 'כוכב', es: 'estrella' },
-  { id: 'rocket', was: '\u{1F680}', en: 'rocket', he: 'טיל', es: 'cohete' },
+  { id: 'rocket', was: '\u{1F680}', en: 'rocket', he: 'רקטה', es: 'cohete' },
   { id: 'palette', was: '\u{1F3A8}', en: 'paint', he: 'צבעים', es: 'pinturas' },
   { id: 'note', was: '\u{1F3B5}', en: 'music', he: 'מוזיקה', es: 'música' },
 ];

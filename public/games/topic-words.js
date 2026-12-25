@@ -106,7 +106,7 @@
 
   /* the topic this page plays: ?topic= when the game has it */
   function asked(game){ return window.CDE_WAY?window.CDE_WAY.topicNow(game):''; }
-  var CAP={en:'Pick a topic',he:'בוחרים נושא',es:'Elige un tema'}, ANY={en:'All topics',he:'כל הנושאים',es:'Todos'};
+  var CAP={en:'Pick a topic',he:'בוחרים נושא',es:'Elige un tema'}, ANY={en:'All topics',he:'כל הנושאים',es:'Todos los temas'};
   var ICON={animals:'paw-print',food:'apple',home:'house',transport:'car',nature:'trees',colors:'palette',numbers:'hash',clothing:'shirt',school:'backpack',sports:'volleyball',feelings:'smile',everyday:'package',toys:'puzzle'};
   function chips(game,o){
     var L=window.CDE_LANG==='he'||window.CDE_LANG==='es'?window.CDE_LANG:'en', W=window.CDE_WAY; if(!W||!o.after) return null;

@@ -39,7 +39,7 @@
     'letter-drop':{p:'/images/fish',n:'Letter Drop',s:'spell',e:4,en:'Catch the letters in the right order.',he:'תופסים את האותיות לפי הסדר.',es:'Atrapa las letras en orden.'},
     'simon-says':{p:'/games/simon-says/img/dance',n:'Simon Says',s:'listen',e:1,en:'Listen: do it only when Simon says.',he:'מקשיבים, ועושים רק כשסיימון אומר.',es:'Escucha: hazlo solo si Simón lo dice.'},
     'opposites':{p:'/games/opposites/img/big',n:'Opposites',s:'read',e:2,en:'Hot or cold? Find the opposite.',he:'חם או קר? מוצאים את ההפך.',es:'¿Frío o caliente? Encuentra el contrario.'},
-    'feelings':{p:'/games/feelings/img/happy',n:'Feelings',s:'listen',e:3,en:'Find the face that fits the feeling.',he:'מוצאים את הפנים שמתאימות לרגש.',es:'Encuentra la cara de cada emoción.'},
+    'feelings':{p:'/games/feelings/img/happy',n:'Feelings',s:'listen',e:3,en:'Find the face that fits the feeling.',he:'מוצאים את הפנים שמתאימות לרגש.',es:'Encuentra la cara que corresponde a la emoción.'},
     'rhyme-time':{p:'/images/hat',n:'Rhyme Time',s:'sounds',e:3,en:'Find the word that rhymes.',he:'מוצאים את המילה שמתחרזת.',es:'Encuentra la palabra que rima.'},
     'letter-twins':{p:'/images/dog',n:'Letter Twins',s:'sounds',e:3,en:'Letters that look alike: pick the right one.',he:'אותיות דומות: בוחרים את הנכונה.',es:'Letras parecidas: elige la correcta.'},
     'sound-pairs':{p:'/images/sheep',n:'Sound Pairs',s:'sounds',e:4,en:'Two words sound almost the same. Which one was it?',he:'שתי מילים נשמעות כמעט אותו דבר. איזו שמעתם?',es:'Dos palabras suenan casi igual. ¿Cuál fue?'},

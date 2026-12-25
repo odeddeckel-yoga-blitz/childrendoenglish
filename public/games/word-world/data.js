@@ -61,7 +61,7 @@ window.WW_DATA = {
         { g: { thing: 'egg', num: 'one' }, c: 1, en: 'Oh no! Only one egg, please.', he: 'אוי, לא! רק ביצה אחת, בבקשה.', es: '¡Ay, no! Solo un huevo, por favor.' },
         { g: { thing: 'sheep', num: 'four' }, en: 'I want four sheep.', he: 'אני רוצה ארבע כבשים.', es: 'Quiero cuatro ovejas.' },
         { g: { thing: 'mouse', num: 'three', color: 'blue' }, en: 'I want three blue mice.', he: 'אני רוצה שלושה עכברים כחולים.', es: 'Quiero tres ratones azules.' },
-        { g: { thing: 'fish', num: 'ten', color: 'red' }, en: 'Wow! I want ten red fish.', he: 'וואו! אני רוצה עשרה דגים אדומים.', es: '¡Guau! Quiero diez peces rojos.' }
+        { g: { thing: 'fish', num: 'ten', color: 'red' }, en: 'Wow! I want ten red fish.', he: 'וואו! אני רוצה עשרה דגים אדומים.', es: '¡Vaya! Quiero diez peces rojos.' }
       ] },
     { id: 'sizes', scene: 'sea',
       thing: ['bird', 'elephant', 'cake', 'butterfly', 'ball', 'turtle'], color: ['orange', 'yellow', 'pink', 'green'], num: ['one', 'two', 'three'], size: ['big', 'small'],
