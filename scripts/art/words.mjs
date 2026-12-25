@@ -2,13 +2,14 @@
 // Feelings: a face alone is not enough at 90 px, so every feeling also has its own thing or pose and its own colour, and two
 // feelings that a child mixes up (worried, sad, nervous, scared; happy, excited, proud; tired, bored) never share one.
 // scripts/draw-own-art.mjs writes them to public/images/<id>.webp; other places (games) can ask it for the same drawings.
-import { K, W, Y, O, RD, PK, PU, B, LB, DB, G, DG, LG, BR, DBR, TN, GR, LGR, DGR, E, C, P, R, L, T, at, star, heart, drop, cloud, SKIN, EYES, BROWS, MOUTH, blush, tears, hand, arm, kid, wholeKid } from './kid.mjs';
+import { K, W, Y, O, RD, PK, PU, B, LB, DB, G, DG, LG, BR, DBR, TN, GR, LGR, DGR, E, C, P, R, L, at, star, heart, drop, cloud, SKIN, EYES, BROWS, MOUTH, blush, tears, hand, arm, kid, wholeKid } from './kid.mjs';
 import { SHARED } from './shared.mjs';
 
 const { light, tan, brown, dark } = SKIN;
 const bg = (f) => R(0, 0, 100, 100, 0, f);
 const sun = () => [...Array(10)].map((_, i) => `<rect x="48" y="-34" width="4" height="150" fill="#ffd968" opacity=".7" transform="rotate(${i * 18} 50 45)"/>`).join('');
 const bubble = (x, y, s, inner) => C(x - 16 * s, y + 21 * s, 2.6 * s, W) + C(x - 11 * s, y + 15 * s, 4 * s, W) + cloud(x, y, 11 * s, W) + inner;
+const ask = (x, y, k, f, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">${L('M-6.4 -5 Q-6.4 -12 0 -12 Q7 -12 7 -5.6 Q7 -1 0 2 V4.6', f, 4.4)}${C(0, 11, 2.7, f)}</g>`; // a question mark, drawn: a font would differ per computer
 const burst = (x, y, r1, r2, n, c, w) => [...Array(n)].map((_, i) => { const a = 2 * Math.PI * i / n; return L(`M${(x + r1 * Math.cos(a)).toFixed(1)} ${(y + r1 * Math.sin(a)).toFixed(1)} L${(x + r2 * Math.cos(a)).toFixed(1)} ${(y + r2 * Math.sin(a)).toFixed(1)}`, c, w); }).join('');
 const confetti = [[10, 14, RD, 20], [22, 8, B, 60], [80, 9, G, 30], [91, 20, PU, 70], [8, 36, G, 50], [93, 42, RD, 10], [30, 5, Y, 0], [70, 4, O, 45]].map(([x, y, f, a]) => R(x, y, 6, 4, 1, f, `rotate(${a} ${x + 3} ${y + 2})`)).join('');
 
@@ -33,7 +34,7 @@ export const FEELINGS = {
   embarrassed: bg('#ffe3ea') + R(12, 88, 76, 14, 0, W) + kid({ skin: light, hair: 'short', hairColor: '#3b2216', shirt: W, eyes: EYES.wide(-3, 2.6, 6.4, 3), brows: BROWS.sad(), mouth: MOUTH.side(), face: `<g opacity=".85">${E(32, 58, 9.6, 7.4, RD)}${E(68, 58, 9.6, 7.4, RD)}</g>` + L('M28 56 l4 4 M33 54 l4 5 M64 55 l4 5 M69 54 l4 4', '#c23330', 1.8), y: -9, s: 1.0 }) + P('M26 74 Q24 88 32 86 Q34 98 43 90 Q50 100 57 90 Q66 98 68 86 Q76 88 73 74 Q50 66 26 74Z', PK) + P('M52 74 L78 68 L66 92Z', TN) + L('M59 73 L70 84 M68 70 L62 85', BR, 1.8),
   frustrated: bg('#ffcb8a') + L('M36 14 Q24 2 42 5 Q64 -2 58 12 Q50 22 40 12 Q34 2 52 3 Q74 4 64 14 Q54 20 48 10', K, 3) + kid({ skin: light, hair: 'spiky', hairColor: '#c4752f', shirt: PU, eyes: EYES.squeeze(), brows: '', mouth: MOUTH.grit(), y: 9, x: 4, s: 0.92 }) + arm(15, 98, 6, 78, 24, 38, PU, light) + arm(85, 98, 94, 78, 76, 38, PU, light) + L('M22 42 L30 36 M24 46 L32 42 M78 42 L70 36 M76 46 L68 42', light, 4.4),
   scared: bg('#54467f') + P('M58 101 V46 Q58 14 80 14 Q102 14 102 46 V101Z', '#41356a') + E(74, 40, 4.4, 6, Y) + E(88, 40, 4.4, 6, Y) + kid({ skin: '#f7dcc6', hair: 'spiky', hairColor: DBR, shirt: G, eyes: EYES.wide(0, 0, 9, 2), brows: BROWS.sad(), mouth: E(50, 65, 8, 5.4, K) + R(43.5, 61, 13, 3, 1, W), x: -10, y: 12, s: 0.88 }) + hand(20, 84, '#f7dcc6', 6) + hand(48, 84, '#f7dcc6', 6) + L('M4 50 q4 4 0 8 t0 8 M66 74 q-4 4 0 8 t0 8', W, 2.6),
-  confused: bg('#e2d6ff') + kid({ skin: brown, hair: 'short', hairColor: '#2b1a12', shirt: B, eyes: EYES.dot(), brows: BROWS.one(), mouth: MOUTH.side(), tilt: 10, y: 8, x: 3, s: 0.92 }) + arm(84, 98, 96, 76, 76, 34, B, brown) + T('?', 16, 34, 36, PU, 'rotate(-14 16 24)') + T('?', 50, 17, 22, RD) + T('?', 90, 26, 28, O, 'rotate(14 90 16)'),
+  confused: bg('#e2d6ff') + kid({ skin: brown, hair: 'short', hairColor: '#2b1a12', shirt: B, eyes: EYES.dot(), brows: BROWS.one(), mouth: MOUTH.side(), tilt: 10, y: 8, x: 3, s: 0.92 }) + arm(84, 98, 96, 76, 76, 34, B, brown) + ask(15, 22, 1.25, PU, -14) + ask(50, 10, 0.72, RD, 0) + ask(90, 17, 0.98, O, 14),
   curious: bg('#bfe6ff') + kid({ skin: tan, hair: 'tails', hairColor: '#3b2216', shirt: O, eyes: C(40, 47, 4, K), brows: BROWS.up(), mouth: MOUTH.smile() }) + L('M75 63 L90 84', BR, 8) + C(63, 46, 19, DGR) + C(63, 46, 15.4, '#e8f7ff') + C(63, 46, 11, W) + C(63, 47, 6.4, K) + C(65.4, 44.4, 2, W) + L('M53 38 Q56 33 61 33', W, 2.6) + hand(90, 85, tan, 7),
   worried: bg('#b9c7d4') + kid({ skin: light, hair: 'long', hairColor: DBR, shirt: '#c96f8e', eyes: EYES.dot(), brows: BROWS.sad(), mouth: MOUTH.small(), x: -8, y: 16, s: 0.85 }) + bubble(76, 19, 1.3, cloud(76, 17, 6.5, DGR) + P('M76 21 L71 30 H76 L73 37 L82 27 H77 L80 21Z', Y)) + hand(30, 92, light, 6) + hand(39, 92, light, 6),
 };

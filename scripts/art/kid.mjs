@@ -7,7 +7,6 @@ export const C = (x, y, r, f) => E(x, y, r, r, f);
 export const P = (d, f) => `<path d="${d}" fill="${f}"/>`;
 export const R = (x, y, w, h, r, f, t = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${t && ` transform="${t}"`}/>`;
 export const L = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-export const T = (s, x, y, size, f, t = '') => `<text x="${x}" y="${y}" font-family="Arial Rounded MT Bold,Arial" font-weight="700" font-size="${size}" fill="${f}" text-anchor="middle"${t && ` transform="${t}"`}>${s}</text>`;
 export const at = (x, y, s, body, rot = 0) => `<g transform="translate(${x} ${y}) scale(${s})${rot ? ` rotate(${rot} 50 50)` : ''}">${body}</g>`;
 export const star = (x, y, r, f) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.48 : r; d += `${i ? 'L' : 'M'}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; } return `<path d="${d}Z" fill="${f}" stroke="${f}" stroke-width="${(r * 0.18).toFixed(1)}" stroke-linejoin="round"/>`; };
 export const heart = (x, y, s, f) => P(`M${x} ${y + s} C${x - s * 1.7} ${y - s * 0.2} ${x - s * 0.9} ${y - s * 1.3} ${x} ${y - s * 0.4} C${x + s * 0.9} ${y - s * 1.3} ${x + s * 1.7} ${y - s * 0.2} ${x} ${y + s}Z`, f);
