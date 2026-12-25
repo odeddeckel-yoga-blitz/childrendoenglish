@@ -25,7 +25,7 @@ import { noteAppActivity } from './utils/activityFlow';
 import { writeScreen, startHistory, renameScreen, ownPop, clearHash, leaveDeadEntry, screenBelow } from './utils/appHistory';
 import { showsHomeNext, nextTally, missedWords, pickNext, learnedCount, playedGames, nextNewGame, noteGameLaunch, gameName, nextGameTappedToday, noteNextGameTap } from './utils/homeNext';
 import { WORDS, CATEGORIES } from './data/words';
-import { topicPath } from './data/gameTopics';
+import { topicPath } from './data/topicPages';
 import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, packSet, savedSet, openSet, repeatSet, masteredCount, hasPassedQuiz, outOfOrder, noteOutOfOrder } from './utils/learningCycle';
 import LadderMap from './components/LadderMap';
 import LadderStrip from './components/LadderStrip';

@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATEGORIES } from '../../src/data/words.js';
-import { topicPath } from '../../src/data/gameTopics.js';
+import { topicPath } from '../../src/data/topicPages.js';
 import { TOPICS } from './text.mjs';
 import { hubPage, esc, say, breadcrumbLd, faqLd, faqHtml } from './shell.mjs';
 import { topicBody } from './topic.mjs';
@@ -40,7 +40,7 @@ export function topicPage(ctx, topic) {
 export function writeTopicPages(ctx, { distDir, writePage }) {
   for (const c of CATEGORIES) {
     const dir = join(distDir, topicPath(c));
-    if (existsSync(join(ctx.root, 'public', topicPath(c)))) throw new Error(`hub: ${topicPath(c)} is a game's address (TOPIC_SLUG in src/data/gameTopics.js)`);
+    if (existsSync(join(ctx.root, 'public', topicPath(c)))) throw new Error(`hub: ${topicPath(c)} is a game's address (TOPIC_SLUG in src/data/topicPages.js)`);
     mkdirSync(dir, { recursive: true });
     writePage(join(dir, 'index.html'), topicPage(ctx, c));
   }

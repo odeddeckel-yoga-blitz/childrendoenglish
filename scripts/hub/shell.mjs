@@ -4,7 +4,7 @@
 import { pic } from './art.mjs';
 import { T, TOPICS } from './text.mjs';
 import { GAME_HUB, GRADE_GROUPS } from '../../src/data/gameHub.js';
-import { gameOnTopic, topicPath } from '../../src/data/gameTopics.js';
+import { gameOnTopic, topicPath } from '../../src/data/topicPages.js';
 
 export const SITE = 'https://childrendoenglish.com';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

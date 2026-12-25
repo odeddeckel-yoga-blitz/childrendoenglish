@@ -5,7 +5,7 @@ import { TOPICS } from './text.mjs';
 import { say, heb, esc, gameCard, stickers, gameHref, topicTiles, practiceHref, classroomLink, pan, faqHtml, gradeName, topicName, groupsOf } from './shell.mjs';
 import { byPlays, startHere, dayTurns, isNew } from './rank.mjs';
 import { GAME_HUB, GRADE_GROUPS, SKILLS } from '../../src/data/gameHub.js';
-import { GAME_TOPICS, gameOnTopic } from '../../src/data/gameTopics.js';
+import { gameOnTopic, topicsOfGame } from '../../src/data/topicPages.js';
 
 /** What hub-first.js needs to draw the row: every game in play order with its topics. */
 export function hubData(ranked, { snap, lang, idsOf }) {
@@ -13,7 +13,7 @@ export function hubData(ranked, { snap, lang, idsOf }) {
     lang,
     games: ranked.map((g) => ({
       i: g.id, n: g.name, s: GAME_HUB[g.id].skill, c: GAME_HUB[g.id].color, p: GAME_HUB[g.id].pics.find((k) => k[0] !== '@') || '', g: groupsOf(g.id),
-      t: Object.fromEntries(Object.keys(GAME_TOPICS[g.id] || {}).map((c) => [c, gameOnTopic(g.id, c, { lang, idsOf })]).filter(([, h]) => h)),
+      t: Object.fromEntries(topicsOfGame(g.id).map((c) => [c, gameOnTopic(g.id, c, { lang, idsOf })]).filter(([, h]) => h)),
     })),
     topics: Object.fromEntries(Object.keys(TOPICS).map((c) => [c, topicName(c, lang)])),
     day: dayTurns(ranked, snap),

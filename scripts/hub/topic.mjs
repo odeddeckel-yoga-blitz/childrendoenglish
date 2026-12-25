@@ -5,7 +5,7 @@ import { pic, ART } from './art.mjs';
 import { TOPICS } from './text.mjs';
 import { say, heb, esc, gameCard, topicTiles, practiceHref, classroomLink, pan, topicName, crumbs, stickers } from './shell.mjs';
 import { GAME_HUB } from '../../src/data/gameHub.js';
-import { gameOnTopic } from '../../src/data/gameTopics.js';
+import { gameOnTopic } from '../../src/data/topicPages.js';
 import { byPlays, isNew } from './rank.mjs';
 
 /** The games that open on this topic, most played first. */

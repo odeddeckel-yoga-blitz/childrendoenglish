@@ -10,7 +10,8 @@ import process from 'node:process';
 import { WORDS, CATEGORIES } from '../data/words.js';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../data/arcadeGames.js';
 import { GAME_HUB, SKILLS, GRADE_GROUPS } from '../data/gameHub.js';
-import { GAME_TOPICS, MIN_TOPIC_WORDS, gameOnTopic, topicPath, topicSlug } from '../data/gameTopics.js';
+import { GAME_TOPICS } from '../data/gameTopics.js';
+import { MIN_TOPIC_WORDS, gameOnTopic, howTopic, topicPath, topicSlug } from '../data/topicPages.js';
 import { gameWords } from '../../scripts/game-first.mjs';
 import { ART } from '../../scripts/hub/art.mjs';
 import { TOPICS, T } from '../../scripts/hub/text.mjs';
@@ -37,6 +38,11 @@ function ownTopics(src) {
 function topicProblems(table, srcOf, idsOf) {
   const bad = [];
   for (const [game, topics] of Object.entries(table)) {
+    if (Array.isArray(topics)) { // a plain list = every game takes ?topic=; gameTopics.test.js of the games plays each entry
+      if (!existsSync(join(ROOT, 'src/__tests__/gameTopics.test.js'))) bad.push(`${game}: a plain list, and no test that plays it`);
+      bad.push(...topics.filter((t) => !CATEGORIES.includes(t)).map((t) => `${game}: ${t} is not a category`));
+      continue;
+    }
     const src = srcOf(game);
     if (!src) { bad.push(`${game}: no such game`); continue; }
     for (const [topic, how] of Object.entries(topics)) {
@@ -84,13 +90,18 @@ describe('the tables', () => {
     expect(wrong({ 'no-game': { animals: true } })).toBe(1);
   });
 
-  it('a game address on a topic: ?topic=, ?words=, or nothing; null when the game does not take the topic', () => {
-    expect(gameOnTopic('word-memory', 'animals')).toBe('/games/word-memory/?topic=animals');
+  it('a game address on a topic: ?topic=, ?words=, or nothing; null when the table does not have the pair', () => {
+    expect(howTopic(['animals', 'food'], 'food')).toBe(true); expect(howTopic(['animals'], 'food')).toBe(false); // the plain-list shape
+    for (const { id } of GAMES) for (const c of CATEGORIES) {
+      const how = howTopic(GAME_TOPICS[id], c), href = gameOnTopic(id, c, { idsOf });
+      const want = how === true ? `/games/${id}/?topic=${c}` : how === 'all' ? `/games/${id}/` : how === 'words' ? `/games/${id}/?words=${idsOf(id, c).join(',')}` : null;
+      expect(href, `${id} ${c}`).toBe(want);
+      if (how === 'words') expect(href.split(',').length).toBeGreaterThanOrEqual(MIN_TOPIC_WORDS);
+    }
     expect(gameOnTopic('word-memory', 'animals', { lang: 'he' })).toBe('/games/word-memory/?topic=animals&lang=he');
-    expect(gameOnTopic('shopping-list', 'food')).toBe('/games/shopping-list/');
-    expect(gameOnTopic('spelling-forge', 'numbers', { idsOf })).toMatch(/^\/games\/spelling-forge\/\?words=([a-z-]+,){5,}[a-z-]+$/);
-    expect(gameOnTopic('spelling-forge', 'sports', { idsOf })).toBeNull();
-    expect(gameOnTopic('rhyme-time', 'animals')).toBeNull();
+    expect(gameOnTopic('no-game', 'animals')).toBeNull();
+    const short = Object.entries(GAME_TOPICS).flatMap(([g, l]) => (Array.isArray(l) ? [] : Object.entries(l).filter(([, h]) => h === 'words').map(([c]) => [g, c])))[0];
+    if (short) expect(gameOnTopic(...short, { idsOf: () => ['cat', 'dog'] })).toBeNull(); // too few words: no link
   });
 
   it('a topic page never takes the address of a game, and land-beacon.js knows the same list', () => {

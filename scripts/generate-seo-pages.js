@@ -23,7 +23,7 @@ import { writeTopicPages, heTopicPage } from './hub/topic-pages.mjs';
 import { homePage } from './hub/home-page.mjs';
 import { gamesIndexPage, heGamesIndexPage } from './hub/index-pages.mjs';
 import { heHomePage } from './hub/he-home.mjs';
-import { topicPath } from '../src/data/gameTopics.js';
+import { topicPath } from '../src/data/topicPages.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
