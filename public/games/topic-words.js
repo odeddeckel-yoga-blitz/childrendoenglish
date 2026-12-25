@@ -56,13 +56,13 @@
   function spell(topic,a,b){ return of(topic).filter(function(w){ return !w.skip&&/^[a-z]+$/.test(w.en)&&w.en.length>=a&&w.en.length<=b; }); }
 
   /* first sounds: the letter is also the sound (no ch sh th wh ph kn wr qu, no soft c / g, no vowels), and no picture that a
-     child may name with another word that starts differently (see beginning-sounds/words.js) */
+     child may name with another word that starts differently (see beginning-sounds/words.js), and no word longer than "watermelon": the three cards are narrow on a phone */
   var OTHER_NAME=(' parrot goose koala panda gorilla jeep taxi van cab muffin sofa noodles rooster rabbit boat cup kettle jacket computer notebook burger gate fence '+
     'kayak canoe wagon flamingo hen quail peacock spaghetti pasta pie jelly lemonade polar-bear donkey llama yak caterpillar jet motorcycle sailboat staircase stairs '+
     'raincoat hoodie sweater mittens sandals boot meatballs sausage cereal fries hot-dog living-room dining-room bedroom bathroom street city bookstore library ').split(' ');
   function firstSound(w){
     var e=w.en, l=e.charAt(0);
-    if(w.drawn||w.skip||OTHER_NAME.indexOf(w.id)>=0||/^(ch|sh|th|wh|ph|kn|wr|qu|ps|ce|ci|cy|ge|gi|gy|[aeiouxyq])/.test(e)) return '';
+    if(w.drawn||w.skip||e.length>10||OTHER_NAME.indexOf(w.id)>=0||/^(ch|sh|th|wh|ph|kn|wr|qu|ps|ce|ci|cy|ge|gi|gy|[aeiouxyq])/.test(e)) return '';
     return l;
   }
   function sounds(topic){ var L={}; of(topic).forEach(function(w){ var l=firstSound(w); if(l) (L[l]=L[l]||[]).push(w.id); }); return L; }

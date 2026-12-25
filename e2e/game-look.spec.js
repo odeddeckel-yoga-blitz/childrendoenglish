@@ -47,7 +47,7 @@ for (const g of GAMES) {
         // a box with a ground or an edge and four square corners has lost its style (12-25: home button, counters, sound buttons)
         const square = [...document.querySelectorAll('body *')].filter((e) => {
           const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-          return r.width >= 20 && r.height >= 20 && r.width < 370 && s.visibility !== 'hidden' && s.borderRadius === '0px' && (!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor) || parseFloat(s.borderTopWidth) > 0);
+          return r.width >= 20 && r.height >= 20 && r.width < innerWidth - 20 && s.visibility !== 'hidden' && s.borderRadius === '0px' && (!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor) || parseFloat(s.borderTopWidth) > 0);
         }).map((e) => `${e.tagName}#${e.id}.${e.className}`);
         return { square, side: document.documentElement.scrollWidth - innerWidth, under, pics: [...document.querySelectorAll('.stk img')].filter((i) => i.naturalWidth > 0).length };
       });

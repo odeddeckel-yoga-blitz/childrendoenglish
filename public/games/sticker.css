@@ -102,7 +102,7 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 /* shopping list, sentences, rhymes, simon says */
 [data-page] .shelf{background:rgba(255,255,255,.55);border:0;border-radius:26px;padding:12px;}
 [data-page] .slot{border-color:var(--si);background:rgba(255,255,255,.6);color:var(--si);} [data-page] .slot .num{color:var(--si);font-family:var(--hf);font-weight:600;}
-[data-page] .slot.speaking{background:#fff;} [data-page] .opt .label{background:var(--si);font-family:var(--hf);font-weight:600;} [data-page] .opt.hint{border-color:var(--si);box-shadow:0 0 0 3px var(--si);}
+[data-page] .slot.speaking{background:#fff;} [data-page] .opt .label{background:var(--si);color:#fff;font-family:var(--hf);font-weight:600;} [data-page] .opt.hint{border-color:var(--si);box-shadow:0 0 0 3px var(--si);}
 [data-page] :is(.placed,.chip,.bank button){font-family:var(--hf);font-weight:600;border-radius:18px;} [data-page] .placed{background:var(--si);color:#fff;} [data-page] .slots.no .placed{background:var(--no);color:#fff;}
 [data-page] .target img,[data-page] .pic img{border:7px solid #fff;border-radius:24px;background:#fff;box-shadow:var(--sh);} [data-page] .pic:has(img){border:0;box-shadow:none;background:none;}
 [data-page] .say{box-shadow:none;} [data-page] .opt .step{background:var(--si);color:#fff;} [data-page] :is(.opt.ok,.opt.no){box-shadow:none;}
@@ -127,7 +127,7 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 [data-page] .overlay .about{margin-top:40px;opacity:1;text-align:start;max-width:560px;}
 /* spelling forge */
 [data-page] #photoCard{border:7px solid #fff;border-radius:26px;background:#fff;box-shadow:var(--sh);} [data-page] #photo{background:#fff;border-radius:18px;} [data-page] #photoMyst{background:#fff;color:var(--si);} [data-page] #photoMyst small{color:var(--soft);font-size:16px;}
-[data-page] #heWord{background:var(--si);color:#fff;border:0;font-size:17px;}
+[data-page] #heWord{border-radius:8px;background:var(--si);color:#fff;border:0;font-size:17px;}
 [data-page] #slots .slot{background:rgba(255,255,255,.6);border:3px dashed var(--si);color:var(--si);font-family:var(--hf);font-weight:600;border-radius:18px;} [data-page] #slots .slot.filled{background:#fff;border-style:solid;} [data-page] #slots .slot.next{box-shadow:0 0 0 3px var(--si);}
 [data-page] #slots .slot.good{background:var(--okbg);border-color:var(--ok);color:var(--ok);} [data-page] #slots .slot.bad{background:var(--nobg);border-color:var(--no);color:var(--no);}
 [data-page] #pad{background:rgba(255,255,255,.55);} [data-page] :is(#pad .tile,.fly){background:#fff;border:0;color:var(--si);font-family:var(--hf);font-weight:600;border-radius:18px;box-shadow:var(--sh);} [data-page] #pad .tile:hover{filter:none;} [data-page] #pad .tile.glow{box-shadow:0 0 0 4px var(--si);color:var(--si);}

@@ -256,7 +256,7 @@ for (const lang of ['en', 'he', 'es']) {
       const D = window.CDE_STRINGS, en = D.en, cur = D[lg] || {};
       const plain = (v) => String(v ?? '').replace(/<[^>]+>/g, '').trim();
       const txt = document.body.innerText;
-      if (lg !== 'en') for (const [k, v] of Object.entries(en)) if (plain(v).length >= 6 && plain(cur[k]) !== plain(v) && txt.includes(plain(v))) out.push('English: ' + plain(v));
+      if (lg !== 'en') for (const [k, v] of Object.entries(en)) if (plain(v).length >= 6 && plain(cur[k]) !== plain(v) && new RegExp(`(^|[^\\p{L}])${plain(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'u').test(txt)) out.push('English: ' + plain(v));
       if (lg !== 'he') { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (HEB.test(n.nodeValue) && e && e.offsetParent && !e.closest('[lang="he"],script,style,[hidden]')) out.push('Hebrew: ' + n.nodeValue.trim()); } }
       return out;
