@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef, useCallback, lazy, Suspense, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, lazy, Suspense, useMemo } from 'react';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoadingScreen from './components/LoadingScreen';
 import Menu from './components/Menu';
 import LandingPage from './components/LandingPage';
 import Confetti from './components/Confetti';
-import { loadStats, statsKey, isDarkMode, saveDarkMode, isSoundEnabled, saveSoundEnabled, loadPlayerRegistry, updateStreak, updateDailyGoal, touchLastActive, shouldResumeActivePlayer, formatLocalDate, loadWordInbox, saveWordInbox, WORD_INBOX_KEY } from './utils/storage';
+import { loadStats, statsKey, isDarkMode, saveDarkMode, isSoundEnabled, saveSoundEnabled, loadPlayerRegistry, updateStreak, updateDailyGoal, touchLastActive, shouldResumeActivePlayer, formatLocalDate, loadWordInbox, saveWordInbox, WORD_INBOX_KEY, addPlayer, saveStats } from './utils/storage';
 import { applyInboxEntries, splitInbox, reviewTodayWords, reviewTodayCount, REVIEW_MAX } from './utils/wordMemory';
 import { initTTS, installAudioUnlock } from './utils/sound';
 import { isRTL, t, loadLocale } from './utils/i18n';
@@ -15,6 +15,7 @@ import useInstallPrompt from './hooks/useInstallPrompt';
 import { analytics } from './utils/analytics';
 import { getDueWords, isKnownCard, updateWordSR } from './utils/spaced-repetition';
 import { pickTodayWords, TODAY_SIZE } from './utils/todayRun';
+import { practiceTopic, pickPractice } from './utils/practice';
 import { ladderTreat, sendCycle } from './utils/ladderArm';
 import { treatFor } from './utils/visitorArm';
 import { noteKnownAnswers, noteKnownWords } from './utils/knownTally';
@@ -24,6 +25,7 @@ import { noteAppActivity } from './utils/activityFlow';
 import { writeScreen, startHistory, renameScreen, ownPop, clearHash, leaveDeadEntry, screenBelow } from './utils/appHistory';
 import { showsHomeNext, nextTally, missedWords, pickNext, learnedCount, playedGames, nextNewGame, noteGameLaunch, gameName, nextGameTappedToday, noteNextGameTap } from './utils/homeNext';
 import { WORDS, CATEGORIES } from './data/words';
+import { topicPath } from './data/gameTopics';
 import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, packSet, savedSet, openSet, repeatSet, masteredCount, hasPassedQuiz, outOfOrder, noteOutOfOrder } from './utils/learningCycle';
 import LadderMap from './components/LadderMap';
 import LadderStrip from './components/LadderStrip';
@@ -115,6 +117,13 @@ function SuspenseFallback({ lang = 'en' }) {
 }
 
 function getInitialState() {
+  // "Learn words" on the hub (utils/practice.js): no create-player step. The first visit gets the app's own no-name player.
+  if (practiceTopic() && !loadPlayerRegistry()?.players?.length) {
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    const uiLanguage = ['he', 'es', 'ar'].includes(urlLang) ? urlLang : 'en';
+    const id = addPlayer(t('defaultPlayerName', uiLanguage), '', true, true);
+    saveStats({ ...loadStats(id), uiLanguage, hasSeenOnboarding: true }, id);
+  }
   const registry = loadPlayerRegistry();
   const stats = registry ? loadStats(registry.activePlayerId) : loadStats();
   // A direct link to the privacy policy or terms (About page, footer, a parent checking
@@ -173,6 +182,9 @@ export default function App() {
   const initial = useRef(getInitialState());
   const pendingTopic = useRef(initialTopic());
   const pendingReview = useRef(initialReview());
+  const pendingPractice = useRef(practiceTopic());
+  // The practice round on screen: { topic, words }. A result belongs to it when the quiz drew from the same array.
+  const [practiceRun, setPracticeRun] = useState(null);
 
   const { stats, setStats, syncStats, adopted } = usePlayerStats(initial.current.stats, initial.current.registry?.activePlayerId);
   const [gameState, setGameState] = useState(() => initial.current.gameState);
@@ -558,6 +570,25 @@ export default function App() {
     const easy = inTopic.filter((w) => w.level === 'beginner');
     quizFlow.startQuiz(null, 'audio', easy.length >= 8 ? easy : inTopic, 'topic');
   }, [gameState, quizFlow]);
+
+  // "Learn words" (?practice=<topic|mix>, utils/practice.js): five questions, missed words first. A device's very first quiz
+  // keeps the newcomer rules of useQuizFlow (five of the best-answered words of the pool).
+  const startPractice = (topic, skip = []) => {
+    const pool = filterByKnownLetters(topic === 'mix' ? WORDS : WORDS.filter((w) => w.category === topic), activePlayer?.knownLetters);
+    const easy = pool.filter((w) => w.level === 'beginner');
+    const words = isFresh ? (easy.length >= 8 ? easy : pool) : pickPractice(topic, stats.wordProgress || {}, { words: pool, skip });
+    setPracticeRun({ topic, words });
+    quizFlow.startQuiz(null, canReadNow ? 'audio' : 'listen', words, 'topic');
+  };
+  // before the first paint of the menu, so the child sees the quiz open and not a menu that flashes by
+  useLayoutEffect(() => {
+    if (gameState !== 'menu' || !pendingPractice.current) return;
+    const topic = pendingPractice.current;
+    pendingPractice.current = null;
+    startPractice(topic);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameState]);
+  const practiceNow = practiceRun && quizFlow.customWords === practiceRun.words ? practiceRun.topic : null;
 
   // One word memory (src/utils/wordMemory.js): fold the game/page inbox into the
   // active player whenever the app knows who is playing. Guest answers (no player
@@ -1069,7 +1100,9 @@ export default function App() {
               { label: t('ladderAgainDifferent', lang), onClick: () => repeatLadderStep('different') },
               { label: t('ladderAgainMore', lang), onClick: () => repeatLadderStep('more') },
             ] : null}
-            onPlayAgain={() => quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, quizFlow.customWords, 'again')}
+            onPlayAgain={practiceNow ? () => startPractice(practiceNow, quizFlow.quizWords.map((w) => w.id))
+              : () => quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, quizFlow.customWords, 'again')}
+            practice={practiceNow ? { gamesHref: practiceNow === 'mix' ? (lang === 'he' ? '/he/english-games/' : '/games/') : topicPath(practiceNow, lang) } : null}
             onRetrySame={quizFlow.quizWords.length > 0 && !quizFlow.quizResults?.quit ? retrySameWords : undefined}
             // A child who has not passed a quiz yet sees the missed words before trying again (12-22: the retry of a
             // failed first quiz was harder, because it hides the printed word, and taught nothing).

@@ -12,7 +12,7 @@ import ReviewTodayCard from './ReviewTodayCard';
 // One primary action, picked by the score (persona standard P1): under the bar →
 // the same words again; at or over it → the next ladder step (or a new quiz).
 // Everything else sits behind one "More choices" disclosure.
-export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, results, lang = 'en', level: _level, mode: _mode, canRead = true, onPlayAgain, onRetrySame, onLearnMissed, onMenu, onLightning, reviewCount = 0, onReview }) {
+export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, results, lang = 'en', level: _level, mode: _mode, canRead = true, onPlayAgain, onRetrySame, onLearnMissed, onMenu, onLightning, reviewCount = 0, onReview, practice = null }) {
   const { score, total, answers = [], arcade, arcadeNewBest, quit } = results;
   const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
   const passed = !quit && percentage >= PASS_PCT;
@@ -129,7 +129,7 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
       {/* The one primary action */}
       {(() => {
         const primary = passed
-          ? (cycleNext ? { ...cycleNext, onClick: track('next', cycleNext.onClick) } : { label: t('nextQuiz', lang), icon: 'play', onClick: track('nextquiz', onPlayAgain) })
+          ? (cycleNext ? { ...cycleNext, onClick: track('next', cycleNext.onClick) } : { label: t(practice ? 'practiceMore' : 'nextQuiz', lang), icon: 'play', onClick: track('nextquiz', onPlayAgain) })
           : learnFirst ? { label: t('learnMissedFirst', lang), icon: 'cards', onClick: track('retry', onLearnMissed) }
           : onRetrySame ? { label: t('retrySameWords', lang), icon: 'repeat', onClick: track('retry', onRetrySame) }
           : { label: t('playAgain', lang), onClick: track('again', onPlayAgain) };
@@ -157,6 +157,15 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
           </>
         );
       })()}
+
+      {/* Opened from the hub or a topic page ("Learn words"): the way back to the games with these words */}
+      {practice && (
+        <a href={practice.gamesHref} data-testid="practice-games"
+          className="w-full py-3 px-4 rounded-xl font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700
+                     active:scale-95 transition-all flex items-center justify-center gap-2">
+          {t('practiceGames', lang)} <ArrowIcon className="w-4 h-4" aria-hidden="true" />
+        </a>
+      )}
 
       {/* One word memory: the words due or just missed, as a short review (not on ladder steps) */}
       {!quit && <ReviewTodayCard count={reviewCount} lang={lang} surface="app" onOpen={onReview} />}

@@ -23,6 +23,13 @@ picture) and are shown on https://childrendoenglish.com/image-credits/. Pictures
   `"source": "unknown"` in `scripts/IMAGE_SOURCES.json`, are not listed on the credits page (which gives their
   number), and are being replaced with photos whose source and licence are recorded.
 
+## Fonts
+
+- **Fredoka** (`public/fonts/fredoka-*.woff2`): Copyright 2016 The Fredoka Project Authors, SIL Open Font License 1.1,
+  text in `public/fonts/OFL-fredoka.txt`.
+- **Rubik** (`public/fonts/rubik-*.woff2`): Copyright 2015 The Rubik Project Authors, SIL Open Font License 1.1, text in
+  `public/fonts/OFL-rubik.txt`.
+
 ## Interface icons
 
 Lucide (lucide-react 0.577.0), ISC License. Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2026 as

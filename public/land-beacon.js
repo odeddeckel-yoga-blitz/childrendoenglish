@@ -4,6 +4,9 @@
  * the only storage is the last-visit DATE for the return bucket below, the cde_ret first-return flags (no date, no id),
  * plus a tab-scoped sessionStorage list of activities opened, for the movement tallies; none is sent). See /api/land. */
 (function () {
+  // The hub's topic pages live under /games/ next to the games (src/data/gameTopics.js; hub.test.js keeps this list equal).
+  var TOPIC_PAGE = /^\/games\/(animals|food|home|transport|nature|colors|numbers|clothing|school|sports|feelings-words|everyday|toys)\/?$/;
+  function gameOf(path) { return TOPIC_PAGE.test(path) ? null : /^\/games\/([a-z0-9-]+)\/?/.exec(path); }
   // Page class of a path (the landing tally's page field; also the class of a referrer page for vp).
   function pageClass(path) {
     if (path === '/' || path === '') return 'home';
@@ -57,7 +60,7 @@
     }
     var p = location.pathname, g = pageClass(p);
     // The surface a tally belongs to: g-<game> (a game page) · app (the SPA) · pg-<page class> (any other page).
-    var surface = function () { var m = /^\/games\/([a-z0-9-]+)\/?/.exec(p); return m ? ('g-' + m[1]).slice(0, 40) : document.getElementById('root') ? 'app' : 'pg-' + g; };
+    var surface = function () { var m = gameOf(p); return m ? ('g-' + m[1]).slice(0, 40) : document.getElementById('root') ? 'app' : 'pg-' + g; };
     /* Interface language: language surfaces declare themselves by path; the SPA
        reads the saved UI preference; everything else counts as 'en'. */
     var l = 'en';
@@ -166,7 +169,7 @@
           var a = t.closest('a[href]');
           if (!a || clicked) return;
           var u = new URL(a.href, location.href);
-          if (u.hostname.replace(/^www\./, '') === self && PLAY.test(u.pathname)) { clicked = true; send('cta'); }
+          if (u.hostname.replace(/^www\./, '') === self && PLAY.test(u.pathname) && !TOPIC_PAGE.test(u.pathname)) { clicked = true; send('cta'); }
         }, true);
         /* Page depth (measure step 2, 11-08): same model and the same page key, each at most ONCE per page view.
            mqv = the mini-quiz is >=50 % on screen while the tab is visible (seen, whether or not it is tapped);
@@ -208,7 +211,7 @@
        app · g-<game> · pg-<page class>. Read next to opens; old metrics unchanged. */
     try {
       var PLAY_VIEWS = /^(imageQuiz|wordQuiz|audioQuiz|listenMatchQuiz|flashcards|letterFix|sentenceGap|today|dailyReview|lightning|learning|wordCheck)$/;
-      var gm = /^\/games\/([a-z0-9-]+)\/?/.exec(p);
+      var gm = gameOf(p);
       var t1done = false;
       var onInput = function (ev) {
         if (t1done || !ev.isTrusted) return;
@@ -351,7 +354,7 @@
       // Game pages: movement between activities (g2 / g3 / hop — the same tab list as src/utils/activityFlow.js) and
       // which kind of site page sent the child here (vp @ page class; ÷ that class's page loads = its click-through to a
       // game). A reload or Back return is not a new open.
-      var gid = (/^\/games\/([a-z0-9-]+)\/?/.exec(p) || [])[1];
+      var gid = (gameOf(p) || [])[1];
       var nav = 'navigate';
       try { var ne = performance.getEntriesByType('navigation')[0]; if (ne && ne.type) nav = ne.type; } catch (x) { /* old browser */ }
       if (gid && nav === 'navigate') {
@@ -359,7 +362,7 @@
         try { if (ref) { var ru = new URL(ref); rself = ru.hostname.replace(/^www\./, '') === self; rp = ru.pathname; } } catch (x) { /* bad referrer */ }
         var rcls = rself ? pageClass(rp) : '';
         var how = /[?&]from=ladder/.test(location.search) ? 'ladder' : !ref ? 'direct' : !rself ? 'ext'
-          : /^\/games\/[a-z0-9-]+/.test(rp) ? 'game' : rcls === 'games' ? 'hub' : (rcls === 'home' || rcls === 'app') ? 'app' : 'page';
+          : gameOf(rp) ? 'game' : rcls === 'games' ? 'hub' : (rcls === 'home' || rcls === 'app') ? 'app' : 'page';
         var seenActs = [];
         try { seenActs = JSON.parse(sessionStorage.getItem('cde_acts') || '[]') || []; } catch (x) { seenActs = []; }
         var fl = [];

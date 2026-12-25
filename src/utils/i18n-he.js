@@ -613,6 +613,8 @@ export default {
   learnMissedFirst: 'קודם לומדים את המילים שטעינו בהן, ואז מנסים שוב',
   moreChoices: 'עוד אפשרויות',
   nextQuiz: 'לחידון הבא',
+  practiceMore: 'עוד חמש מילים', // after five questions opened from the hub
+  practiceGames: 'משחקים עם המילים האלה',
   ladderPassHint: 'צריך {{need}} תשובות נכונות מתוך {{total}} כדי להתקדם',
   ladderPlayArcade: 'שחקו {{name}} עם המילים האלה',
   ladderSetBatch: 'המילים הבאות שלי',
