@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Who Is It? Ask in English and Find the Child | Children Do English</title>
+<meta name="description" content="A free English game for kids: ask yes or no questions with he, she, is and does, hear the answers and find the secret child. Clothes, hair, feelings, 8 levels.">
+<link rel="canonical" href="https://childrendoenglish.com/games/who-is-it/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
+<meta name="theme-color" content="#ffe6ad">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Children Do English">
+<meta property="og:title" content="Who Is It? Ask in English and find the child">
+<meta property="og:description" content="Does she have red hair? Is he wearing a green hat? Ask, hear the answer and find the secret child. Free, no sign-up.">
+<meta property="og:url" content="https://childrendoenglish.com/games/who-is-it/">
+<meta property="og:image" content="https://childrendoenglish.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoGame", "name": "Who Is It?", "url": "https://childrendoenglish.com/games/who-is-it/", "description": "A free English game for kids: build yes or no questions from word tiles, such as \"Does she have red hair?\" and \"Is he wearing a green hat?\", hear the answers and find the secret child. 8 levels of 6 rounds, then rounds that never end, with new drawn children every time.", "inLanguage": "en", "genre": "Educational", "gamePlatform": "Web Browser", "playMode": "SinglePlayer", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (modern web browser)", "isFamilyFriendly": true, "isAccessibleForFree": true, "typicalAgeRange": "6-12", "learningResourceType": "Game", "educationalUse": "Practice", "keywords": "describing people game for kids, yes no questions english game, he she his her game, clothes and hair vocabulary, esl kids", "author": {"@type": "Organization", "name": "Children Do English", "url": "https://childrendoenglish.com"}, "publisher": {"@type": "Organization", "name": "Children Do English", "url": "https://childrendoenglish.com"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}}
+</script>
+<script defer src="/land-beacon.js"></script>
+<link rel="stylesheet" href="../sticker.css">
+<style>
+  :root{--ink:#18203a;--paper:#fff;--sun:#ffd23f;--tray:#ffe6ad;--soft:#fff6dc;color-scheme:light;}
+  *{box-sizing:border-box;}
+  [hidden]{display:none!important;}
+  body{margin:0;background:var(--tray);color:var(--ink);font-family:Fredoka,Rubik,ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:500;font-size:18px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font-synthesis:none;}
+  button,a{font:inherit;color:inherit;touch-action:manipulation;} button{border:0;cursor:pointer;}
+  :focus-visible{outline:4px solid var(--ink);outline-offset:2px;}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  svg{display:block;overflow:visible;}
+
+  #app{position:relative;max-width:1180px;margin:0 auto;height:100vh;height:100dvh;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) auto auto auto;}
+  #world{position:relative;overflow:hidden;border-radius:0 0 22px 22px;background:#a9dd8d;}
+  #place,#place svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;}
+  #kids{position:absolute;top:56px;right:4px;bottom:18px;left:4px;direction:ltr;}
+  .kid{position:absolute;padding:0;background:none;border-radius:14px;color:var(--ink);transition:opacity .3s;}
+  .kid:focus-visible{outline-offset:-3px;z-index:20!important;}
+  .fig{position:absolute;top:0;right:0;bottom:0;left:0;display:block;transform-origin:50% 95%;} .fig svg{width:100%;height:100%;}
+  .kid.out{cursor:default;} .kid.out .fig{opacity:.42;filter:grayscale(.75);transform:scale(.9);}
+  .kid.no .fig{animation:no .5s;} @keyframes no{25%{transform:rotate(-5deg);}50%{transform:none;}75%{transform:rotate(5deg);}}
+  .kid.win{z-index:30!important;} .kid.win .fig{animation:joy .7s infinite;} @keyframes joy{50%{transform:translateY(-7%);}}
+  [data-phase=sit] .kid:not(.out):active .fig,[data-phase=listen] .kid:not(.out):active .fig{transform:scale(.95);}
+  @media(hover:hover){[data-phase=sit] .kid:not(.out):hover,[data-phase=listen] .kid:not(.out):hover{background:rgba(255,255,255,.35);}}
+  .tag{position:absolute;left:50%;top:4%;transform:translateX(-50%);background:var(--paper);border-radius:99px;padding:.1em .6em .2em;font-weight:600;white-space:nowrap;box-shadow:0 2px 0 rgba(24,32,58,.25);z-index:4;} .win .tag{background:var(--sun);top:-6%;}
+  .star{position:absolute;left:32%;top:-7%;width:36%;z-index:3;} .star svg{stroke:var(--ink);stroke-width:5;stroke-linejoin:round;}
+  .kid.mark{background:rgba(255,255,255,.55);}
+  .spark{position:absolute;left:42%;top:35%;width:18%;animation:spark 1.1s forwards;} @keyframes spark{to{transform:rotate(var(--a)) translateY(-420%) scale(.5);opacity:0;}}
+
+  .top{position:absolute;top:8px;left:10px;right:66px;display:flex;gap:7px;z-index:40;}
+  .pill,#homePill{background:var(--paper);border-radius:99px;min-height:44px;min-width:44px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 3px 0 rgba(24,32,58,.22);white-space:nowrap;}
+  #homePill{padding:0;font-size:0;color:var(--ink);} #homePill svg{width:22px!important;height:22px!important;vertical-align:0!important;}
+  .pill svg{width:23px;flex:none;} #lvl{flex:0 1 auto;} #lvl span{min-width:0;overflow:hidden;text-overflow:ellipsis;} #snd,#homePill{flex:none;} #snd{padding:0;} .sp{flex:1;} .of{opacity:.8;font-weight:500;}
+
+  #bar{margin:-14px 10px 0;z-index:15;position:relative;background:var(--paper);border-radius:18px;padding:7px 8px 7px 10px;min-height:60px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 rgba(24,32,58,.18);}
+  #who{flex:none;width:36px;}
+  #bar p{margin:0;flex:1;min-width:0;} #line{display:block;font-size:21px;line-height:1.35;font-weight:600;} #trans{display:block;font-family:Rubik,system-ui,sans-serif;font-weight:500;font-size:16px;line-height:1.3;color:#48506b;margin-top:2px;}
+  .gap{display:inline-block;min-width:2.1em;height:1.12em;vertical-align:-.2em;border:2.5px dashed #78809b;border-radius:8px;background:var(--soft);} .gap.wide{min-width:4.2em;}
+  #bar.done{background:var(--sun);} #bar.done button{visibility:hidden;}
+  .ibtn{flex:none;min-width:46px;min-height:46px;border-radius:14px;display:grid;place-items:center;padding:0;background:var(--soft);font-weight:600;font-size:15px;} .ibtn svg{width:26px;}
+  #hear{background:var(--sun);} #bar.first{flex-wrap:wrap;} #hear.call{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:20px;animation:call 1.4s infinite;} @keyframes call{50%{transform:scale(1.03);}} #tr{padding:0 8px;}
+  #sayRow{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:4px 10px 2px;}
+  #say{flex:0 1 auto;font-size:21px;font-weight:600;text-align:center;line-height:1.2;} #say.ui{font-size:17px;}
+  #help{background:var(--paper);} .letter{display:inline-block;font-size:24px;line-height:1.1;min-width:36px;padding:0 7px 3px;border-radius:10px;background:var(--ink);color:var(--sun);}
+  .nudge{animation:nudge .5s;} @keyframes nudge{30%{transform:scale(1.05);}60%{transform:scale(.98);}}
+
+  #tray,#panel{grid-column:1;grid-row:4;min-width:0;padding:2px 0 calc(8px + env(safe-area-inset-bottom,0px));}
+  #tray{display:flex;flex-direction:column;gap:3px;transition:opacity .2s;} [data-phase=talk] #tray{opacity:.45;} #tray.rest{visibility:hidden;}
+  .row{flex:none;display:flex;gap:7px;padding:2px 10px 4px;justify-content:center;flex-wrap:wrap;}
+  .row.slide{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;} .row.slide::-webkit-scrollbar{display:none;}
+  .row.slide:not(.over){justify-content:center;} .row.over{-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.25));}
+  .t{flex:none;white-space:nowrap;min-height:44px;min-width:48px;padding:0 13px 1px;border-radius:13px;font-weight:600;font-size:19px;box-shadow:0 3px 0 rgba(24,32,58,.22);background:#fff;}
+  .t:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(24,32,58,.22);}
+  .t-aux{background:#cfc0ff;} .t-sub{background:#b9e6ff;} .t-noun,.t-item{background:#c7efcf;} .t-have{background:#ffd3b8;} .t-feel{background:#e9f7a8;} .t-len{background:#e6dcff;}
+  .t[aria-pressed=true]{background:var(--ink);color:#fff;} .t:focus-visible{outline-offset:-4px;} .t[aria-pressed=true]:focus-visible{outline-color:var(--sun);}
+  #panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-left:12px;padding-right:12px;text-align:center;} #panel p{margin:0;}
+  #panel .do{font-size:18px;font-weight:600;} #panel .big{font-size:22px;font-weight:600;line-height:1.25;min-height:2.5em;}
+  .ln{display:flex;align-items:center;gap:12px;width:100%;max-width:520px;min-height:48px;border-radius:14px;background:var(--paper);padding:4px 14px;box-shadow:0 3px 0 rgba(24,32,58,.22);text-align:start;} .ln svg{width:26px;flex:none;} .ln.lit{background:var(--sun);}
+  .lt{flex:1;font-size:19px;font-weight:600;line-height:1.2;direction:ltr;} .lt i{display:inline-block;height:9px;border-radius:9px;background:#c4c9d6;margin-right:9px;width:20%;} .lt i:nth-child(2){width:11%;} .lt i:nth-child(3){width:26%;}
+  .show{min-height:44px;background:none;padding:0 14px;font-weight:600;font-size:17px;text-decoration:underline;text-underline-offset:3px;}
+
+  #card{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:rgba(24,32,58,.6);display:flex;padding:14px;overflow-y:auto;}
+  .card{position:relative;margin:auto;background:var(--paper);border-radius:26px;padding:20px 18px;width:100%;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .card h2{margin:0;font-size:28px;outline-offset:4px;} .card h3{margin:4px 0 0;font-size:18px;font-weight:600;} .card p{font-family:Rubik,system-ui,sans-serif;font-weight:400;margin:0;font-size:18px;line-height:1.35;}
+  .stars{display:flex;gap:3px;} .stars svg{width:28px;}
+  .primary,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:16px;padding:8px 22px;font-weight:600;font-size:19px;text-decoration:none;}
+  .primary{background:var(--ink);color:#fff;} .ghost{background:#ffefc4;min-height:46px;font-size:17px;} .ghost svg{flex:none;} .frees{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;} .frees .ghost{padding:6px 14px;font-size:16px;} .ghost.on{outline:3px solid var(--ink);}
+  .txt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;font-weight:600;font-size:17px;}
+  .lv{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;} .lv .ghost{justify-content:flex-start;padding:4px 10px;font-size:16px;line-height:1.15;text-align:start;} .lv svg{width:24px;}
+  .list{padding-top:14px;} .list h2{font-size:24px;} .x{position:absolute;top:8px;right:8px;width:46px;height:46px;border-radius:50%;background:none;font-size:24px;}
+
+  .about{max-width:720px;margin:0 auto;padding:26px 18px 40px;font-family:Rubik,system-ui,sans-serif;font-size:16px;line-height:1.6;font-weight:400;} .about h2,.about h3{font-family:Fredoka,Rubik,system-ui,sans-serif;font-weight:600;} .about h2{font-size:22px;margin:22px 0 6px;} .about h3{font-size:17px;margin:16px 0 2px;} .about p,.about ol{margin:0 0 10px;} .about a{color:#2f2370;font-weight:600;}
+
+  @media(max-width:380px){#line{font-size:18px;} #trans{font-size:15px;} #say{font-size:19px;} #say.ui{font-size:16px;} #who{display:none;} .t{padding:0 9px 1px;font-size:17px;min-width:44px;} .row{gap:5px;padding:1px 6px 4px;} .pill{padding:0 9px;font-size:14px;} #lvl svg{display:none;} .top{gap:6px;} #panel .big{font-size:19px;} .lt{font-size:17px;}}
+  @media(max-height:600px){#sayRow{min-height:50px;padding:2px 10px 0;} #tray{gap:0;padding:0 0 4px;} #bar{min-height:54px;padding-top:4px;padding-bottom:4px;} #panel{gap:4px;padding-bottom:5px;} .ln{min-height:44px;} #kids{top:54px;bottom:16px;}}
+  @media(hover:hover) and (pointer:fine){.row.over{scrollbar-width:thin!important;}}
+  @media(min-width:760px){#bar{margin:-14px 16px 0;padding:10px 14px 10px 18px;} #who{width:46px;} #line{font-size:27px;} #say{font-size:26px;} #say.ui{font-size:21px;} .t{min-height:48px;font-size:21px;padding:0 17px 1px;} #tray{gap:5px;} .pill{font-size:17px;} #panel .big{font-size:27px;} #panel .do{font-size:21px;} .lt{font-size:22px;}}
+  @media(max-height:480px) and (orientation:landscape){#app{min-height:330px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);} #world{grid-row:1/4;border-radius:0 0 18px 0;} #kids{bottom:4px;} #bar{margin:8px 10px 0 8px;} #tray,#panel{grid-column:2;grid-row:3;overflow-y:auto;}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;} .spark{display:none;}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Who Is It?", "acceptedAnswer": {"@type": "Answer", "text": "One of the children on the screen is the secret child. Tap English words to build a yes or no question, for example \"Does she have red hair?\" A voice says the question and the answer. The children who do not fit sit down. When one child is left, you have found the secret child."}}, {"@type": "Question", "name": "What English does my child practise?", "acceptedAnswer": {"@type": "Answer", "text": "Questions and short answers with is and does, and he, she, his and her. The levels go from colors of clothes to things in the hand, hair and glasses, feelings, \"is wearing\" and questions with or. In the last two levels the child listens to a description of two or three sentences and then describes a child to the game."}}, {"@type": "Question", "name": "What if my child cannot read English yet?", "acceptedAnswer": {"@type": "Answer", "text": "Every word tile and every sentence is spoken. The Help button says one of the missing words, then shows its first letter. In Listen and find no reading is needed. The voice is computer-generated."}}, {"@type": "Question", "name": "Can you lose, and is anything saved?", "acceptedAnswer": {"@type": "Answer", "text": "There is no timer, no lives and nothing to lose. After a wrong tap the game says what is true, for example \"She has long red hair. She stays.\" After three wrong taps the round is played once more with new children. Only the level is saved, in the browser on this device."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
+</head>
+<body>
+<main>
+  <h1 class="vh">Who Is It?</h1>
+  <div id="app">
+    <div id="world">
+      <div id="place" aria-hidden="true"></div>
+      <div class="top">
+        <a id="homePill" href="/" aria-label="Children Do English">Children Do English</a>
+        <button type="button" class="pill" id="lvl"></button><span class="sp"></span>
+        <button type="button" class="pill" id="snd"></button>
+      </div>
+      <div id="kids" role="group"></div>
+    </div>
+    <div id="bar"><span id="who" aria-hidden="true"></span>
+      <p><span id="line" aria-live="polite"></span><span id="trans" hidden></span></p>
+      <button type="button" class="ibtn" id="tr" data-l10n="tr" hidden></button>
+      <button type="button" class="ibtn call" id="hear"></button>
+    </div>
+    <div id="sayRow"><button type="button" class="ibtn" id="help"></button><span id="say" aria-live="polite"></span></div>
+    <div id="tray" role="group" dir="ltr" lang="en"></div>
+    <div id="panel" hidden></div>
+  </div>
+  <div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle" hidden></div>
+  <section class="about">
+    <h2>Who Is It? A game of questions in English</h2>
+    <p>Who Is It? is a free English game for kids. A group of drawn children stands on the grass, and one of them is the secret child. The player finds out who it is by asking in English: "Is her hat blue?", "Does he have a ball?", "Is she wearing a green dress?" The children are new in every round.</p>
+    <h2>How to play</h2>
+    <ol>
+      <li>Read or hear: is it a boy or a girl?</li>
+      <li>Tap the words and build a question. The voice asks it and answers.</li>
+      <li>The children who do not fit sit down. From level 2 on, you tap them yourself.</li>
+      <li>Ask again until one child is left.</li>
+      <li>In Listen and find it is the other way round: the voice describes, and you find the child.</li>
+    </ol>
+    <h2>Questions parents ask</h2>
+    <h3>How do you play Who Is It?</h3>
+    <p>One of the children on the screen is the secret child. Tap English words to build a yes or no question, for example "Does she have red hair?" A voice says the question and the answer. The children who do not fit sit down. When one child is left, you have found the secret child.</p>
+    <h3>What English does my child practise?</h3>
+    <p>Questions and short answers with is and does, and he, she, his and her. The levels go from colors of clothes to things in the hand, hair and glasses, feelings, "is wearing" and questions with or. In the last two levels the child listens to a description of two or three sentences and then describes a child to the game.</p>
+    <h3>What if my child cannot read English yet?</h3>
+    <p>Every word tile and every sentence is spoken. The Help button says one of the missing words, then shows its first letter. In Listen and find no reading is needed. The voice is computer-generated.</p>
+    <h3>Can you lose, and is anything saved?</h3>
+    <p>There is no timer, no lives and nothing to lose. After a wrong tap the game says what is true, for example "She has long red hair. She stays." After three wrong taps the round is played once more with new children. Only the level is saved, in the browser on this device.</p>
+    <h3>Is it free?</h3>
+    <p>Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish.</p>
+    <p>More: <a href="/games/">all games</a>, <a href="/vocabulary/">all words</a>, <a href="/">childrendoenglish.com</a>.</p>
+  </section>
+</main>
+<script src="../cde-l10n.js" defer></script>
+<script src="../next-game.js" defer></script>
+<script src="../end-card.js" defer></script>
+<script src="./l10n.js" defer></script>
+<script src="./core.js" defer></script>
+<script src="./art.js" defer></script>
+<script src="./game.js" defer></script>
+</body>
+</html>
