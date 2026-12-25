@@ -5,7 +5,7 @@
   'use strict';
   var d = document, h = d.documentElement, L = window.location;
   // Addresses the app used to answer at "/" (shared word lists and quizzes, ?lang=, a topic, a review): they open the app.
-  if (L.pathname === '/' && (/^#(quiz|words)\//.test(L.hash) || /[?&](lang|topic|review|nosetup)=/.test(L.search))) {
+  if (L.pathname === '/' && (/^#(quiz|words)\//.test(L.hash) || /[?&](lang|topic|review)=/.test(L.search))) {
     L.replace('/app' + L.search + L.hash); return;
   }
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };

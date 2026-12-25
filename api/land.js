@@ -69,11 +69,12 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // One word memory (11-18, hold to after 11-28): rvw = the end-of-activity "words to review today" card and the short
   // review it opens — view_/open_<surface> (app|batch|game|unit|read|word), start, done. Counts only, pinned in EV_ITEM.
   'rvw',
-  // Returning home "Next" card (home-next, owner D4 11-26: every returning player, no split): hn = see_/next_<kind>,
+  // Returning home "Next" card (every returning player): hn = see_/next_<kind>,
   // mreq_notme = "Not me" on the missed-words card. Daily totals, shapes pinned in EV_ITEM.
   'hn', 'mreq_notme',
-  // Ladder-next split by device (11-27, src/utils/ladderArm.js): cyd = the device funnel, once per device per step
-  // (start1 first set started, done1 first set finished, start2 a set started after a finish). Sent only with an arm.
+  // cyd, knd, kna, wkn, nsd, nsf: the events of three ended split tests by device (5-step ladder, known on two days, a
+  // door to one game on the landing). The site sends none of them; a page still open or kept in a browser's cache from
+  // before may, so they are taken in their pinned shapes, with an arm.
   'cyd',
   // sfb (12-02, owner OK): an audio quiz revealed the written word because the kid may not hear it, item
   // <aq|lr|tr>_<fail|off|wait|replay> (AudioQuiz | Lightning audio | Today run "hear"; src/hooks/useSoundFallback.js).
@@ -81,26 +82,17 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // First-language hint (brief 11-21 #3b, src/utils/l1Hint.js), item = word id: l1h = a he/es gloss shown after a repeat
   // miss; l1n_ok/l1n_no = the first try at that word's NEXT encounter in a later quiz (all UI langs; en = no-hint control).
   'l1h', 'l1n_ok', 'l1n_no',
-  // Known-on-two-days split by device (salt 'known', src/utils/visitorArm.js + knownTally.js): knd = the device funnel
-  // (ans saved an answer | ret came back to a word met on an earlier day), once per device per step; kna = ok | no of a
-  // first try at a word last answered on an EARLIER local day (no word id); wkn = a word became known (treatment only),
-  // item = the device's known-count bucket. Sent only with an arm, shapes pinned in EV_ITEM.
   'knd', 'kna', 'wkn',
   // Odd One Out wrong picks on the close level (A564, 12-06): <pair>_<picked word>_<the odd word>, wrong answers only,
   // pinned in EV_ITEM to the three close pairs. Counts only, no arm.
   'oow',
-  // No-setup arm (salt 'nosetup', src/utils/noSetupGame.js + public/word-mem.js), once per device each: nsd = the funnel
-  // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1 | ret1 / ret7 its first return came
-  // the next local day / on day 2-7, B1a 12-12, public/land-beacon.js); nsf = its first answered question
-  // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
   'nsd', 'nsf',
   // Home page hub (12-25, owner OK): hub = which part of "/" or "/he/" was tapped, once per page view each, nine fixed
   // words (public/land-beacon.js). The game of the day there is spot @ g_<game>, as in the app.
   'hub']);
-// Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
-// tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the no-setup
-// split); anywhere else the item is rejected. cyd, knd, kna, wkn, nsd and nsf exist only for their
-// split, so they must carry the arm; l1n_ok / l1n_no may (main's plain items stay valid).
+// Visitor-arm suffix (kit land-beacon.md): a page of an ended split test appends ~0 / ~1 to the item. Accepted ONLY on
+// these events; anywhere else the item is rejected. The site itself sends cyc_* and hn plain. cyd, knd, kna, wkn, nsd and
+// nsf existed only for their split, so they must carry the arm.
 export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
 const ARM_SUFFIX = /~[01]$/;
 const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
@@ -190,7 +182,6 @@ const EV_ITEM = {
   oow: /^(food-home|toys-sports|clothing-school)_[a-z-]{2,14}_[a-z-]{2,14}$/,
   l1n_ok: WORD_ID,
   l1n_no: WORD_ID,
-  // B1a (12-12): ret1 / ret7 = a landing device's FIRST return came on the next local day / on day 2-7 (land-beacon.js).
   nsd: /^(land|tap|ret1|ret7)$/,
   // vis: the once-a-day return bucket, plus B1b (12-12) once per browser: h1 = first trusted play tap on its first-seen
   // day; fr<gap> = that browser's first return, by days since that day. Site D1/D7 = fr ÷ h1 (optimizer.mjs).

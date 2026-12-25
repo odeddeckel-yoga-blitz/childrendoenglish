@@ -212,7 +212,7 @@ describe('api/land returning-home Next card events (owner D4 11-26)', () => {
   });
 });
 
-describe('api/land visitor-arm suffix (ladder-next split by device, 11-27)', () => {
+describe('api/land visitor-arm suffix (a cached page of the ended ladder split)', () => {
   it('keeps ~0/~1 on the ladder tallies and the cyd funnel, rejects it everywhere else', async () => {
     vi.resetModules();
     mode = 'ok';
@@ -222,7 +222,7 @@ describe('api/land visitor-arm suffix (ladder-next split by device, 11-27)', () 
     const good = [['cyc_start', 'b0~1'], ['cyc_start', 'b0~0'], ['cyc_stage', 'b12_conv~0'], ['cyc_done', 'b3~1'],
       ['cyc_done', 'l-ab~0'], ['hn', 'see_path~1'], ['hn', 'next_game~1'],
       ['cyd', 'start1~0'], ['cyd', 'done1~1'], ['cyd', 'start2~1'],
-      // an uncounted device (no arm) still sends main's plain items
+      // what the site sends: plain items
       ['cyc_start', 'b0'], ['cyc_stage', 'b0_fc'], ['cyc_done', 'b0']];
     const bad = [
       ['ans_ok', 'cat~1'], ['quiz_start', 'audio~0'], ['rvw', 'start~1'], ['pg', 'home~1'], // suffix on other events
@@ -240,7 +240,7 @@ describe('api/land visitor-arm suffix (ladder-next split by device, 11-27)', () 
   });
 });
 
-describe('api/land known-on-two-days split (salt known, src/utils/knownTally.js)', () => {
+describe('api/land events of the ended known-on-two-days split (a cached page)', () => {
   it('keeps knd / kna / wkn with an arm in their pinned shapes, drops them without one', async () => {
     vi.resetModules();
     mode = 'ok';
@@ -271,7 +271,7 @@ describe('api/land miss help (no split since 12-22)', () => {
   });
 });
 
-describe('api/land no-setup door split (salt nosetup, src/utils/noSetupGame.js + public/word-mem.js)', () => {
+describe('api/land events of the ended no-setup door split (a cached page)', () => {
   it('keeps nsd / nsf with an arm in their pinned shapes, drops them without one', async () => {
     vi.resetModules();
     mode = 'ok';

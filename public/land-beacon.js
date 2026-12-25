@@ -47,13 +47,18 @@
   if (window.__cdeLand) return;
   window.__cdeLand = true;
   // B1 return measurement (12-12): flags waiting for a browser's FIRST return, in ONE key (cde_ret, a comma list, no
-  // date, no id): n = first seen today, no play tap yet · h = h1 sent · l0 / l1 = a no-setup landing device of that arm.
+  // date, no id): n = first seen today, no play tap yet · h = h1 sent.
   // Every flag is dropped on the browser's next new day (sent or not), so none outlives the visit gap it measures
   // (and a gap over 30 days sends nothing). Delete All Data removes it (cde_*).
   var RET_KEY = 'cde_ret';
-  // Mirrors NOSETUP_ARM_ON in src/utils/noSetupGame.js (src/__tests__/returnMeasure.test.js keeps them equal): nsd ret
-  // items are sent only while the no-setup arm runs.
-  var NOSETUP_RET_ON = true;
+  // No comparison of two versions is running: the random number that picked a version, and the notes of what this device
+  // was already counted for, leave the browser.
+  try {
+    for (var ki = localStorage.length - 1; ki >= 0; ki--) {
+      var old = localStorage.key(ki) || '';
+      if (/^kit_arm_|^cde_[a-z]+_fn$|^cde-wkn$/.test(old)) localStorage.removeItem(old);
+    }
+  } catch (e) { /* storage unavailable: nothing was kept */ }
   function ymdLocal() {
     var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -301,7 +306,7 @@
         }
         // B1 (12-12): the FIRST new day after a flag was set is that cohort's first return, and its gap since the last
         // visit IS the gap since the flag's day (cde_seen is rewritten every visit day), so no new date is kept.
-        //   h  → vis @ fr1 | fr2-7 | fr8-30 (site D1/D7 = fr ÷ h1) · l<a> → nsd @ ret1~a (next day) | ret7~a (day 2-7)
+        //   h  → vis @ fr1 | fr2-7 | fr8-30 (site D1/D7 = fr ÷ h1)
         // All flags are dropped here whatever the gap; a new browser starts with n. Dropped BEFORE sending: once only.
         var out = [{ e: 'vis', i: b }];
         try {
@@ -310,11 +315,6 @@
             if (rflags.indexOf('h') >= 0) {
               var fr = b === 'r1' ? 'fr1' : b === 'r2-7' ? 'fr2-7' : b === 'r8-30' ? 'fr8-30' : '';
               if (fr) rx.push({ e: 'vis', i: fr });
-            }
-            var rt = b === 'r1' ? 'ret1' : b === 'r2-7' ? 'ret7' : '';
-            if (NOSETUP_RET_ON && rt) {
-              if (rflags.indexOf('l0') >= 0) rx.push({ e: 'nsd', i: rt + '~0' });
-              else if (rflags.indexOf('l1') >= 0) rx.push({ e: 'nsd', i: rt + '~1' });
             }
             if (b === 'new') localStorage.setItem(RET_KEY, 'n'); else localStorage.removeItem(RET_KEY);
             if ((localStorage.getItem(RET_KEY) || '') === (b === 'new' ? 'n' : '')) out = out.concat(rx);

@@ -33,14 +33,13 @@ function seed(stats = {}, players = [player('p1')]) {
   }));
 }
 
-/** Load the page fresh (a new module graph = a new page load). arm = the ladder-next arm (0 control, 1 treatment). */
-async function boot(url = '/app', { arm = 1, known = null, state = null } = {}) {
+/** Load the page fresh (a new module graph = a new page load). */
+async function boot(url = '/app', { state = null } = {}) {
   cleanup();
   (await import('../utils/appHistory')).dropStep(); // the last page load's unfinished step, before its module is dropped
   document.documentElement.removeAttribute('data-view');
   vi.resetModules();
   vi.clearAllMocks(); // beacons() = this page load only
-  window.kitArm = Object.assign((salt) => ({ ladder: arm, known }[salt] ?? null), { stable: () => true });
   window.history.replaceState(state, '', url);
   const { default: App } = await import('../App');
   render(<App />);
@@ -52,7 +51,7 @@ const beacons = async () => {
 };
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
-afterEach(() => { cleanup(); delete window.kitArm; });
+afterEach(() => { cleanup(); });
 
 describe('the short review and Today save what was answered', () => {
   it('the last word of a Daily Review is saved (a one-word review is not lost)', async () => {
@@ -429,14 +428,6 @@ describe('a second tab', () => {
     expect(answersIn(saved())).toBe(mine + 1);
   });
 
-  it("the other tab's answers are not counted a second time in the known split's tallies", async () => {
-    seed();
-    await boot('/app', { known: 0 });
-    await otherTab((s) => ({ ...s, wordProgress: { cat: { ...s.wordProgress.cat, lastSeen: Date.now(), correct: 2, interval: 3 } } }));
-    expect(saved().wordProgress.cat.correct).toBe(2);
-    expect((await beacons()).filter((x) => /^(kna|knd):/.test(x))).toEqual([]);
-  });
-
   it('a tab playing as another child never writes into this child, and becoming visible refreshes', async () => {
     seed({}, [player('p1'), player('p2')]);
     localStorage.setItem('childrendoenglish-last-active', String(Date.now()));
@@ -457,10 +448,10 @@ describe('a second tab', () => {
   });
 });
 
-describe.each([[0, 'control'], [1, 'treatment']])('a practice set that is not the batch survives leaving the page (ladder arm %i, %s)', (arm) => {
+describe('a practice set that is not the batch survives leaving the page', () => {
   const STARTER = 'מילים שאתם כבר מכירים!';
   const cont = () => $('[data-testid="next-card"]') || $('[data-m1="continue"]');
-  // same sitting, so both arms show the Continue card
+  // same sitting: the first-visit home, with the Continue card
   const kid = () => [player('p1', { createdAt: new Date().toISOString() })];
   const openMap = async () => {
     await tap(cont);
@@ -472,7 +463,7 @@ describe.each([[0, 'control'], [1, 'treatment']])('a practice set that is not th
   it('Hebrew starter set: still the set after a first quiz and a reload, then after a game step', async () => {
     quietNav();
     seed({ totalQuizzes: 0, wordProgress: {}, wordMap: {}, uiLanguage: 'he' }, kid());
-    await boot('/app', { arm });
+    await boot('/app');
     await until(() => cont()?.textContent.includes(STARTER));
     await tap(cont);
     await until(inQuiz);
@@ -482,15 +473,15 @@ describe.each([[0, 'control'], [1, 'treatment']])('a practice set that is not th
     await back();
     expect(answersIn(saved())).toBe(1);
 
-    await boot('/app', { arm });
+    await boot('/app');
     await until(() => cont()?.textContent.includes(STARTER));
     await openMap();
     expect($('main').textContent).toContain(STARTER);
     await tap(() => [...document.querySelectorAll('main button')].find((b) => /Word Zapper|זאפר/i.test(b.textContent)));
     expect(saved().set).toEqual({ src: 'starter', ids: words, done: ['zap'] });
-    expect(await beacons()).toContain(`cyc_stage:starter_zap~${arm}`);
+    expect(await beacons()).toContain('cyc_stage:starter_zap');
 
-    await boot('/app', { arm });
+    await boot('/app');
     await openMap();
     expect($('main').textContent).toContain(STARTER);
     expect(saved().set.done).toEqual(['zap']);
@@ -500,15 +491,15 @@ describe.each([[0, 'control'], [1, 'treatment']])('a practice set that is not th
     quietNav();
     const { stepsFor, savedSet } = await import('../utils/learningCycle');
     const set = { src: 'surprise', ids: ['cat', 'dog', 'apple', 'bus', 'sun', 'milk'], done: [] };
-    set.done = stepsFor(true, savedSet({ set }).words, !!arm).map((s) => s.key).filter((k) => k !== 'zap');
+    set.done = stepsFor(true, savedSet({ set }).words).map((s) => s.key).filter((k) => k !== 'zap');
     seed({ set }, kid());
-    await boot('/app', { arm });
+    await boot('/app');
     await until(() => cont()?.textContent.includes('Surprise me'));
     await tap(cont); // the one step left is the game
     await wait(60);
     expect(saved().set.done).toContain('zap');
-    expect((await beacons()).filter((x) => x.startsWith('cyc_done:'))).toEqual([`cyc_done:adhoc~${arm}`]);
-    await boot('/app', { arm });
+    expect((await beacons()).filter((x) => x.startsWith('cyc_done:'))).toEqual(['cyc_done:adhoc']);
+    await boot('/app');
     await until(() => cont()?.textContent.includes('Word batch 1'));
     await tap(cont);
     await wait(60);
@@ -523,8 +514,40 @@ describe.each([[0, 'control'], [1, 'treatment']])('a practice set that is not th
   it('a record with no set, or with a broken one, opens the batch', async () => {
     for (const set of [undefined, null, { src: 'starter' }, { src: 'nope', ids: ['cat', 'dog', 'sun', 'bus'] }, { src: 'surprise', ids: ['gone1', 'cat'] }]) {
       seed({ set }, kid());
-      await boot('/app', { arm });
+      await boot('/app');
       expect(cont().textContent).toContain('Word batch 1');
     }
+  });
+});
+
+// Records saved on the 11-step ladder and under the older word rule, opened by the whole app.
+describe('progress from the older version', () => {
+  const OLD = { cycle: { batch: 3, stage: 8 }, wordProgress: { cat: card({ interval: 14 }), dog: card({ interval: 3 }) }, wordMap: { cat: { s: 2, d: '2026-12-01' }, dog: { s: 2, d: '2026-12-02' } } };
+
+  it('the home card opens the last step of the same set, finishing it opens the next set, and it is saved', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {}); // jsdom: no real page navigation
+    seed(OLD);
+    await boot('/app');
+    await until(() => /Step 5 of 5: Word Zapper/.test($('[data-testid="next-card"]')?.textContent));
+    expect($('[data-testid="next-card"]').textContent).toContain('4'); // word batch 4
+    expect($('[data-topic="animals"]').getAttribute('aria-label')).toMatch(/: 2 /); // both ● still there
+    await until(() => saved().cycle.v === 2 && saved().wpV === 2);
+    expect(saved().cycle).toEqual({ batch: 3, stage: 4, v: 2 });
+    await click($('[data-testid="next-card"] button') || $('[data-testid="next-card"]'));
+    await until(() => saved().cycle.batch === 4);
+    expect(saved().cycle).toMatchObject({ batch: 4, stage: 0, v: 2 });
+    expect((await beacons()).filter((x) => /^(cyc_|hn:|cyd|kn|wkn|ns)/.test(x))).toEqual(expect.arrayContaining(['hn:see_path', 'hn:next_path', 'cyc_stage:b3_zap', 'cyc_done:b3']));
+    expect((await beacons()).filter((x) => /~|^(cyd|knd|kna|wkn|nsd|nsf):/.test(x))).toEqual([]);
+  });
+
+  it('a second child on the device, picked later, gets their own place moved too', async () => {
+    seed(OLD, [player('p1'), player('p2', { canRead: false })]);
+    localStorage.setItem(KEY + 'p2', JSON.stringify({ totalQuizzes: 3, badges: ['x'], hasSeenOnboarding: true, uiLanguage: 'en', wordProgress: { sun: card({ interval: 30 }) }, cycle: { batch: 1, stage: 2 } }));
+    await boot('/app');
+    await tap(() => button(/Kid p2/));
+    await until(() => view() === 'menu' && saved('p2').cycle.v === 2);
+    expect(saved('p2')).toMatchObject({ cycle: { batch: 1, stage: 2, v: 2 }, badges: ['x'], totalQuizzes: 3, wpV: 2 });
+    expect(saved('p2').wordProgress.sun.known).toBe(true);
+    expect($('[data-testid="next-card"]').textContent).toMatch(/Step 3 of 4/);
   });
 });

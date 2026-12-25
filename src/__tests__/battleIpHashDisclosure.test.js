@@ -24,12 +24,8 @@ describe('Class Battle IP-hash disclosure', () => {
     expect(read('public/battle/index.html')).toContain('scrambled (hashed) form of the creator');
     expect(read('public/battle/battle-l10n.js')).toContain('צורה מגובבת (האש) של כתובת הרשת של יוצר החדר');
   });
-  it('the policy says Delete All leaves the random test numbers (public/arm-bit.js, kit_arm_*), and the dates match', () => {
+  it('the policy carries the same date in en, he and es', () => {
     expect(read('src/utils/i18n.js')).toContain('Last updated: December 22, 2026');
-    expect(read('public/arm-bit.js')).toContain("'kit_arm_'");
-    expect(read('src/utils/i18n.js')).toContain('The random test numbers described above stay');
-    expect(read('src/utils/i18n-he.js')).toContain('מספרי ההשוואה האקראיים שתוארו למעלה נשארים');
-    expect(read('src/utils/i18n-es.js')).toContain('Los números al azar descritos arriba se quedan');
     expect(read('src/utils/i18n-he.js')).toContain('עודכן לאחרונה: 22 בדצמבר 2026');
     expect(read('src/utils/i18n-es.js')).toContain('Última actualización: 22 de diciembre de 2026');
   });
