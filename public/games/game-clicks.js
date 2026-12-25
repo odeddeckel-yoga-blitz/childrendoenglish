@@ -30,13 +30,14 @@
         if (window.LD) return LD.S.lvl + 1;   // letter-drop / shopping-list / blend-it (wave 3)
         if (window.SL) return SL.S.lvl + 1;
         if (window.BI) return BI.S.lvl + 1;
+        if (window.WW) return WW.S.free ? 12 : WW.S.lvl + 1;   // word-world: 12 = free play
         if (window.S && typeof S.lvl === 'number') return S.lvl + 1;   // letter-twins / read-it / sound-pairs (0-based)  (+ rhyme-time, missing-letter, picture-bingo)
       } catch (e) { /* game not up yet */ }
       return 1;
     }
     function screen () {
       if (shown($('#menu'))) return 'game-menu';
-      if (shown($('#over')) || shown($('#win')) || shown($('#app .card'))) return 'game-result';
+      if (shown($('#over')) || shown($('#win')) || shown($('#app .card')) || shown($('#card .end'))) return 'game-result';
       return 'game-l' + Math.max(1, Math.min(12, +level() || 1));
     }
     function comp (el) {

@@ -83,7 +83,7 @@ export default [
         // `window.BS = {…}`), read inside page.evaluate() callbacks.
         BS: 'readonly', CC: 'readonly', FE: 'readonly', LD: 'readonly', ML: 'readonly',
         OO: 'readonly', OPP: 'readonly', PB: 'readonly', RT: 'readonly', SB: 'readonly',
-        SF: 'readonly', SL: 'readonly', SS: 'readonly', TF: 'readonly', WM: 'readonly',
+        SF: 'readonly', SL: 'readonly', SS: 'readonly', TF: 'readonly', WM: 'readonly', WW: 'readonly',
         WZ: 'readonly', Game: 'readonly', CDE_END: 'readonly',
         // Injected by the persona/sweep tools themselves (addInitScript / axe-core tag).
         __pt: 'readonly', __pv: 'readonly', axe: 'readonly',

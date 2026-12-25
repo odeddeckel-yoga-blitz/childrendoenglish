@@ -2434,6 +2434,7 @@ const HE_ARCADE_GAMES = [
   { slug: 'word-zapper', name: 'Word Zapper', desc: 'שומעים מילה באנגלית ותופסים את התמונה הנכונה לפני שהיא חומקת.' },
   { slug: 'spelling-forge', name: 'Spelling Forge', desc: 'שומעים מילה ובונים אותה אות אחרי אות, בזהירות מאותיות מטעות.' },
   { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לסל הנכון: חיות, אוכל, תחבורה ועוד.' },
+  { slug: 'word-world', name: 'Word World', desc: 'לוחצים על מילים באנגלית, והעולם המצויר עושה מה שאמרתם: צבעים, מספרים, פעולות ומילים כמו on ו-under. 48 בקשות ומשחק חופשי.' },
 ];
 
 const HE_GAMES_AGES = [
@@ -5533,6 +5534,7 @@ console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
     { id: 'simon-says', icon: 'hand', name: 'Simon Says', desc: 'Simon says, clap your hands! Hear the instruction and tap the action, but stay still when Simon didn\'t say it. Sixteen action verbs.', skill: 'Listening: action verbs and instructions', who: 'Ages 5-10 · no reading needed', alt: 'Simon Says: the instruction Simon says, clap your hands! above three action pictures' },
     { id: 'letter-drop', icon: 'target', name: 'Letter Drop', desc: 'Letters are falling! See the picture, hear the word and catch its letters in order: c, a, t. A wrong letter costs a heart. Three levels, from 3-letter to 5-letter words.', skill: 'Spelling: catch the letters of a word in order', who: 'Ages 6-10 · for kids who know their letters', alt: 'Letter Drop: a photo of a cat, the word slots c a t and letters falling down four lanes' },
     { id: 'shopping-list', icon: 'clipboard-list', name: 'Shopping List', desc: 'Hear a shopping list of 2, then 3, then 4 foods and pick them off the shelf in the same order. The list is never written, so it is all listening.', skill: 'Listening: remember a list of words in order', who: 'Ages 5-10 · no reading needed', alt: 'Shopping List: a basket with numbered spaces above a shelf of food photos' },
+    { id: 'word-world', icon: 'wand-sparkles', name: 'Word World', desc: 'Tap English words and a drawn world does what they say: three small blue cats sleep under the table. 48 spoken wishes in 8 levels, then free play where every order works.', skill: 'Sentences: things, colors, numbers, action words and in, on, under', who: 'Ages 6-10 · every word is spoken', alt: 'Word World: three small blue cats asleep under a table, above word tiles' },
   ];
   // The hub lists exactly the registry's games (src/data/arcadeGames.js: SPOTLIGHT_GAMES + HUB_ONLY_GAMES), so the
   // count in the copy can't go stale again (it said "Five quick games" with 17 on the page, triage 11-08).
