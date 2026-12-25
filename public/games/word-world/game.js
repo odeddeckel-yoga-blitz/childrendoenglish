@@ -2,8 +2,9 @@
    "three small blue cats sleep under the table". A girl asks for things in recorded sentences (48 wishes in 8 levels,
    data.js), and in free play every order works. English is what steers: the tiles are words only, never with a picture,
    and a wish is HEARD FIRST: its sentence is not on the screen (else a child matches letters and needs no English). The
-   sentence comes after a try that does not fulfil the wish, with "show the words", or when there is no sound to hear it by
-   (off, blocked, failed, or the child tapped words without listening). Once fulfilled it stands there, its words marked.
+   sentence comes after a word the wish does not ask for (level 1: the first; from level 2: the second, and after the first
+   she says the wish again), with "show the words", or when there is no sound to hear it by (off, blocked, failed; in level 1
+   also when words are tapped without listening). Once fulfilled it stands there, its words marked.
    Rules kept here: one voice (one Audio element, so two words can never sound together, and never the device's voice);
    help gives a clue (the sound of a missing word, then its first letter), never the answer; no timer, no lives, no
    streak, nothing is lost. Progress and the world stay on the device (cde_ww).
@@ -222,9 +223,15 @@ function tapWord(k, w){
   marks(); draw(); rest();
   var on = P[k] === w;
   if(g && C.match(P, g.g)){ solved(on ? wordSrc(w) : null); return; }
-  // a word the wish does not ask for, or words tapped without listening to the girl: now the sentence helps too
-  if(g && on && (!heard || !C.wants(g.g, k, w))) showWords();
-  if(on) voice(wordSrc(w)); else if(was) hush();
+  // Listening comes before reading: a wrong word first brings her voice back, and only another wrong word the sentence.
+  // (Level 1 gives the sentence at once, also to a child who has not found the loudspeaker.)
+  var right = g && C.wants(g.g, k, w), again = null;
+  if(g && on && !shown){
+    if(!right && wrong.indexOf(w) < 0) wrong.push(w);
+    if(S.lvl === 0 ? !right || !heard : wrong.length > 1) showWords();
+    else if(!right || !heard) again = function(){ voice(wishSrc(g), null, true); };   // when the tapped word has ended
+  }
+  if(on) voice(wordSrc(w), again); else if(was) hush();
 }
 function solved(src){
   var my = ++roundId, w = wish(); busy = true; clearTimeout(idle);
@@ -260,7 +267,7 @@ function keepIt(){
 
 // ---- the wish bar ----
 // two looks: a large loudspeaker and "show the words", or the sentence with a small loudspeaker (and its translation)
-var shown = false;
+var shown = false, wrong = [];   // wrong: the words tapped for this wish that it does not ask for
 function bar(){
   var w = wish(), text = !w || shown;
   $('wishBar').classList.toggle('listen', !text); $('words').hidden = !text; $('show').hidden = text;
@@ -274,7 +281,7 @@ function showWish(speak){
   var w = wish();
   $('wishBar').classList.remove('done'); clue(0); $('help').hidden = !w;
   $('trans').hidden = true; $('tr').setAttribute('aria-expanded', 'false');
-  shown = !S.snd; heard = false; bar();
+  shown = !S.snd; heard = false; wrong = []; bar();
   $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + (w ? T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.wish + 1) + '/' + level().wishes.length + '</bdi>' : T('freeTitle')) + '</span>';
   marks(); draw(); fit(); rest();
   if(speak && w && started) voice(wishSrc(w), null, true);

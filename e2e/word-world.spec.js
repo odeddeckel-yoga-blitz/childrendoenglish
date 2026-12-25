@@ -144,6 +144,17 @@ test('hear first: the girl speaks, the sentence stays away until a word does not
   await expect(page.locator('#words')).toBeHidden();
 });
 
+test('from level 2 the first wrong word brings her voice again, the second one the sentence', async ({ page }) => {
+  await open(page);
+  await tile(page, 'cat').click();
+  await page.evaluate(() => { window.__plays = []; WW.go(1); });
+  await tile(page, 'car').click();
+  await expect.poll(() => page.evaluate(() => window.__plays)).toEqual(['i-want-a-blue-frog.mp3', 'car.mp3', 'i-want-a-blue-frog.mp3']);
+  await expect(page.locator('#words')).toBeHidden();
+  await tile(page, 'red').click();
+  await expect(page.locator('#wish')).toHaveText('I want a blue frog.');
+});
+
 test('no sound (blocked by the browser, or switched off): the sentence is there', async ({ page }) => {
   await open(page, 'en', 'blocked');
   await expect(page.locator('#words')).toBeHidden();
