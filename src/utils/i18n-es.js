@@ -613,6 +613,11 @@ export default {
   learnMissedFirst: 'Aprende las palabras falladas y vuelve a intentarlo',
   moreChoices: 'Más opciones',
   nextQuiz: 'Siguiente quiz',
+  practiceMore: 'Cinco palabras más', // after five questions opened from the hub
+  practiceGames: 'Juegos con estas palabras',
+  practiceMiss: 'La palabra es {{word}}',
+  practiceAgainNote: 'Las palabras con el marco naranja vuelven la próxima vez.',
+  practiceAll: 'Todos los juegos',
   ladderPassHint: 'Necesitas {{need}} de {{total}} para avanzar',
   ladderPlayArcade: 'Juega {{name}} con estas palabras',
   ladderSetBatch: 'Mis próximas palabras',

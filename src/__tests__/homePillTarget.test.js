@@ -14,8 +14,9 @@ describe('game page home pill tap target', () => {
     const html = readFileSync(f, 'utf8');
     if (!/id="homePill"/.test(html)) continue;
     it(`${f.split('/games/')[1]} keeps #homePill at min-height 44px`, () => {
-      const rules = [...html.matchAll(/#homePill\{[^}]*\}/g)].map((m) => m[0]).join('');
-      expect(rules).toMatch(/min-height:\s*44px/);
+      const look = /sticker\.css/.test(html) ? readFileSync(join(GAMES, 'sticker.css'), 'utf8') : '';
+      const rules = [...(html + look).matchAll(/#homePill\{[^}]*\}/g)].map((m) => m[0]).join('');
+      expect(rules).toMatch(/min-height:\s*4[4-9]px/);
     });
   }
 });

@@ -1,73 +1,56 @@
 /* Simon Says — actions and level-3 pairs (shared by game.js, e2e/simon-says.spec.js and scripts/simon-says-audio.py).
-   Pictures: Microsoft Fluent Emoji 3D (MIT), /games/simon-says/img/<id>.webp, picked 11-08 for clear actions (bow,
-   kneel and stand were left out: tiny or unclear figures). SIMILAR actions never share a round.
+   Pictures: our own drawings (scripts/art/games.mjs), /games/simon-says/img/<id>.webp: the whole action is in the picture. SIMILAR actions never share a round.
    Clips (Piper, whisper-checked, /games/simon-says/audio/<slug>.mp3): "Simon says, clap your hands!" and the trap
    "Clap your hands!" for every action, and level 3's fixed pairs: SAYS_PAIRS with "Simon says", TRAP_PAIRS without. */
 window.SIMON_DATA={
   ACTIONS:{
    "clap": {
-    "say": "clap your hands",
-    "icon": "Clapping hands"
+    "say": "clap your hands"
    },
    "wave": {
-    "say": "wave",
-    "icon": "Waving hand"
+    "say": "wave"
    },
    "run": {
-    "say": "run",
-    "icon": "Person running"
+    "say": "run"
    },
    "walk": {
-    "say": "walk",
-    "icon": "Person walking"
+    "say": "walk"
    },
    "swim": {
-    "say": "swim",
-    "icon": "Person swimming"
+    "say": "swim"
    },
    "dance": {
-    "say": "dance",
-    "icon": "Woman dancing"
+    "say": "dance"
    },
    "climb": {
-    "say": "climb",
-    "icon": "Person climbing"
+    "say": "climb"
    },
    "sleep": {
-    "say": "sleep",
-    "icon": "Person in bed"
+    "say": "sleep"
    },
    "laugh": {
-    "say": "laugh",
-    "icon": "Face with tears of joy"
+    "say": "laugh"
    },
    "cry": {
-    "say": "cry",
-    "icon": "Loudly crying face"
+    "say": "cry"
    },
    "yawn": {
-    "say": "yawn",
-    "icon": "Yawning face"
+    "say": "yawn"
    },
    "wink": {
-    "say": "wink",
-    "icon": "Winking face"
+    "say": "wink"
    },
    "sneeze": {
-    "say": "sneeze",
-    "icon": "Sneezing face"
+    "say": "sneeze"
    },
    "hug": {
-    "say": "hug",
-    "icon": "People hugging"
+    "say": "hug"
    },
    "write": {
-    "say": "write your name",
-    "icon": "Writing hand"
+    "say": "write your name"
    },
    "ride": {
-    "say": "ride a bike",
-    "icon": "Person biking"
+    "say": "ride a bike"
    }
   },
   SIMILAR:[["run", "walk"], ["laugh", "cry"], ["yawn", "sleep"]],

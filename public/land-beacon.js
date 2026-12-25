@@ -4,6 +4,28 @@
  * the only storage is the last-visit DATE for the return bucket below, the cde_ret first-return flags (no date, no id),
  * plus a tab-scoped sessionStorage list of activities opened, for the movement tallies; none is sent). See /api/land. */
 (function () {
+  // The hub's topic pages live under /games/ next to the games (src/data/gameTopics.js; hub.test.js keeps this list equal).
+  var TOPIC_PAGE = /^\/games\/(animals|food|home|transport|nature|colors|numbers|clothing|school|sports|feelings-words|everyday|toys)\/?$/;
+  function gameOf(path) { return TOPIC_PAGE.test(path) ? null : /^\/games\/([a-z0-9-]+)\/?/.exec(path); }
+  // "Played on this device" on the hub (public/hub-first.js): the first real tap in a game notes the game, the time and the
+  // topic in this browser: cde_played = { <game>: { t, n, c } }. Never sent. Runs before the counting rules below because it
+  // counts nothing. Not on the Spanish site yet: it has no hub, and its privacy page does not name this note.
+  try {
+    var pg = gameOf(location.pathname);
+    if (pg && !/^(es|ar)$/.test(new URLSearchParams(location.search).get('lang') || localStorage.getItem('cde_lang') || '')) {
+      var notePlay = function (ev) {
+        if (!ev.isTrusted || (ev.target && ev.target.closest && ev.target.closest('a[href]'))) return;
+        window.removeEventListener('pointerdown', notePlay, true); window.removeEventListener('keydown', notePlay, true);
+        try {
+          var P = JSON.parse(localStorage.getItem('cde_played') || '{}') || {}, was = P[pg[1]] || {};
+          var c = new URLSearchParams(location.search).get('topic') || '';
+          P[pg[1]] = { t: Date.now(), n: (was.n || 0) + 1, c: /^[a-z]{2,12}$/.test(c) ? c : '' };
+          localStorage.setItem('cde_played', JSON.stringify(P));
+        } catch (x) { /* storage full or blocked */ }
+      };
+      window.addEventListener('pointerdown', notePlay, true); window.addEventListener('keydown', notePlay, true);
+    }
+  } catch (e) { /* storage blocked: no note */ }
   // Page class of a path (the landing tally's page field; also the class of a referrer page for vp).
   function pageClass(path) {
     if (path === '/' || path === '') return 'home';
@@ -57,7 +79,7 @@
     }
     var p = location.pathname, g = pageClass(p);
     // The surface a tally belongs to: g-<game> (a game page) · app (the SPA) · pg-<page class> (any other page).
-    var surface = function () { var m = /^\/games\/([a-z0-9-]+)\/?/.exec(p); return m ? ('g-' + m[1]).slice(0, 40) : document.getElementById('root') ? 'app' : 'pg-' + g; };
+    var surface = function () { var m = gameOf(p); return m ? ('g-' + m[1]).slice(0, 40) : document.getElementById('root') ? 'app' : 'pg-' + g; };
     /* Interface language: language surfaces declare themselves by path; the SPA
        reads the saved UI preference; everything else counts as 'en'. */
     var l = 'en';
@@ -149,7 +171,7 @@
           navigator.sendBeacon('/api/land', JSON.stringify({ batch: b, l: l }));
         };
         send('pg');
-        var PLAY = /^\/(app|play|learn|quiz|flashcards|new-player|players|my-words|letters|path|daily-review|battle|games\/[a-z0-9-]+)?\/?$/;
+        var PLAY = /^\/(app|play|learn|quiz|flashcards|new-player|players|my-words|letters|path|daily-review|battle|games\/[a-z0-9-]+)\/?$/; // not "/": the hub since 12-25
         var clicked = false, tapped = false, shared = {};
         document.addEventListener('click', function (ev) {
           var t = ev.target;
@@ -166,7 +188,7 @@
           var a = t.closest('a[href]');
           if (!a || clicked) return;
           var u = new URL(a.href, location.href);
-          if (u.hostname.replace(/^www\./, '') === self && PLAY.test(u.pathname)) { clicked = true; send('cta'); }
+          if (u.hostname.replace(/^www\./, '') === self && PLAY.test(u.pathname) && !TOPIC_PAGE.test(u.pathname)) { clicked = true; send('cta'); }
         }, true);
         /* Page depth (measure step 2, 11-08): same model and the same page key, each at most ONCE per page view.
            mqv = the mini-quiz is >=50 % on screen while the tab is visible (seen, whether or not it is tapped);
@@ -201,6 +223,23 @@
         })();
       }
     } catch (e) { /* never break the page */ }
+    /* hub (12-25, owner OK): which part of the home page ("/", "/he/") is used. Item = one of nine fixed words written in the page
+       (data-h), at most once per page view each: grade · start · topic · skill · learn · book · battle · back (the played
+       row) · fresh. The game of the day is the existing spot @ g_<game>. No game, no topic, no grade value, nothing about
+       the visitor; api/land.js takes no other item. */
+    try {
+      if (p === '/' || p === '/he/') {
+        var hubSent = {};
+        document.addEventListener('click', function (ev) {
+          var a = ev.target && ev.target.closest && ev.target.closest('a[href], button'), part = a && a.closest('[data-h]');
+          var what = part && part.getAttribute('data-h');
+          if (!what || hubSent[what]) return;
+          hubSent[what] = true;
+          var game = what === 'day' && (part.getAttribute('data-id') || '');
+          navigator.sendBeacon('/api/land', JSON.stringify({ batch: [game ? { e: 'spot', i: 'g_' + game } : { e: 'hub', i: what }], l: l }));
+        }, true);
+      }
+    } catch (e) { /* never break the page */ }
     /* t1 (kit R2X7 "verified session"): once per page load, the first TRUSTED
        pointerdown / keydown on a play surface — a quiz or flashcard screen in the
        app (<html data-view>), anything on a game page except its links, or a
@@ -208,7 +247,7 @@
        app · g-<game> · pg-<page class>. Read next to opens; old metrics unchanged. */
     try {
       var PLAY_VIEWS = /^(imageQuiz|wordQuiz|audioQuiz|listenMatchQuiz|flashcards|letterFix|sentenceGap|today|dailyReview|lightning|learning|wordCheck)$/;
-      var gm = /^\/games\/([a-z0-9-]+)\/?/.exec(p);
+      var gm = gameOf(p);
       var t1done = false;
       var onInput = function (ev) {
         if (t1done || !ev.isTrusted) return;
@@ -351,7 +390,7 @@
       // Game pages: movement between activities (g2 / g3 / hop — the same tab list as src/utils/activityFlow.js) and
       // which kind of site page sent the child here (vp @ page class; ÷ that class's page loads = its click-through to a
       // game). A reload or Back return is not a new open.
-      var gid = (/^\/games\/([a-z0-9-]+)\/?/.exec(p) || [])[1];
+      var gid = (gameOf(p) || [])[1];
       var nav = 'navigate';
       try { var ne = performance.getEntriesByType('navigation')[0]; if (ne && ne.type) nav = ne.type; } catch (x) { /* old browser */ }
       if (gid && nav === 'navigate') {
@@ -359,7 +398,7 @@
         try { if (ref) { var ru = new URL(ref); rself = ru.hostname.replace(/^www\./, '') === self; rp = ru.pathname; } } catch (x) { /* bad referrer */ }
         var rcls = rself ? pageClass(rp) : '';
         var how = /[?&]from=ladder/.test(location.search) ? 'ladder' : !ref ? 'direct' : !rself ? 'ext'
-          : /^\/games\/[a-z0-9-]+/.test(rp) ? 'game' : rcls === 'games' ? 'hub' : (rcls === 'home' || rcls === 'app') ? 'app' : 'page';
+          : gameOf(rp) ? 'game' : rcls === 'games' ? 'hub' : (rcls === 'home' || rcls === 'app') ? 'app' : 'page';
         var seenActs = [];
         try { seenActs = JSON.parse(sessionStorage.getItem('cde_acts') || '[]') || []; } catch (x) { seenActs = []; }
         var fl = [];

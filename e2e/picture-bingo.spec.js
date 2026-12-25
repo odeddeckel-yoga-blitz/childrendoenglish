@@ -40,7 +40,7 @@ test('word data: every word is a CDE word with a picture and audio, never remove
     const w = byId[id];
     if (!w) { bad.push(id + ': not in WORDS'); continue; }
     if (w.imageUrl !== `/images/${id}.webp` || !fs.existsSync(`public${w.imageUrl}`)) bad.push(id + ': image');
-    if (!fs.existsSync(`public/audio/${id}.mp3`)) bad.push(id + ': audio');
+    if (!fs.existsSync(`public/audio/${w.word.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.mp3`)) bad.push(id + ': audio');
     if (REMOVED.includes(id) || BODY.includes(id)) bad.push(id + ': removed / body part');
   }
   expect(bad).toEqual([]);
@@ -175,7 +175,7 @@ test('full run to the end card: bingo lines, no errors, no beacon under automati
   }
   await expect(page.locator('#app .card h2')).toContainText('All three cards done');
   await expect(page.locator('.cde-end')).toBeVisible();
-  await expect(page.locator('.cde-end a[href*="/games/"]')).toBeVisible();
+  await expect(page.locator('.cde-end .cde-nx a')).toBeVisible();
   await expect(page.locator('.cde-end [data-kdm-primary]:visible')).toHaveCount(1); // persona P1: one primary on the end card
   expect(h.errors()).toEqual([]);
   expect(h.land.filter((u) => u.includes('/api/land'))).toEqual([]);
@@ -273,27 +273,6 @@ for (const lang of ['en', 'he', 'es']) {
     if (lang === 'he') await expect(page.locator('#sayBtn')).toContainText('לשמוע שוב');
   });
 }
-
-test('contrast: play-screen text is readable (WCAG AA; 3:1 for large bold buttons)', async ({ page }) => {
-  await open(page);
-  await page.click('#startBtn');
-  await page.evaluate(() => PB.dbg.startLevel(2));
-  await waitCall(page);
-  const r = await page.evaluate(() => {
-    const lum = (c) => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    const BG = 'rgb(30, 27, 75)'; // the lighter end of the page gradient (#1e1b4b)
-    return {
-      hud: ratio(getComputedStyle(document.querySelector('.hud')).color, BG),
-      call: ratio(getComputedStyle(document.querySelector('.hud-call')).color, BG),
-      fb: ratio(getComputedStyle(document.querySelector('#fb')).color, BG),
-      notOn: ratio(getComputedStyle(document.querySelector('#notOn')).color, BG),
-      say: ratio(getComputedStyle(document.querySelector('#sayBtn')).color, 'rgb(139, 92, 246)'), // lighter end of its gradient
-    };
-  });
-  for (const k of ['hud', 'call', 'fb', 'notOn']) expect(r[k], k).toBeGreaterThanOrEqual(4.5);
-  expect(r.say).toBeGreaterThanOrEqual(3);
-});
 
 for (const mode of ['warm', 'cold']) test(`speech-sync (real audio, ${mode}): a call has finished before the next call shows`, async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');

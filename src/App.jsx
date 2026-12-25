@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef, useCallback, lazy, Suspense, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, lazy, Suspense, useMemo } from 'react';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoadingScreen from './components/LoadingScreen';
 import Menu from './components/Menu';
 import LandingPage from './components/LandingPage';
 import Confetti from './components/Confetti';
-import { loadStats, statsKey, isDarkMode, saveDarkMode, isSoundEnabled, saveSoundEnabled, loadPlayerRegistry, updateStreak, updateDailyGoal, touchLastActive, shouldResumeActivePlayer, formatLocalDate, loadWordInbox, saveWordInbox, WORD_INBOX_KEY } from './utils/storage';
+import { loadStats, statsKey, isDarkMode, saveDarkMode, isSoundEnabled, saveSoundEnabled, loadPlayerRegistry, updateStreak, updateDailyGoal, touchLastActive, shouldResumeActivePlayer, formatLocalDate, loadWordInbox, saveWordInbox, WORD_INBOX_KEY, addPlayer, saveStats } from './utils/storage';
 import { applyInboxEntries, splitInbox, reviewTodayWords, reviewTodayCount, REVIEW_MAX } from './utils/wordMemory';
 import { initTTS, installAudioUnlock } from './utils/sound';
 import { isRTL, t, loadLocale } from './utils/i18n';
@@ -15,6 +15,7 @@ import useInstallPrompt from './hooks/useInstallPrompt';
 import { analytics } from './utils/analytics';
 import { getDueWords, isKnownCard, updateWordSR } from './utils/spaced-repetition';
 import { pickTodayWords, TODAY_SIZE } from './utils/todayRun';
+import { practiceTopic, pickPractice } from './utils/practice';
 import { ladderTreat, sendCycle } from './utils/ladderArm';
 import { treatFor } from './utils/visitorArm';
 import { noteKnownAnswers, noteKnownWords } from './utils/knownTally';
@@ -24,10 +25,12 @@ import { noteAppActivity } from './utils/activityFlow';
 import { writeScreen, startHistory, renameScreen, ownPop, clearHash, leaveDeadEntry, screenBelow } from './utils/appHistory';
 import { showsHomeNext, nextTally, missedWords, pickNext, learnedCount, playedGames, nextNewGame, noteGameLaunch, gameName, nextGameTappedToday, noteNextGameTap } from './utils/homeNext';
 import { WORDS, CATEGORIES } from './data/words';
+import { topicPath } from './data/topicPages';
 import { cycleState, advanceCycle, batchLabel, batchCount, batchWords, stepsFor, bonusFor, findStep, CYCLE_V, migrateCycle, cycleOrder, ORDER_MIX, buildSet, packSet, savedSet, openSet, repeatSet, masteredCount, hasPassedQuiz, outOfOrder, noteOutOfOrder } from './utils/learningCycle';
 import LadderMap from './components/LadderMap';
 import LadderStrip from './components/LadderStrip';
 
+import { PracticeLookContext } from './components/PracticeLook';
 import SetPicker from './components/SetPicker';
 import LetterFix from './components/LetterFix';
 import SentenceGap from './components/SentenceGap';
@@ -68,8 +71,9 @@ const LetterPath = lazy(() => import('./components/LetterPath'));
 const WordCheck = lazy(() => import('./components/WordCheck'));
 
 // State-to-path mapping for browser history (top-level screens only; the play screens share one entry, utils/appHistory.js)
+// "/" is the hub, a static page (scripts/hub/), since 12-25: a device without a player gets the landing at /app.
 const STATE_TO_PATH = {
-  landing: '/',
+  landing: '/app',
   menu: '/app',
   levelSelect: '/play',
   learning: '/learn',
@@ -115,6 +119,13 @@ function SuspenseFallback({ lang = 'en' }) {
 }
 
 function getInitialState() {
+  // "Learn words" on the hub (utils/practice.js): no create-player step. The first visit gets the app's own no-name player.
+  if (practiceTopic() && !loadPlayerRegistry()?.players?.length) {
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    const uiLanguage = ['he', 'es', 'ar'].includes(urlLang) ? urlLang : 'en';
+    const id = addPlayer(t('defaultPlayerName', uiLanguage), '', true, true);
+    saveStats({ ...loadStats(id), uiLanguage, hasSeenOnboarding: true }, id);
+  }
   const registry = loadPlayerRegistry();
   const stats = registry ? loadStats(registry.activePlayerId) : loadStats();
   // A direct link to the privacy policy or terms (About page, footer, a parent checking
@@ -166,6 +177,9 @@ const launchIdx = (steps, idx, fresh) => (fresh && idx === 0 && steps[0]?.key ==
 // Screens with a run on them: another tab's save waits until the child leaves (usePlayerStats).
 const RUN_STATES = new Set(['loading', 'imageQuiz', 'wordQuiz', 'audioQuiz', 'listenMatchQuiz', 'lightning', 'flashcards',
   'letterFix', 'sentenceGap', 'today', 'dailyReview']);
+// The screens of a practice round (?practice=): they wear the hub's look (components/PracticeLook.jsx, src/practice.css).
+const PRACTICE_LOOK_STATES = new Set(['loading', 'audioQuiz', 'listenMatchQuiz', 'flashcards', 'finished']);
+const allGames = (lang) => (lang === 'he' ? '/he/english-games/' : '/games/');
 // Screens where nobody is known to be playing yet: the inbox waits.
 const NO_FOLD_STATES = new Set(['landing', 'playerSelect', 'playerCreate', 'onboarding', 'privacy', 'terms', 'admin']);
 
@@ -173,6 +187,9 @@ export default function App() {
   const initial = useRef(getInitialState());
   const pendingTopic = useRef(initialTopic());
   const pendingReview = useRef(initialReview());
+  const pendingPractice = useRef(practiceTopic());
+  // The practice round on screen: { topic, words }. A result belongs to it when the quiz drew from the same array.
+  const [practiceRun, setPracticeRun] = useState(null);
 
   const { stats, setStats, syncStats, adopted } = usePlayerStats(initial.current.stats, initial.current.registry?.activePlayerId);
   const [gameState, setGameState] = useState(() => initial.current.gameState);
@@ -559,6 +576,30 @@ export default function App() {
     quizFlow.startQuiz(null, 'audio', easy.length >= 8 ? easy : inTopic, 'topic');
   }, [gameState, quizFlow]);
 
+  // "Learn words" (?practice=<topic|mix>, utils/practice.js): five questions, missed words first. A device's very first quiz
+  // keeps the newcomer rules of useQuizFlow (five of the best-answered words of the pool).
+  const startPractice = (topic, skip = []) => {
+    const pool = filterByKnownLetters(topic === 'mix' ? WORDS : WORDS.filter((w) => w.category === topic), activePlayer?.knownLetters);
+    const easy = pool.filter((w) => w.level === 'beginner');
+    const words = isFresh ? (easy.length >= 8 ? easy : pool) : pickPractice(topic, stats.wordProgress || {}, { words: pool, skip });
+    setPracticeRun({ topic, words });
+    quizFlow.startQuiz(null, canReadNow ? 'audio' : 'listen', words, 'topic');
+  };
+  // before the first paint of the menu, so the child sees the quiz open and not a menu that flashes by
+  useLayoutEffect(() => {
+    if (gameState !== 'menu' || !pendingPractice.current) return;
+    const topic = pendingPractice.current;
+    pendingPractice.current = null;
+    startPractice(topic);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameState]);
+  const practiceNow = practiceRun && quizFlow.customWords === practiceRun.words ? practiceRun.topic : null;
+  const practiceLook = !!practiceNow && PRACTICE_LOOK_STATES.has(gameState);
+  useLayoutEffect(() => {
+    // the menu that opens a round is never painted, so it keeps the class practice-first.js set
+    if (gameState !== 'menu' || !pendingPractice.current) document.documentElement.classList.toggle('practice-look', practiceLook);
+  }, [practiceLook, gameState]);
+
   // One word memory (src/utils/wordMemory.js): fold the game/page inbox into the
   // active player whenever the app knows who is playing. Guest answers (no player
   // yet, or a family outside the resume window) wait for a player who has done a
@@ -775,6 +816,7 @@ export default function App() {
         // An entry the app didn't write: derive the screen from the URL path
         to = PATH_TO_STATE[window.location.pathname];
         if (!to) return;
+        if (to === 'menu' && !loadPlayerRegistry()?.players?.length) to = 'landing';
         renameScreen(to);
       } else if (!STATE_TO_PATH[to]) {
         // Forward into a run that is over: stay on the screen it was opened from
@@ -1069,7 +1111,9 @@ export default function App() {
               { label: t('ladderAgainDifferent', lang), onClick: () => repeatLadderStep('different') },
               { label: t('ladderAgainMore', lang), onClick: () => repeatLadderStep('more') },
             ] : null}
-            onPlayAgain={() => quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, quizFlow.customWords, 'again')}
+            onPlayAgain={practiceNow ? () => startPractice(practiceNow, quizFlow.quizWords.map((w) => w.id))
+              : () => quizFlow.startQuiz(quizFlow.selectedLevel, quizFlow.selectedMode, quizFlow.customWords, 'again')}
+            practice={practiceNow ? { gamesHref: practiceNow === 'mix' ? allGames(lang) : topicPath(practiceNow, lang), allHref: allGames(lang) } : null}
             onRetrySame={quizFlow.quizWords.length > 0 && !quizFlow.quizResults?.quit ? retrySameWords : undefined}
             // A child who has not passed a quiz yet sees the missed words before trying again (12-22: the retry of a
             // failed first quiz was harder, because it hides the printed word, and taught nothing).
@@ -1352,7 +1396,7 @@ export default function App() {
                 onOpen={() => { setCycleRun(false); setFocusedWords(null); navigate('ladder'); }}
               />
             )}
-            {renderState()}
+            <PracticeLookContext.Provider value={practiceLook}>{renderState()}</PracticeLookContext.Provider>
           </ErrorBoundary>
         </Suspense>
       </main>
