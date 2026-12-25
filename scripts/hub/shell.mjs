@@ -32,10 +32,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,"Segoe UI"
 h1,h2,h3,.f,button,.btn{font-family:Fredoka,"Trebuchet MS",Arial,sans-serif;font-weight:600}
 a{color:inherit}svg{display:block;overflow:visible}img{display:block}
 .wrap{max-width:1112px;margin:auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
-.skip{position:absolute;inset-inline-start:-999px;top:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:0 0 12px 12px;z-index:9}.skip:focus{inset-inline-start:16px}
+.skip{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip:focus{width:auto;height:auto;clip-path:none;background:var(--ink);color:#fff;padding:12px 18px;border-radius:0 0 12px 12px;z-index:9}
 .hh{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;min-height:56px}
 .logo{font:600 22px Fredoka,"Trebuchet MS",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px;margin-inline-end:auto;min-height:44px}.logo svg{width:34px;flex:none}
-.site-head{display:flex;gap:4px;flex-wrap:wrap}.site-head a{font:600 17px Fredoka,"Trebuchet MS",sans-serif;text-decoration:none;min-height:44px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center}.site-head a:hover{background:#ffefc2}
+.site-head{display:flex;gap:4px;flex-wrap:wrap}.site-head a{font:600 17px Fredoka,"Trebuchet MS",sans-serif;text-decoration:none;min-height:44px;min-width:44px;justify-content:center;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center}.site-head a:hover{background:#ffefc2}
 .lng{font:600 17px Fredoka,Rubik,sans-serif;text-decoration:none;border:2px solid var(--ink);border-radius:99px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center}
 h1{font-size:clamp(32px,7vw,54px);line-height:1.05;margin:14px 0 6px;text-wrap:balance}
 .lead{margin:0 0 16px;color:var(--soft);font-size:18px}
@@ -58,11 +58,11 @@ h2{font-size:28px;margin:34px 0 4px;line-height:1.15}h2+p{margin:0 0 14px;color:
 .t .p{width:54px;height:54px;flex:none;border-radius:14px;background:var(--sky);padding:5px}.t b{font:600 18px/1.1 Fredoka,"Trebuchet MS",sans-serif;display:block}.t small{color:var(--soft);font-size:14px;display:block;line-height:1.3}.t>span:last-child{min-width:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:34px}
 .pan{background:var(--c);border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:flex-start}.pan h2{margin:0 0 4px}.pan h2+p{margin:0 0 14px;color:var(--ink)}.pan .btns{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
-.mini{display:flex;flex-wrap:wrap;gap:0 6px;margin:12px 0 0;font-size:16px}.mini a,.mini span{min-height:44px;display:inline-flex;align-items:center;padding:0 5px}
+.mini{display:flex;flex-wrap:wrap;gap:0 6px;margin:12px 0 0;font-size:16px}.mini a,.mini span{min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center;padding:0 5px}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .w{background:var(--card);border:0;border-radius:16px;padding:6px 6px 8px;font-size:18px;line-height:1.15;color:var(--ink);box-shadow:0 2px 0 var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:44px}.w img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:11px;margin-bottom:4px}.w .s{width:30px;margin:auto}.w:hover{background:#fff3cf}.w.on{outline:4px solid var(--sun)}
 .w b{font-weight:600;max-width:100%;overflow-wrap:anywhere}.w small{font:400 15px Rubik,Arial,sans-serif;color:var(--soft)}
-.crumb{font-size:16px;margin:8px 0 0}.crumb a{display:inline-flex;min-height:44px;align-items:center}
+.crumb{font-size:16px;margin:8px 0 0}.crumb a{display:inline-flex;min-height:44px;min-width:44px;align-items:center}
 .share{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px;border:2px solid var(--ink);border-radius:14px;background:var(--card);text-decoration:none;font:600 17px Fredoka,"Trebuchet MS",sans-serif}.share:hover{background:#fff3cf}.shr{margin:22px 0 0}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 18px}.links a{padding:8px 0;min-height:44px;text-decoration:none;display:block}.links b{text-decoration:underline;text-underline-offset:3px;font-weight:500}.links small{display:block;font-size:15px;color:var(--soft)}
 details.q{background:var(--card);border-radius:14px;margin:8px 0;padding:0 16px}details.q summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500}details.q summary::before{content:"+";font:600 24px Fredoka,Arial,sans-serif;margin-inline-end:12px}details.q[open] summary::before{content:"\\2212"}details.q p{margin:0 0 14px;color:var(--soft)}
@@ -74,7 +74,8 @@ details.q{background:var(--card);border-radius:14px;margin:8px 0;padding:0 16px}
 .b{background:var(--c);border-radius:18px;padding:10px 14px;text-decoration:none;display:flex;align-items:center;gap:12px;min-height:72px;min-width:0}.b img,.b .d{width:52px;height:52px;flex:none;border-radius:12px;border:3px solid #fff;object-fit:cover;background:var(--sky)}.b small{display:block;font-size:15px;line-height:1.2}.b b{font:600 20px/1.1 Fredoka,"Trebuchet MS",sans-serif}.b>span:last-child{min-width:0}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid #1c6fb8;outline-offset:3px}
 [hidden]{display:none!important}
-@media(max-width:620px){.day{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}.day .stk{order:-1;max-width:300px;margin:auto;width:100%}.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.t{padding:8px;gap:8px}.t .p{width:46px;height:46px}.t b{font-size:17px;overflow-wrap:anywhere}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g{padding:12px 10px}.g .stk{height:76px}.g .stk img,.g .stk .d{width:58px;border-width:4px;border-radius:12px}.g h3{font-size:19px}.g p{font-size:15px}.site-head{margin-inline:-8px;order:3;width:calc(100% + 16px);justify-content:space-between;flex-wrap:nowrap}.site-head a{padding:0 8px;font-size:16px;white-space:nowrap}.words{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w{font-size:17px}.chips{gap:7px}.chip{padding:0 13px;font-size:16px}.logo{font-size:20px}h2{font-size:25px}}
+@media(max-width:620px){.day{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}.day .stk{order:-1;max-width:300px;margin:auto;width:100%}.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.t{padding:8px;gap:8px}.t .p{width:46px;height:46px}.t b{font-size:17px;overflow-wrap:anywhere}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g{padding:12px 10px}.g .stk{height:76px}.g .stk img,.g .stk .d{width:58px;border-width:4px;border-radius:12px}.g h3{font-size:19px}.g p{font-size:15px}.site-head{margin:0 -8px;order:3;width:calc(100% + 16px);justify-content:space-between;flex-wrap:nowrap}.site-head a{padding:0 8px;font-size:16px;white-space:nowrap}.words{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w{font-size:clamp(14px,4.3vw,17px);padding:5px 4px 8px}.chips{gap:7px}.chip{padding:0 13px;font-size:16px}.logo{font-size:20px}h2{font-size:25px}}
+@media(max-width:359px){.hh{gap:4px 6px}.logo{font-size:17px;gap:6px}.logo svg{width:28px}.lng{padding:0 10px;font-size:16px}.site-head a{padding:0 5px;font-size:15px}.t .p{width:36px;height:36px;padding:3px}.t b{font-size:15px}.t small{font-size:13px}.g h3{font-size:18px}.btn{padding:6px 20px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.hh,.crawl-mesh,.back,.btn,.share{display:none!important}}
 `.trim().replace(/\n/g, '\n  ');
@@ -115,7 +116,7 @@ export const groupsOf = (id) => GRADE_GROUPS.filter(({ grades: [a, b = a] }) => 
 export const gradeName = (g, lang) => (lang === 'he' ? `${g.he[0]} ${g.he[1]}` : esc(g.en));
 
 export function topicTiles(counts, { lang = 'en', except = null } = {}) {
-  return `<div class="topics">${Object.keys(TOPICS).filter((c) => c !== except && counts[c]).map((c) => `<a class="t" href="${topicPath(c, lang)}"><span class="p">${pic(TOPICS[c].art)}</span><span><b>${say(lang, 'nWords', { n: '' }) && (lang === 'he' ? heb(TOPICS[c].he) : esc(TOPICS[c].en))}</b><small>${say(lang, 'nWords', { n: counts[c] })}</small></span></a>`).join('')}</div>`;
+  return `<div class="topics">${Object.keys(TOPICS).filter((c) => c !== except && counts[c]).map((c) => `<a class="t" href="${topicPath(c, lang)}"><span class="p">${pic(TOPICS[c].art)}</span><span><b>${lang === 'he' ? heb(TOPICS[c].he) : esc(TOPICS[c].en)}</b><small>${say(lang, 'nWords', { n: counts[c] })}</small></span></a>`).join('')}</div>`;
 }
 
 export const practiceHref = (topic, lang = 'en') => `/app?practice=${topic}${lang === 'en' ? '' : `&lang=${lang}`}`;
