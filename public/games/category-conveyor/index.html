@@ -44,6 +44,11 @@
     display:flex;flex-direction:column;gap:8px;}
   #feedback{min-height:22px;text-align:center;font-weight:bold;line-height:1.3;}
   #bins{display:flex;gap:8px;justify-content:center;}
+  .fbrow{display:flex;align-items:center;gap:10px;min-height:44px;} .fbrow #feedback{flex:1;}
+  /* the bins in the home language: hidden until this button is tapped; their line is kept free, so nothing jumps */
+  #binTr{flex:none;min-height:44px;min-width:44px;padding:0 12px;border:3px solid var(--si);border-radius:16px;background:#fff;color:var(--si);font:500 15px/1 var(--tf);cursor:pointer;}
+  #binTr[hidden]{display:none;} #binTr[aria-pressed="true"]{background:var(--si);color:#fff;}
+  .bh{visibility:hidden;font-size:15px;font-weight:500;line-height:1.2;} #bins.home .bh{visibility:visible;}
   .bin{flex:1;max-width:220px;min-width:76px;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;
     transition:transform .08s,box-shadow .08s,filter .1s;}
@@ -74,6 +79,12 @@
   .newbest{color:var(--gold);font-weight:900;}
   .about h2{margin:0 0 4px;}
   @media(max-width:480px){ .bin .be{font-size:24px;} #bins{gap:6px;} }
+  /* English topic words are longer than the Hebrew ones: three or four bins must still fit on a 320 px phone ("Transport") */
+  @media(max-width:480px){
+    [data-page] #bins .bin{min-width:0;padding-inline:2px;} [data-page] #bins[data-n="3"] .bn{font-size:min(18px,4.7vw);}
+    [data-page] #bins[data-n="4"] .bin{padding-inline:0;border-width:3px;border-radius:20px;} [data-page] #bins[data-n="4"] .bn{font-size:min(18px,3.9vw);}
+    #bins[data-n="4"] .bh{font-size:min(15px,3.5vw);}
+  }
   /* narrow screens: HUD drops below the back pill so they never overlap */
   @media(max-width:620px){ #hud{top:48px;} #combo{top:96px;} }
   @media(prefers-reduced-motion:reduce){
@@ -83,7 +94,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-latin.woff2" crossorigin>
 <link rel="stylesheet" href="../sticker.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which categories are in the game?","acceptedAnswer":{"@type":"Answer","text":"Animals, Food, Transport, Clothing, Home and Colors. Some words fit a trick category, like orange, which is a fruit and a color."}},{"@type":"Question","name":"Can children who cannot read English yet play?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every word has a photo and is spoken aloud, so children can sort by picture and sound while they learn the written word."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No ads, no sign-up and nothing to install. It works in any phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which categories are in the game?","acceptedAnswer":{"@type":"Answer","text":"Animals, Food, Transport, Clothing, Home and Colors. Some words fit a trick category, like orange, which is a fruit and a color."}},{"@type":"Question","name":"Can children who cannot read English yet play?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every word is spoken aloud and has a photo. In level 1 children sort by the picture. From level 2 words ride in closed boxes: children listen, sort, and then see the photo with its word."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No ads, no sign-up and nothing to install. It works in any phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
 </head>
 <body>
 <div id="stage">
@@ -99,7 +110,7 @@
     <div id="combo"></div>
   </div>
   <div id="dock">
-    <div id="feedback" role="status" aria-live="polite"></div>
+    <div class="fbrow"><div id="feedback" role="status" aria-live="polite"></div><button type="button" id="binTr" aria-pressed="false" hidden></button></div>
     <div id="bins"></div>
   </div>
 
@@ -109,7 +120,7 @@
     <button class="btn" id="startBtn" data-l10n="start"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> START SORTING</button>
     <!--topics--><div class="cde-topics" role="group" aria-label="Pick a topic"><button type="button" data-topic="mixed" aria-pressed="true">All topics</button><button type="button" data-topic="animals" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-paw-print"/></svg>Animals</button><button type="button" data-topic="food" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-apple"/></svg>Food</button><button type="button" data-topic="home" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-house"/></svg>Home</button><button type="button" data-topic="transport" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-car"/></svg>Transport</button><button type="button" data-topic="nature" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-trees"/></svg>Nature</button><button type="button" data-topic="colors" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-palette"/></svg>Colors</button><button type="button" data-topic="numbers" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-hash"/></svg>Numbers</button><button type="button" data-topic="clothing" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-shirt"/></svg>Clothing</button><button type="button" data-topic="school" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-backpack"/></svg>School</button><button type="button" data-topic="sports" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-volleyball"/></svg>Sports</button><button type="button" data-topic="feelings" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-smile"/></svg>Feelings</button><button type="button" data-topic="toys" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-puzzle"/></svg>Toys</button></div><!--/topics-->
     <div class="sub" data-l10n="sub">Word photos ride the belt! When a photo reaches the <b>glowing zone</b>, tap the bin of its
-      <b>category</b> — <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-paw-print"/></svg> Animals, <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-apple"/></svg> Food, <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-car"/></svg> Transport and more. Wrong bins bounce the word back out.
+      <b>category</b> — <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-paw-print"/></svg> Animals, <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-apple"/></svg> Food, <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-car"/></svg> Transport and more. From level 2 words hide in closed boxes: listen!
       Let a word slip past the end and you lose a shield!</div>
     <div class="crewrow">
       <span class="pill" data-l10n="pillShields"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-shield"/></svg> 3 shields</span>
@@ -127,7 +138,7 @@
       <a href="/">Children Do English</a>, a free vocabulary app for kids with Hebrew support.</p>
           <h3 style="font-size:14px;margin:12px 0 4px;color:inherit;">Questions parents ask</h3>
       <p style="margin:0 0 6px;"><b>Which categories are in the game?</b> Animals, Food, Transport, Clothing, Home and Colors. Some words fit a trick category, like orange, which is a fruit and a color.</p>
-      <p style="margin:0 0 6px;"><b>Can children who cannot read English yet play?</b> Yes. Every word has a photo and is spoken aloud, so children can sort by picture and sound while they learn the written word.</p>
+      <p style="margin:0 0 6px;"><b>Can children who cannot read English yet play?</b> Yes. Every word is spoken aloud and has a photo. In level 1 children sort by the picture. From level 2 words ride in closed boxes: children listen, sort, and then see the photo with its word.</p>
       <p style="margin:0 0 6px;"><b>Is it free?</b> Yes. No ads, no sign-up and nothing to install. It works in any phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish.</p>
     </section>
   </div>

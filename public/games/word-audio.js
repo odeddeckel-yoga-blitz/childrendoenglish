@@ -22,8 +22,9 @@
       });
     } catch (e) {}
   };
-  /* src (optional): play this file instead of /audio/<word>.mp3 (True or False's sentence clips). */
-  window.cdeSay = function (text, fallback, src) {
+  /* src (optional): play this file instead of /audio/<word>.mp3 (True or False's sentence clips).
+   * blocked (optional): called when the browser does not allow sound (Category Conveyor prints the word then). Returns the clip. */
+  window.cdeSay = function (text, fallback, src, blocked) {
     try {
       if (clip) clip.pause();
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
@@ -39,7 +40,8 @@
       var p = clip.play();
       /* NotAllowedError = blocked autoplay (TTS would be blocked too); AbortError = this clip was cut by the next
        * cdeSay — neither is a load failure, and a fallback there spoke the device voice over the new word (11-07). */
-      if (p && p.catch) p.catch(function (e) { if (!e || (e.name !== 'NotAllowedError' && e.name !== 'AbortError')) fail(); });
+      if (p && p.catch) p.catch(function (e) { if (!e || (e.name !== 'NotAllowedError' && e.name !== 'AbortError')) fail(); else if (e.name === 'NotAllowedError' && blocked) blocked(); });
+      return clip;
     } catch (e) { if (fallback) fallback(); }
   };
   /* cb once the word (clip or TTS) has finished, or after capMs; at once if nothing is playing. A round must not
