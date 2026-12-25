@@ -4,7 +4,9 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import process from 'node:process';
+import { Buffer } from 'node:buffer';
 import { build } from '../../scripts/build-who-is-it-art.mjs';
 
 const ROOT = process.cwd(), DIR = path.join(ROOT, 'public/games/who-is-it');
@@ -139,11 +141,11 @@ describe('rounds', () => {
       expect(R.kids.filter((k) => C.fits(k, W, R.facts))).toEqual([W]); expect(R.lines.length).toBe(R.facts.length); expect(R.facts.length).toBeGreaterThanOrEqual(2);
       for (const f of R.facts) expect(R.kids.filter((k) => C.fits(k, W, R.facts.filter((x) => x !== f))).length, `${f} is not needed`).toBeGreaterThan(1);
       const other = R.kids.filter((k) => k.g !== W.g && C.fits({ ...k, g: W.g }, W, R.facts)).length;
-      if (W.top === 'dress' && R.facts.includes('top')) expect(other).toBe(0); else { expect(other).toBeGreaterThan(0); pronoun++; }
+      if (C.alone(W, R.facts)) expect(other).toBe(0); else { expect(other).toBeGreaterThan(0); pronoun++; }
       for (const l of R.lines) expect(RIGHT.has(l), l).toBe(true);
       for (const k of R.kids) if (k !== W) expect(RIGHT.has(C.against(k, R))).toBe(true);
     }
-    expect(pronoun).toBeGreaterThan(350);
+    expect(pronoun).toBeGreaterThan(300);
     expect(rounds(6, 6).map((R) => R.facts.length)).toEqual([2, 2, 2, 3, 3, 3]);
   }, 60000);
 
@@ -178,6 +180,48 @@ describe('drawings', () => {
     for (const [k, vs] of Object.entries(variants)) for (const hat of [null, 'red']) expect(new Set(vs.map((v) => A.child({ ...K, hat, [k]: v }))).size, k).toBe(vs.length);
     for (const p of ['stand', 'sit', 'wave']) for (const hs of [0, 1, 2]) for (const hl of HL) expect(A.childSvg({ ...K, hs, hl }, p)).not.toMatch(/undefined|NaN|null/);
   });
+});
+
+describe('he or she is never a guess', () => {
+  const TIE = '#f7f0ff', CUE = [0xe8, 0x30, 0x8a], SKIRTS = ['#8a63c9', '#a8628f', '#7a6fa8'];
+  const every = (n) => { const o = []; for (let at = 0; at < 8; at++) for (const R of rounds(at, n, 100)) o.push([at, R]); const r = seeded(5); for (let i = 0; i < n; i++) o.push([8, C.round(6, i, true, r, ['top', 'hat', 'thing'])]); return o; };
+  // pixels of a colour in the finished picture, at the size of nine children on a 320 px phone: what is covered does not count
+  const seen = async (k, pose, rgb) => {
+    const { data } = await sharp(Buffer.from(A.childSvg(k, pose).replace('<svg', '<svg width="60" height="80"'))).flatten({ background: '#a9dd8d' }).raw().toBuffer({ resolveWithObject: true });
+    let n = 0; for (let i = 0; i < data.length; i += 3) if (Math.hypot(data[i] - rgb[0], data[i + 1] - rgb[1], data[i + 2] - rgb[2]) < 45) n++;
+    return n;
+  };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+  it('boys: no plaits or pigtails, long hair never in levels 1 and 2 and rare after that', () => {
+    let boys = 0, long = 0; const bad = [];
+    for (const [at, R] of every(250)) {
+      const l = R.kids.filter((k) => k.g === 'he'), n = l.filter((k) => k.hl === 'long').length; boys += l.length; long += n;
+      if (n > (at < 2 || at === 8 ? 0 : 1)) bad.push(`level ${at + 1}: ${n} boys with long hair`);
+      for (const k of l) for (const p of ['stand', 'sit', 'wave']) if (A.child(k, p).includes(TIE)) bad.push(`level ${at + 1}: a boy with plaits`);
+    }
+    expect([...new Set(bad)]).toEqual([]); expect(long / boys).toBeLessThan(0.1); expect(long).toBeGreaterThan(0);
+  }, 60000);
+
+  it('girls: a bow or earrings can be seen in every pose, with every hat, thing, hair and feeling, also in a wheelchair; boys have none', async () => {
+    const list = every(12).flatMap(([, R]) => R.kids), base = list.find((k) => k.g === 'she'), few = [];
+    for (const hat of [null, ...COL]) for (const hatk of [0, 1]) for (const chair of [false, true]) for (const hl of HL) for (const hs of [0, 1, 2]) list.push({ ...base, hat, hatk, chair, hl, hs, thing: 'balloon', aid: hs === 1, feel: FEEL[hs] });
+    for (const [i, k] of list.entries()) {
+      const pose = ['stand', 'sit', 'wave'][i % 3], n = await seen(k, pose, CUE);
+      if (k.g === 'she' ? n < 14 : n > 0 || SKIRTS.some((s) => A.child(k, pose).includes(s))) few.push(`${k.g} ${pose} ${k.hat} chair ${k.chair}: ${n}`);
+    }
+    expect(few.slice(0, 8)).toEqual([]); expect(list.length).toBeGreaterThan(500);
+  }, 120000);
+
+  it('the skirt, the dress and the trousers can be seen on the wheelchair', async () => {
+    const few = [];
+    for (const low of [0, 1, 2]) for (const pose of ['stand', 'sit', 'wave']) for (const thing of [null, ...C.THINGS]) {
+      const k = { g: 'she', skin: 1, hc: 'black', hl: 'long', hs: 0, gl: false, hat: null, hatk: 0, top: 'shirt', tc: 'yellow', thing, feel: null, chair: true, low };
+      const n = await seen(k, pose, rgb(SKIRTS[low])); if (n < 90) few.push(`skirt ${low} ${pose} ${thing}: ${n}`);
+      const b = await seen({ ...k, g: 'he', hl: 'short' }, pose, rgb(['#3a466f', '#5b5a70', '#4d6a78'][low])); if (b < 90) few.push(`trousers ${low} ${pose} ${thing}: ${b}`);
+    }
+    expect(few).toEqual([]);
+  }, 60000);
 });
 
 describe('sound', () => {

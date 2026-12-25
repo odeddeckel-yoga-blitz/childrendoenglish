@@ -8,7 +8,9 @@ export const COLORS = { red: ['#e23f3d', '#b02a2d'], blue: ['#2f7fdb', '#1f569c'
 export const HAIRC = { black: '#1b1e2d', brown: '#7a431f', red: '#dd5a22', blond: '#f3cb58' };
 export const SKINS = [SKIN.light, SKIN.tan, SKIN.brown, SKIN.dark];
 const DARKER = ['#dfa77d', '#c0855a', '#8d5531', '#643a20'];
-const LOW = ['#3a466f', '#6d6480', '#4d6a78'];   // skirts and trousers: never a colour the game asks about
+// Trousers and skirts: never a colour the game asks about. He or she must never be a guess: every girl has a bow, large earrings and a
+// skirt or a dress, in every pose, under a hat and in a wheelchair; no boy has any of them, and no boy has plaits.
+const TROUSERS = ['#3a466f', '#5b5a70', '#4d6a78'], SKIRTS = ['#8a63c9', '#a8628f', '#7a6fa8'], CUE = '#e8308a';
 
 const TIE = '#f7f0ff';
 // Long hair reaches the elbows, short hair ends above the chin: nobody has to guess.
@@ -25,7 +27,8 @@ const HATS = [
 ];
 
 const glasses = () => [40, 60].map((x) => `<circle cx="${x}" cy="47" r="9.4" fill="#fff" fill-opacity=".45" stroke="${K}" stroke-width="3.2"/>`).join('') + L('M49.4 46 H50.6 M30.6 46 L24 43 M69.4 46 L76 43', K, 3);
-const lashes = () => L('M36 44.6 Q33.4 43.4 32.4 40.6 M64 44.6 Q66.6 43.4 67.6 40.6', K, 2.2) + C(23.5, 56.5, 3.6, PK) + C(76.5, 56.5, 3.6, PK);   // and small earrings
+const bow = () => `<g transform="translate(70 19) rotate(24)" stroke="${W}" stroke-width="2.4" stroke-linejoin="round">` + P('M0 0 L-16 -11 Q-20 0 -16 11Z M0 0 L16 -11 Q20 0 16 11Z', CUE) + C(0, 0, 5.6, CUE) + '</g>';
+const lashes = () => L('M36 44.6 Q33.4 43.4 32.4 40.6 M64 44.6 Q66.6 43.4 67.6 40.6', K, 2.2) + C(22.5, 58, 6, W) + C(77.5, 58, 6, W) + C(22.5, 58, 4.9, CUE) + C(77.5, 58, 4.9, CUE);   // and earrings
 
 const FACE = {
   none: () => EYES.dot() + MOUTH.smile(),
@@ -52,13 +55,13 @@ export const THING = {
 /** One child as SVG markup, viewBox -4 -12 108 144. k = the record of core.js; pose: stand | wave | sit (out of the round). */
 export function child(k, pose = 'stand') {
   const skin = SKINS[k.skin], dark = DARKER[k.skin], h = HAIRC[k.hc], [c, d] = COLORS[k.tc], long = k.hl === 'long', dress = k.top === 'dress', girl = k.g === 'she';
-  const low = LOW[k.low % 3], sit = pose === 'sit', wave = pose === 'wave';
+  const low = (girl ? SKIRTS : TROUSERS)[k.low % 3], style = k.hs % (girl ? 3 : 2), sit = pose === 'sit', wave = pose === 'wave';
   const head = (s) => `<g transform="translate(4 0) scale(.92)">${s}</g>`;   // the head's centre is at (50, 41)
   let hair = '', over;
-  if (long) hair = LONG[k.hs % 3](h);
+  if (long) hair = LONG[style](h);
   else if (k.hs % 3 === 1) hair = HAIR.curly(h)[0];
   if (k.hat) over = (k.hs % 3 === 1 && !long ? HAIR.curly(h)[1] : '') + fringe(h) + HATS[k.hatk % 2](...COLORS[k.hat]);
-  else if (long) over = k.hs % 3 === 2 ? HAIR.tails(h)[1].replace(/<ellipse[^>]*>/g, '') : HAIR.long(h)[1];
+  else if (long) over = style === 2 ? HAIR.tails(h)[1].replace(/<ellipse[^>]*>/g, '') : HAIR.long(h)[1];
   else over = HAIR[['short', 'curly', 'spiky'][k.hs % 3]](h)[1];
   if (k.hat && !long && k.hs % 3 === 1) hair = [[23, 38], [22, 48], [77, 38], [78, 48], [26, 30], [74, 30]].map(([x, y]) => C(x, y, 8, h)).join('');
 
@@ -66,7 +69,7 @@ export function child(k, pose = 'stand') {
   const shoe = (x) => R(x - 8, 121, 15, 8, 4, K);
   let legs, body;
   if (k.chair) {
-    legs = R(28, 66, 44, 46, 8, DGR) + L('M42 104 V118 M58 104 V118', girl ? skin : low, 9) + R(32, 118, 36, 5, 2.5, DGR) + R(35, 114, 13, 7, 3.5, K) + R(52, 114, 13, 7, 3.5, K);
+    legs = R(28, 66, 44, 46, 8, '#8d9bb3') + L('M42 104 V118 M58 104 V118', girl ? skin : low, 9) + R(32, 118, 36, 5, 2.5, DGR) + R(35, 114, 13, 7, 3.5, K) + R(52, 114, 13, 7, 3.5, K);
   } else if (sit) legs = L('M42 108 L30 116 L44 119 M58 108 L70 116 L56 119', girl ? skin : low, 9) + R(38, 115, 12, 7, 3.5, K) + R(50, 115, 12, 7, 3.5, K);
   else legs = L('M42 102 V120 M58 102 V120', girl ? skin : low, 9) + shoe(43) + R(50, 121, 15, 8, 4, K);
   const torso = P('M34 67 Q50 62 66 67 L68 100 H32Z', c);
@@ -76,15 +79,16 @@ export function child(k, pose = 'stand') {
   const sleeve = (x1, y1, x2, y2, x3, y3) => L(`M${x1} ${y1} L${x2} ${y2} L${x3} ${y3}`, skin, 7) + L(`M${x1} ${y1} L${x2} ${y2}`, k.tc === 'white' ? d : c, 10.5) + (k.tc === 'white' ? L(`M${x1} ${y1} L${x2} ${y2}`, c, 8) : '') + C(x3, y3, 5, skin);
   const left = wave ? sleeve(35, 72, 22, 66, 12, 46) : sleeve(35, 72, 27, 84, 25, 97);
   const right = k.thing ? sleeve(65, 72, 72, 82, 73, 93) : sleeve(65, 72, 73, 84, 75, 97);
-  const wheels = k.chair ? [25, 75].map((x) => `<circle cx="${x}" cy="108" r="17" fill="none" stroke="${K}" stroke-width="4"/><circle cx="${x}" cy="108" r="3.4" fill="${DGR}"/>` + L(`M${x} 95 V121 M${x - 13} 108 H${x + 13}`, DGR, 1.6)).join('') : '';
+  // the lap in front of the wheels, so that the skirt, the dress or the trousers can be seen
+  const lap = !k.chair ? '' : girl ? P('M33 92 H67 L77 113 Q50 121 23 113Z', dress ? c : low) + (dress ? L('M25 111.5 Q50 118.5 75 111.5', d, 2.6) : '') : R(32, 92, 36, 12, 5, low) + L('M41 100 V115 M59 100 V115', low, 12);
+  const wheels = k.chair ? [22, 78].map((x) => `<circle cx="${x}" cy="108" r="17" fill="none" stroke="${K}" stroke-width="4"/><circle cx="${x}" cy="108" r="3.4" fill="${DGR}"/>` + L(`M${x} 95 V121 M${x - 13} 108 H${x + 13}`, DGR, 1.6)).join('') : '';
 
   const ears = E(23.5, 48, 4.5, 6, dark) + E(76.5, 48, 4.5, 6, dark);
-  const clip = girl && !long && !k.hat ? L('M64 25 L73 31', PK, 5) : '';
   const aid = k.aid && !long ? L('M21 41 Q15.5 48 21 55', B, 3.8) + C(22, 55, 2.6, LB) : '';
   const face = FACE[k.feel || 'none'](skin);
-  const top = head(ears + C(50, 45, 27, skin) + over + face + (girl ? lashes() : '') + (k.gl ? glasses() : '') + clip + aid + (k.feel === 'tired' ? zz() : ''));
+  const top = head(ears + C(50, 45, 27, skin) + over + face + (girl ? lashes() : '') + (k.gl ? glasses() : '') + (girl ? bow() : '') + aid + (k.feel === 'tired' ? zz() : ''));
   const down = sit && !k.chair ? 8 : 0;
-  return (down ? `<g transform="translate(0 ${down})">` : '') + head(hair) + (sit && !k.chair ? '' : legs) + left + body + (sit && !k.chair ? legs : '') + wheels + R(43, 60, 14, 9, 4, dark) + top + (k.thing ? THING[k.thing]() + (k.thing === 'balloon' ? '' : C(73, 93, 4.6, skin)) : '') + right + (down ? '</g>' : '');
+  return (down ? `<g transform="translate(0 ${down})">` : '') + head(hair) + (sit && !k.chair ? '' : legs) + left + body + (sit && !k.chair ? legs : '') + wheels + lap + R(43, 60, 14, 9, 4, dark) + top + (k.thing ? THING[k.thing]() + (k.thing === 'balloon' ? '' : C(73, 93, 4.6, skin)) : '') + right + (down ? '</g>' : '');
 }
 export const childSvg = (k, pose, cls = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -12 108 144"${cls && ` class="${cls}"`} aria-hidden="true" focusable="false">${child(k, pose)}</svg>`;
 

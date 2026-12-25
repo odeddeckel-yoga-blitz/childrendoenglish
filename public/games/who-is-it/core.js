@@ -160,7 +160,7 @@ window.WI_CORE = (function(){
   // ---- the children: new ones every round ----
   function child(g, use, r){
     var K = { g: g, hl: pick(LENS, r), hc: pick(HAIR, r), hs: Math.floor(r() * 3), low: Math.floor(r() * 3), hatk: Math.floor(r() * 2), top: 'shirt', tc: pick(use.cols || COLS, r) };
-    dress(K, r);
+    dress(K, r); if(g === 'he' && !(use.longBoys && r() < .12)) K.hl = 'short';   // he or she is never a guess: a boy with long hair is rare
     if(use.dress && g === 'she' && r() < .5) K.top = 'dress';
     K.hat = use.hat === 'all' || (use.hat && r() < .55) ? pick(COLS, r) : null;
     K.gl = use.gl ? r() < .45 : false;
@@ -174,7 +174,7 @@ window.WI_CORE = (function(){
   function wordThings(l){ return l.map(function(x){ return x.replace(/^an? /, ''); }).filter(function(x){ return has(THINGS, x); }); }
   function useOf(L, rows){
     var th = wordThings(words(rows, 'have')), fe = words(rows, 'feel');
-    return { cols: L.or ? COLS : null, dress: has(words(rows, 'item'), 'hat'), hat: L.id === 'clothes' ? 'all' : has(words(rows, 'item'), 'hat'), gl: has(words(rows, 'have'), 'glasses'), things: th.length ? th : L.or ? THINGS : null, feels: fe.length ? fe : null };
+    return { longBoys: L.id !== 'clothes' && L.id !== 'things', cols: L.or ? COLS : null, dress: has(words(rows, 'item'), 'hat'), hat: L.id === 'clothes' ? 'all' : has(words(rows, 'item'), 'hat'), gl: has(words(rows, 'have'), 'glasses'), things: th.length ? th : L.or ? THINGS : null, feels: fe.length ? fe : null };
   }
   function count(l, f){ return l.filter(f).length; }
   // the questions that still split the ones who stand: [question, how many of them it sends away]
@@ -190,7 +190,7 @@ window.WI_CORE = (function(){
       if(L.or){ use.things = shuffle(THINGS, r).slice(0, 5); if(!has(use.things, 'ball')) use.things[0] = 'ball'; use.feels = FEELS; }
       for(i = 0; i < n; i++) kids.push(child(i < m ? g : g === 'he' ? 'she' : 'he', use, r));
       var who = kids[0], on = kids.slice(0, m), qs = all(L, rows, g), ok = on.slice(1).every(function(K){ return qs.some(function(q){ return outcome(q, K) !== outcome(q, who); }); });
-      if(!ok) continue;
+      if(!ok || !clear(kids)) continue;
       // one lucky question must not end it, and the first good question must really split the group
       if(count(useful(qs, on, who), function(x){ return x[1] === m - 1; }) > (n > 6 ? 0 : 1)) continue;
       var b = best(qs, on, who), o = {}, big = 0; on.forEach(function(K){ var x = outcome(b, K); o[x] = (o[x] || 0) + 1; big = Math.max(big, o[x]); });
@@ -199,22 +199,26 @@ window.WI_CORE = (function(){
     }
     throw new Error('no round for ' + L.id);
   }
+  function clear(kids){ return kids.filter(function(K){ return K.g === 'he' && K.hl === 'long'; }).length < 2; }
   function finish(R, who, r){ R.kids = shuffle(R.kids, r); R.who = R.kids.indexOf(who); return R; }
 
   // listening: k facts about one child; for every fact somebody fits all the others, and a child of the other kind fits them all
   var KEYS = { hair: ['hl', 'hc'], top: ['top', 'tc'], hat: ['hat'], thing: ['thing'], feel: ['feel'], glasses: ['gl'] };
   function same(K, W, f){ return KEYS[f].every(function(x){ return K[x] === W[x]; }); }
   function fits(K, W, facts){ return K.g === W.g && facts.every(function(f){ return same(K, W, f); }); }
+  // a dress, or a girl's long hair: there is no boy who could be meant as well
+  function alone(W, facts){ return W.g === 'she' && ((W.top === 'dress' && has(facts, 'top')) || (W.hl === 'long' && has(facts, 'hair'))); }
   function listenRound(pool, k, n, r){
-    var use = { dress: has(pool, 'top'), hat: has(pool, 'hat') ? true : false, gl: has(pool, 'glasses'), things: has(pool, 'thing') ? THINGS : null, feels: has(pool, 'feel') ? FEELS : null };
+    var use = { longBoys: has(pool, 'hair'), dress: has(pool, 'top'), hat: has(pool, 'hat') ? true : false, gl: has(pool, 'glasses'), things: has(pool, 'thing') ? THINGS : null, feels: has(pool, 'feel') ? FEELS : null };
     for(var t = 0; t < 4000; t++){
       var W = child(r() < .5 ? 'he' : 'she', use, r), facts = shuffle(pool.filter(function(f){ return !(f === 'hat' && !W.hat) && !(f === 'glasses' && !W.gl); }), r).slice(0, k), kids = [W], i;
-      if(facts.length < k || (has(facts, 'hat') && has(facts, 'top')) || W.top === 'dress' && has(facts, 'top') && r() < .5) continue;
+      if(facts.length < k || (has(facts, 'hat') && has(facts, 'top')) || W.top === 'dress' && has(facts, 'top') && r() < .5 || W.g === 'he' && W.hl === 'long') continue;
       facts = ['hair', 'glasses', 'top', 'hat', 'thing', 'feel'].filter(function(f){ return has(facts, f); });
       var like = function(g, not){ for(var j = 0; j < 300; j++){ var K = child(g, use, r); facts.forEach(function(f){ if(f !== not){ KEYS[f].forEach(function(x){ K[x] = W[x]; }); if(f === 'hair') dress(K, r); } }); if(!not || !same(K, W, not)) return K; } return null; };
       for(i = 0; i < facts.length; i++) kids.push(like(W.g, facts[i]));
-      if(!(W.top === 'dress' && has(facts, 'top'))) kids.push(like(W.g === 'he' ? 'she' : 'he', null));
+      if(!alone(W, facts)) kids.push(like(W.g === 'he' ? 'she' : 'he', null));
       while(kids.length < n){ var K = child(r() < .5 ? 'he' : 'she', use, r); if(!fits(K, W, facts)) kids.push(K); }
+      if(!kids.every(Boolean) || !clear(kids)) continue;
       if(kids.some(function(K){ return !K || (K.g === 'he' && K.top === 'dress'); }) || count(kids, function(K){ return fits(K, W, facts); }) !== 1) continue;
       return finish({ L: LEVELS[6], rows: [], kids: kids, g: W.g, facts: facts, lines: facts.map(function(f){ return say(W, f); }) }, W, r);
     }
@@ -229,9 +233,9 @@ window.WI_CORE = (function(){
     var L = copy(LEVELS[7]); L.tell = TELL[i % TELL.length]; L.kinds = L.tell;
     for(var t = 0; t < 4000; t++){
       var g = r() < .5 ? 'he' : 'she', rows = tray(L, r, g), use = useOf(L, rows), kids = [], W = child(g, use, r); kids.push(W);
-      while(kids.length < n){ var K = child(r() < .55 ? g : g === 'he' ? 'she' : 'he', use, r); if(r() < .4){ var c = pick(L.tell, r); (c === 'have' ? ['thing'] : c === 'feel' ? ['feel'] : c === 'hair' ? ['hl', 'hc'] : ['tc']).forEach(function(x){ K[x] = W[x]; }); if(c === 'hair') dress(K, r); } kids.push(K); }
+      while(kids.length < n){ var K = child(r() < .55 ? g : g === 'he' ? 'she' : 'he', use, r); if(r() < .4){ var c = pick(L.tell, r); (c === 'have' ? ['thing'] : c === 'feel' ? ['feel'] : c === 'hair' ? ['hl', 'hc'] : ['tc']).forEach(function(x){ if(x !== 'hl' || K.g === W.g) K[x] = W[x]; }); if(c === 'hair') dress(K, r); } kids.push(K); }
       var qs = all(L, rows, g).filter(function(q){ return holds(q, W); }), left = kids.filter(function(K){ return qs.every(function(q){ return holds(q, K); }); });
-      if(left.length !== 1 || qs.some(function(q){ return count(kids, function(K){ return holds(q, K); }) === 1; })) continue;
+      if(!clear(kids) || left.length !== 1 || qs.some(function(q){ return count(kids, function(K){ return holds(q, K); }) === 1; })) continue;
       return finish({ L: L, rows: rows, kids: kids, g: g }, W, r);
     }
     throw new Error('no telling round');
@@ -277,5 +281,5 @@ window.WI_CORE = (function(){
 
   return { LEVELS: LEVELS, ROUNDS: ROUNDS, COLS: COLS, THINGS: THINGS, FEELS: FEELS, HAIR: HAIR, LENS: LENS, ITEMS: ITEMS, OR: OR, TELL: TELL, TILES: TILES,
     tray: tray, words: words, start: start, tap: tap, parts: parts, done: done, text: text, all: all, outcome: outcome, holds: holds, answer: answer, say: say, topic: topic, fact: fact, tag: tag, intro: intro,
-    round: round, against: against, fits: fits, useful: useful, best: best, missing: missing, clips: clips, slug: slug };
+    round: round, alone: alone, against: against, fits: fits, useful: useful, best: best, missing: missing, clips: clips, slug: slug };
 })();
