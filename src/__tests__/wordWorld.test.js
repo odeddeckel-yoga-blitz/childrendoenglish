@@ -105,6 +105,7 @@ describe('the wishes', () => {
   it('every wish has a right answer on its tray; each right answer is solved by tapping its words in any order, and by nothing less', () => {
     const perms = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
     let before = {};
+    const bad = [];   // thousands of orders of tapping: collected, not one expect each
     for (const w of wishes) {
       const from = w.c ? before : {}, name = `${w.lvl.id} ${w.j + 1}: ${w.en}`;
       expect(C.match(from, w.g), name + ' is already done').toBe(false);
@@ -113,14 +114,15 @@ describe('the wishes', () => {
       for (const goal of options(w.g)) for (const p of perms(Object.entries(goal).filter(([k, v]) => from[k] !== v))) {
         let P = from;
         p.forEach(([k, v], i) => {
-          expect(C.match(P, w.g), `${name}: done before "${v}" (${p.map((x) => x[1])})`).toBe(false);
+          if (C.match(P, w.g)) bad.push(`${name}: done before "${v}" (${p.map((x) => x[1])})`);
           P = P[k] === v && P.auto !== k ? P : C.tap(P, k, v, { prep: w.lvl.prep, at: w.lvl.at, scene: w.lvl.scene, goal: w.g });
-          if (i === p.length - 1) expect(C.match(P, w.g), `${name}: not done after ${p.map((x) => x[1])}`).toBe(true);
+          if (i === p.length - 1 && !C.match(P, w.g)) bad.push(`${name}: not done after ${p.map((x) => x[1])}`);
         });
         before = P;
       }
     }
-  });
+    expect(bad.slice(0, 5)).toEqual([]);
+  }, 30000);
 
   // Facts about our things, written by hand: a wish by meaning must take EVERY right thing on its tray, and only those.
   const FACTS = {
