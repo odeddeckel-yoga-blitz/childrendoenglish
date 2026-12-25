@@ -98,16 +98,16 @@ function readable(){ return shown || mute || !S.snd; }
 function el(tag, cls, html){ var n = document.createElement(tag); if(cls) n.className = cls; if(html != null) n.innerHTML = html; return n; }
 
 // ---- the kitchen ----
-var stage = $('stage'), els = {}, shownKey = {};
+var stage = $('stage'), els = {}, shownKey = {}, view = C.scene(390, 257), drawn = null;
 function put(e, x, y, w){ e.style.left = (x / 2).toFixed(2) + '%'; e.style.top = (y / 1.04).toFixed(2) + '%'; e.style.width = (w / 2).toFixed(2) + '%'; }
 function pic(id, key, html){ if(shownKey[id] !== key){ shownKey[id] = key; $(id).innerHTML = html(); } }
 function draw(X, mood){
-  X = X || K; X.hot = hot;
+  X = X || K; X.hot = hot; drawn = { X: X, mood: mood };
   var atOven = X.items.some(function(i){ return i.at === 'oven'; }), bare = X.items.some(function(i){ return i.at === 'robot'; }), seen = {};
-  pic('back', X.open + atOven + hot, function(){ return A.back(X); });
-  pic('front', X.open + hot, function(){ return A.front(X); });
+  pic('back', X.open + atOven + hot, function(){ return A.back(X, view); });
+  pic('front', X.open + hot, function(){ return A.front(X, view); });
   pic('robot', (mood || 'ok') + bare, function(){ return A.robot(mood || 'ok', bare); });
-  C.layout(X).forEach(function(q){
+  C.layout(X, '', view.k).forEach(function(q){
     var e = els[q.id], key = JSON.stringify([q.it.f, q.it.n, q.it.cut, q.it.cook, q.it.dirty, q.it.wet, q.it.clean, q.it.dizzy, q.it.poured, q.it.parts, typeof q.it.at, q.ctx, q.open, q.lid]);
     seen[q.id] = 1;
     if(!e){ e = els[q.id] = el('div', 'it new'); stage.appendChild(e); }
@@ -119,17 +119,25 @@ function draw(X, mood){
 }
 function shelfPic(){
   var h = $('onShelf'); h.innerHTML = '';
-  S.shelf.slice(-3).forEach(function(d, i){ var e = el('span', 'kept', A.dish(d.N)); put(e, 128 + i * 22, 3.6, 19.5); h.appendChild(e); });
+  S.shelf.slice(-3).forEach(function(d, i){ var e = el('span', 'kept', A.dish(d.N)); var w = Math.min(19.5, view.shelf.w / 3.2); put(e, view.shelf.x + 2 + i * (view.shelf.w - 3) / 3, view.shelf.y + .6 - w * 46 / 44, w); h.appendChild(e); });
+}
+// the room for the kitchen changes with the rows of words and the length of a request: robot, window and shelf follow
+function measure(){
+  var r = $('world').getBoundingClientRect(), v = r.width && r.height > 80 ? C.scene(r.width, r.height) : view, box = $('robot').style;
+  if($('counter').firstChild && v.u === view.u && v.k === view.k && v.up === view.up && v.side === view.side) return;
+  view = v; shownKey = {};
+  stage.style.bottom = (v.low * v.u).toFixed(1) + 'px'; box.width = (26 * v.k).toFixed(2) + '%'; box.left = (50.5 - 13 * v.k).toFixed(2) + '%'; box.top = ((84 - 90 * v.k) / 1.04).toFixed(2) + '%';
+  $('counter').innerHTML = A.counter(v); if(drawn) draw(drawn.X, drawn.mood); shelfPic();
 }
 // the long arm: from the shoulder to whatever the robot works on
 function reach(tool, X, id, food){
-  var h = $('tool'), arm = $('arm'), q = tool && C.layout(X).filter(function(y){ return y.id === id; })[0], at, w;
+  var h = $('tool'), arm = $('arm'), q = tool && C.layout(X, '', view.k).filter(function(y){ return y.id === id; })[0], at, w;
   if(!q || tool === 'no' || tool === 'eat' || tool === 'yum' || tool === 'bake'){ h.innerHTML = ''; arm.innerHTML = ''; return; }
   w = { cut: Math.max(24, q.w * 1.2), wash: 27, mix: 25, cook: 17, put: Math.max(12, q.w * .8), pour: 24 }[tool];
   at = { cut: [q.x, q.y + 2], wash: [q.x, q.y - 1], mix: [140, 83], cook: [183, 52], put: [q.x, q.y - q.w * .3], pour: [q.x, q.y - 1] }[tool];
   h.innerHTML = A.tool(tool === 'put' ? 'grip' : tool, food); h.className = 'use-' + tool; put(h, at[0] - w / 2, at[1] - w, w);
-  var sx = at[0] < 95 ? 80 : 122, top = at[1] - w * 1.02;
-  arm.innerHTML = tool === 'cook' ? '' : '<svg viewBox="0 0 200 104" aria-hidden="true"><path d="M' + sx + ' 54 Q' + ((sx + at[0]) / 2) + ' ' + Math.min(20, top - 8) + ' ' + at[0] + ' ' + (top + 2) + '" fill="none" stroke="#5f83ad" stroke-width="5" stroke-linecap="round"/></svg>';
+  var sx = 101 + (at[0] < 95 ? -21 : 21) * view.k, sy = 84 - 30 * view.k, top = at[1] - w * 1.02;
+  arm.innerHTML = tool === 'cook' ? '' : '<svg viewBox="0 0 200 104" aria-hidden="true"><path d="M' + sx + ' ' + sy + ' Q' + ((sx + at[0]) / 2) + ' ' + Math.min(sy - 34, top - 8) + ' ' + at[0] + ' ' + (top + 2) + '" fill="none" stroke="#5f83ad" stroke-width="5" stroke-linecap="round"/></svg>';
 }
 function sparks(){
   for(var i = 0; i < 10; i++){
@@ -180,7 +188,7 @@ function tray(){
     if(S.free && kinds[0] === 'food'){
       var m = el('button', 'more', IC('refresh-cw')); m.type = 'button'; m.id = 'moreBtn'; m.setAttribute('aria-label', T('more')); m.title = T('more');
       m.addEventListener('click', function(){ S.page = (S.page + 1) % D.PAGES.length; tray(); $('moreBtn').focus(); warm(words('food').map(function(w){ return wordSrc(w); })); });
-      row.appendChild(m); row.classList.add('has-more');
+      var line = el('div', 'line'); line.appendChild(row); line.appendChild(m); h.appendChild(line); return;   // beside the words, never over one
     }
     if(row.firstChild) h.appendChild(row);
   });
@@ -190,7 +198,7 @@ function tray(){
 function fit(){
   var h = $('tray'), all = $('app').clientHeight, wide = getComputedStyle($('app')).gridTemplateColumns.split(' ').length > 1;
   var room = all - $('wishBar').offsetHeight - $('sayRow').offsetHeight - (wide ? 0 : all * .38);
-  [].forEach.call(h.children, function(r){ r.classList.add('slide'); r.classList.toggle('over', r.scrollWidth > r.clientWidth + 2); });
+  [].forEach.call(h.querySelectorAll('.row'), function(r){ r.classList.add('slide'); r.classList.toggle('over', r.scrollWidth > r.clientWidth + 2); });
   [].forEach.call(h.querySelectorAll('.over'), function(r){
     r.classList.remove('slide', 'over');
     if(h.offsetHeight > room) r.classList.add('slide', 'over');
@@ -248,7 +256,7 @@ function thanks(){
   var my = ++roundId, t0 = Date.now(), n = (S.lvl + S.round) % D.THANKS.length, it = C.root(K, C.byId(K, touched));
   if(it && ['pan', 'oven', 'onoven'].indexOf(it.at) >= 0) it.at = 'plate';   // served
   talk(''); note(''); draw(K, 'happy');
-  $('wishBar').classList.add('done'); $('wish').textContent = D.THANKS[n]; $('wish').lang = 'en'; $('wish').dir = 'ltr'; $('trans').hidden = true; sparks();
+  $('wishBar').style.minHeight = $('wishBar').offsetHeight + 'px'; $('wishBar').classList.remove('ear', 'tall'); $('wishBar').classList.add('done'); $('wish').textContent = D.THANKS[n]; $('wish').lang = 'en'; $('wish').dir = 'ltr'; $('trans').hidden = true; sparks();
   voice(C.clip('line', D.THANKS[n]), function(){ if(my !== roundId) return; chime(); setTimeout(function(){ if(my === roundId) advance(); }, Math.max(700, 1900 - (Date.now() - t0))); });
 }
 function advance(){
@@ -274,7 +282,7 @@ function ask(){
 }
 function bar(){
   var r = round(), on = readable(), b = $('wishBar');
-  b.classList.remove('done'); b.classList.toggle('free', !r); b.classList.toggle('ear', !!r && !on);
+  b.classList.remove('done', 'other'); b.style.minHeight = ''; b.classList.toggle('tall', !!r && on && r.say.length > 60); b.classList.toggle('free', !r); b.classList.toggle('ear', !!r && !on);
   $('hear').hidden = !r; $('help').hidden = !r; $('words').hidden = !r || on; $('tr').hidden = !r || !on || LANG === 'en';
   $('keep').hidden = $('clean').hidden = $('shelf').hidden = !!r; $('who').hidden = !r;
   var spent = !!r && !!level().listen && heard >= 2 && !on; $('hear').setAttribute('aria-disabled', String(spent));   // recipes: once more, then the head has to do it
@@ -406,7 +414,7 @@ $('words').addEventListener('click', function(){ if(busy) return; start(); if(ac
 $('help').addEventListener('click', function(){ start(); help(); });
 $('again').addEventListener('click', function(){ if(last && !busy){ if(act || undo) settle(); voice(last.clips); rest(); } });
 $('clear').addEventListener('click', function(){ if(busy) return; hush(); P = plain(); clue(0); note(''); marks(); say(); rest(); });
-$('tr').addEventListener('click', function(){ var r = round(); if(!r || !readable()) return; var t = $('trans'); t.textContent = r[LANG] || ''; t.hidden = !t.hidden; t.lang = LANG; t.dir = LANG === 'he' ? 'rtl' : 'ltr'; $('tr').setAttribute('aria-expanded', String(!t.hidden)); fit(); rest(); });
+$('tr').addEventListener('click', function(){ var r = round(); if(!r || !readable()) return; var t = $('trans'); t.textContent = r[LANG] || ''; t.hidden = !t.hidden; $('wishBar').classList.toggle('other', !t.hidden); t.lang = LANG; t.dir = LANG === 'he' ? 'rtl' : 'ltr'; $('tr').setAttribute('aria-expanded', String(!t.hidden)); fit(); rest(); });
 $('keep').addEventListener('click', keepIt);
 $('clean').addEventListener('click', function(){ if(busy) return; start(); settle(); hush(); K = C.empty(); touched = 0; P = plain(); last = null; note(''); marks(); say(); draw(); });
 $('shelf').addEventListener('click', function(){ start(); shelfCard(); });
@@ -417,7 +425,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('c
 document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden'){ if(ch && !busy && !act){ hush(); asking = false; } clearTimeout(idle); } else rest(); });
 var rz = null; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(fit, 60); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);   // the rows were measured before the letters came
-$('counter').innerHTML = A.counter();
+measure(); if(window.ResizeObserver) new ResizeObserver(measure).observe($('world')); else window.addEventListener('resize', measure);
 window.CDE_PLAYING = function(){ return $('card').hidden; };   // when the pause button shows (next-game.js)
 if(window.CDE_WAY) window.CDE_WAY.sync();   // next-game.js looked once already, before this script could answer
 $('sayRow').setAttribute('aria-label', T('orders')); soundIcon();

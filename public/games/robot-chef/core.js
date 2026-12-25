@@ -264,7 +264,18 @@ window.RC_CORE = (function(){
     if(it.f === 'pizza') return .15; if(it.f === 'cake') return it.cut ? .5 : it.cook ? .64 : .42; if(it.f === 'bread') return it.cut ? .17 : .5; return .6;
   }
   function flat(it){ return it.poured || mixed(it); }   // a puddle, a pancake, a soup: lies there instead of standing
-  function layout(K, only){
+  // The scene in the space there is (w × h pixels, the button row on top is not part of it). The kitchen is 200 wide; what a tall
+  // screen has to spare goes to the robot (k times its size, standing behind the same counter), a little to the cupboards
+  // below (low), and the wall above (up) gets a window and shelves where nothing else stands. Robot: middle 101, feet 84.
+  var HAT = 90, EAR = 23, BAR = 54;
+  function scene(w, h){
+    var u = Math.min(w, (h - BAR) * 200 / 104) / 200, spare = Math.max(0, (h - BAR) / u - 104), low = Math.min(34, spare * .3), up = spare - low;
+    var k = Math.max(.9, Math.min(1.75, (84 + up - 2) / HAT)), side = Math.max(0, (w / u - 200) / 2), sx = Math.max(124, 101 + EAR * k + 3), sy = 23 - Math.min(30, up * .35);
+    return { u: u, k: k, low: low, up: up, side: side,
+      shelf: { x: sx, y: sy, w: 198 - sx, jars: up + sy > 44 ? sy - 27 : null },
+      windows: (up >= 46 ? [{ x: 3, y: -up / 2 - 15 }] : []).concat(side >= 56 ? [{ x: -side / 2 - 23, y: 3 }, { x: 177 + side / 2, y: 3 }] : []) };
+  }
+  function layout(K, only, k){
     var out = [];
     function place(it, x, y, w, z){
       var up = on(K, it.id), ctx = it.at === 'bowl' && flat(it) ? 'bowl' : it.at === 'pan' && flat(it) ? 'pan' : typeof it.at === 'number' && it.poured ? 'top' : flat(it) ? 'flat' : '';
@@ -278,14 +289,15 @@ window.RC_CORE = (function(){
       });
       if(it.f === 'bread' && it.cut && top.length) out.push({ id: it.id + 'lid', lid: 1, it: it, x: x, y: y - s - hi * .52, w: w, z: z + 9 });
     }
-    Object.keys(SPOT).forEach(function(k){
-      var S = SPOT[k], l = on(K, k), n = Math.min(4, l.length);
-      if(only && only !== k) return;
+    Object.keys(SPOT).forEach(function(at){
+      var S = SPOT[at], l = on(K, at), n = Math.min(4, l.length);
+      if(only && only !== at) return;
+      if(k && (at === 'robot' || at === 'mouth')) S = { x: S.x, y: 84 - (84 - S.y) * k, w: S.w * Math.min(k, 1.3), z: S.z };   // on its head, in its mouth
       l.forEach(function(it, i){
-        var r = ROW[n][i % 4], w = S.w * SHRINK[n], x = S.x + r[0] * S.w * (k === 'bowl' || k === 'pan' ? .8 : 1), y = S.y - r[1] * S.w;
-        if(k === 'fridge'){ x = S.x + (n > 1 ? (i % 2 ? 7 : -7) : 0); y = S.y + (i > 1 ? 17 : 0); w = S.w; }
-        if(flat(it)){ if(k === 'bowl'){ x = S.x; y = 80; w = 31; } if(k === 'pan'){ x = S.x; y = 52.4; w = 29; } if(k === 'plate' || k === 'counter'){ w = S.w * (n > 1 ? .8 : 1.1); } }
-        place(it, x, y, w, S.z + (r[1] > .1 ? 0 : 1) + (flat(it) && k !== 'bowl' ? 0 : i ? 1 : 0));
+        var r = ROW[n][i % 4], w = S.w * SHRINK[n], x = S.x + r[0] * S.w * (at === 'bowl' || at === 'pan' ? .8 : 1), y = S.y - r[1] * S.w;
+        if(at === 'fridge'){ x = S.x + (n > 1 ? (i % 2 ? 7 : -7) : 0); y = S.y + (i > 1 ? 17 : 0); w = S.w; }
+        if(flat(it)){ if(at === 'bowl'){ x = S.x; y = 80; w = 31; } if(at === 'pan'){ x = S.x; y = 52.4; w = 29; } if(at === 'plate' || at === 'counter'){ w = S.w * (n > 1 ? .8 : 1.1); } }
+        place(it, x, y, w, S.z + (r[1] > .1 ? 0 : 1) + (flat(it) && at !== 'bowl' ? 0 : i ? 1 : 0));
       });
     });
     return out;
@@ -355,6 +367,6 @@ window.RC_CORE = (function(){
     return out.map(function(j){ return { kind: j[0], text: j[1], file: clip(j[0], j[1]).split('/').pop() }; });
   }
 
-  return { ORDER: ORDER, SPOT: SPOT, np: np, plural: plural, uses: uses, fits: fits, need: need, pieces: pieces, sentence: sentence, tap: tap, empty: empty, copy: copy, pick: pick, run: run, parse: parse, start: start,
+  return { ORDER: ORDER, SPOT: SPOT, scene: scene, np: np, plural: plural, uses: uses, fits: fits, need: need, pieces: pieces, sentence: sentence, tap: tap, empty: empty, copy: copy, pick: pick, run: run, parse: parse, start: start,
     rank: rank, missing: missing, judge: judge, layout: layout, dish: dish, name: name, root: root, byId: byId, family: family, kind: kind, lines: lines, orders: orders, wheres: wheres, clip: clip, voiceOf: voiceOf, jobs: jobs, slug: slug };
 })();

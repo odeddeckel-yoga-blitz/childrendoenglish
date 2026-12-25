@@ -158,6 +158,30 @@ describe('the robot does every order', () => {
   });
 });
 
+describe('the scene on every screen', () => {
+  const SIZES = [320, 360, 390, 430, 600, 768, 1180].flatMap((w) => [150, 180, 220, 270, 330, 400, 480, 560].map((h) => [w, h]));
+  it('hat, window and shelves stand below the buttons, inside the picture, and never behind the robot or on the fridge', () => {
+    const bad = [];
+    for (const [w, h] of SIZES) {
+      const v = C.scene(w, h), name = `${w}x${h} k ${v.k.toFixed(2)}`, roof = -v.up - 0.6, ear = 101 + 22 * v.k;
+      if (84 - 89 * v.k < roof) bad.push(`${name}: the hat is under the buttons`);
+      if (v.shelf.x < ear || v.shelf.x + v.shelf.w > 200 || v.shelf.w < 45) bad.push(`${name}: shelf at ${v.shelf.x}`);
+      if (v.shelf.y - 20 < roof || v.shelf.y > 24) bad.push(`${name}: shelf height ${v.shelf.y}`);
+      if (v.shelf.jars != null && (v.shelf.jars - 17 < roof || v.shelf.jars + 7 > v.shelf.y - 19)) bad.push(`${name}: jars ${v.shelf.jars}`);
+      for (const q of v.windows) {
+        if (q.y < roof || q.x < -v.side || q.x + 49 > 200 + v.side) bad.push(`${name}: window ${q.x},${q.y}`);
+        if (q.x > -50 && q.x < 200 && (q.y + 38 > 11 || q.x + 49 > 101 - 22 * v.k)) bad.push(`${name}: the window is behind something ${q.x},${q.y}`);
+      }
+      for (const at of ['robot', 'mouth']) { const [q] = C.layout({ items: [{ id: 1, f: 'egg', n: 1, at }], open: '' }, '', v.k); if (Math.abs((84 - q.y) / (84 - C.SPOT[at].y) - v.k) > 0.01) bad.push(`${name}: ${at}`); }
+    }
+    expect(bad).toEqual([]);
+  });
+  it('a tall phone gives its room to the robot, not to an empty wall', () => {
+    expect(C.scene(390, 460).k).toBeGreaterThan(1.6);
+    for (const [w, h] of [[390, 460], [390, 400], [390, 340], [320, 260], [768, 520]]) { const v = C.scene(w, h); expect((89 * v.k + 20 + v.low) / (104 + v.up + v.low), `${w}x${h}`).toBeGreaterThan(0.74); }
+  });
+});
+
 describe('the requests', () => {
   const order = (s, det) => { const o = C.parse(s); return { act: o.act, det: det ? o.det : undefined, food: o.food || [undefined], prep: o.prep || [undefined], at: o.at || [undefined], any: o.any }; };
   it('51 requests in 9 levels of 4 to 6; each level brings one new kind of word', () => {

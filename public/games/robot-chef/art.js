@@ -122,31 +122,35 @@ window.RC_ART = (function(){
   // ---- the kitchen, 200 × 104. Everything runs on past the edges, so a wide or tall screen only shows more of it. ----
   var BOWL=B, WALL='#ffe2b8', TILE='#fff3dc';
   function tiles(){ var s='',x,y; for(y=0;y<3;y++) for(x=-22;x<33;x++) s+=R(x*13+(y%2?6.5:0),34+y*13,12,12,1.6,(x+y)%5?TILE:'#ffd9c2'); return s; }
+  function board(x,y,w){ return R(x,y,w,2.6,1.3,BR)+P('M'+n1(x+6)+' '+n1(y+2)+' h4 v5Z M'+n1(x+w-10)+' '+n1(y+2)+' h4 l-4 5Z',DBR); }
   function windowPic(x,y){ return R(x,y,46,38,4,W)+R(x+3,y+3,40,32,2,'#bfe8ff')+P('M'+(x+3)+' '+(y+28)+' Q'+(x+14)+' '+(y+20)+' '+(x+24)+' '+(y+27)+' T'+(x+43)+' '+(y+25)+' V'+(y+35)+' H'+(x+3)+'Z',G)+C(x+34,y+11,5,Y)+L('M'+(x+23)+' '+(y+3)+' V'+(y+35),W,2.4)+R(x-3,y+36,52,4,2,BR); }
-  function back(K1){
-    var open=K1.open;
-    return '<svg viewBox="0 0 200 104" aria-hidden="true" focusable="false">'+R(-600,-600,1400,800,0,WALL)+tiles()+windowPic(20,-54)+windowPic(-80,-14)+windowPic(236,-14)+
-      R(118,-46,52,3,1.5,BR)+T(FOOD.honey[0]({}),'translate(124 -60) scale(.15)')+T(FOOD.flour[0]({}),'translate(142 -61) scale(.16)')+
-      R(124,23,74,2.6,1.3,BR)+P('M130 25 H134 V30Z M188 25 H192 L188 30Z',DBR)+
+  // V = the scene (RC_CORE.scene): x = how much further down fridge, oven and cupboards reach on a tall screen
+  function deep(V){ return V&&V.low?V.low-(V.low>8?5:0):0; }
+  function back(K1,V){
+    var open=K1.open, x=deep(V), sh=V?V.shelf:{x:124,y:23,w:74,jars:null}, win=V?V.windows:[];
+    return '<svg viewBox="0 0 200 104" aria-hidden="true" focusable="false">'+R(-600,-600,1400,800,0,WALL)+tiles()+win.map(function(q){ return windowPic(n1(q.x),n1(q.y)); }).join('')+
+      (sh.jars==null?'':board(sh.x,sh.jars,sh.w)+T(FOOD.honey[0]({}),'translate('+n1(sh.x+5)+' '+n1(sh.jars-14.1)+') scale(.15)')+T(FOOD.flour[0]({}),'translate('+n1(sh.x+20)+' '+n1(sh.jars-16)+') scale(.17)')+T(FOOD.rice[0]({}),'translate('+n1(sh.x+36)+' '+n1(sh.jars-14.1)+') scale(.15)'))+
+      board(sh.x,sh.y,sh.w)+
       // fridge
-      R(2,31,36,73,4,'#6fb7e8')+R(4,33,32,69,3,open==='fridge'?'#eaf6fd':'#8cc8f0')+(open==='fridge'?R(4,62.5,32,1.8,0,'#9fcbe6')+R(4,80,32,1.8,0,'#9fcbe6')+T(penguin(),'translate(9 81.4) scale(.2)')+T(FOOD.milk[0]({}),'translate(24 87.4) scale(.14)'):'')+
+      R(2,31,36,73+x,4,'#6fb7e8')+R(4,33,32,69+x,3,open==='fridge'?'#eaf6fd':'#8cc8f0')+(open==='fridge'?R(4,62.5,32,1.8,0,'#9fcbe6')+R(4,80,32,1.8,0,'#9fcbe6')+T(penguin(),'translate(9 81.4) scale(.2)')+T(FOOD.milk[0]({}),'translate(24 87.4) scale(.14)'):'')+
       // oven with its hob
-      R(161,57,40,47,3,W)+R(161,57,40,4,2,DGR)+R(166,72,30,23,3,'#3b4260')+(K1.items.some(function(i){ return i.at==='oven'; })||open==='oven'?R(168,74,26,19,2,K1.hot?'#ff9f45':'#5a6286')+L('M168 91.6 H194',GR,1):R(168,74,26,19,2,'#4a5272'))+
+      R(161,57,40,47+x,3,W)+(x>10?R(165,104,32,x-5,2,LGR)+R(173,104+x/2-3.5,16,2.4,1.2,GR):'')+R(161,57,40,4,2,DGR)+R(166,72,30,23,3,'#3b4260')+(K1.items.some(function(i){ return i.at==='oven'; })||open==='oven'?R(168,74,26,19,2,K1.hot?'#ff9f45':'#5a6286')+L('M168 91.6 H194',GR,1):R(168,74,26,19,2,'#4a5272'))+
       '</svg>';
   }
   function penguin(){ return E(40,93,11,5,O)+E(62,93,11,5,O)+E(51,56,30,38,'#2f3a5c')+E(20,60,7,20,'#1d2540','rotate(16 20 60)')+E(82,60,7,20,'#1d2540','rotate(-16 82 60)')+E(51,66,20,25,W)+E(42,36,11,13,W)+E(60,36,11,13,W)+C(44,37,3.4,K)+C(58,37,3.4,K)+P('M44 45 H58 L51 54Z',O)+L('M34 62 Q51 72 70 62',RD,7); }
-  function counter(){
-    return '<svg viewBox="0 0 200 104" aria-hidden="true" focusable="false">'+R(-600,76,602,130,0,'#c98f58')+R(-600,74,602,5,0,'#f3dcb4')+R(202,76,600,130,0,'#c98f58')+R(202,74,600,5,0,'#f3dcb4')+R(40,76,120,20,0,'#f3dcb4')+R(40,94,120,30,0,'#b97a45')+R(40,94,120,2,0,'#9a5f38')+L('M80 100 V124 M120 100 V124','#9a5f38',1)+
+  function counter(V){
+    var x=deep(V), y=104+x;
+    return '<svg viewBox="0 0 200 104" aria-hidden="true" focusable="false">'+R(-600,76,602,130,0,'#c98f58')+R(-600,74,602,5,0,'#f3dcb4')+R(202,76,600,130,0,'#c98f58')+R(202,74,600,5,0,'#f3dcb4')+R(40,76,120,20,0,'#f3dcb4')+R(40,94,120,30+x,0,'#b97a45')+R(40,94,120,2,0,'#9a5f38')+L('M80 100 V'+n1(y+9)+' M120 100 V'+n1(y+9),'#9a5f38',1)+(x>10?C(75,108,1.6,CR)+C(85,108,1.6,CR)+C(115,108,1.6,CR)+C(125,108,1.6,CR):'')+(x?R(-600,y,1400,200,0,'#e2c59b')+R(-600,y,1400,1.6,0,'#9a5f38'):'')+
       E(62,87,19.5,5.4,'#d8c39b')+E(62,86,19.5,5.2,W)+E(62,86,14,3.4,'#e8eef6')+
       R(84,83,34,8,3,'#d8a468')+R(84,82,34,7,3,'#e8bd86')+C(115,85.4,1.2,BR)+
       E(140,91.5,12,2.4,'#d8c39b')+E(140,75,17,4.6,mix(BOWL,K,.3))+E(183,50.6,15.4,3.5,'#3f4858')+'</svg>';
   }
-  function front(K1){
-    var open=K1.open, hot=K1.hot, s='<svg viewBox="0 0 200 104" aria-hidden="true" focusable="false">';
+  function front(K1,V){
+    var x=deep(V), open=K1.open, hot=K1.hot, s='<svg viewBox="0 0 200 104" aria-hidden="true" focusable="false">';
     s+=P('M123 75 Q124 91 134 91.6 H146 Q156 91 157 75 Q154 80 140 80 T123 75Z',BOWL)+L('M125.4 81 Q140 87 154.6 81',LB,1.6);
     s+=(hot==='pan'?E(183,57.4,14,2,'#ff7a2e'):'')+P('M167.6 50.4 Q169 54.6 183 54.6 T198.4 50.4 Q198 57 192 57 H174 Q168 57 167.6 50.4Z',DGR)+R(196.5,49.6,22,3,1.5,K);
-    if(open!=='fridge') s+=R(2,31,36,26,4,B)+R(2,58.5,36,45.5,4,B)+R(31,40,2.6,11,1.3,W)+R(31,64,2.6,16,1.3,W)+star(13,43,4.4)+R(8,68,13,10,1.6,CR,'rotate(-5 14 73)')+C(14,68.5,1.3,RD);
-    else s+=P('M38 31 L47 27 V108 L38 104Z',B)+R(39,33,2,68,1,LB);
+    if(open!=='fridge') s+=R(2,31,36,26,4,B)+R(2,58.5,36,45.5+x,4,B)+R(31,40,2.6,11,1.3,W)+R(31,64,2.6,16,1.3,W)+star(13,43,4.4)+R(8,68,13,10,1.6,CR,'rotate(-5 14 73)')+C(14,68.5,1.3,RD);
+    else s+=P('M38 31 L47 27 V'+n1(108+x)+' L38 '+n1(104+x)+'Z',B)+R(39,33,2,68+x,1,LB);
     if(open==='oven') s+=P('M164 95 H198 L203 108 H159Z','#3b4260')+R(168,99,26,3,1.5,LGR);
     else s+=P('M168 74 H176 L170 93 H168Z','rgba(255,255,255,.22)')+R(168,67.5,26,2,1,GR);
     [166,173,189,196].forEach(function(x){ s+=C(x,64.4,1.5,hot==='oven'||hot==='pan'?O:GR); });

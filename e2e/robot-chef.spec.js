@@ -91,6 +91,8 @@ for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], 
           if (q.top < tray.top - 1 || q.bottom > innerHeight) bad.push(b.textContent + ' above or below');
           if (q.right > innerWidth && row.scrollWidth <= row.clientWidth) bad.push(b.textContent + ' out of reach');
         }
+        const more = document.querySelector('#tray .more')?.getBoundingClientRect(), food = document.querySelector('#tray .line .row')?.getBoundingClientRect();
+        if (more && more.left < food.right - 0.5) bad.push(`the other-words button covers a word ${more.left} < ${food.right}`);
         const st = document.getElementById('stage').getBoundingClientRect(), bar = document.querySelector('.top').getBoundingClientRect();
         if (st.width < 180) bad.push('stage ' + st.width);
         if (st.top < bar.bottom - 4) bad.push(`the kitchen starts under the buttons ${st.top} < ${bar.bottom}`);
@@ -98,6 +100,24 @@ for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], 
       });
       expect(r, `level ${l + 1}`).toEqual([]);
       expect(await fitProblems(page, l === 9 ? ['#homePill', '#lvl', '#cdePause', '#snd', '#keep', '#shelf', '#clean'] : [...BAR, '#tr'])).toEqual([]);
+    }
+  });
+}
+
+for (const [w, h] of [[320, 568], [390, 740], [768, 740], [1366, 768]]) {
+  test(`${w}x${h}: the robot uses the room there is; window, shelf and hat stay below the buttons`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    for (const l of [0, 4, 8]) {
+      const r = await page.evaluate((i) => {
+        RC.S.round = 0; RC.go(i);
+        const box = (s) => document.querySelector(s).getBoundingClientRect(), bar = box('.top').bottom, world = box('#world'), hat = box('#robot svg');
+        return { hat: hat.top - bar, part: (world.bottom - hat.top) / (world.bottom - bar), left: hat.left - world.left, right: world.right - hat.right };
+      }, l);
+      expect(r.hat, `level ${l + 1}`).toBeGreaterThan(-6);
+      expect(r.part, `level ${l + 1}: empty wall over the robot`).toBeGreaterThan(0.72);
+      expect(Math.min(r.left, r.right)).toBeGreaterThan(0);
     }
   });
 }
