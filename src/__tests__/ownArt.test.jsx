@@ -6,7 +6,7 @@ import { Buffer } from 'node:buffer';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { WORDS } from '../data/words';
 import { AVATARS, avatarOf, avatarSrc, avatarName } from '../utils/avatars';
-import { WORD_ART, GAME_EXTRA, FEELINGS } from '../../scripts/art/words.mjs';
+import { WORD_ART, GAME_EXTRA, FEELINGS as FACES, SECOND } from '../../scripts/art/words.mjs';
 import { AVATARS as AVATAR_ART } from '../../scripts/art/avatars.mjs';
 import { svg } from '../../scripts/draw-own-art.mjs';
 import PlayerCreate from '../components/PlayerCreate';
@@ -14,6 +14,7 @@ import PlayerManage from '../components/PlayerManage';
 import PlayerSelect from '../components/PlayerSelect';
 
 const SRC = JSON.parse(readFileSync('scripts/IMAGE_SOURCES.json', 'utf8'));
+const FEELINGS = { ...FACES, quiet: SECOND.quiet };
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 /** Small pictures as numbers, compared by colour and by light and dark: 0 = the same picture. */

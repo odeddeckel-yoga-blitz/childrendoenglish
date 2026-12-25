@@ -1329,12 +1329,8 @@
   "licenceUrl": "https://pixabay.com/service/license-summary/"
  },
  "folder": {
-  "source": "wikimedia-commons",
-  "title": "File:Folder-dynamic-color.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Folder-dynamic-color.png",
-  "author": "Vijay Verma",
-  "licence": "CC0",
-  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  "source": "own",
+  "licence": "own work"
  },
  "foot": {
   "source": "wikimedia-commons",
@@ -2189,13 +2185,8 @@
   "licence": "own work"
  },
  "microscope": {
-  "source": "wikimedia-commons",
-  "title": "File:EB1911 - Microscope - Fig. 59.png",
-  "url": "https://commons.wikimedia.org/wiki/File:EB1911_-_Microscope_-_Fig._59.png",
-  "author": "AnonymousUnknown author",
-  "licence": "Public domain",
-  "licenceUrl": "",
-  "match": 0.996
+  "source": "own",
+  "licence": "own work"
  },
  "milk": {
   "source": "wikimedia-commons",
@@ -2582,13 +2573,8 @@
   "match": 0.961
  },
  "pencil": {
-  "source": "wikimedia-commons",
-  "title": "File:Pencil-extradark.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Pencil-extradark.png",
-  "author": "Rajalakshmi Sridharan",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "match": 0.986
+  "source": "own",
+  "licence": "own work"
  },
  "penguin": {
   "source": "wikimedia-commons",
@@ -3391,12 +3377,8 @@
   "match": 0.908
  },
  "table": {
-  "source": "wikimedia-commons",
-  "title": "File:Hal Blakeley, Wooden Table, c. 1953, NGA 20059.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Hal_Blakeley,_Wooden_Table,_c._1953,_NGA_20059.jpg",
-  "author": "Hal Blakeley",
-  "licence": "CC0",
-  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  "source": "own",
+  "licence": "own work"
  },
  "table-tennis": {
   "source": "wikimedia-commons",
@@ -3426,8 +3408,8 @@
   "match": 0.945
  },
  "teacher": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "own",
+  "licence": "own work"
  },
  "teddy": {
   "source": "wikimedia-commons",

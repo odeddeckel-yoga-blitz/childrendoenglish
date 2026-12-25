@@ -44,8 +44,8 @@ async function sheet(sharp, file) {
     return [out, y + 52 + Math.ceil(ids.length / cols) * 224 + 20];
   };
   let y = 10, body = '';
-  const { FEELINGS, PEOPLE, THINGS } = await import('./art/words.mjs');
-  for (const [t, s, r] of [['Feelings', FEELINGS], ['People, and the hand', PEOPLE], ['Toys and stories', THINGS], ['Player pictures (round)', AVATARS, true], ['Two more for the Feelings game', GAME_EXTRA]]) { const [b, ny] = block(t, s, y, r); body += b; y = ny; }
+  const { FEELINGS, PEOPLE, THINGS, SECOND } = await import('./art/words.mjs');
+  for (const [t, s, r] of [['Feelings', FEELINGS], ['People, and the hand', PEOPLE], ['Toys and stories', THINGS], ['Player pictures (round)', AVATARS, true], ['Two more for the Feelings game', GAME_EXTRA], ['Second round', SECOND]]) { const [b, ny] = block(t, s, y, r); body += b; y = ny; }
   // the feelings again at the size a small phone shows them
   body += `<text x="20" y="${y + 34}" font-family="Arial" font-weight="700" font-size="28" fill="#18203a">Feelings at 90 px, as on a small phone</text>`;
   Object.values(FEELINGS).forEach((s, i) => { body += `<svg x="${20 + (i % 16) * 100}" y="${y + 52 + Math.floor(i / 16) * 100}" width="90" height="90" viewBox="0 0 100 100">${s}</svg>`; });
