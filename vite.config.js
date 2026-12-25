@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import asyncCss from './vite-plugin-async-css.js';
-import { SW_FALLBACK_ALLOW, SW_IMAGE_RE, SW_AUDIO_RE, swCacheCaps } from './sw-routes.js';
+import { SW_FALLBACK_ALLOW, SW_IMAGE_RE, SW_AUDIO_RE, APP_SHELL, swCacheCaps } from './sw-routes.js';
 import { audioCacheName } from './sw-audio-cache.js';
 import { WORD_COUNT } from './src/data/wordCount.js';
 
@@ -31,6 +31,10 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         clientsClaim: true,
         skipWaiting: true,
+        // scripts/app-shell.mjs moves the app's page to /app/ after this build, so the worker stores it under that name.
+        // "/" (the hub) comes from the network; without one, the app opens there as it always did.
+        manifestTransforms: [(entries) => ({ manifest: entries.map((e) => (e.url === 'index.html' ? { ...e, url: APP_SHELL.slice(1) } : e)), warnings: [] })],
+        navigateFallback: APP_SHELL.slice(1),
         navigateFallbackAllowlist: [SW_FALLBACK_ALLOW],
         navigateFallbackDenylist: [/\/images\//, /\/api\//, /\/battle\//, /\/vocabulary\//, /\/printable-flashcards\//, /\/guides\//, /\/about\//, /\/he\//, /\.webp$/, /\.png$/, /\.js$/, /\.css$/],
         runtimeCaching: [
@@ -67,6 +71,11 @@ export default defineConfig({
             handler: 'NetworkOnly',
           },
           {
+            urlPattern: ({ url, request }) => request.mode === 'navigate' && url.pathname === '/',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'pages', precacheFallback: { fallbackURL: APP_SHELL.slice(1) } },
+          },
+          {
             urlPattern: /^https?:\/\/.*$/,
             handler: 'NetworkFirst',
             options: {
@@ -82,6 +91,9 @@ export default defineConfig({
       },
       manifest: {
         name: 'Children Do English',
+        // an installed app keeps opening the app, not the hub; id = the address it was installed under
+        id: '/',
+        start_url: '/app',
         short_name: 'KidsEnglish',
         description: 'Fun English vocabulary learning for kids ages 6-12',
         theme_color: '#2563eb',

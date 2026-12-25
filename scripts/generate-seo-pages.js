@@ -3,7 +3,6 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import ES_GLOSSES from '../src/data/word-glosses-es.js';
 import { READING_UI } from '../src/data/readingUi.js';
-import { TNUFA6_HOLD, TNUFA_PATH, TNUFA_UI } from '../src/data/tnufa6.js';
 import { printQrBlock, PRINT_QR_CSS } from './qr-svg.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { withArticle, isPhoto, pictureClaim, truthfulPictureText, countWord } from './page-copy.mjs';
@@ -21,7 +20,9 @@ import { HE_SEASONAL } from '../src/data/heTopics.js';
 import { TOPIC_PACKS, topicPackPath } from './build-he-packs-wave2.mjs';
 import { hubContext } from './hub/context.mjs';
 import { writeTopicPages, heTopicPage } from './hub/topic-pages.mjs';
+import { homePage } from './hub/home-page.mjs';
 import { gamesIndexPage, heGamesIndexPage } from './hub/index-pages.mjs';
+import { heHomePage } from './hub/he-home.mjs';
 import { topicPath } from '../src/data/gameTopics.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -47,6 +48,9 @@ function writePage(path, html) {
   if (out.includes('</body>') && !out.includes('class="crawl-mesh"')) {
     out = out.replace('</body>', buildCrawlMesh(lang) + '</body>');
   }
+  // "/" is the hub since 12-25; a link that promises practice in the app goes to the app. The Spanish pages keep their
+  // /?lang=es links (public/hub-first.js sends those on), so none of their HTML changes before January.
+  if (lang !== 'es') out = out.replaceAll('href="/?utm_', 'href="/app?utm_');
   out = addLegalRow(out, lang, path); // Privacy · Terms · About in the page's language (scripts/build-trust-pages.mjs)
   if (out.includes('</body>') && !out.includes('class="site-head"')) out = out.replace(/<body([^>]*)>/, (m) => m + siteHeader(lang));
   // the page builders (build-*.mjs) all write aria-label="breadcrumb"; name it in the page's language
@@ -214,7 +218,6 @@ try {
 // The title-holdout test (10-24 → 11-14) is over: its held words are on every page and the /he/ landing's word stat is
 // the live count (owner 11-14). SEO_TEST_HOLDOUT stays as an empty set so later tests can reuse the hook.
 const SEO_TEST_HOLDOUT = new Set();
-const HE_WORD_STAT = WORD_COUNT;
 // The /vocabulary/<cat>/spanish/ FAQ (and its FAQPage schema) stays English, marked lang="en",
 // while those pages' count-led titles are under test; set true after the 11-14 read to ship the
 // Spanish FAQ (bilingualFaqEs).
@@ -1590,431 +1593,7 @@ const HUB = hubContext(ROOT);
 const HREFLANG_HE = ''; // Only add he hreflang on pages with Hebrew equivalents (homepage, /he/)
 
 function buildHebrewLandingPage() {
-  const url = `${SITE}/he/`;
-  const title = 'לימוד אנגלית לילדים בחינם | Children Do English - אוצר מילים, חידונים ומשחקים';
-  const description = 'אפליקציה חינמית ללימוד אנגלית לילדים בגילאי 6-12. למעלה מ-500 מילים באנגלית עם תמונות, הגייה, משפטים ותרגום לעברית. ללא פרסומות, ללא רישום.';
-
-  const breadcrumbSchema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-      { '@type': 'ListItem', position: 2, name: 'עברית', item: url },
-    ],
-  });
-
-  const webAppSchema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Children Do English',
-    url: SITE,
-    description: 'אפליקציה חינמית ללימוד אוצר מילים באנגלית לילדים בגילאי 6-12 עם חידוני תמונות, כרטיסיות ואתגרי שמע',
-    applicationCategory: 'EducationalApplication',
-    operatingSystem: 'Any',
-    inLanguage: ['en', 'he'],
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'ILS',
-    },
-    author: {
-      '@type': 'Person',
-      name: 'Oded Deckelbaum',
-      url: SITE,
-    },
-    audience: {
-      '@type': 'EducationalAudience',
-      educationalRole: 'student',
-      suggestedMinAge: 6,
-      suggestedMaxAge: 12,
-    },
-  });
-
-  const faqSchema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'האם האפליקציה באמת בחינם?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'כן! Children Do English היא אפליקציה חינמית לחלוטין, ללא פרסומות, ללא רכישות בתוך האפליקציה וללא צורך בהרשמה.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'לאיזה גיל מתאימה האפליקציה?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'האפליקציה מתאימה לילדים בגילאי 6-12. המילים מחולקות לשלוש רמות קושי (מתחילים, ביניים ומתקדמים) כך שכל ילד יכול להתקדם בקצב שלו.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'כמה מילים יש באפליקציה?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `האפליקציה כוללת למעלה מ-${WORD_COUNT} מילים באנגלית ב-13 קטגוריות שונות, כולל חיות, אוכל, צבעים, ביגוד, רגשות, טבע, ספורט ועוד.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'האם יש תמיכה בעברית?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'כן! כל מילה כוללת תרגום לעברית, וממשק האפליקציה זמין בעברית מלאה. האפליקציה נבנתה במיוחד עבור ילדים דוברי עברית שלומדים אנגלית.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'איך הלמידה עובדת?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'הילדים לומדים דרך חידוני תמונות, כרטיסיות, אתגרי שמע ומשחקי התאמה. האפליקציה משתמשת בשיטת חזרה מרווחת כדי לוודא שהמילים נשמרות בזיכרון לטווח ארוך.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'האם האפליקציה עובדת ללא אינטרנט?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'חלקית. אחרי הביקור הראשון האפליקציה נפתחת גם בלי אינטרנט, ואפשר לתרגל מילים שכבר תרגלתם במכשיר הזה. תמונות וצלילים חדשים, ורוב הדפים האחרים, צריכים חיבור.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'אפשר ללמוד אנגלית במחשב?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'כן. האתר עובד בדפדפן — במחשב, בטאבלט ובטלפון — בלי להוריד ובלי להתקין כלום. במחשב רואים את התמונות בגדול ושומעים את ההגייה ברמקולים.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'האם כמה ילדים יכולים להשתמש באותו מכשיר?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'כן! האפליקציה תומכת בפרופילים מרובים כך שכל אח או אחות יכולים לעקוב אחרי ההתקדמות שלהם בנפרד באותו מכשיר.',
-        },
-      },
-    ],
-  });
-
-  // Hebrew twins (/vocabulary/<c>/hebrew/), not the English category pages —
-  // keeps a Hebrew-speaking visitor inside the Hebrew cluster.
-  const categoryGrid = CATEGORIES.map((slug) => {
-    const hebrewName = CATEGORY_NAMES_HE[slug] || slug;
-    const words = getWordsByCategory(slug).filter((w) => !SEO_TEST_HOLDOUT.has(w.id));
-    return `
-        <a href="/vocabulary/${slug}/hebrew/" class="cat-item">
-          <span class="cat-name">${hebrewName}</span>
-          <span class="cat-count">${words.length} מילים</span>
-        </a>`;
-  }).join('\n');
-
-  return `<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)}</title>
-  <meta name="description" content="${escapeHtml(description)}" />
-  <meta name="keywords" content="לימוד אנגלית לילדים, אוצר מילים באנגלית לילדים, משחק אנגלית לילדים, אנגלית לילדים בחינם" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="${url}" />
-  <link rel="alternate" hreflang="en" href="${SITE}/" />
-  <link rel="alternate" hreflang="he" href="${url}" />
-  <link rel="alternate" hreflang="es" href="${SITE}/es/" />
-  <link rel="alternate" hreflang="x-default" href="${SITE}/" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
-
-  <!-- Open Graph -->
-  <meta property="og:locale" content="he_IL" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Children Do English" />
-  <meta property="og:url" content="${url}" />
-  <meta property="og:title" content="${escapeHtml(title)}" />
-  <meta property="og:description" content="${escapeHtml(description)}" />
-  <meta property="og:image" content="${SITE}/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${escapeHtml(title)}" />
-  <meta name="twitter:description" content="${escapeHtml(description)}" />
-  <meta name="twitter:image" content="${SITE}/og-image.png" />
-
-  <!-- Structured Data -->
-  <script type="application/ld+json">${breadcrumbSchema}</script>
-  <script type="application/ld+json">${webAppSchema}</script>
-  <script type="application/ld+json">${faqSchema}</script>
-
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #eff6ff; color: #1e293b; line-height: 1.7; direction: rtl; text-align: right; }
-    a { color: #2563eb; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    /* Hero */
-    .hero { background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%); color: #fff; padding: 3rem 1rem 2.5rem; text-align: center; }
-    .hero h1 { font-size: 1.85rem; font-weight: 900; margin-bottom: 0.5rem; line-height: 1.3; }
-    .hero .subtitle { font-size: 1.05rem; opacity: 0.92; margin-bottom: 1.5rem; max-width: 540px; margin-left: auto; margin-right: auto; }
-    .cta-btn { display: inline-block; background: #fff; color: #2563eb; padding: 0.85rem 2.25rem; border-radius: 0.6rem; font-weight: 700; font-size: 1.1rem; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
-    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); text-decoration: none; }
-    .cta-sub { margin-top: 0.75rem; font-size: 0.8rem; opacity: 0.8; }
-
-    /* Stats bar */
-    .stats-bar { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; background: #fff; padding: 1rem; border-bottom: 1px solid #e2e8f0; }
-    .stat { text-align: center; }
-    .stat-num { font-size: 1.25rem; font-weight: 800; color: #2563eb; direction: ltr; display: inline-block; }
-    .stat-label { font-size: 0.8rem; color: #4b5a6e; }
-
-    /* Sections */
-    .container { max-width: 960px; margin: 0 auto; padding: 0 1rem; }
-    .section { padding: 2.5rem 0; }
-    .section-title { font-size: 1.4rem; font-weight: 800; text-align: center; margin-bottom: 1.5rem; color: #1e293b; }
-
-    /* Feature cards */
-    .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-    .feature-card { background: #fff; border-radius: 0.75rem; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .feature-icon { font-size: 1.75rem; margin-bottom: 0.5rem; color: #2563eb; }
-    .feature-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
-    .feature-card p { font-size: 0.9rem; color: #475569; }
-
-    /* How it works */
-    .steps { display: flex; flex-direction: column; gap: 1rem; max-width: 600px; margin: 0 auto; }
-    .step { display: flex; align-items: flex-start; gap: 1rem; background: #fff; border-radius: 0.75rem; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .step-num { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; }
-    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.15rem; }
-    .step p { font-size: 0.9rem; color: #475569; }
-
-    /* Category grid */
-    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
-    .cat-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 0.6rem; padding: 0.85rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); text-decoration: none; color: inherit; transition: box-shadow 0.2s, transform 0.2s; }
-    .cat-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-1px); text-decoration: none; }
-    .cat-name { font-weight: 700; color: #1e293b; }
-    .cat-count { font-size: 0.8rem; color: #2563eb; font-weight: 600; direction: ltr; }
-
-    /* Testimonials */
-
-    /* FAQ */
-    .faq-list { max-width: 700px; margin: 0 auto; }
-    .faq-item { background: #fff; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .faq-q { font-weight: 700; font-size: 1rem; margin-bottom: 0.35rem; color: #1e293b; }
-    .faq-a { font-size: 0.9rem; color: #475569; line-height: 1.6; }
-
-    .teacher-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1rem; padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; line-height: 1.9; }
-    .teacher-row a { color: #1d4ed8; font-weight: 600; }
-    /* Final CTA */
-    .final-cta { text-align: center; padding: 2.5rem 1rem; background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%); color: #fff; }
-    .final-cta h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
-    .final-cta p { opacity: 0.9; margin-bottom: 1.25rem; }
-
-    /* Footer */
-    .footer { text-align: center; padding: 1.5rem 1rem; color: #5b6779; font-size: 0.8rem; background: #f8fafc; }
-    .footer a { color: #5b6779; }
-    .footer a:hover { color: #4b5a6e; }
-  </style>
-</head>
-<body>
-  <!-- Hero -->
-  <div class="hero">
-    <h1>לימוד אנגלית לילדים — בחינם ובכיף!</h1>
-    <p class="subtitle">אפליקציה חינמית ללימוד אוצר מילים באנגלית לילדים בגילאי 6-12. עם תמונות, הגייה, משפטים לדוגמה ותרגום לעברית.</p>
-    <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=hebrew_landing" class="cta-btn">התחילו ללמוד עכשיו &#8592;</a>
-    <p class="cta-sub">ללא פרסומות &middot; ללא רישום &middot; חינם לגמרי</p>
-  </div>
-
-  <!-- Teacher door (UX audit CUX8, persona P3): one line right under the hero -->
-  <nav class="teacher-row" id="teachers" aria-label="למורים"><strong>למורים:</strong> <a href="/band-1/">רשימת <bdi>Band I</bdi></a> <a href="/units/">יחידות לימוד</a> <a href="/battle/">קרב כיתתי</a> <a href="/printable-flashcards/hebrew/">כרטיסיות להדפסה</a></nav>
-
-  <!-- Stats bar -->
-  <div class="stats-bar">
-    <div class="stat"><div class="stat-num">${HE_WORD_STAT}+</div><div class="stat-label">מילים</div></div>
-    <div class="stat"><div class="stat-num">${CATEGORIES.length}</div><div class="stat-label">קטגוריות</div></div>
-    <div class="stat"><div class="stat-num">11</div><div class="stat-label">שלבי תרגול</div></div>
-    <div class="stat"><div class="stat-num">3</div><div class="stat-label">רמות קושי</div></div>
-  </div>
-
-  <!-- Hebrew games hub banner -->
-  <div style="text-align:center;padding:0.9rem 1rem;background:#fffbeb;border-bottom:1px solid #fde68a;font-size:0.95rem">
-    <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;flex:none;vertical-align:-.2em"><use href="/icons.svg#i-gamepad-2"/></svg> <a href="/he/english-games/" style="font-weight:700">משחקים ללימוד אנגלית לילדים</a> — לפי גיל ולפי נושא, חינם ובלי הרשמה
-  </div>
-
-  <!-- Features -->
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">איך הילדים שלכם ילמדו אנגלית?</h2>
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-camera"/></svg></div>
-          <h3>למידה עם תמונות</h3>
-          <p>כל מילה מלווה בתמונה צבעונית שעוזרת לילדים לזכור את המשמעות בצורה ויזואלית.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg></div>
-          <h3>חידונים מהנים</h3>
-          <p>חידוני תמונות, האזנה וקריאה, איות עם אותיות חסרות ומשחקי ארקייד — שהופכים את הלמידה למשחק.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-file-text"/></svg></div>
-          <h3>כרטיסיות לימוד</h3>
-          <p>כרטיסיות אינטראקטיביות עם תמונה, הגייה, הגדרה ותרגום לעברית.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-repeat"/></svg></div>
-          <h3>חזרה מרווחת</h3>
-          <p>מערכת חכמה שמחזירה מילים בדיוק לפני ששוכחים אותן, לשמירה בזיכרון לטווח ארוך.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-map"/></svg></div>
-          <h3>מסלול למידה מותאם</h3>
-          <p>כל קבוצה של 10 מילים עולה בסולם תרגול בן 11 שלבים, מכרטיסייה ראשונה ועד משחקי ארקייד, וכל ילד מתקדם בקצב שלו.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-trophy"/></svg></div>
-          <h3>תגים והישגים</h3>
-          <p>הילדים אוספים תגים ועוקבים אחרי ההתקדמות, מה שמעודד אותם להמשיך ללמוד.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- How it works -->
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">איך זה עובד?</h2>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <div>
-            <h3>בחרו קטגוריה</h3>
-            <p>בחרו מתוך 13 קטגוריות כמו חיות, אוכל, צבעים, ספורט ועוד.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <div>
-            <h3>למדו מילים חדשות</h3>
-            <p>כל מילה מוצגת עם תמונה, הגייה, הגדרה, משפט לדוגמה ותרגום לעברית.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <div>
-            <h3>התקדמו ואספו תגים</h3>
-            <p>תרגלו עם חידונים, עקבו אחרי ההתקדמות ואספו תגים על ההישגים.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- By age -->
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">אנגלית לילדים לפי גיל</h2>
-      <div class="cat-grid">
-        ${HE_GAMES_AGES.map((a) => `
-        <a href="/he/english-games/${a.slug}/" class="cat-item">
-          <span class="cat-name">גילאי ${a.ages}</span>
-          <span class="cat-count">כיתות ${a.grades}</span>
-        </a>`).join('\n')}
-      </div>
-    </div>
-  </div>
-
-  <!-- Computer / tablet / phone -->
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">לימוד אנגלית לילדים במחשב, בטאבלט ובטלפון</h2>
-      <p style="max-width:640px;margin:0 auto;text-align:center;line-height:1.7">האתר עובד ישר מהדפדפן — בלי להוריד אפליקציה ובלי להתקין כלום. במחשב הילדים רואים את התמונות בגדול ושומעים את ההגייה ברמקולים; בטלפון ובטאבלט נוגעים בתמונה כדי לשמוע את המילה. ההתקדמות נשמרת במכשיר.</p>
-    </div>
-  </div>
-
-  <!-- Category grid -->
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">13 קטגוריות ללמידה</h2>
-      <div class="cat-grid">
-        ${categoryGrid}
-      </div>
-    </div>
-  </div>
-
-  <!-- Class & home materials (linked from 2026-10-30, owner lifted the Nov 14 hold) -->
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">חומרים לכיתה ולבית</h2>
-      <div class="cat-grid">
-        <a href="/units/" class="cat-item"><span class="cat-name">מילים לפי ספר ויחידה</span><span class="cat-count" dir="ltr">Jet 1 · Jet 2 · Fantastic Five</span></a>
-        <a href="/band-1/" class="cat-item"><span class="cat-name">מילים לפי <span dir="ltr">Band I</span></span><span class="cat-count">לפי נושאים, עם הגייה ותרגול</span></a>
-        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${TNUFA6_HOLD ? '' : `
-        <a href="${TNUFA_PATH}" class="cat-item"><span class="cat-name">${escapeHtml(TNUFA_UI.landingName)}</span><span class="cat-count">${escapeHtml(TNUFA_UI.homeCardSub)}</span></a>`}${HE_SEASONAL.map((t) => `
-        <a href="/he/english-words/${t.slug}/" class="cat-item"><span class="cat-name">${escapeHtml(t.query)}</span><span class="cat-count" style="direction:rtl"><bdi dir="ltr">${t.words.length}</bdi> מילים לחג, עם הגייה ותרגול</span></a>`).join('')}
-      </div>
-    </div>
-  </div>
-
-
-  <!-- FAQ -->
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">שאלות נפוצות</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <div class="faq-q">האם האפליקציה באמת בחינם?</div>
-          <div class="faq-a">כן! Children Do English היא אפליקציה חינמית לחלוטין, ללא פרסומות, ללא רכישות בתוך האפליקציה וללא צורך בהרשמה.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">לאיזה גיל מתאימה האפליקציה?</div>
-          <div class="faq-a">האפליקציה מתאימה לילדים בגילאי 6-12. המילים מחולקות לשלוש רמות קושי (מתחילים, ביניים ומתקדמים) כך שכל ילד יכול להתקדם בקצב שלו.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">כמה מילים יש באפליקציה?</div>
-          <div class="faq-a">האפליקציה כוללת למעלה מ-${WORD_COUNT} מילים באנגלית ב-13 קטגוריות שונות, כולל חיות, אוכל, צבעים, ביגוד, רגשות, טבע, ספורט ועוד.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">האם יש תמיכה בעברית?</div>
-          <div class="faq-a">כן! כל מילה כוללת תרגום לעברית, וממשק האפליקציה זמין בעברית מלאה. האפליקציה נבנתה במיוחד עבור ילדים דוברי עברית שלומדים אנגלית.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">איך הלמידה עובדת?</div>
-          <div class="faq-a">הילדים לומדים דרך חידוני תמונות, כרטיסיות, אתגרי שמע ומשחקי התאמה. האפליקציה משתמשת בשיטת חזרה מרווחת כדי לוודא שהמילים נשמרות בזיכרון לטווח ארוך.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">האם האפליקציה עובדת ללא אינטרנט?</div>
-          <div class="faq-a">חלקית. אחרי הביקור הראשון האפליקציה נפתחת גם בלי אינטרנט, ואפשר לתרגל מילים שכבר תרגלתם במכשיר הזה. תמונות וצלילים חדשים, ורוב הדפים האחרים, צריכים חיבור.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">אפשר ללמוד אנגלית במחשב?</div>
-          <div class="faq-a">כן. האתר עובד בדפדפן — במחשב, בטאבלט ובטלפון — בלי להוריד ובלי להתקין כלום. במחשב רואים את התמונות בגדול ושומעים את ההגייה ברמקולים.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">האם כמה ילדים יכולים להשתמש באותו מכשיר?</div>
-          <div class="faq-a">כן! האפליקציה תומכת בפרופילים מרובים כך שכל אח או אחות יכולים לעקוב אחרי ההתקדמות שלהם בנפרד באותו מכשיר.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Final CTA -->
-  <div class="final-cta">
-    <h2>מוכנים להתחיל?</h2>
-    <p>אפשר להתחיל עכשיו — בלי הרשמה ובלי להוריד כלום.</p>
-    <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=hebrew_landing" class="cta-btn">התחילו ללמוד בחינם &#8592;</a>
-  </div>
-
-  <!-- Footer -->
-  <div class="footer">
-    <span dir="ltr">&copy; ${new Date().getFullYear()} Children Do English</span> &middot;
-    <a href="/he/about/">אודות</a> &middot;
-    <a href="/">English</a>
-  </div>
-</body>
-</html>`;
+  return heHomePage(HUB, { ages: HE_GAMES_AGES, names: CATEGORY_NAMES_HE, site: SITE });
 }
 
 function buildSpanishLandingPage() {
@@ -5437,5 +5016,12 @@ console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
   console.log('Teachers page written: /teachers/');
 }
 
-// The topic pages of the games (owner 12-25, scripts/hub/): /games/<topic>/.
-console.log(`Topic pages written: ${writeTopicPages(HUB, { distDir, writePage })} (/games/<topic>/)`);
+// ---------------------------------------------------------------------------
+// The hub (owner 12-25, scripts/hub/): "/" and the topic pages /games/<topic>/. The app that used to answer at "/"
+// was moved to /app by scripts/app-shell.mjs right after the vite build.
+// ---------------------------------------------------------------------------
+{
+  console.log(`Topic pages written: ${writeTopicPages(HUB, { distDir, writePage })} (/games/<topic>/)`);
+  writePage(join(distDir, 'index.html'), homePage(HUB));
+  console.log('Hub written: /');
+}

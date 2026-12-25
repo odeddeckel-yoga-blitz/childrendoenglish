@@ -3,7 +3,7 @@
 // link on the built pages against a page that exists.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -17,6 +17,7 @@ import { TOPICS, T } from '../../scripts/hub/text.mjs';
 import { heb, groupsOf } from '../../scripts/hub/shell.mjs';
 import { byPlays, startHere, dayTurns, strong } from '../../scripts/hub/rank.mjs';
 import { hubContext } from '../../scripts/hub/context.mjs';
+import { appShell } from '../../scripts/app-shell.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const GAMES = [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES];
@@ -136,10 +137,26 @@ describe('Hebrew text keeps its order', () => {
   });
 });
 
+describe('the app moved from "/" to /app', () => {
+  it('every app address is served by the app page, and the hub is served at "/"', () => {
+    expect(vercel.rewrites.length).toBeGreaterThan(10);
+    expect(vercel.rewrites.filter((r) => r.destination !== '/app/index.html')).toEqual([]);
+    expect(vercel.rewrites.some((r) => r.source === '/app')).toBe(true);
+    expect(vercel.rewrites.some((r) => r.source === '/')).toBe(false);
+  });
+  it('the app page is not a search result; the hub keeps the owner tags', () => {
+    const out = appShell(read('index.html'));
+    expect(out).toContain('content="noindex, follow"');
+    expect(out).not.toMatch(/hreflang|FAQPage/);
+    expect(out).toContain('id="root"');
+    expect(() => appShell('<html></html>')).toThrow();
+  });
+});
+
 // ---- the built pages ----
 let dist;
 const page = (p) => readFileSync(join(dist, p, 'index.html'), 'utf8');
-const HUBS = ['/games/', '/he/english-games/'];
+const HUBS = ['/', '/he/', '/games/', '/he/english-games/'];
 const ALL = [...HUBS, ...CATEGORIES.flatMap((c) => [topicPath(c), topicPath(c, 'he')])];
 beforeAll(() => {
   dist = mkdtempSync(join(tmpdir(), 'cde-hub-'));
@@ -189,6 +206,26 @@ describe('the built hub pages', () => {
     }
   });
 
+  it('the hub is all there in the first response: the day\'s game, start here, topics, skills, learn, book, class', () => {
+    for (const [p, topics] of [['/', CATEGORIES.map((c) => topicPath(c))], ['/he/', CATEGORIES.map((c) => topicPath(c, 'he'))]]) {
+      const html = main(page(p));
+      const day = JSON.parse(read('src/data/spotlight.json')).game.id;
+      expect(html, p).toMatch(new RegExp(`class="day main" data-id="${day}"`));
+      expect((html.match(/class="g [^"]*s-all/g) || []).length, p).toBe(6);
+      for (const t of topics) expect(html, `${p} ${t}`).toContain(`href="${t}"`);
+      expect(html).toContain('/units/'); expect(html).toContain('/battle/'); expect(html).toContain('/app?practice=mix');
+      expect(html).toContain('classroom.google.com/share?url=');
+      // the order the owner approved
+      const at = ['id="grades"', 'id="back"', 'class="day main"', 'id="start"', 'id="topics"', 'id="skills"', '/app?practice=mix', 'id="adults"'].map((x) => html.indexOf(x));
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    }
+  });
+
+  it('"/" keeps the owner tags of the search consoles and the site data', () => {
+    const html = page('/');
+    for (const t of ['msvalidate.01', 'google-site-verification', '"@type":"Organization"', '"@type":"WebSite"', 'hreflang="he" href="https://childrendoenglish.com/he/"']) expect(html, t).toContain(t);
+  });
+
   it('/he/, /he/english-games/ and /games/ keep the title and the heading people find them with', () => {
     expect(page('/he/')).toContain('<title>לימוד אנגלית לילדים בחינם | Children Do English - אוצר מילים, חידונים ומשחקים</title>');
     expect(page('/he/')).toContain('<h1>לימוד אנגלית לילדים — בחינם ובכיף!</h1>');
@@ -223,5 +260,20 @@ describe('the built hub pages', () => {
       for (const l of ['en', 'he']) expect(html, c).toContain(`hreflang="${l}" href="https://childrendoenglish.com${topicPath(c, l)}"`);
       expect(html, c).not.toContain('hreflang="es"');
     }
+  });
+
+  it('a link that promises the app goes to the app, not to the hub', () => {
+    const files = readdirSync(join(dist, 'vocabulary/animals')).slice(0, 5).map((d) => `/vocabulary/animals/${d}/`).filter((p) => existsSync(join(dist, p, 'index.html')));
+    for (const p of [...files, '/vocabulary/', '/printable-flashcards/', '/vocabulary/animals/hebrew/']) expect(page(p), p).not.toContain('href="/?utm_');
+  });
+
+  it('sitemap: every hub page is in it, the app page is not', () => {
+    mkdirSync(join(dist, 'app'), { recursive: true });
+    writeFileSync(join(dist, 'app/index.html'), appShell(read('index.html')));
+    execFileSync('node', [join(ROOT, 'scripts/generate-sitemap.js')], { cwd: ROOT, env: { ...process.env, CDE_SEO_DIST: dist }, stdio: 'pipe' });
+    const map = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+    const missing = (list) => list.filter((p) => !map.includes(`<loc>https://childrendoenglish.com${p}</loc>`));
+    expect(missing(ALL)).toEqual([]);
+    expect(missing(['/app/', '/games/no-such/'])).toHaveLength(2);
   });
 });

@@ -12,16 +12,17 @@ const GROUPS = {
   settings: /settings \(/i,               // sound, dark mode, slow audio, language, a closed banner, a pinned unit
   visit: /last visit/i,                   // last visit and its coarse range
   tab: /tab|session/i,                    // where the visit came from, which games were opened
+  games: /grade you choose[\s\S]*games played on this device/i, // the hub: chosen grade, games with their last time
   compare: /random number/i,              // which of two versions this browser sees, and that it was counted once
 };
 const KEYS = {
   'childrendoenglish-players': 'names', 'childrendoenglish-player-': 'progress', 'childrendoenglish-stats': 'progress',
   'childrendoenglish-word-inbox': 'progress', 'childrendoenglish-spelling-forge': 'progress', cde_arcade: 'progress',
-  cde_l1h_pending: 'progress', cde_b1review: 'progress',
+  cde_l1h_pending: 'progress', cde_played: 'games', cde_b1review: 'progress',
   cde_bs_best: 'progress', cde_fe_best: 'progress', cde_oo_best: 'progress', cde_op_best: 'progress', cde_sb_best: 'progress',
   cde_ss_best: 'progress', cde_sp_best: 'progress', cde_t6: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
-  cde_lang: 'settings', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
+  cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
   'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings', cde_nosetup_preview: 'settings',
   'childrendoenglish-last-active': 'visit', cde_seen: 'visit', cde_ret: 'visit', 'cde-hn-gday': 'visit',
   cde_src: 'tab', cde_acts: 'tab', cde_last: 'tab', 'cde-m1': 'tab', 'cde-chunk-reload': 'tab', 'cde-battle-v1': 'tab',

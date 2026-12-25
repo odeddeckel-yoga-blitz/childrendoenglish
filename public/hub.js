@@ -1,7 +1,24 @@
-/* Hub pages: tap a word to hear it, the skill filter of /games/. No counting here. */
+/* Hub pages: grade buttons, "start fresh", tap a word to hear it, the skill filter of /games/. No counting here. */
 (function () {
   'use strict';
-  var d = document;
+  var d = document, h = d.documentElement;
+  var forget = function (k) { try { localStorage.removeItem(k); } catch (e) { /* storage blocked: nothing was kept */ } };
+
+  var grades = d.getElementById('grades');
+  if (grades && window.CDE_HUB) grades.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    var g = b.getAttribute('data-g');
+    if (g) { try { localStorage.setItem('cde_grade', g); } catch (x) { /* this page only */ } } else forget('cde_grade');
+    window.CDE_HUB.grade(g);
+  });
+
+  var fresh = d.getElementById('fresh');
+  if (fresh) fresh.addEventListener('click', function () {
+    forget('cde_played'); forget('cde_grade');
+    h.removeAttribute('data-back');
+    if (window.CDE_HUB) window.CDE_HUB.grade('');
+    var t = d.querySelector('#grades .chip'); if (t) t.focus();
+  });
 
   // one voice at a time; a second tap starts the word again
   var au = null, on = null;

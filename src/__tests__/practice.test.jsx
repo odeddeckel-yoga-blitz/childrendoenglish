@@ -88,4 +88,10 @@ describe('in the app', () => {
     expect(loadPlayerRegistry().players.map((p) => p.id)).toEqual(['p1']);
     expect(loadStats('p1').wordProgress.cat).toBeTruthy();
   }, 15000);
+
+  it('/app without a player shows the landing at /app; "/" is no address of the app any more', async () => {
+    await open('/app');
+    await waitFor(() => expect(view()).toBe('landing'));
+    expect(window.location.pathname).toBe('/app');
+  }, 15000);
 });

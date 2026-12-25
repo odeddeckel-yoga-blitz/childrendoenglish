@@ -7,14 +7,14 @@ import path from 'node:path';
 // checks when the offline reload failed, so it could not fail). This one serves the BUILD (dist/, like seo-flows) from its
 // own small server and then shuts that server down: setOffline alone does not cut off a service worker.
 const DIST = path.resolve('dist');
-const ROUTES = new Set(JSON.parse(fs.readFileSync('vercel.json', 'utf8')).rewrites.filter((r) => r.destination === '/').map((r) => r.source));
+const ROUTES = new Set(JSON.parse(fs.readFileSync('vercel.json', 'utf8')).rewrites.filter((r) => r.destination === '/app/index.html').map((r) => r.source));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', mp3: 'audio/mpeg' };
 
 function serveDist() {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.startsWith('/api/')) { res.statusCode = 204; res.end(); return; }
-    if (ROUTES.has(p)) p = '/';
+    if (ROUTES.has(p)) p = '/app/';
     const file = path.join(DIST, p.endsWith('/') ? p + 'index.html' : p);
     if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; res.end(); return; }
     res.setHeader('content-type', TYPES[path.extname(file).slice(1)] || 'application/octet-stream');

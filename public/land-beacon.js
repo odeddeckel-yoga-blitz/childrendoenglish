@@ -7,6 +7,25 @@
   // The hub's topic pages live under /games/ next to the games (src/data/gameTopics.js; hub.test.js keeps this list equal).
   var TOPIC_PAGE = /^\/games\/(animals|food|home|transport|nature|colors|numbers|clothing|school|sports|feelings-words|everyday|toys)\/?$/;
   function gameOf(path) { return TOPIC_PAGE.test(path) ? null : /^\/games\/([a-z0-9-]+)\/?/.exec(path); }
+  // "Played on this device" on the hub (public/hub-first.js): the first real tap in a game notes the game, the time and the
+  // topic in this browser: cde_played = { <game>: { t, n, c } }. Never sent. Runs before the counting rules below because it
+  // counts nothing. Not on the Spanish site yet: it has no hub, and its privacy page does not name this note.
+  try {
+    var pg = gameOf(location.pathname);
+    if (pg && !/^(es|ar)$/.test(new URLSearchParams(location.search).get('lang') || localStorage.getItem('cde_lang') || '')) {
+      var notePlay = function (ev) {
+        if (!ev.isTrusted || (ev.target && ev.target.closest && ev.target.closest('a[href]'))) return;
+        window.removeEventListener('pointerdown', notePlay, true); window.removeEventListener('keydown', notePlay, true);
+        try {
+          var P = JSON.parse(localStorage.getItem('cde_played') || '{}') || {}, was = P[pg[1]] || {};
+          var c = new URLSearchParams(location.search).get('topic') || '';
+          P[pg[1]] = { t: Date.now(), n: (was.n || 0) + 1, c: /^[a-z]{2,12}$/.test(c) ? c : '' };
+          localStorage.setItem('cde_played', JSON.stringify(P));
+        } catch (x) { /* storage full or blocked */ }
+      };
+      window.addEventListener('pointerdown', notePlay, true); window.addEventListener('keydown', notePlay, true);
+    }
+  } catch (e) { /* storage blocked: no note */ }
   // Page class of a path (the landing tally's page field; also the class of a referrer page for vp).
   function pageClass(path) {
     if (path === '/' || path === '') return 'home';
@@ -152,7 +171,7 @@
           navigator.sendBeacon('/api/land', JSON.stringify({ batch: b, l: l }));
         };
         send('pg');
-        var PLAY = /^\/(app|play|learn|quiz|flashcards|new-player|players|my-words|letters|path|daily-review|battle|games\/[a-z0-9-]+)?\/?$/;
+        var PLAY = /^\/(app|play|learn|quiz|flashcards|new-player|players|my-words|letters|path|daily-review|battle|games\/[a-z0-9-]+)\/?$/; // not "/": the hub since 12-25
         var clicked = false, tapped = false, shared = {};
         document.addEventListener('click', function (ev) {
           var t = ev.target;

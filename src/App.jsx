@@ -70,8 +70,9 @@ const LetterPath = lazy(() => import('./components/LetterPath'));
 const WordCheck = lazy(() => import('./components/WordCheck'));
 
 // State-to-path mapping for browser history (top-level screens only; the play screens share one entry, utils/appHistory.js)
+// "/" is the hub, a static page (scripts/hub/), since 12-25: a device without a player gets the landing at /app.
 const STATE_TO_PATH = {
-  landing: '/',
+  landing: '/app',
   menu: '/app',
   levelSelect: '/play',
   learning: '/learn',
@@ -806,6 +807,7 @@ export default function App() {
         // An entry the app didn't write: derive the screen from the URL path
         to = PATH_TO_STATE[window.location.pathname];
         if (!to) return;
+        if (to === 'menu' && !loadPlayerRegistry()?.players?.length) to = 'landing';
         renameScreen(to);
       } else if (!STATE_TO_PATH[to]) {
         // Forward into a run that is over: stay on the screen it was opened from

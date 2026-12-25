@@ -1,0 +1,80 @@
+import { test, expect } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+
+// The hub pages (owner 12-25) in a real browser, from dist/ (run `npm run build` first): the first view on small phones,
+// nothing wider than the screen, nothing that moves while it loads, finger-sized targets, and one tap into five questions.
+const DIST = join(process.cwd(), 'dist');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const PAGES = ['/', '/he/', '/games/', '/he/english-games/', '/games/animals/', '/he/english-games/animals/', '/games/feelings-words/'];
+const STATIC = /^\/(he\/|games\/|thumbs\/|fonts\/|hub|land-beacon|$)/;
+
+test.beforeEach(async ({ page }) => {
+  test.skip(!existsSync(join(DIST, 'games', 'animals', 'index.html')), 'run npm run build first');
+  await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }));
+  await page.route((u) => STATIC.test(u.pathname), (route) => {
+    const p = new URL(route.request().url()).pathname;
+    const file = join(DIST, p.endsWith('/') ? p + 'index.html' : p);
+    if (!existsSync(file)) return route.continue();
+    return route.fulfill({ status: 200, contentType: TYPES[extname(file)] || 'application/octet-stream', body: readFileSync(file) });
+  });
+  await page.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+});
+
+for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [1366, 768]]) {
+  test(`${w}x${h}: nothing wider than the screen, nothing moves, targets fit a finger`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    for (const p of PAGES) {
+      await page.goto(p);
+      await page.waitForLoadState('load');
+      const m = await page.evaluate(() => ({
+        wide: document.documentElement.scrollWidth - window.innerWidth, cls: window.__cls,
+        small: [...document.querySelectorAll('main a, main button, header a')].filter((e) => !e.closest('p, details') || e.matches('.share, .btn')).map((e) => [e.outerHTML.slice(0, 80), e.getBoundingClientRect()])
+          .filter(([, r]) => r.width > 0 && (r.height < 43.5 || r.width < 43.5)).map(([s]) => s),
+      }));
+      expect(m.wide, p).toBeLessThanOrEqual(0);
+      expect(m.cls, p).toBeLessThan(0.02);
+      expect(m.small, p).toEqual([]);
+    }
+  });
+}
+
+test('a child who played here sees the row in the first view, and it does not push the page after it is drawn', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('cde_played', JSON.stringify({ 'word-memory': { t: Date.now(), n: 1, c: 'food' } })));
+  await page.goto('/');
+  await expect(page.locator('#back')).toBeInViewport();
+  await expect(page.locator('#back a').first()).toHaveAttribute('href', '/games/word-memory/?topic=food');
+  expect(await page.evaluate(() => window.__cls)).toBeLessThan(0.02);
+  await page.locator('#fresh').click();
+  await expect(page.locator('#back')).toBeHidden();
+});
+
+test('grade: one game of the day at a time, six games under Start here', async ({ page }) => {
+  await page.goto('/');
+  for (const g of ['', 'g12', 'g3', 'g4', 'g56']) {
+    await page.locator(`#grades [data-g="${g}"]`).click();
+    await expect(page.locator('.day:visible')).toHaveCount(1);
+    await expect(page.locator('.start .g:visible')).toHaveCount(6);
+  }
+});
+
+test('one tap from the home and from a topic page into five questions, without a name', async ({ page }) => {
+  await page.goto('/games/animals/');
+  await page.locator('a.btn[href*="practice=animals"]').click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.view), { timeout: 15000 }).toBe('audioQuiz');
+  await page.goto('/');
+  await page.locator('a.btn[href*="practice=mix"]').click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.view), { timeout: 15000 }).toMatch(/Quiz$/);
+});
+
+test('/games/: a skill shows its own games, All shows every one', async ({ page }) => {
+  await page.goto('/games/#spelling');
+  await expect(page.locator('#spelling')).toBeVisible();
+  await expect(page.locator('#listening')).toBeHidden();
+  await page.locator('#skillbar .chip').first().click();
+  await expect(page.locator('#listening')).toBeVisible();
+});
