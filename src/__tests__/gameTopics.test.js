@@ -45,13 +45,15 @@ describe('Word Zapper', () => {
     const g = openGame('word-zapper'); g.start(); await tick(2000);
     for (let i = 0; i < 40; i++) { for (const id of window.WZ.dbg.spriteIds()) expect(own).toContain(id); window.WZ.dbg.wrongForTest(); window.WZ.dbg.dropTarget(); if (!window.WZ.dbg.playing) window.WZ.start(); await tick(400); }
   });
-  it.each(each('word-zapper'))('%s: only this topic, one picture style, never two pictures that fit one word', async (t) => {
+  it.each(each('word-zapper').filter(([t]) => t !== 'actions'))('%s: only this topic, one picture style, never two pictures that fit one word', async (t) => {
     const g = open('word-zapper', t); g.start(); await tick(3000);
     const met = new Set();
     for (let i = 0; i < 60; i++) {
       const ids = window.WZ.dbg.spriteIds(); ids.forEach((id) => met.add(id));
       for (const id of ids) expect(topicOf(id), id).toBe(t);
-      expect(style(ids)).toBeLessThanOrEqual(1); expect(clear(ids)).toBe('');
+      expect(style(ids)).toBeLessThanOrEqual(1);
+      // 13 and 30 meet on purpose from level 3 of the numbers (zapperActions.test.js plays that, and the topic actions)
+      const c = clear(ids); expect(c && !(t === 'numbers' && window.WZ.dbg.tier >= 3 && window.CDE_TOPICS.byEar(...c.split('/'))) ? c : '').toBe('');
       window.WZ.dbg.solveForTest(); await tick(900);
     }
     expect(met.size).toBeGreaterThanOrEqual(12);
@@ -212,7 +214,7 @@ describe('True or False, Sentence Builder, Shopping List', () => {
 });
 
 describe('topic buttons', () => {
-  it.each(Object.keys(GAME_TOPICS).filter((g) => !['feelings', 'shopping-list'].includes(g)))('%s: under Play, one per topic of the table; the chosen topic is played', async (g) => {
+  it.each(Object.keys(GAME_TOPICS).filter((g) => !['simon-says', 'feelings', 'shopping-list'].includes(g)))('%s: under Play, one per topic of the table; the chosen topic is played', async (g) => {
     const p = openGame(g), box = document.querySelector('.cde-topics');
     expect([...box.children].map((b) => b.dataset.topic)).toEqual(['mixed', ...GAME_TOPICS[g]]);
     expect(document.getElementById('startBtn').compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

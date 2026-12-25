@@ -11,6 +11,7 @@ import { WORDS, CATEGORIES } from '../data/words.js';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../data/arcadeGames.js';
 import { GAME_HUB, SKILLS, GRADE_GROUPS } from '../data/gameHub.js';
 import { GAME_TOPICS } from '../data/gameTopics.js';
+import { GAME_ONLY_TOPICS } from '../../scripts/gen-word-bank.mjs';
 import { MIN_TOPIC_WORDS, gameOnTopic, howTopic, topicPath, topicSlug } from '../data/topicPages.js';
 import { gameWords } from '../../scripts/game-first.mjs';
 import { ART } from '../../scripts/hub/art.mjs';
@@ -40,7 +41,7 @@ function topicProblems(table, srcOf, idsOf) {
   for (const [game, topics] of Object.entries(table)) {
     if (Array.isArray(topics)) { // a plain list = every game takes ?topic=; gameTopics.test.js of the games plays each entry
       if (!existsSync(join(ROOT, 'src/__tests__/gameTopics.test.js'))) bad.push(`${game}: a plain list, and no test that plays it`);
-      bad.push(...topics.filter((t) => !CATEGORIES.includes(t)).map((t) => `${game}: ${t} is not a category`));
+      bad.push(...topics.filter((t) => !CATEGORIES.includes(t) && !GAME_ONLY_TOPICS.includes(t)).map((t) => `${game}: ${t} is not a category`));
       continue;
     }
     const src = srcOf(game);
