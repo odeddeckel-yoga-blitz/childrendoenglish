@@ -45,6 +45,7 @@ export const GAME_HUB = {
   'shopping-list': { skill: 'listening', grades: [1, 5], color: C.green, pics: ['milk', 'bread', 'cheese'], en: 'Hear the list, fill the basket', he: 'שומעים רשימה וממלאים את הסל' },
   // built on its own branch (feat/word-world); shown only once arcadeGames.js lists it
   'word-world': { since: '2026-12-26', skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@frog', '@dinosaur', '@pizza'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
+  'treasure-map': { since: '2026-12-26', skill: 'listening', grades: [2, 6], color: C.blue, pics: ['@house', '@tree', '@key'], en: 'Hear the way, find the treasure', he: 'שומעים את הדרך ומוצאים אוצר' },
 };
 
 export const fitsGrades = (id, grades) => {

@@ -24,6 +24,7 @@ export const SPOTLIGHT_GAMES = [
   { id: 'picture-bingo', name: 'Picture Bingo', icon: 'image', emoji: '🖼️' },
   // Word World (12-25). No emoji field: nothing draws it any more and this game has none anywhere.
   { id: 'word-world', name: 'Word World', icon: 'wand-sparkles' },
+  { id: 'treasure-map', name: 'Treasure Map', icon: 'map' },
 ];
 
 // Games wave 2 (owner 11-07, live 11-08): on /games/ and last in the end card's next-game order, but NOT home

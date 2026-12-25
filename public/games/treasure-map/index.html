@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Treasure Map: English Directions Game for Kids | Children Do English</title>
+<meta name="description" content="A free English game for kids: hear &quot;Turn left at the bank&quot; and walk a small pirate to the treasure, or give the directions yourself. Places, left, right, next to, behind.">
+<link rel="canonical" href="https://childrendoenglish.com/games/treasure-map/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
+<meta name="theme-color" content="#93d5f5">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Children Do English">
+<meta property="og:title" content="Treasure Map: hear the way in English and find the treasure">
+<meta property="og:description" content="Go straight. Turn left at the bank. Stop next to the tree. A listening game with a small pirate and a drawn map. Free, no sign-up.">
+<meta property="og:url" content="https://childrendoenglish.com/games/treasure-map/">
+<meta property="og:image" content="https://childrendoenglish.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoGame", "name": "Treasure Map", "url": "https://childrendoenglish.com/games/treasure-map/", "description": "A free English listening game for kids: hear directions such as \"Turn left at the bank\" and walk a small pirate over a drawn map to the treasure, or give him the directions with English word tiles. 42 treasures in 7 levels, then new maps without end.", "inLanguage": "en", "genre": "Educational", "gamePlatform": "Web Browser", "playMode": "SinglePlayer", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (modern web browser)", "isFamilyFriendly": true, "isAccessibleForFree": true, "typicalAgeRange": "6-12", "learningResourceType": "Game", "educationalUse": "Practice", "keywords": "giving directions game, english directions for kids, left and right game, places in town, prepositions of place, esl kids", "author": {"@type": "Organization", "name": "Children Do English", "url": "https://childrendoenglish.com"}, "publisher": {"@type": "Organization", "name": "Children Do English", "url": "https://childrendoenglish.com"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}}
+</script>
+<script defer src="/land-beacon.js"></script>
+<link rel="stylesheet" href="../sticker.css">
+<style>
+  :root{--ink:#18203a;--paper:#fff;--sun:#ffd23f;--tray:#dcd0ff;color-scheme:light;}
+  *{box-sizing:border-box;}
+  [hidden]{display:none!important;}
+  body{margin:0;background:var(--tray);color:var(--ink);font-family:Fredoka,Rubik,ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:500;font-size:18px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font-synthesis:none;}
+  button,a{font:inherit;color:inherit;touch-action:manipulation;} button{border:0;cursor:pointer;}
+  :focus-visible{outline:4px solid var(--ink);outline-offset:2px;}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  svg{display:block;overflow:visible;}
+
+  #app{position:relative;max-width:1180px;margin:0 auto;height:100vh;height:100dvh;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(130px,1fr) auto auto auto;}
+  /* the map is never mirrored: north is up and right is right, in every language */
+  #world{position:relative;overflow:hidden;border-radius:0 0 22px 22px;background:#93d5f5;direction:ltr;}
+  #sea,#map,#close,#fx{position:absolute;top:0;right:0;bottom:0;left:0;} #sea svg{width:100%;height:100%;} #fx{pointer-events:none;z-index:12;}
+  #land,#pirate,#goal,#ahead,.hand,.big,.chest,.hit,.who,.splash,.find,.node{position:absolute;} #land svg{width:100%;height:100%;}
+  .node{background:none;padding:0;border-radius:18px;z-index:2;}
+  .node:focus-visible,.hit:focus-visible{outline-offset:-4px;background:rgba(255,255,255,.35);}
+  .node.near::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:4px solid var(--ink);opacity:.55;left:var(--cx);top:var(--cy);translate:-50% -50%;}
+  .hint::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:18px;background:rgba(255,255,255,.75);box-shadow:0 0 0 4px #fff;opacity:.6;animation:hint 1.5s both;pointer-events:none;} @keyframes hint{0%,100%{opacity:0;}45%{opacity:.75;scale:1.06;}}
+  .node:active{background:rgba(255,255,255,.4);} .node.no{background:rgba(255,255,255,.6);} @media(hover:hover){.node:hover,.hit:hover{background:rgba(255,255,255,.28);}}
+  #goal{z-index:3;pointer-events:none;} #pirate{z-index:5;pointer-events:none;} #pirate.walk,#pirate.walk~#ahead{transition:left .4s linear,top .4s linear;} #pirate svg,.who svg,.big svg,.chest svg,.splash svg{width:100%;height:auto;}
+  #pirate.walk svg{animation:bob .21s infinite alternate;} @keyframes bob{to{transform:translateY(-7%) rotate(2deg);}}
+  #pirate.wet svg{transform:translateY(34%);clip-path:inset(-10% -20% 34% -20%);} .joy svg{animation:joy .35s infinite alternate;} @keyframes joy{to{transform:translateY(-14%);}}
+  .shrug svg{animation:shrug .35s 2;} @keyframes shrug{25%{transform:rotate(-8deg);}75%{transform:rotate(8deg);}}
+  #ahead{z-index:4;pointer-events:none;} #ahead svg{width:100%;}
+  .hand{z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--paper);border-radius:13px;box-shadow:0 3px 0 rgba(24,32,58,.22);} .hand b{font-weight:600;font-size:16px;line-height:1;} .hand i{width:19px;display:block;} .hand svg{width:100%;}
+  .splash{animation:pop .4s;z-index:8;} @keyframes pop{0%{transform:scale(.2);}70%{transform:scale(1.15);}}
+  #close{background:linear-gradient(#bfe8ff 0 24%,#8ed47a 24%);} .way{position:absolute;background:#fbeccb;border:solid #e2bf7d;border-width:3px 0;pointer-events:none;} .big{z-index:2;pointer-events:none;} .chest{z-index:4;pointer-events:none;transition:opacity .3s;} .chest.behind{z-index:1;} .chest.off{opacity:.22;}
+  .hit{z-index:7;background:none;padding:0;border-radius:16px;} .who{pointer-events:none;transition:left .4s,top .4s;}
+  .sock{position:absolute;left:18%;width:64%;top:-46%;animation:pop .4s;}
+  .find{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .4s,opacity .4s;} .find .tr{width:78%;z-index:2;margin-bottom:-12%;animation:rise .55s cubic-bezier(.2,1.5,.5,1);} .find .box{width:100%;z-index:1;} .find svg{width:100%;height:auto;} @keyframes rise{from{transform:translateY(70%) scale(.2);}}
+  .glow{position:absolute;width:190%;aspect-ratio:1;top:50%;left:-45%;translate:0 -50%;border-radius:50%;background:radial-gradient(rgba(255,246,201,.98) 0 42%,rgba(255,240,170,0) 70%);} .find.away{transform:translateY(-60%) scale(.15);opacity:0;}
+
+  .top{position:absolute;top:8px;left:10px;right:66px;display:flex;gap:7px;z-index:20;}
+  .pill,#homePill{background:var(--paper);border-radius:99px;min-height:44px;min-width:44px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 3px 0 rgba(24,32,58,.22);white-space:nowrap;}
+  #homePill{padding:0;font-size:0;color:var(--ink);} #homePill svg{width:22px!important;height:22px!important;vertical-align:0!important;}
+  .pill svg{width:23px;flex:none;} #lvl{flex:0 1 auto;} #lvl span{min-width:0;overflow:hidden;text-overflow:ellipsis;} #snd,#homePill,#shelf{flex:none;} #snd{padding:0;} #shelf{padding:0 11px 0 8px;} #shelf svg{width:27px;} #shelf.got{animation:pop .5s;} #lvl .lt{font-weight:600;} #lvl .ic{display:none;} #lvl.short>svg,#lvl.short .lt{display:none;} #lvl.short .ic{display:block;} .sp{flex:1;} .of{opacity:.8;font-weight:500;}
+  #clue{position:absolute;z-index:20;top:60px;left:0;right:0;margin:auto;width:fit-content;max-width:94%;background:var(--ink);color:#fff;border-radius:16px;padding:7px 15px;font-size:18px;font-weight:600;text-align:center;}
+
+  #bar{margin:-14px 10px 8px;z-index:15;position:relative;background:var(--paper);border-radius:18px;padding:8px;min-height:62px;display:flex;align-items:center;gap:7px;box-shadow:0 4px 0 rgba(24,32,58,.18);}
+  #bar>p{margin:0;flex:1;min-width:0;} #say{display:block;font-size:20px;line-height:1.2;font-weight:600;} #trans{display:block;font-family:Rubik,system-ui,sans-serif;font-weight:500;font-size:16px;color:#48506b;margin-top:3px;}
+  .part{background:none;padding:1px 2px;border-radius:8px;text-align:start;font-weight:600;line-height:1.25;} .part.did{color:#4e6a3c;text-decoration:underline;text-decoration-color:#7ccf6a;text-decoration-thickness:4px;text-underline-offset:3px;}
+  .part.dot{width:44px;height:44px;border-radius:50%;background:#ebe5fb;display:inline-grid;place-items:center;vertical-align:middle;} .dot svg{width:23px;}
+  .beads{display:inline-flex;gap:6px;vertical-align:middle;margin-inline-start:9px;} .beads i{width:13px;height:13px;border-radius:50%;background:#d5cfe8;} .beads .did{background:#4db552;} .beads .here{background:var(--sun);box-shadow:0 0 0 3px var(--ink);}
+  #bar.done{background:var(--sun);} #bar.done .ibtn{visibility:hidden;} #bar.done .part{color:var(--ink);text-decoration:none;}
+  .ibtn{flex:none;min-width:46px;min-height:46px;border-radius:14px;display:grid;place-items:center;padding:0;background:#ebe5fb;font-weight:600;font-size:15px;} .ibtn svg{width:26px;} .ibtn[aria-pressed=true]{background:var(--ink);} .ibtn[aria-pressed=true] path{fill:#fff;} #bar.done #step,#bar.done .beads{visibility:hidden;}
+  .listen #hear{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;line-height:1.1;padding:4px 10px;min-height:50px;} .listen #hearIcon svg{width:34px;} .listen>p{display:none;}
+  #hear{background:var(--sun);} #hear.call{animation:call 1.4s infinite;} @keyframes call{50%{transform:scale(1.1);}} #tr{padding:0 8px;} #words{font-size:18px;padding:0 6px;}
+  #toldRow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:0 12px 4px;} #told{font-size:19px;font-weight:600;text-align:center;line-height:1.15;} .gap{display:inline-block;min-width:54px;border-bottom:3px dashed var(--ink);line-height:1;}
+
+  #tray{padding:2px 0 calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:7px;min-width:0;}
+  .row{display:flex;gap:7px;padding:0 10px;justify-content:center;flex-wrap:wrap;}
+  .t{flex:none;white-space:nowrap;min-height:46px;min-width:54px;padding:0 14px 1px;border-radius:13px;font-weight:600;font-size:19px;box-shadow:0 3px 0 rgba(24,32,58,.22);}
+  .t:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(24,32,58,.22);} .t-go{background:#fff;} .t-prep{background:#a9dcff;} .t-at{background:#e3f4ff;} .t[aria-pressed=true]{background:var(--ink);color:#fff;}
+
+  #card{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:rgba(24,32,58,.6);display:flex;padding:14px;overflow-y:auto;}
+  .card{position:relative;margin:auto;background:var(--paper);border-radius:26px;padding:20px 18px;width:100%;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .card h2{margin:0;font-size:28px;outline-offset:4px;} .card p{font-family:Rubik,system-ui,sans-serif;font-weight:400;margin:0;font-size:18px;line-height:1.35;}
+  .stars{display:flex;gap:3px;} .stars svg{width:28px;}
+  .primary,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:16px;padding:8px 22px;font-weight:600;font-size:19px;text-decoration:none;}
+  .primary{background:var(--ink);color:#fff;} .ghost{background:#ebe5fb;min-height:46px;font-size:17px;} .ghost svg{flex:none;}
+  .txt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;font-weight:600;font-size:17px;}
+  .lv{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;} .lv .ghost{justify-content:flex-start;padding:4px 10px;font-size:16px;line-height:1.15;text-align:start;} .lv svg{width:24px;} .lv .on{outline:3px solid var(--ink);}
+  .list{padding-top:14px;} .list h2{font-size:24px;padding:0 40px;} .x{position:absolute;top:8px;right:8px;width:46px;height:46px;border-radius:50%;background:none;font-size:24px;}
+  .finds{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%;} .fi{background:#f3effe;border-radius:16px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border-bottom:5px solid #c9a06a;} .fi svg{width:56px;} .nm{font-size:16px;font-weight:600;line-height:1.05;}
+  .finds.few{display:flex;justify-content:center;flex-wrap:nowrap;} .few .fi{padding:6px 5px;flex:0 1 52px;min-width:0;} .few .fi svg{width:100%;}
+
+  .about{max-width:720px;margin:0 auto;padding:26px 18px 40px;font-family:Rubik,system-ui,sans-serif;font-size:16px;line-height:1.6;font-weight:400;} .about h2,.about h3{font-family:Fredoka,Rubik,system-ui,sans-serif;font-weight:600;} .about b{font-weight:500;} .about h2{font-size:22px;margin:22px 0 6px;} .about h3{font-size:17px;margin:16px 0 2px;} .about p,.about ol{margin:0 0 10px;} .about a{color:#2f2370;font-weight:600;}
+
+  @media(max-width:380px){#say{font-size:17px;} #trans{font-size:15px;} #told{font-size:17px;} .t{padding:0 11px 1px;font-size:18px;min-width:50px;} .row{gap:6px;padding:0 6px;} .pill{padding:0 9px;font-size:14px;} #lvl svg{display:none;} .top{gap:6px;} #shelf{padding:0 8px 0 6px;} #bar{gap:6px;}}
+  @media(max-width:560px),(max-height:480px) and (orientation:landscape){#bar.long{flex-wrap:wrap;} #bar.long>p{order:9;flex:1 1 100%;padding:0 4px 2px;} #bar.long #hear{margin-inline-end:auto;}}
+  @media(max-height:600px){#tray{gap:5px;padding-bottom:7px;} .t{min-height:44px;} #bar{margin-bottom:5px;padding:6px 8px;min-height:58px;} #toldRow{min-height:26px;padding-bottom:3px;}}
+  @media(min-width:760px){.listen #hear{font-size:23px;min-height:56px;} #bar{margin:-14px 16px 10px;padding:10px 14px;gap:10px;} #say{font-size:25px;} #told{font-size:23px;} .t{min-height:50px;font-size:21px;padding:0 19px 1px;} .pill{font-size:17px;} #clue{font-size:21px;top:66px;} .hand b{font-size:17px;}}
+  @media(max-height:480px) and (orientation:landscape){#app{min-height:330px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);} #world{grid-row:1/4;border-radius:0 0 18px 0;} #bar{margin:64px 10px 8px 8px;} #say{font-size:17px;} #trans{font-size:14px;} #tray{overflow-y:auto;}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Treasure Map?", "acceptedAnswer": {"@type": "Answer", "text": "Listen to the English directions, for example \"Go straight. Turn left at the bank. Stop next to the tree.\" Then tap the next crossing on the map and the small pirate walks there. At the end a chest opens. In every other round your child gives the directions with word tiles, and the pirate does exactly what they say."}}, {"@type": "Question", "name": "Which English words does it practise?", "acceptedAnswer": {"@type": "Answer", "text": "Places in a town (school, park, shop, bank, bus stop, hospital, library, castle and more), the directions go straight, turn left, turn right, cross the bridge, go up the hill and stop, and the place words next to, behind, in front of and between."}}, {"@type": "Question", "name": "My child mixes up left and right. Is that a problem?", "acceptedAnswer": {"@type": "Answer", "text": "No. The first three levels have no left and right. They come in level 4, with the pirate seen from behind and walking up the page. A button shows which way his left and his right hand point. Walking down the page, which is harder, comes in level 6."}}, {"@type": "Question", "name": "Can you lose, and is anything saved?", "acceptedAnswer": {"@type": "Answer", "text": "There is no timer, no score and no lives. A wrong turn is said in words (\"You turned right.\") and your child tries again. The level and the treasures are saved only in the browser on this device."}}, {"@type": "Question", "name": "Is the voice a real person?", "acceptedAnswer": {"@type": "Answer", "text": "No, it is computer-generated. The directions are spoken and can be heard again as often as you like. The written words show when your child taps the abc button, after a wrong try, or when the sound is off."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
+</head>
+<body>
+<main>
+  <h1 class="vh">Treasure Map</h1>
+  <div id="app">
+    <div id="world" dir="ltr">
+      <div id="sea" aria-hidden="true"></div>
+      <div id="map" role="group"><div id="land" aria-hidden="true"></div><div id="spots"></div><div id="goal" aria-hidden="true" hidden></div><div id="pirate" aria-hidden="true"></div><div id="ahead" aria-hidden="true"></div><div class="hand" id="hand-left" hidden></div><div class="hand" id="hand-right" hidden></div></div>
+      <div id="close" hidden></div>
+      <div id="fx" aria-hidden="true"></div>
+      <div class="top">
+        <a id="homePill" href="/" aria-label="Children Do English">Children Do English</a>
+        <button type="button" class="pill" id="lvl"></button><span class="sp"></span>
+        <button type="button" class="pill" id="shelf"></button>
+        <button type="button" class="pill" id="snd"></button>
+      </div>
+      <div id="clue" role="status" hidden></div>
+    </div>
+    <div id="bar">
+      <button type="button" class="ibtn call" id="hear"><span id="hearIcon"></span><span id="hearText" hidden></span></button>
+      <p><span id="say"></span><span id="trans" hidden></span></p>
+      <button type="button" class="ibtn" id="tr" data-l10n="tr" hidden></button>
+      <button type="button" class="ibtn" id="words" hidden></button>
+      <button type="button" class="ibtn" id="hands" hidden></button>
+      <button type="button" class="ibtn" id="help"></button>
+      <button type="button" class="ibtn" id="again" hidden></button>
+    </div>
+    <div id="toldRow" role="group" hidden><span id="told" aria-live="polite"></span></div>
+    <div id="tray" dir="ltr" hidden></div>
+  </div>
+  <div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle" hidden></div>
+  <section class="about">
+    <h2>Treasure Map: hear the way, find the treasure</h2>
+    <p>Treasure Map is a free English listening game for kids. A voice says the way: <b>Go straight. Turn left at the bank. Stop next to the tree.</b> Your child walks a small pirate, a child with a paper hat and a telescope, along the streets of a drawn island. Then they swap: your child gives the directions, and the pirate does exactly what the words say, even when that is into the pond.</p>
+    <h2>How to play</h2>
+    <ol>
+      <li>Tap the speaker and listen to the way.</li>
+      <li>Tap the next crossing on the map. The pirate walks there.</li>
+      <li>In the other rounds, tap English word tiles such as "go straight" or "turn right" to tell him the way.</li>
+      <li>The chest opens at the end. Every treasure is a new one and stays on the shelf.</li>
+    </ol>
+    <h2>Questions parents ask</h2>
+    <h3>How do you play Treasure Map?</h3>
+    <p>Listen to the English directions, for example "Go straight. Turn left at the bank. Stop next to the tree." Then tap the next crossing on the map and the small pirate walks there. At the end a chest opens. In every other round your child gives the directions with word tiles, and the pirate does exactly what they say.</p>
+    <h3>Which English words does it practise?</h3>
+    <p>Places in a town (school, park, shop, bank, bus stop, hospital, library, castle and more), the directions go straight, turn left, turn right, cross the bridge, go up the hill and stop, and the place words next to, behind, in front of and between.</p>
+    <h3>My child mixes up left and right. Is that a problem?</h3>
+    <p>No. The first three levels have no left and right. They come in level 4, with the pirate seen from behind and walking up the page. A button shows which way his left and his right hand point. Walking down the page, which is harder, comes in level 6.</p>
+    <h3>Can you lose, and is anything saved?</h3>
+    <p>There is no timer, no score and no lives. A wrong turn is said in words ("You turned right.") and your child tries again. The level and the treasures are saved only in the browser on this device.</p>
+    <h3>Is the voice a real person?</h3>
+    <p>No, it is computer-generated. The directions are spoken and can be heard again as often as you like. The written words show when your child taps the abc button, after a wrong try, or when the sound is off.</p>
+    <h3>Is it free?</h3>
+    <p>Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish.</p>
+    <p>More: <a href="/games/">all games</a>, <a href="/vocabulary/">all words</a>, <a href="/">childrendoenglish.com</a>.</p>
+  </section>
+</main>
+<script src="../cde-l10n.js" defer></script>
+<script src="../next-game.js" defer></script>
+<script src="../end-card.js" defer></script>
+<script src="./l10n.js" defer></script>
+<script src="./data.js" defer></script>
+<script src="./core.js" defer></script>
+<script src="../word-world/art.js" defer></script>
+<script src="./art.js" defer></script>
+<script src="./game.js" defer></script>
+</body>
+</html>
