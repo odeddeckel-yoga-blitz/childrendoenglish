@@ -51,15 +51,30 @@ window.WW_CORE = (function(){
     return n;
   }
 
+  // does this word belong to the wish? A wish may take any of several words ("something to eat"): then g holds a list.
+  function wants(g, k, w){ return !!g[k] && (g[k] instanceof Array ? g[k].indexOf(w) >= 0 : g[k] === w); }
   // the first word of the wish the world does not show yet: { k, w } or null. "a frog" = one frog.
   function missing(P, g){
     for(var i = 0; i < ORDER.length; i++){
       var k = ORDER[i];
-      if(g[k] ? P[k] !== g[k] : (k === 'num' && count(P) > 1)) return { k: k, w: g[k] || 'one' };
+      if(g[k] ? !wants(g, k, P[k]) : (k === 'num' && count(P) > 1)) return { k: k, w: g[k] instanceof Array ? g[k][0] : g[k] || 'one' };
     }
     return null;
   }
   function match(P, g){ return !missing(P, g); }
+
+  // the words of the order as they can stand in a sentence: cat → cat, cats; fly → fly, flies
+  function forms(k, w){ return k === 'thing' ? [w, D.THINGS[w].pl || w + 's'] : k === 'act' ? [w, D.ACTS[w]] : [w]; }
+  // the wish cut into pieces, [text, 1 = one of the words that made it come true]
+  function pieces(w, P){
+    var list = w.k ? [w.k] : [], out = [], at = 0, m, re;
+    ORDER.forEach(function(k){ if(P[k] && (w.g[k] || k === 'num')) list = list.concat(forms(k, P[k])); });
+    if(!list.length) return [[w.en, 0]];
+    re = new RegExp('\\b(' + list.sort(function(a, b){ return b.length - a.length; }).join('|') + ')\\b', 'gi');
+    while((m = re.exec(w.en))){ if(m.index > at) out.push([w.en.slice(at, m.index), 0]); out.push([m[0], 1]); at = m.index + m[0].length; }
+    if(at < w.en.length) out.push([w.en.slice(at), 0]);
+    return out;
+  }
 
   // ---- where everything stands. Local units: x from the middle of the place, y up from its ground line. ----
   // w,h = the drawing; top = height of the surface for "on"; tw = its width; gap = free height below it; in* = the inside; rim = the edge
@@ -145,6 +160,6 @@ window.WW_CORE = (function(){
     var f = Math.min(r[3] * Math.min(1.25, W / 100), (H * r[2] - (top == null ? 12 : top)) / L.h);   // whole, below the buttons
     return { at: at, x: W * r[1], y: H * r[2] + (L.deep || 0) * f, w: L.w * f, h: (L.h + (L.deep || 0)) * f };
   }
-  return { ORDER: ORDER, PL: PL, count: count, fits: fits, sentence: sentence, tap: tap, missing: missing, match: match, compose: compose, placeAt: placeAt,
+  return { ORDER: ORDER, PL: PL, count: count, fits: fits, sentence: sentence, tap: tap, wants: wants, missing: missing, match: match, forms: forms, pieces: pieces, compose: compose, placeAt: placeAt,
     placesOf: function(scene){ return HOME[scene].map(function(x){ return x[0]; }); } };
 })();

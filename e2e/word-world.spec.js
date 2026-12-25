@@ -8,19 +8,27 @@ import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 
 const URL = '/games/word-world/index.html';
 const BAR = ['#homePill', '#lvl', '#cdePause', '#snd', '#hear', '#help'];
+// A wish is heard first: its sentence is hidden until it is needed (see the unit tests for every case).
 
-async function open(page, lang = 'en') {
+async function open(page, lang = 'en', sound = 'ok') {
   const seen = { errs: [], land: [] };
   page.on('pageerror', (e) => seen.errs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') seen.errs.push(m.text()); });
   page.on('request', (r) => { if (r.url().includes('/api/land')) seen.land.push(r.url()); });
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
-  await page.addInitScript(() => {
+  // GitHub has no sound device, so a clip "plays" for half a second here; 'blocked' = the browser refuses; 'real' = leave it alone
+  await page.addInitScript((how) => {
     window.__plays = [];
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.replace(/^.*\//, '')); return play.apply(this, arguments); };
+    if (how === 'real') return;
+    HTMLMediaElement.prototype.play = function () {
+      window.__plays.push(this.src.replace(/^.*\//, ''));
+      if (how === 'blocked') return Promise.reject(new DOMException('play() is not allowed', 'NotAllowedError'));
+      const n = (this.__n = (this.__n || 0) + 1), at = (ms, ev) => setTimeout(() => { if (this.__n === n) this.dispatchEvent(new Event(ev)); }, ms);
+      at(20, 'playing'); at(520, 'ended');
+      return Promise.resolve();
+    };
     if (window.speechSynthesis) window.speechSynthesis.speak = () => window.__plays.push('DEVICE VOICE');
-  });
+  }, sound);
   await page.goto(`${URL}?lang=${lang}`);
   await page.waitForFunction(() => window.WW && document.querySelector('#tray .t'));
   return seen;
@@ -33,14 +41,16 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
     test.setTimeout(90000);
     await page.setViewportSize({ width: w, height: h });
     const seen = await open(page, lang);
-    expect(await fitProblems(page, [...BAR, '#tray .t'])).toEqual([]);
+    expect(await fitProblems(page, [...BAR, '#show', '#tray .t'])).toEqual([]);
     for (const word of ['frog', 'dog', 'hat', 'pizza', 'dinosaur', 'rocket']) {
       const key = await page.evaluate(() => WW.roundKey);
-      await expect(page.locator('#wish')).toHaveText(await page.evaluate(() => WW.wish.en));
+      await expect(page.locator('#words')).toBeHidden();
+      await expect(page.locator('#show')).toBeVisible();
       if (word === 'dog') {   // a wrong word: the world does it, nothing is lost, the wish stays
         await tile(page, 'car').click();
         await expect(page.locator('#say')).toHaveText('A car');
         expect(await page.evaluate(() => WW.roundKey)).toBe(key);
+        await expect(page.locator('#wish')).toHaveText('Now I want a dog.');   // and now the sentence helps
       }
       await tile(page, word).click();
       await wishDone(page, key);
@@ -62,7 +72,7 @@ for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], 
     await open(page, 'he');
     for (let l = 0; l < 9; l++) {
       await page.evaluate((i) => WW.go(Math.min(i, 7), i === 8), l);
-      const r = await page.evaluate(() => {
+      const look = () => page.evaluate(() => {
         const bad = [], tray = document.getElementById('tray').getBoundingClientRect(), wr = document.getElementById('world').getBoundingClientRect();
         if (tray.bottom > innerHeight + 1) bad.push('tray below the screen ' + tray.bottom);
         if (wr.height < 160) bad.push('world ' + wr.height);
@@ -75,8 +85,12 @@ for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], 
         }
         return bad;
       });
-      expect(r, `level ${l + 1}`).toEqual([]);
-      expect(await fitProblems(page, l === 8 ? ['#homePill', '#lvl', '#cdePause', '#snd', '#keep'] : [...BAR, '#tr'])).toEqual([]);
+      expect(await look(), `level ${l + 1}`).toEqual([]);
+      if (l === 8) { expect(await fitProblems(page, ['#homePill', '#lvl', '#cdePause', '#snd', '#keep'])).toEqual([]); continue; }
+      expect(await fitProblems(page, [...BAR, '#show'])).toEqual([]);
+      await page.click('#show');
+      expect(await look(), `level ${l + 1} with the sentence`).toEqual([]);
+      expect(await fitProblems(page, [...BAR, '#tr', '#words'], [...BAR, '#tr'])).toEqual([]);
     }
   });
 }
@@ -111,6 +125,57 @@ test('one voice: a tapped word is said once, the sentence of the next wish once,
   await page.click('#snd');
   await tile(page, 'cat').click();
   expect(await page.evaluate(() => window.__plays.length)).toBe(3);   // sound off: nothing plays
+});
+
+test('hear first: the girl speaks, the sentence stays away until a word does not fit; a wish come true is read with its words marked', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the pulsing button never stands still for Playwright
+  await open(page);
+  await expect(page.locator('#hear')).toContainText('Tap and listen');
+  expect((await page.locator('#hear').boundingBox()).width).toBeGreaterThan(150);
+  expect(await page.locator('#app').innerText()).not.toMatch(/I want/);
+  await page.click('#hear');
+  await expect(page.locator('#hear')).toContainText('Hear it again');
+  expect(await page.evaluate(() => window.__plays)).toEqual(['i-want-a-frog.mp3']);
+  await expect(page.locator('#words')).toBeHidden();
+  await tile(page, 'hat').click();
+  await expect(page.locator('#wish')).toHaveText('I want a frog.');
+  await tile(page, 'frog').click();
+  await expect(page.locator('#wish mark')).toHaveText('frog');
+  await wishDone(page, '0:0');
+  await expect(page.locator('#words')).toBeHidden();
+});
+
+test('from level 2 the first wrong word brings her voice again, the second one the sentence', async ({ page }) => {
+  await open(page);
+  await tile(page, 'cat').click();
+  await page.evaluate(() => { window.__plays = []; WW.go(1); });
+  await tile(page, 'car').click();
+  await expect.poll(() => page.evaluate(() => window.__plays)).toEqual(['i-want-a-blue-frog.mp3', 'car.mp3', 'i-want-a-blue-frog.mp3']);
+  await expect(page.locator('#words')).toBeHidden();
+  await tile(page, 'red').click();
+  await expect(page.locator('#wish')).toHaveText('I want a blue frog.');
+});
+
+test('no sound (blocked by the browser, or switched off): the sentence is there', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the pulsing button never stands still for Playwright
+  await open(page, 'en', 'blocked');
+  await expect(page.locator('#words')).toBeHidden();
+  await page.click('#hear');
+  await expect(page.locator('#wish')).toHaveText('I want a frog.');
+  await page.click('#snd');
+  await tile(page, 'frog').click();
+  await wishDone(page, '0:0');
+  await expect(page.locator('#wish')).toHaveText('Now I want a dog.');
+});
+
+test('a wish by meaning takes any right answer', async ({ page }) => {
+  await open(page);
+  for (const food of ['banana', 'apple']) {
+    await page.evaluate(() => { WW.S.lvl = 5; WW.S.wish = 2; WW.S.free = false; WW.go(5); });
+    for (const w of [food, 'in', 'box']) await tile(page, w).click();
+    await expect(page.locator('#wish mark').first()).toHaveText('something to eat');
+    await wishDone(page, '5:2');
+  }
 });
 
 test('help: first the sound of a missing word, then its first letter; the word is never tapped or marked', async ({ page }) => {
@@ -154,7 +219,9 @@ test('free play: every order works, a kept thing and the level are still there a
   expect(await page.evaluate(() => [WW.S.free, WW.S.world.home.map((p) => p.thing)])).toEqual([true, ['dragon']]);
   await page.click('#lvl');
   await page.click('#card [data-lvl="7"]');
-  await expect(page.locator('#wish')).toHaveText('Two purple cows dance on the house!');
+  await expect(page.locator('#hearText')).toHaveText('Hear it again');
+  await page.click('#show');
+  await expect(page.locator('#wish')).toHaveText('Two purple animals dance on the house!');
 });
 
 test('the last level ends on the shared end card with one next game', async ({ page }) => {
@@ -175,12 +242,15 @@ test('the last level ends on the shared end card with one next game', async ({ p
 
 test('translation only after a tap, and gone again with the next wish', async ({ page }) => {
   await open(page, 'he');
+  await expect(page.locator('#tr')).toBeHidden();   // no sentence yet, so nothing to translate
+  await page.click('#show');
   await expect(page.locator('#trans')).toBeHidden();
   await page.click('#tr');
   await expect(page.locator('#trans')).toHaveText('אני רוצה צפרדע.');
   await tile(page, 'frog').click();
   await wishDone(page, '0:0');
   await expect(page.locator('#trans')).toBeHidden();
+  await page.click('#show');
   await page.click('#tr');
   await page.evaluate(() => WW.go(0, true));   // free play has no wish to translate
   await expect(page.locator('#trans')).toBeHidden();
@@ -225,7 +295,8 @@ test('the page brings its own fonts and asks no other site for anything', async 
 test('contrast: text is WCAG AA', async ({ page }) => {
   await open(page, 'es');
   await page.evaluate(() => WW.go(7));
-  await page.click('#tr'); await page.click('#help'); await page.click('#help');
+  expect(await contrastProblems(page, '#hearText, #show')).toEqual([]);
+  await page.click('#show'); await page.click('#tr'); await page.click('#help'); await page.click('#help');
   expect(await contrastProblems(page, '#wish, #trans, #say, .t, .pill, .ibtn, #clue span, #clue .letter')).toEqual([]);
   await tile(page, 'cat').click();
   expect(await contrastProblems(page, '#say, .t')).toEqual([]);
@@ -237,7 +308,7 @@ test('speech sync: a word never plays over the next wish', async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');
   test.setTimeout(60000);
   await instrumentSpeech(page, { audio: /\/audio\/[a-z0-9-]+\.mp3/, visual: () => (window.WW && WW.roundKey) || '', answerSel: '#tray .t' });
-  await open(page);
+  await open(page, 'en', 'real');
   for (const w of ['frog', 'dog', 'hat', 'pizza']) {
     const key = await page.evaluate(() => WW.roundKey);
     await page.waitForTimeout(1500);

@@ -7,7 +7,7 @@ import process from 'node:process';
 
 const G = join(process.cwd(), 'public', 'games');
 const read = (...p) => readFileSync(join(G, ...p), 'utf8');
-let plays, playing, voices;
+let plays, playing, voices, sound;   // sound: 'ok' | 'blocked' (the browser says no) | 'broken' (no file)
 
 function load(lang, keep) {
   const html = read('word-world', 'index.html');
@@ -25,10 +25,15 @@ const tapWord = (w) => $(`#tray .t[data-w="${w}"]`).click();
 const text = () => { const c = document.body.cloneNode(true); c.querySelectorAll('[lang="en"],[hidden],.about,.vh,svg,bdi').forEach((n) => n.remove()); return c.textContent; };
 
 beforeEach(() => {
-  plays = []; playing = 0; voices = 0;
+  plays = []; playing = 0; voices = 0; sound = 'ok';
   vi.stubGlobal('Audio', class {
     constructor() { voices++; }
-    play() { if (this.on) playing--; this.on = true; playing++; plays.push(this.src); clearTimeout(this.t); this.t = setTimeout(() => { this.on = false; playing--; this.onended?.(); }, 700); return Promise.resolve(); }
+    play() {
+      if (sound === 'blocked') return Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' }));
+      if (sound === 'broken') { this.onerror?.(); return Promise.reject(Object.assign(new Error('no'), { name: 'NotSupportedError' })); }
+      if (this.on) playing--; this.on = true; playing++; plays.push(this.src); clearTimeout(this.t); this.t = setTimeout(() => { this.on = false; playing--; this.onended?.(); }, 700);
+      this.onplaying?.(); return Promise.resolve();
+    }
     pause() { if (this.on) { this.on = false; playing--; clearTimeout(this.t); } }
   });
   vi.stubGlobal('fetch', () => Promise.resolve({ blob: () => null }));
@@ -42,6 +47,25 @@ function solve() {
   vi.advanceTimersByTime(4000);
   expect(window.WW.busy).toBe(false);
 }
+// Everything a child can read outside the word tiles: text, and the names buttons announce.
+function onScreen() {
+  const app = $('#app').cloneNode(true);
+  app.querySelectorAll('#tray, [hidden], svg').forEach((n) => n.remove());
+  const names = [...app.querySelectorAll('[aria-label], [title]')].map((n) => `${n.getAttribute('aria-label') || ''} ${n.title || ''}`);
+  return ` ${`${app.textContent} ${names.join(' ')}`.toLowerCase().replace(/[^a-z]+/g, ' ')} `;
+}
+// A child who knows no English and only matches letters: taps every tile whose word (or its plural, or its -s form) is
+// written on the screen, one of a kind.
+const FORMS = { mouse: 'mice', butterfly: 'butterflies', fly: 'flies' };
+function byLetters() {
+  const seen = onScreen(), kinds = new Set();
+  for (const w of [...document.querySelectorAll('#tray .t')].map((b) => [b.dataset.k, b.dataset.w])) {
+    if (kinds.has(w[0]) || ![w[1], FORMS[w[1]] || w[1] + 's'].some((f) => seen.includes(` ${f} `))) continue;
+    kinds.add(w[0]);
+    if (!window.WW.busy && window.WW.P[w[0]] !== w[1]) tapWord(w[1]);
+  }
+  return window.WW.busy;
+}
 
 describe('Word World', () => {
   it.each(['en', 'he', 'es'])('all 48 wishes, 8 cards and the end, in %s', (lang) => {
@@ -49,8 +73,11 @@ describe('Word World', () => {
     for (let l = 0; l < 8; l++) {
       for (let i = 0; i < 6; i++) {
         expect(window.WW.roundKey).toBe(`${l}:${i}`);
-        expect($('#wish').textContent).toBe(window.WW.wish.en);
-        expect($('#trans').hidden).toBe(true);
+        const { en } = window.WW.wish;
+        expect($('#words').hidden).toBe(true); expect($('#app').textContent).not.toContain(en);
+        expect($('#trans').hidden).toBe(true); expect($('#tr').hidden).toBe(true);
+        $('#show').click();
+        expect($('#wish').textContent).toBe(en);
         if (lang === 'en') expect($('#tr').hidden).toBe(true);
         else { $('#tr').click(); expect($('#trans').textContent).toBe(window.WW.wish[lang]); }
         solve();
@@ -67,6 +94,113 @@ describe('Word World', () => {
     expect(voices).toBe(1);
     expect(plays.length).toBeGreaterThan(48);
   }, 60000);
+
+  it('hear first: with the sentence hidden, not one wish can be solved by matching letters', () => {
+    load('en');
+    const solved = [];
+    for (let l = 0; l < 8; l++) for (let i = 0; i < 6; i++) {
+      window.WW.S.wish = i; window.WW.go(l); window.WW.S.wish = i; window.WW.go(l);
+      expect(window.WW.roundKey).toBe(`${l}:${i}`);
+      if (byLetters()) solved.push(window.WW.wish.en);
+    }
+    expect(solved).toEqual([]);
+  }, 60000);
+
+  it('the first screen: a loudspeaker to tap, no sentence; the tap says the wish and the sentence stays away', () => {
+    load('en');
+    expect([$('#wishBar').classList.contains('listen'), $('#words').hidden, $('#hearText').textContent, $('#wish').textContent]).toEqual([true, true, 'Tap and listen', '']);
+    $('#hear').click();
+    expect(plays).toEqual(['/games/word-world/audio/i-want-a-frog.mp3']);
+    vi.advanceTimersByTime(10000);
+    expect([$('#words').hidden, $('#hearText').textContent]).toEqual([true, 'Hear it again']);
+  });
+
+  it('level 1: the sentence comes after the first wrong word', () => {
+    load('en');
+    $('#hear').click();
+    tapWord('hat'); expect($('#wish').textContent).toBe('I want a frog.');
+  });
+
+  it('from level 2: after the first wrong word she says the wish again, after the word has ended; the second brings the sentence', () => {
+    load('en');
+    const wish = '/games/word-world/audio/i-want-a-blue-frog.mp3', hidden = () => $('#words').hidden;
+    window.WW.go(1);
+    expect(plays).toEqual([wish]);
+    tapWord('frog'); vi.advanceTimersByTime(2000);
+    expect([hidden(), plays.length]).toEqual([true, 2]);   // a right word: she stays quiet
+    tapWord('red');
+    expect($('#say').textContent).toBe('A red frog');   // the world does it anyway
+    expect([hidden(), plays.at(-1)]).toEqual([true, '/audio/red.mp3']);
+    vi.advanceTimersByTime(600); expect(plays.length).toBe(3);   // the word is still sounding
+    vi.advanceTimersByTime(200); expect([plays.length, plays.at(-1), playing]).toEqual([4, wish, 1]);
+    vi.advanceTimersByTime(2000);
+    tapWord('red'); tapWord('red'); expect(hidden()).toBe(true);   // the same word again is not a second wrong word
+    tapWord('green');
+    expect($('#wish').textContent).toBe('I want a blue frog.');
+    const n = plays.length; vi.advanceTimersByTime(3000); expect(plays.length).toBe(n);   // now she can be read: no repeat
+    tapWord('blue'); vi.advanceTimersByTime(4000);
+    expect([window.WW.roundKey, hidden()]).toEqual(['1:1', true]);
+    tapWord('red'); expect(hidden()).toBe(true);   // every wish counts from nought
+  });
+
+  it('from level 2: another tap right after a wrong word wins; two voices never sound together', () => {
+    load('en');
+    window.WW.go(1);
+    tapWord('car'); vi.advanceTimersByTime(300); tapWord('frog');
+    vi.advanceTimersByTime(3000);
+    expect(plays.slice(1)).toEqual(['/audio/car.mp3', '/audio/frog.mp3']);
+    expect(playing).toBe(0);
+  });
+
+  it('from level 2 on a page that has just opened: a right word brings her voice, not the sentence', () => {
+    localStorage.clear(); localStorage.setItem('cde_ww', JSON.stringify({ lvl: 1, wish: 0, done: [0], world: {} }));
+    load('en', true);
+    tapWord('frog'); vi.advanceTimersByTime(800);
+    expect([$('#words').hidden, plays]).toEqual([true, ['/audio/frog.mp3', '/games/word-world/audio/i-want-a-blue-frog.mp3']]);
+  });
+
+  it('the sentence comes with "show the words", and with it the translation button', () => {
+    load('he');
+    $('#hear').click(); expect($('#tr').hidden).toBe(true);
+    $('#show').click();
+    expect([$('#wish').textContent, $('#tr').hidden, $('#trans').hidden, $('#show').hidden]).toEqual(['I want a frog.', false, true, true]);
+  });
+
+  it('level 1: the sentence comes when words are tapped before the girl was heard', () => {
+    load('en');
+    tapWord('car');
+    expect($('#wish').textContent).toBe('I want a frog.');
+  });
+
+  it('the sentence is there at once when the sound is off, and comes when it is blocked, broken or too slow', async () => {
+    load('en'); $('#snd').click();
+    expect($('#wish').textContent).toBe('I want a frog.');
+    solve(); expect([$('#words').hidden, $('#wish').textContent]).toEqual([false, 'Now I want a dog.']);
+    for (const how of ['blocked', 'broken']) {
+      sound = 'ok'; load('en'); sound = how;
+      expect($('#words').hidden, how).toBe(true);
+      $('#hear').click(); await Promise.resolve(); await Promise.resolve();
+      expect($('#wish').textContent, how).toBe('I want a frog.');
+    }
+    sound = 'ok'; load('en');
+    vi.stubGlobal('Audio', class { play() { return new Promise(() => {}); } pause() {} });   // never starts, never fails
+    $('#hear').click(); vi.advanceTimersByTime(3000); expect($('#words').hidden).toBe(true);
+    vi.advanceTimersByTime(2000); expect($('#words').hidden).toBe(false);
+  });
+
+  it('a wish come true: its whole sentence stands there with the right words marked, then the next wish is only heard', () => {
+    load('en');
+    window.WW.go(4);
+    expect(window.WW.wish.en).toBe('The cat is tired. Good night, cat!');
+    tapWord('cat'); tapWord('sleep');
+    vi.advanceTimersByTime(900);
+    expect($('#wish').textContent).toBe('The cat is tired. Good night, cat!');
+    expect([...document.querySelectorAll('#wish mark')].map((m) => m.textContent)).toEqual(['cat', 'tired', 'cat']);
+    vi.advanceTimersByTime(2000); expect($('#words').hidden).toBe(false);
+    vi.advanceTimersByTime(1500);
+    expect([window.WW.roundKey, $('#words').hidden]).toEqual(['4:1', true]);
+    expect(plays.pop()).toBe('/games/word-world/audio/now-the-cat-wants-to-dance.mp3');
+  });
 
   it('the pause card and the level card offer another game; the sound button and the pause button have their own places', () => {
     load('en');
@@ -121,6 +255,7 @@ describe('Word World', () => {
   it('coming back in the middle of a wish that goes on with the last one: what it goes on with is there', () => {
     localStorage.clear(); localStorage.setItem('cde_ww', JSON.stringify({ lvl: 5, wish: 1, done: [], world: {} }));
     load('en', true);
+    $('#show').click();
     expect($('#wish').textContent).toBe('Now put it under the table!');
     expect($('#say').textContent).toBe('A book on the table');
     tapWord('under'); tapWord('table');
@@ -130,7 +265,7 @@ describe('Word World', () => {
 
   it('free play has no wish, so no translation either, even if the hidden button is pressed', () => {
     load('he');
-    $('#tr').click();
+    $('#show').click(); $('#tr').click();
     expect($('#trans').textContent).toBe('אני רוצה צפרדע.');
     window.WW.go(0, true);
     $('#tr').click();

@@ -73,6 +73,9 @@
   #wishBar.done{background:var(--sun);} #wishBar.done button{visibility:hidden;}
   .ibtn{flex:none;min-width:46px;min-height:46px;border-radius:14px;display:grid;place-items:center;padding:0;background:#ebe5fb;font-weight:600;font-size:15px;} .ibtn svg{width:26px;}
   #hear{background:var(--sun);} #hear.call{animation:call 1.4s infinite;} @keyframes call{50%{transform:scale(1.1);}}
+  .listen #hear{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;line-height:1.1;padding:4px 10px;min-height:50px;} .listen #hearIcon svg{width:34px;}
+  #show{background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px;line-height:1.15;max-width:86px;padding:0 4px;}
+  #wish mark{background:var(--ink);color:#fff;border-radius:7px;padding:0 5px;}
   #tr{padding:0 8px;} #keep{background:var(--sun);padding:0 14px;font-size:17px;} #keep:disabled{background:#ebe5fb;color:#5b5480;}
   #sayRow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:4px 10px 2px;}
   #say{flex:0 1 auto;font-size:21px;font-weight:600;text-align:center;line-height:1.15;} .empty #say{color:#4d4673;font-size:18px;font-weight:600;}
@@ -104,11 +107,11 @@
   @media(max-width:380px){#wishBar p{font-size:17px;} #trans{font-size:15px;} #say{font-size:18px;} #say.long{font-size:16px;} .t{padding:0 11px 1px;font-size:18px;min-width:50px;} .pill{padding:0 9px;font-size:14px;} #lvl svg{display:none;} .top{gap:6px;}}
   @media(max-height:600px){#sayRow{min-height:56px;padding:2px 10px 0;} #tray{gap:2px;padding:1px 0 5px;} .row{padding:1px 10px 3px;gap:6px;}}
   @media(hover:hover) and (pointer:fine){.row.over{scrollbar-width:thin!important;}}
-  @media(min-width:760px){#wishBar{margin:-14px 16px 0;padding:10px 12px 10px 20px;} #wishBar p{font-size:25px;} #say{font-size:27px;} .t{min-height:48px;font-size:21px;padding:0 17px 1px;} #tray{gap:7px;} #girl{width:58px;top:-52px;} .pill{font-size:17px;} #clue{font-size:19px;top:66px;}}
+  @media(min-width:760px){#wishBar{margin:-14px 16px 0;padding:10px 12px 10px 20px;} .listen #hear{font-size:23px;min-height:56px;} #show{font-size:17px;max-width:none;padding:0 12px;} #wishBar p{font-size:25px;} #say{font-size:27px;} .t{min-height:48px;font-size:21px;padding:0 17px 1px;} #tray{gap:7px;} #girl{width:58px;top:-52px;} .pill{font-size:17px;} #clue{font-size:19px;top:66px;}}
   @media(max-height:480px) and (orientation:landscape){#app{min-height:330px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);} #world{grid-row:1/4;border-radius:0 0 18px 0;} #wishBar{margin:8px 10px 0 8px;} #girl{display:none;} #tray{overflow-y:auto;}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;} .spark{display:none;}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Word World?", "acceptedAnswer": {"@type": "Answer", "text": "Tap English words and the drawn world does what they say at once. A girl asks for things, such as \"I want a blue frog.\" Find the words, tap them, and her wish comes true. Tap a word again to take it away. In free play every order works."}}, {"@type": "Question", "name": "What do the eight levels practise?", "acceptedAnswer": {"@type": "Answer", "text": "Each level adds one kind of word: things, colors, numbers with plurals (one mouse, three mice), big and small, action words, then on, in and under, then behind and next to. The last level puts them all together. There are six wishes in a level."}}, {"@type": "Question", "name": "What if my child cannot read English yet?", "acceptedAnswer": {"@type": "Answer", "text": "Every word is spoken when it is tapped, and every wish can be heard again. The Help button says one of the missing words, then shows its first letter. It does not tap the word for the child. The voice is computer-generated."}}, {"@type": "Question", "name": "Can you lose, and is anything saved?", "acceptedAnswer": {"@type": "Answer", "text": "There is no timer, no score to lose and no lives. The level and the child's world are saved only in the browser on this device."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Word World?", "acceptedAnswer": {"@type": "Answer", "text": "Tap English words and the drawn world does what they say at once. A girl says what she wants, such as \"I want a blue frog.\" Listen, find the words, tap them, and her wish comes true. Tap a word again to take it away. In free play every order works."}}, {"@type": "Question", "name": "What do the eight levels practise?", "acceptedAnswer": {"@type": "Answer", "text": "Each level adds one kind of word: things, colors, numbers with plurals (one mouse, three mice), big and small, action words, then on, in and under, then behind and next to. The last level puts them all together. There are six wishes in a level."}}, {"@type": "Question", "name": "What if my child cannot read English yet?", "acceptedAnswer": {"@type": "Answer", "text": "Every word is spoken when it is tapped, and every wish is spoken and can be heard again. The Help button says one of the missing words, then shows its first letter. It does not tap the word for the child. The voice is computer-generated."}}, {"@type": "Question", "name": "Can you lose, and is anything saved?", "acceptedAnswer": {"@type": "Answer", "text": "There is no timer, no score to lose and no lives. The level and the child's world are saved only in the browser on this device."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
 </head>
 <body>
 <main>
@@ -124,9 +127,10 @@
       <div id="clue" role="status" hidden></div>
     </div>
     <div id="wishBar"><span id="girl" aria-hidden="true"></span>
-      <p><span id="wish" aria-live="polite"></span><span id="trans" hidden></span></p>
+      <p id="words" hidden><span id="wish" aria-live="polite"></span><span id="trans" hidden></span></p>
       <button type="button" class="ibtn" id="tr" data-l10n="tr" hidden></button>
-      <button type="button" class="ibtn call" id="hear"></button>
+      <button type="button" class="ibtn call" id="hear"><span id="hearIcon"></span><span id="hearText"></span></button>
+      <button type="button" class="ibtn" id="show" data-l10n="show">Show the words</button>
       <button type="button" class="ibtn" id="keep" data-l10n="keep" hidden>Keep it</button>
     </div>
     <div id="sayRow" role="group"><button type="button" class="ibtn" id="help"></button><span id="say" aria-live="polite"></span><button type="button" class="ibtn" id="clear" hidden></button></div>
@@ -138,18 +142,18 @@
     <p>Word World is a free English game for kids. The words are the controls: tap <b>three</b>, <b>small</b>, <b>blue</b>, <b>cat</b>, <b>sleep</b>, <b>under</b> and <b>table</b>, and three small blue cats sleep under the table. The full English sentence is written below the picture, with the right plural and the right ending.</p>
     <h2>How to play</h2>
     <ol>
-      <li>Read or hear what the girl asks for.</li>
+      <li>Listen to what the girl asks for. Tap the loudspeaker to hear it again. The written sentence comes when it is needed, or with "Show the words".</li>
       <li>Tap the English words. Each word is spoken, and the world changes at once.</li>
       <li>Stuck? Help says a missing word, then shows its first letter.</li>
       <li>Open free play at any time and make your own world: 40 things, 8 colors, 6 numbers, 8 actions and 7 places.</li>
     </ol>
     <h2>Questions parents ask</h2>
     <h3>How do you play Word World?</h3>
-    <p>Tap English words and the drawn world does what they say at once. A girl asks for things, such as "I want a blue frog." Find the words, tap them, and her wish comes true. Tap a word again to take it away. In free play every order works.</p>
+    <p>Tap English words and the drawn world does what they say at once. A girl says what she wants, such as "I want a blue frog." Listen, find the words, tap them, and her wish comes true. Tap a word again to take it away. In free play every order works.</p>
     <h3>What do the eight levels practise?</h3>
     <p>Each level adds one kind of word: things, colors, numbers with plurals (one mouse, three mice), big and small, action words, then on, in and under, then behind and next to. The last level puts them all together. There are six wishes in a level.</p>
     <h3>What if my child cannot read English yet?</h3>
-    <p>Every word is spoken when it is tapped, and every wish can be heard again. The Help button says one of the missing words, then shows its first letter. It does not tap the word for the child. The voice is computer-generated.</p>
+    <p>Every word is spoken when it is tapped, and every wish is spoken and can be heard again. The Help button says one of the missing words, then shows its first letter. It does not tap the word for the child. The voice is computer-generated.</p>
     <h3>Can you lose, and is anything saved?</h3>
     <p>There is no timer, no score to lose and no lives. The level and the child's world are saved only in the browser on this device.</p>
     <h3>Is it free?</h3>
