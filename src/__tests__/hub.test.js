@@ -295,6 +295,15 @@ describe('the built hub pages', () => {
     }
   });
 
+  it('the word list of a topic links to its games, one line, near the top; title and heading stay', () => {
+    for (const c of CATEGORIES) {
+      const html = page(`/vocabulary/${c}/`);
+      expect(html.split(`class="topic-link" href="${topicPath(c)}"`).length, c).toBe(2);
+      expect(html.indexOf('class="topic-link"'), c).toBeLessThan(html.indexOf('class="grid"'));
+      expect(html, c).toMatch(/<title>[^<]+: English Vocabulary for Kids — Free, No Sign-Up<\/title>/);
+    }
+  });
+
   it('a link that promises the app goes to the app, not to the hub', () => {
     const files = readdirSync(join(dist, 'vocabulary/animals')).slice(0, 5).map((d) => `/vocabulary/animals/${d}/`).filter((p) => existsSync(join(dist, p, 'index.html')));
     for (const p of [...files, '/vocabulary/', '/printable-flashcards/', '/vocabulary/animals/hebrew/']) expect(page(p), p).not.toContain('href="/?utm_');

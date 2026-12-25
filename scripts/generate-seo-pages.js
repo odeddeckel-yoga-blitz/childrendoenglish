@@ -19,6 +19,7 @@ import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './bu
 import { HE_SEASONAL } from '../src/data/heTopics.js';
 import { TOPIC_PACKS, topicPackPath } from './build-he-packs-wave2.mjs';
 import { hubContext } from './hub/context.mjs';
+import { TOPICS } from './hub/text.mjs';
 import { writeTopicPages, heTopicPage } from './hub/topic-pages.mjs';
 import { homePage } from './hub/home-page.mjs';
 import { gamesIndexPage, heGamesIndexPage } from './hub/index-pages.mjs';
@@ -569,6 +570,7 @@ function buildCategoryPage(slug, displayName, words) {
     .cat-links a:hover { background: #2563eb; color: #fff; }
     .footer { text-align: center; padding: 2rem 1rem; color: #5b6779; font-size: 0.8rem; }
     .top-cta { display: block; text-align: center; background: #b45309; color: #fff; font-weight: 800; font-size: 1.1rem; padding: 0.85rem 1rem; border-radius: 999px; text-decoration: none; margin: 0 auto 1rem; max-width: 420px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .topic-link { display: flex; align-items: center; justify-content: center; min-height: 44px; color: #1d4ed8; font-weight: 700; text-underline-offset: 3px; }
     .top-link { display: block; text-align: center; color: #1d4ed8; font-weight: 600; margin: 0 auto 1.25rem; max-width: 420px; text-decoration: underline; text-underline-offset: 3px; }
     .how-to { margin: 0 0 1.5rem; color: #475569; font-size: 0.92rem; }
     ${GUIDE_QUIZ_CSS}
@@ -587,6 +589,7 @@ function buildCategoryPage(slug, displayName, words) {
 
   <div class="container">
     ${gameFirst}
+    <a class="topic-link" href="${topicPath(slug)}">All ${escapeHtml(TOPICS[slug].games.toLowerCase())} in English &rarr;</a>
     ${playTop}
     <p class="intro answer-first">${escapeHtml(answerFirst)}</p>${slug === 'feelings' ? `
     <p class="intro"><a href="${FEELINGS_PATH}">Feelings words for kids with simple meanings: what each feeling means and when you might feel it &rarr;</a></p>` : ''}
