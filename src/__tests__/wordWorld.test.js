@@ -100,15 +100,17 @@ describe('the wishes', () => {
     expect([...used('at')].sort()).toEqual(['bed', 'boat', 'box', 'house', 'island', 'table', 'tree']);
   });
 
-  it('every wish is solved by tapping its own words in any order, and by nothing less', () => {
+  const options = (g) => Object.entries(g).reduce((all, [k, v]) => all.flatMap((o) => [].concat(v).map((x) => ({ ...o, [k]: x }))), [{}]);
+
+  it('every wish has a right answer on its tray; each right answer is solved by tapping its words in any order, and by nothing less', () => {
     const perms = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
     let before = {};
     for (const w of wishes) {
       const from = w.c ? before : {}, name = `${w.lvl.id} ${w.j + 1}: ${w.en}`;
       expect(C.match(from, w.g), name + ' is already done').toBe(false);
-      for (const k of Object.keys(w.g)) expect(w.lvl[k], name).toContain(w.g[k]);   // its words are on the tray
-      const todo = Object.entries(w.g).filter(([k, v]) => from[k] !== v);
-      for (const p of perms(todo)) {
+      for (const k of Object.keys(w.g)) for (const v of [].concat(w.g[k])) expect(w.lvl[k], name).toContain(v);   // its words are on the tray
+      expect(options(w.g).length, name).toBeGreaterThan(0);
+      for (const goal of options(w.g)) for (const p of perms(Object.entries(goal).filter(([k, v]) => from[k] !== v))) {
         let P = from;
         p.forEach(([k, v], i) => {
           expect(C.match(P, w.g), `${name}: done before "${v}" (${p.map((x) => x[1])})`).toBe(false);
@@ -120,16 +122,50 @@ describe('the wishes', () => {
     }
   });
 
+  // Facts about our things, written by hand: a wish by meaning must take EVERY right thing on its tray, and only those.
+  const FACTS = {
+    'something to eat': ['pizza', 'cake', 'apple', 'ice cream', 'egg', 'banana', 'mushroom'],
+    bird: ['bird', 'owl', 'penguin', 'duck', 'hen'],
+    animal: ['cat', 'dog', 'frog', 'bird', 'fish', 'mouse', 'owl', 'horse', 'cow', 'turtle', 'dinosaur', 'butterfly', 'bee', 'shark', 'whale', 'hen', 'sheep', 'elephant',
+      'rabbit', 'octopus', 'penguin', 'duck', 'dragon', 'unicorn'],
+    Meow: ['cat'], 'eight arms': ['octopus'],
+  };
+  const says = (text, forms) => forms.some((f) => ` ${text.toLowerCase().replace(/[^a-z ]/g, ' ')} `.includes(` ${f} `));
+  const formsOf = (k, v) => (k === 'thing' ? [v, PLURAL[v]] : k === 'act' ? [v, VERB[v]] : [v]);
+
+  it('from level 5 on a third of the wishes asks by meaning, and takes every right answer on the tray', () => {
+    const byMeaning = wishes.filter((w) => w.k);
+    expect(byMeaning.map((w) => w.l + 1)).toEqual([5, 5, 6, 6, 7, 7, 8, 8]);
+    for (const w of byMeaning) {
+      expect(w.en).toContain(w.k);
+      // at least one word the child needs is nowhere in the sentence, not even one of its right answers
+      expect(Object.entries(w.g).some(([k, v]) => [].concat(v).every((x) => !says(w.en, formsOf(k, x)))), w.en).toBe(true);
+      const fact = FACTS[w.k] || FACTS[w.k.replace(/s$/, '')];
+      if (fact) expect([].concat(w.g.thing).sort(), w.en).toEqual(w.lvl.thing.filter((t) => fact.includes(t)).sort());
+      else expect({ tired: 'sleep', hungry: 'eat' }[w.k], w.en).toBe(w.g.act);
+    }
+    expect(byMeaning.filter((w) => Array.isArray(w.g.thing)).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('a wish come true is marked: its own words in the sentence, or the words that carry the meaning', () => {
+    for (const w of wishes) for (const goal of options(w.g)) {
+      const cut = C.pieces(w, goal), marked = cut.filter((q) => q[1]).map((q) => q[0].toLowerCase());
+      expect(cut.map((q) => q[0]).join('')).toBe(w.en);
+      expect(marked.length, w.en).toBeGreaterThan(0);
+      if (w.k) expect(marked).toContain(w.k.toLowerCase());
+    }
+  });
+
   it('the wish says the words the child needs, and never asks for the colour a thing has anyway', () => {
-    for (const w of wishes) {
+    for (const w of wishes.filter((x) => !x.k)) {
       const text = ` ${w.en.toLowerCase().replace(/[^a-z ]/g, ' ')} `;
       for (const [k, v] of Object.entries(w.g)) {
         if (w.c && k === 'thing') continue;   // "Now put it under the table"
         const forms = k === 'thing' ? [v, PLURAL[v]] : k === 'act' ? [v, VERB[v]] : [v];
         expect(forms.some((f) => text.includes(` ${f} `)), `${w.en} — ${v}`).toBe(true);
       }
-      if (w.g.color) expect(A.draw(w.g.thing, w.g.color), w.en).not.toBe(A.draw(w.g.thing));
     }
+    for (const w of wishes) if (w.g.color) for (const t of [].concat(w.g.thing)) expect(A.draw(t, w.g.color), w.en).not.toBe(A.draw(t));
   });
 
   it('a missing word is named in turn; a plain "a frog" wants one frog', () => {

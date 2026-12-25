@@ -1,6 +1,9 @@
 /* Word World (/games/word-world/). The child taps English words and the drawn world does what they say at once:
    "three small blue cats sleep under the table". A girl asks for things in recorded sentences (48 wishes in 8 levels,
-   data.js), and in free play every order works. English is what steers: the tiles are words only, never with a picture.
+   data.js), and in free play every order works. English is what steers: the tiles are words only, never with a picture,
+   and a wish is HEARD FIRST: its sentence is not on the screen (else a child matches letters and needs no English). The
+   sentence comes after a try that does not fulfil the wish, with "show the words", or when there is no sound to hear it by
+   (off, blocked, failed, or the child tapped words without listening). Once fulfilled it stands there, its words marked.
    Rules kept here: one voice (one Audio element, so two words can never sound together, and never the device's voice);
    help gives a clue (the sound of a missing word, then its first letter), never the answer; no timer, no lives, no
    streak, nothing is lost. Progress and the world stay on the device (cde_ww).
@@ -41,19 +44,25 @@ var ch = null, now = 0, after = null, cap = null;
 function slug(s){ return s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function wordSrc(w){ return D.OWN.indexOf(w) >= 0 ? '/games/word-world/audio/w-' + slug(w) + '.mp3' : '/audio/' + slug(w) + '.mp3'; }
 function wishSrc(w){ return '/games/word-world/audio/' + slug(w.en) + '.mp3'; }
-function finish(id){ if(id !== now) return; clearTimeout(cap); var f = after; after = null; if(f) f(); }
-function voice(src, cb){
-  var id = ++now; after = cb || null; clearTimeout(cap);
+var late = null, heard = false;   // heard: the girl's voice has started for this wish
+function finish(id){ if(id !== now) return; clearTimeout(cap); clearTimeout(late); var f = after; after = null; if(f) f(); }
+// no sound came (blocked, a missing file, a slow line): the sentence has to say it
+function silent(id){ if(id === now && !busy) showWords(); }
+function voice(src, cb, isWish){
+  var id = ++now; after = cb || null; clearTimeout(cap); clearTimeout(late);
   if(!S.snd){ if(ch) ch.pause(); cap = setTimeout(function(){ finish(id); }, 300); return; }
   try{
     if(!ch) ch = new Audio();
-    ch.onended = ch.onerror = function(){ finish(id); };
+    ch.onplaying = function(){ if(id !== now) return; clearTimeout(late); if(isWish){ heard = true; bar(); } };
+    ch.onended = function(){ finish(id); };
+    ch.onerror = function(){ silent(id); finish(id); };
     ch.src = src;
-    var p = ch.play(); if(p && p.catch) p.catch(function(e){ if(!e || e.name !== 'AbortError') finish(id); });
-  }catch(e){}
+    if(isWish) late = setTimeout(function(){ silent(id); }, 4000);
+    var p = ch.play(); if(p && p.catch) p.catch(function(e){ if(!e || e.name !== 'AbortError'){ silent(id); finish(id); } });
+  }catch(e){ silent(id); }
   cap = setTimeout(function(){ finish(id); }, 6000);
 }
-function hush(){ now++; after = null; clearTimeout(cap); if(ch) try{ ch.pause(); }catch(e){} }
+function hush(){ now++; after = null; clearTimeout(cap); clearTimeout(late); if(ch) try{ ch.pause(); }catch(e){} }
 var AC = null;
 function chime(){
   if(!S.snd) return;
@@ -213,14 +222,20 @@ function tapWord(k, w){
   marks(); draw(); rest();
   var on = P[k] === w;
   if(g && C.match(P, g.g)){ solved(on ? wordSrc(w) : null); return; }
+  // a word the wish does not ask for, or words tapped without listening to the girl: now the sentence helps too
+  if(g && on && (!heard || !C.wants(g.g, k, w))) showWords();
   if(on) voice(wordSrc(w)); else if(was) hush();
 }
 function solved(src){
-  var my = ++roundId, w = wish(), t0 = Date.now(); busy = true; clearTimeout(idle);
+  var my = ++roundId, w = wish(); busy = true; clearTimeout(idle);
   function cheer(){
     if(my !== roundId) return;
-    $('wishBar').classList.add('done'); $('wish').textContent = T('yes'); $('wish').lang = LANG; $('wish').dir = 'auto'; sparks(); chime();
-    setTimeout(function(){ if(my === roundId) advance(w); }, Math.max(1500, 2100 - (Date.now() - t0)));
+    // now reading teaches: the whole sentence, with the words that did it marked
+    shown = true; bar(); $('wishBar').classList.add('done'); $('wish').innerHTML = '';
+    C.pieces(w, P).forEach(function(q){ var e = document.createElement(q[1] ? 'mark' : 'span'); e.textContent = q[0]; $('wish').appendChild(e); });
+    $('clue').innerHTML = '<span>' + T('yes') + '</span>'; $('clue').dir = 'auto'; $('clue').hidden = false;
+    fit(); draw(); sparks(); chime();
+    setTimeout(function(){ if(my === roundId) advance(); }, 2800);
   }
   if(src) voice(src, cheer); else cheer();
 }
@@ -244,16 +259,25 @@ function keepIt(){
 }
 
 // ---- the wish bar ----
+// two looks: a large loudspeaker and "show the words", or the sentence with a small loudspeaker (and its translation)
+var shown = false;
+function bar(){
+  var w = wish(), text = !w || shown;
+  $('wishBar').classList.toggle('listen', !text); $('words').hidden = !text; $('show').hidden = text;
+  $('hear').hidden = !w; $('keep').hidden = !!w; $('tr').hidden = !w || !shown || LANG === 'en';
+  $('hearText').hidden = text; $('hearText').textContent = T(heard ? 'hearAgain' : 'hear');
+  $('wish').textContent = w ? (shown ? w.en : '') : T('freeText'); $('wish').lang = w ? 'en' : LANG; $('wish').dir = w ? 'ltr' : 'auto';
+  $('trans').textContent = w && shown && w[LANG] || '';
+}
+function showWords(){ if(shown || !wish()) return; shown = true; bar(); fit(); draw(); }
 function showWish(speak){
-  var w = wish(), bar = $('wishBar');
-  bar.classList.remove('done'); bar.classList.toggle('free', !w); clue(0);
-  $('hear').hidden = !w; $('help').hidden = !w; $('keep').hidden = !!w; $('tr').hidden = !w || LANG === 'en';
+  var w = wish();
+  $('wishBar').classList.remove('done'); clue(0); $('help').hidden = !w;
   $('trans').hidden = true; $('tr').setAttribute('aria-expanded', 'false');
-  $('wish').textContent = w ? w.en : T('freeText'); $('wish').lang = w ? 'en' : LANG; $('wish').dir = w ? 'ltr' : 'auto';
-  $('trans').textContent = w && w[LANG] || '';
+  shown = !S.snd; heard = false; bar();
   $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + (w ? T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.wish + 1) + '/' + level().wishes.length + '</bdi>' : T('freeTitle')) + '</span>';
   marks(); draw(); fit(); rest();
-  if(speak && w && started) voice(wishSrc(w));
+  if(speak && w && started) voice(wishSrc(w), null, true);
   if(started) warmLevel();
 }
 function enter(speak){
@@ -333,14 +357,15 @@ function shut(){ closeCard(); rest(); $('lvl').focus(); }
 
 // ---- buttons ----
 function soundIcon(){ $('snd').innerHTML = A.ui(S.snd ? 'on' : 'off'); $('snd').setAttribute('aria-pressed', String(S.snd)); $('snd').setAttribute('aria-label', T('sound')); }
-$('hear').innerHTML = A.ui('on'); $('hear').setAttribute('aria-label', T('hear'));
-$('hear').addEventListener('click', function(){ if(busy) return; start(); rest(); if(wish()) voice(wishSrc(wish())); });
+$('hearIcon').innerHTML = A.ui('on'); $('hear').setAttribute('aria-label', T('hear'));
+$('hear').addEventListener('click', function(){ if(busy) return; start(); rest(); if(wish()) voice(wishSrc(wish()), null, true); });
+$('show').addEventListener('click', function(){ if(busy) return; showWords(); rest(); ($('tr').hidden ? $('hear') : $('tr')).focus(); });
 $('help').innerHTML = A.ui('help'); $('help').setAttribute('aria-label', T('help')); $('help').addEventListener('click', function(){ start(); help(); });
 $('clear').innerHTML = A.ui('clear'); $('clear').setAttribute('aria-label', T('clear'));
 $('clear').addEventListener('click', function(){ if(busy) return; hush(); P = {}; clue(0); marks(); draw(); rest(); });
-$('tr').addEventListener('click', function(){ if(!wish()) return; var t = $('trans'); t.hidden = !t.hidden; t.lang = LANG; t.dir = LANG === 'he' ? 'rtl' : 'ltr'; $('tr').setAttribute('aria-expanded', String(!t.hidden)); fit(); draw(); rest(); });
+$('tr').addEventListener('click', function(){ if(!wish() || !shown) return; var t = $('trans'); t.hidden = !t.hidden; t.lang = LANG; t.dir = LANG === 'he' ? 'rtl' : 'ltr'; $('tr').setAttribute('aria-expanded', String(!t.hidden)); fit(); draw(); rest(); });
 $('keep').addEventListener('click', function(){ if(busy || !P.thing) return; hush(); keepIt(); marks(); draw(); $('say').textContent = T('kept'); chime(); });
-$('snd').addEventListener('click', function(){ S.snd = !S.snd; save(); if(!S.snd && ch) ch.pause(); if(!S.snd && after) finish(now); soundIcon(); });
+$('snd').addEventListener('click', function(){ S.snd = !S.snd; save(); if(!S.snd && ch) ch.pause(); if(!S.snd && after) finish(now); soundIcon(); if(!S.snd && !busy) showWords(); });
 $('lvl').addEventListener('click', function(){ if(!busy) levelList(); });
 $('card').addEventListener('click', function(e){ if(e.target === $('card') && $('closeBtn')) shut(); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('card').hidden && $('closeBtn')) shut(); });
@@ -357,6 +382,7 @@ enter(false);
 window.WW = {
   S: S, D: D, C: C, get P(){ return P; }, get busy(){ return busy; }, get scene(){ return scene; }, get wish(){ return wish(); },
   wordSrc: wordSrc, wishSrc: wishSrc, go: go, setWait: function(ms){ WAIT = ms; rest(); },
+  get shown(){ return shown; }, get heard(){ return heard; },
   get roundKey(){ return S.free ? 'free' : S.lvl + ':' + S.wish; },
   dbg: { solveForTest: function(){
     var w = wish(), m; if(!w || busy) return false;
