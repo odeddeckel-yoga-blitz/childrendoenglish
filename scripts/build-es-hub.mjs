@@ -31,6 +31,7 @@ const GAME_ES = {
   'simon-says': 'Escucha la orden y toca la acción.',
   'letter-drop': 'Atrapa las letras de la palabra, en orden.',
   'shopping-list': 'Escucha la lista de compras y elige los alimentos en orden.',
+  'robot-chef': 'Escucha qué quiere cada niño y dile al robot, en inglés, qué cocinar.',
   'word-world': 'Toca palabras en inglés y el mundo dibujado hace lo que dicen.',
 };
 
