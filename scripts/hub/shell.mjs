@@ -2,6 +2,7 @@
 // Plain HTML: everything is there in the first response; public/hub-first.js and public/hub.js add the grade, the row of
 // games played on this device, the sounds and the filter. No emojis on these pages (src/__tests__/hub.test.js).
 import { pic } from './art.mjs';
+import { FACES, preloads } from './fonts.mjs';
 import { T, TOPICS } from './text.mjs';
 import { GAME_HUB, GRADE_GROUPS } from '../../src/data/gameHub.js';
 import { gameOnTopic, topicPath } from '../../src/data/topicPages.js';
@@ -20,61 +21,57 @@ export const say = (lang, key, vars = {}) => {
 say.adults = (lang, n) => T[lang].adults.map(([href, name, line]) => { const w = lang === 'he' ? heb : esc; return `<a href="${href}"><b>${w(name)}</b><small>${w(line.replace('{n}', n))}</small></a>`; }).join('');
 export const topicName = (c, lang) => TOPICS[c][lang];
 
-export const CSS = `
-@font-face{font-family:Fredoka;font-weight:500 600;font-display:optional;src:url(/fonts/fredoka-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:Fredoka;font-weight:500 600;font-display:optional;src:url(/fonts/fredoka-hebrew.woff2) format("woff2");unicode-range:U+0590-05FF,U+FB1D-FB4F}
-@font-face{font-family:Rubik;font-weight:400 500;font-display:optional;src:url(/fonts/rubik-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:Rubik;font-weight:400 500;font-display:optional;src:url(/fonts/rubik-hebrew.woff2) format("woff2");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+export const CSS = `${FACES}
 :root{--ink:#18203a;--soft:#4a5270;--bg:#fff8e8;--card:#fff;--sun:#ffd23f;--sky:#bfe6ff;--line:#e6dcc4;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.45}
-h1,h2,h3,.f,button,.btn{font-family:Fredoka,"Trebuchet MS",Arial,sans-serif;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,"Rubik F","Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.45}
+h1,h2,h3,.f,button,.btn{font-family:Fredoka,"Fredoka F","Trebuchet MS",Arial,sans-serif;font-weight:600}
 a{color:inherit}svg{display:block;overflow:visible}img{display:block}
 .wrap{max-width:1112px;margin:auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
 .skip{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip:focus{width:auto;height:auto;clip-path:none;background:var(--ink);color:#fff;padding:12px 18px;border-radius:0 0 12px 12px;z-index:9}
 .hh{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;min-height:56px}
-.logo{font:600 22px Fredoka,"Trebuchet MS",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px;margin-inline-end:auto;min-height:44px}.logo svg{width:34px;flex:none}
-.site-head{display:flex;gap:4px;flex-wrap:wrap}.site-head a{font:600 17px Fredoka,"Trebuchet MS",sans-serif;text-decoration:none;min-height:44px;min-width:44px;justify-content:center;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center}.site-head a:hover{background:#ffefc2}
-.lng{font:600 17px Fredoka,Rubik,sans-serif;text-decoration:none;border:2px solid var(--ink);border-radius:99px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center}
+.logo{font:600 22px Fredoka,"Fredoka F","Trebuchet MS",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px;margin-inline-end:auto;min-height:44px}.logo svg{width:34px;flex:none}
+.site-head{display:flex;gap:4px;flex-wrap:wrap}.site-head a{font:600 17px Fredoka,"Fredoka F","Trebuchet MS",sans-serif;text-decoration:none;min-height:44px;min-width:44px;justify-content:center;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center}.site-head a:hover{background:#ffefc2}
+.lng{font:600 17px Fredoka,"Fredoka F",sans-serif;text-decoration:none;border:2px solid var(--ink);border-radius:99px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center}
 h1{font-size:clamp(32px,7vw,54px);line-height:1.05;margin:14px 0 6px;text-wrap:balance}
 .lead{margin:0 0 16px;color:var(--soft);font-size:18px}
 h2{font-size:28px;margin:34px 0 4px;line-height:1.15}h2+p{margin:0 0 14px;color:var(--soft)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:2px solid var(--ink);background:var(--card);border-radius:99px;min-height:46px;padding:0 18px;font-size:18px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;font-family:Fredoka,"Trebuchet MS",Arial,sans-serif;font-weight:600}.chip[aria-pressed=true],.chip[aria-current=true]{background:var(--ink);color:#fff}
+.chip{border:2px solid var(--ink);background:var(--card);border-radius:99px;min-height:46px;padding:0 18px;font-size:18px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;font-family:Fredoka,"Fredoka F","Trebuchet MS",Arial,sans-serif;font-weight:600}.chip[aria-pressed=true],.chip[aria-current=true]{background:var(--ink);color:#fff}
 .day{margin-top:18px;background:var(--c);border-radius:26px;padding:20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center}
 .day h2{margin:0;font-size:clamp(28px,5vw,42px)}.day h2+p{margin:6px 0 14px;font-size:19px;color:var(--ink)}
-.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:3px 10px;font:600 15px Fredoka,"Trebuchet MS",sans-serif;margin-bottom:8px}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:3px 10px;font:600 15px Fredoka,"Fredoka F","Trebuchet MS",sans-serif;margin-bottom:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:6px 30px;border-radius:16px;background:var(--ink);color:#fff;text-decoration:none;text-align:center;line-height:1.15;font-size:22px;border:0;cursor:pointer;box-shadow:0 4px 0 rgba(24,32,58,.28)}.btn:active{transform:translateY(3px);box-shadow:none}
 .btn.alt{background:var(--card);color:var(--ink)}
-.stk{display:flex;justify-content:center;direction:ltr}.stk img,.stk .d{width:36%;max-width:150px;height:auto;aspect-ratio:1;object-fit:cover;border:6px solid #fff;border-radius:20px;box-shadow:0 5px 12px rgba(24,32,58,.2);margin:0 -10px;background:var(--sky)}
+.stk{display:flex;justify-content:center;direction:ltr;width:100%}.stk img,.stk .d{width:34%;max-width:150px;height:auto;aspect-ratio:1;object-fit:cover;border:6px solid #fff;border-radius:20px;box-shadow:0 5px 12px rgba(24,32,58,.2);margin:0 -2.5%;background:var(--sky)}
 .stk>:nth-child(1){transform:rotate(-8deg)}.stk>:nth-child(2){transform:translateY(-8px) rotate(3deg);z-index:1}.stk>:nth-child(3){transform:rotate(9deg)}.stk .d{padding:8px}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:14px}
 .g{background:var(--c);border-radius:22px;text-decoration:none;padding:18px 14px 16px;display:flex;flex-direction:column;min-width:0;transition:transform .15s;color:var(--ink)}.g:hover{transform:translateY(-3px)}
-.g .stk{height:104px;align-items:center;margin-bottom:8px}.g .stk img,.g .stk .d{width:86px;border-width:5px;border-radius:16px;margin:0 -7px}
-.new{align-self:flex-start;background:var(--sun);border-radius:8px;font:600 15px Fredoka,"Trebuchet MS",sans-serif;padding:2px 9px;margin-bottom:-26px;z-index:2}.g h3{margin:0;font-size:23px;line-height:1.15;overflow-wrap:anywhere}.g p{margin:3px 0 0;font-size:16px}
+.g .stk{height:104px;align-items:center;margin-bottom:8px}.g .stk img,.g .stk .d{width:37%;max-width:86px;border-width:5px;border-radius:16px;margin:0 -3.5%}
+.new{align-self:flex-start;background:var(--sun);border-radius:8px;font:600 15px Fredoka,"Fredoka F","Trebuchet MS",sans-serif;padding:2px 9px;margin-bottom:-26px;z-index:2}.g h3{margin:0;font-size:23px;line-height:1.15;overflow-wrap:anywhere}.g p{margin:3px 0 0;font-size:16px}
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
 .t{background:var(--card);border-radius:18px;text-decoration:none;padding:10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 0 var(--line);min-height:76px;min-width:0;color:var(--ink)}.t:hover{background:#fff3cf}
-.t .p{width:54px;height:54px;flex:none;border-radius:14px;background:var(--sky);padding:5px}.t b{font:600 18px/1.1 Fredoka,"Trebuchet MS",sans-serif;display:block}.t small{color:var(--soft);font-size:14px;display:block;line-height:1.3}.t>span:last-child{min-width:0}
+.t .p{width:54px;height:54px;flex:none;border-radius:14px;background:var(--sky);padding:5px}.t b{font:600 18px/1.1 Fredoka,"Fredoka F","Trebuchet MS",sans-serif;display:block}.t small{color:var(--soft);font-size:14px;display:block;line-height:1.3}.t>span:last-child{min-width:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:34px}
 .pan{background:var(--c);border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:flex-start}.pan h2{margin:0 0 4px}.pan h2+p{margin:0 0 14px;color:var(--ink)}.pan .btns{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
 .mini{display:flex;flex-wrap:wrap;gap:0 6px;margin:12px 0 0;font-size:16px}.mini a,.mini span{min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center;padding:0 5px}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .w{background:var(--card);border:0;border-radius:16px;padding:6px 6px 8px;font-size:18px;line-height:1.15;color:var(--ink);box-shadow:0 2px 0 var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:44px}.w img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:11px;margin-bottom:4px}.w .s{width:30px;margin:auto}.w:hover{background:#fff3cf}.w.on{outline:4px solid var(--sun)}
-.w b{font-weight:600;max-width:100%;overflow-wrap:anywhere}.w small{font:400 15px Rubik,Arial,sans-serif;color:var(--soft)}
+.w b{font-weight:600;max-width:100%;overflow-wrap:anywhere}.w small{font:400 15px Rubik,"Rubik F",Arial,sans-serif;color:var(--soft)}
 .crumb{font-size:16px;margin:8px 0 0}.crumb a{display:inline-flex;min-height:44px;min-width:44px;align-items:center}
-.share{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px;border:2px solid var(--ink);border-radius:14px;background:var(--card);text-decoration:none;font:600 17px Fredoka,"Trebuchet MS",sans-serif}.share:hover{background:#fff3cf}.shr{margin:22px 0 0}
+.share{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px;border:2px solid var(--ink);border-radius:14px;background:var(--card);text-decoration:none;font:600 17px Fredoka,"Fredoka F","Trebuchet MS",sans-serif}.share:hover{background:#fff3cf}.shr{margin:22px 0 0}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 18px}.links a{padding:8px 0;min-height:44px;text-decoration:none;display:block}.links b{text-decoration:underline;text-underline-offset:3px;font-weight:500}.links small{display:block;font-size:15px;color:var(--soft)}
-details.q{background:var(--card);border-radius:14px;margin:8px 0;padding:0 16px}details.q summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500}details.q summary::before{content:"+";font:600 24px Fredoka,Arial,sans-serif;margin-inline-end:12px}details.q[open] summary::before{content:"\\2212"}details.q p{margin:0 0 14px;color:var(--soft)}
+details.q{background:var(--card);border-radius:14px;margin:8px 0;padding:0 16px}details.q summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500}details.q summary::before{content:"+";font:600 24px Fredoka,"Fredoka F",Arial,sans-serif;margin-inline-end:12px}details.q[open] summary::before{content:"\\2013"}details.q p{margin:0 0 14px;color:var(--soft)}
 .prose{max-width:720px}.prose p{margin:0 0 12px;color:var(--soft)}.prose h2,.prose h3{margin-top:26px}
 .back{background:var(--card);border-radius:24px;padding:14px;margin:12px 0 4px;display:none}
 [data-back] .back{display:block}[data-day] .day.main{display:none}
-.back-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:0 0 6px}.back-h p{margin:0;font-weight:500}.back-h button{border:0;background:none;color:var(--soft);font:400 16px Rubik,Arial,sans-serif;text-decoration:underline;min-height:44px;padding:0 4px;cursor:pointer}
+.back-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:0 0 6px}.back-h p{margin:0;font-weight:500}.back-h button{border:0;background:none;color:var(--soft);font:400 16px Rubik,"Rubik F",Arial,sans-serif;text-decoration:underline;min-height:44px;padding:0 4px;cursor:pointer}
 .back-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
-.b{background:var(--c);border-radius:18px;padding:10px 14px;text-decoration:none;display:flex;align-items:center;gap:12px;min-height:72px;min-width:0}.b img,.b .d{width:52px;height:52px;flex:none;border-radius:12px;border:3px solid #fff;object-fit:cover;background:var(--sky)}.b small{display:block;font-size:15px;line-height:1.2}.b b{font:600 20px/1.1 Fredoka,"Trebuchet MS",sans-serif}.b>span:last-child{min-width:0}
+.b{background:var(--c);border-radius:18px;padding:10px 14px;text-decoration:none;display:flex;align-items:center;gap:12px;min-height:72px;min-width:0}.b img,.b .d{width:52px;height:52px;flex:none;border-radius:12px;border:3px solid #fff;object-fit:cover;background:var(--sky)}.b small{display:block;font-size:15px;line-height:1.2}.b b{font:600 20px/1.1 Fredoka,"Fredoka F","Trebuchet MS",sans-serif}.b>span:last-child{min-width:0}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid #1c6fb8;outline-offset:3px}
 [hidden]{display:none!important}
-@media(max-width:620px){.day{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}.day .stk{order:-1;max-width:300px;margin:auto;width:100%}.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.t{padding:8px;gap:8px}.t .p{width:46px;height:46px}.t b{font-size:17px;overflow-wrap:anywhere}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g{padding:12px 10px}.g .stk{height:76px}.g .stk img,.g .stk .d{width:58px;border-width:4px;border-radius:12px}.g h3{font-size:19px}.g p{font-size:15px}.site-head{margin:0 -8px;order:3;width:calc(100% + 16px);justify-content:space-between;flex-wrap:nowrap}.site-head a{padding:0 8px;font-size:16px;white-space:nowrap}.words{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w{font-size:clamp(14px,4.3vw,17px);padding:5px 4px 8px}.chips{gap:7px}.chip{padding:0 13px;font-size:16px}.logo{font-size:20px}h2{font-size:25px}}
+@media(max-width:620px){.day{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}.day .stk{order:-1;max-width:300px;margin:auto;width:100%}.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.t{padding:8px;gap:8px}.t .p{width:46px;height:46px}.t b{font-size:17px;overflow-wrap:anywhere}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g{padding:12px 10px}.g .stk{height:76px}.g .stk img,.g .stk .d{max-width:58px;border-width:4px;border-radius:12px}.g h3{font-size:19px}.g p{font-size:15px}.site-head{margin:0 -8px;order:3;width:calc(100% + 16px);justify-content:space-between;flex-wrap:nowrap}.site-head a{padding:0 8px;font-size:16px;white-space:nowrap}.words{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w{font-size:clamp(14px,4.3vw,17px);padding:5px 4px 8px}.chips{gap:7px}.chip{padding:0 13px;font-size:16px}.logo{font-size:20px}h2{font-size:25px}}
 @media(max-width:359px){.hh{gap:4px 6px}.logo{font-size:17px;gap:6px}.logo svg{width:28px}.lng{padding:0 10px;font-size:16px}.site-head a{padding:0 5px;font-size:15px}.t .p{width:36px;height:36px;padding:3px}.t b{font-size:15px}.t small{font-size:13px}.g h3{font-size:18px}.btn{padding:6px 20px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.hh,.crawl-mesh,.back,.btn,.share{display:none!important}}
@@ -152,7 +149,7 @@ ${alternates.map(([l, p]) => `  <link rel="alternate" hreflang="${l}" href="${SI
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
   <meta name="twitter:image" content="${SITE}${image}" />
-${head}  <link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-${lang === 'he' ? 'hebrew' : 'latin'}.woff2" crossorigin />
+${head}${preloads(lang)}
 ${first ? '  <link rel="preload" as="script" href="/hub-first.js" />\n' : ''}${schemas.map((s) => `  <script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`).join('\n')}
   <style>
   ${CSS}

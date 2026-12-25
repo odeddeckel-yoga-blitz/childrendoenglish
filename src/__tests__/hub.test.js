@@ -239,6 +239,19 @@ describe('the built hub pages', () => {
     }
   });
 
+  it('fonts: every page loads what its first screen shows, the real faces come in, and a stand-in of the same width waits for them', () => {
+    for (const p of ALL) {
+      const html = page(p), he = p.startsWith('/he/');
+      const pre = [...html.matchAll(/rel="preload" as="font"[^>]*href="\/fonts\/([a-z-]+)\.woff2" crossorigin/g)].map((m) => m[1]).sort();
+      expect(pre, p).toEqual((he ? ['fredoka-hebrew', 'fredoka-latin', 'rubik-hebrew'] : ['fredoka-latin', 'rubik-latin']));
+      expect(html.match(/font-display:swap/g), p).toHaveLength(4);
+      expect(html, p).not.toContain('font-display:optional');
+      expect(html.match(/;size-adjust:/g), p).toHaveLength(4);
+      // every use of a face names its stand-in right after it
+      expect([...html.matchAll(/(?:font-family:|\d(?:px|%)[^;{}]*? )(Fredoka|Rubik),(.{0,13})/g)].filter((m) => !m[2].startsWith(`"${m[1]} F"`)), p).toEqual([]);
+    }
+  });
+
   it('"/" keeps the owner tags of the search consoles and the site data', () => {
     const html = page('/');
     for (const t of ['msvalidate.01', 'google-site-verification', '"@type":"Organization"', '"@type":"WebSite"', 'hreflang="he" href="https://childrendoenglish.com/he/"']) expect(html, t).toContain(t);
@@ -246,7 +259,9 @@ describe('the built hub pages', () => {
 
   it('/he/, /he/english-games/ and /games/ keep the title and the heading people find them with', () => {
     expect(page('/he/')).toContain('<title>לימוד אנגלית לילדים בחינם | Children Do English - אוצר מילים, חידונים ומשחקים</title>');
-    expect(page('/he/')).toContain('<h1>לימוד אנגלית לילדים — בחינם ובכיף!</h1>');
+    const h1 = page('/he/').match(/<h1>(.*?)<\/h1>/)[1];
+    expect(h1.replace(/<[^>]+>/g, '')).toBe('לימוד אנגלית לילדים — בחינם ובכיף!');
+    expect(h1).toContain('nowrap">לילדים —</span>'); // the dash never starts a line
     expect(page('/he/english-games/')).toContain('<h1>משחקים ללימוד אנגלית לילדים</h1>');
     expect(page('/games/')).toContain('<title>Free English Vocabulary Games for Kids — Play Online, No Sign-Up | Children Do English</title>');
     expect(page('/games/')).toContain('<h1>Free English Vocabulary Games for Kids</h1>');

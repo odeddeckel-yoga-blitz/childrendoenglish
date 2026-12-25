@@ -34,7 +34,13 @@ for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [1366, 768]]) {
         wide: document.documentElement.scrollWidth - window.innerWidth, cls: window.__cls,
         small: [...document.querySelectorAll('main a, main button, header a')].filter((e) => !e.closest('p, details') || e.matches('.share, .btn')).map((e) => [e.outerHTML.slice(0, 80), e.getBoundingClientRect()])
           .filter(([, r]) => r.width > 0 && (r.height < 43.5 || r.width < 43.5)).map(([s]) => s),
+        // the three stickers of a card stay inside it (they stuck out at 320 and 768 px)
+        out: [...document.querySelectorAll('.g, .day')].filter((c) => c.offsetParent).flatMap((c) => {
+          const b = c.getBoundingClientRect();
+          return [...c.querySelectorAll('.stk > *')].map((k) => k.getBoundingClientRect()).filter((r) => r.left < b.left || r.right > b.right).map((r) => `${c.dataset.id || c.className}: ${Math.round(r.left - b.left)} ${Math.round(r.right - b.right)}`);
+        }),
       }));
+      expect(m.out, p).toEqual([]);
       expect(m.wide, p).toBeLessThanOrEqual(0);
       expect(m.cls, p).toBeLessThan(0.02);
       expect(m.small, p).toEqual([]);
