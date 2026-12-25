@@ -90,6 +90,11 @@ if(window.CDE_TOPICS){
   });
 }
 
+/* the topic Actions (12-25): 16 verbs with the drawings and recordings of Simon Says. A run of its own: all cards are drawings, so no
+   picture stands out; they never come into another run. */
+const ACTIONS=window.CDE_TOPICS?CDE_TOPICS.actions:[];
+let scoped=false;   // ?words= is on
+
 /* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to
    the learner's current set. Guarded: falls back to the full catalog when the
    restricted pool is too small to play well. */
@@ -102,7 +107,7 @@ if(window.CDE_TOPICS){
     var cats = {}; filtered.forEach(function(w){ if (w.cat) cats[w.cat] = 1; });
     var catOk = !('cat' in (WORDS[0] || {})) || Object.keys(cats).length >= 2;
     if (filtered.length >= 4 && catOk) {
-      WORDS.length = 0;
+      WORDS.length = 0; scoped = true;
       filtered.forEach(function(w){ WORDS.push(w); });
     }
   } catch(e) { /* never break the game */ }
@@ -127,7 +132,9 @@ const V={ topic:'all', mode:'pics' };
 let POOL=WORDS, LV=w=>w.lv;
 const NOW=()=>window.CDE_NOW?CDE_NOW():performance.now();   // stands still while the game is paused (next-game.js)
 function applyVariant(){
+  if(V.topic==='actions'&&(scoped||!ACTIONS.length)) V.topic='all';
   if(window.CDE_WAY) CDE_WAY.topic(CDE_WAY.topicsOf('word-zapper').includes(V.topic)?V.topic:'');
+  if(V.topic==='actions'){ POOL=ACTIONS; LV=w=>w.lv; return; }
   const p=V.topic==='all'?WORDS:WORDS.filter(w=>inTopic(w,V.topic));
   POOL=p.length>=6?p:WORDS;
   /* one picture style on screen (owner 11-07): a lone drawing/emoji among falling photos gives the target away, so a run
@@ -146,7 +153,7 @@ const WORDMODE=()=>V.mode==='words';
    ready quickly on a slow line and the set grows from there; pickWord() only ever takes a word whose photo is ready. */
 const LOAD_AT_ONCE=2, LOAD_HANG_MS=8000, HEAD_START=4;
 let photoQueue=[], photosOpen=0;
-for(const w of WORDS){ w.img=null; w.ready=false; w.broken=false; }
+for(const w of WORDS.concat(ACTIONS)){ w.img=null; w.ready=false; w.broken=false; }
 function loadWord(w){
   if(w.img) return;
   const im=new window.Image();
@@ -157,7 +164,7 @@ function loadWord(w){
   im.onload=()=>{ w.ready=im.naturalWidth>0; free(); };
   im.onerror=()=>{ w.broken=true; free(); };
   setTimeout(free,LOAD_HANG_MS);                  // a request that hangs must not hold up the rest
-  im.src='/images/'+w.id+'.webp';
+  im.src=w.src||'/images/'+w.id+'.webp';
   w.img=im;
 }
 function pumpPhotos(){ while(photosOpen<LOAD_AT_ONCE&&photoQueue.length) loadWord(photoQueue.shift()); }
@@ -196,9 +203,9 @@ function pickVoice(){
   }catch(e){}
 }
 try{ if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; } }catch(e){}
-function speak(text,force){
-  if(muted&&!force) return;
-  if(window.cdeSay) window.cdeSay(text, () => tts(text)); else tts(text);
+function speak(w,force){
+  if(!w||(muted&&!force)) return;
+  if(window.cdeSay) window.cdeSay(w.en, () => tts(w.en), w.clip); else tts(w.en);
 }
 function tts(text){
   try{
@@ -250,10 +257,19 @@ function levelsForTier(t){ return t>=4?3 : t>=2?2 : 1; }
 function onScreenIds(){ return new Set(S.sprites.map(s=>s.word.id)); }
 /* two pictures that one word could fit never fall together (list: ../word-bank.js; colours one at a time in a mixed run) */
 function alike(w){
-  return S.sprites.some(s=>(window.CDE_TOPICS&&CDE_TOPICS.clash(s.word.id,w.id))||(w.grp&&w.grp===s.word.grp&&(w.grp!=='color'||V.topic!=='colors')));
+  return S.sprites.some(s=>(window.CDE_TOPICS&&CDE_TOPICS.clash(s.word.id,w.id)&&!(numbersByEar()&&CDE_TOPICS.byEar(s.word.id,w.id)))||(w.grp&&w.grp===s.word.grp&&(w.grp!=='color'||V.topic!=='colors')));
 }
+/* the numbers topic from level 3: 13 falls beside 30 on purpose, because telling them apart is the hard thing about numbers. Only pairs
+   that can be heard in our recordings (../topic-words.js, SOUND_ALIKE) */
+function numbersByEar(){ return V.topic==='numbers'&&S.tier>=3&&!!window.CDE_TOPICS; }
+function twinOf(w){ return numbersByEar()&&w?POOL.find(x=>x.id===CDE_TOPICS.twin(w.id))||null:null; }
+function free(w){ return (WORDMODE()||w.ready)&&!w.broken&&!onScreenIds().has(w.id)&&!alike(w); }
 function pickWord(opts){
   const {asTarget}=opts||{};
+  if(numbersByEar()){
+    const t=!asTarget&&twinOf(S.target); if(t&&free(t)) return t;                                      // the word that sounds like the asked one
+    if(asTarget&&Math.random()<0.6){ const c=POOL.filter(w=>twinOf(w)&&w.id!==lastTargetId&&free(w)&&!twinOf(w).broken); if(c.length) return c[Math.floor(Math.random()*c.length)]; }
+  }
   const maxLv=levelsForTier(S.tier), ids=onScreenIds();
   /* word cards need no photo; a photo card needs its image loaded */
   const ok=w=>(WORDMODE()||w.ready)&&!w.broken;
@@ -317,14 +333,14 @@ function announce(word){
   const lang=window.CDE_LANG||'en', meaning=(window.CDE_GLOSS?CDE_GLOSS(word):'');
   if(WORDMODE()){
     /* reading: never show the English — he/es see the meaning, en hears it */
-    if(lang==='en'){ if(en) en.innerHTML=CDE_IC('volume-2')+' ?'; if(he) he.textContent=L10N('findWord','Find the word you hear'); speak(word.en); }
+    if(lang==='en'){ if(en) en.innerHTML=CDE_IC('volume-2')+' ?'; if(he) he.textContent=L10N('findWord','Find the word you hear'); speak(word); }
     else { if(en) en.textContent=meaning; if(he) he.textContent=L10N('findWord','Find the word you hear'); }
     return;
   }
   if(en) en.textContent=word.en;
   const k=KNOWS[word.id]||0;
   showGloss(meaning,k>=3?-1:k===2?2500:0);     // known: no translation; nearly: it comes only when the child needs longer
-  speak(word.en);
+  speak(word);
 }
 function newRound(){
   S.wmMiss=false; S.wrongTaps=0;
@@ -341,6 +357,7 @@ function newRound(){
   if(!sp){ S.spawnT=99; return; }                          // pool not ready yet → retry via update()
   announce(sp.word);
   firstRoundEver=false;
+  { const t=twinOf(sp.word); if(t&&S.sprites.length<maxOn()&&free(t)){ spawnSprite(t,false); S.spawnT=0; } }   // both are in the air while the word is heard
 }
 function targetSprite(){ for(const s of S.sprites) if(s.isTarget) return s; return null; }
 function maxOn(){ return S.tier>=5?4 : S.tier>=3?3 : 2; }   // 2-4 pictures on screen
@@ -358,7 +375,7 @@ function hitSprite(x,y){
   return best;
 }
 function zap(sp){
-  /* word memory (public/word-mem.js): first-try result per word */ if(window.CDE_WORD) CDE_WORD(sp.word.id,!S.wmMiss);
+  /* word memory (public/word-mem.js): first-try result per word */ if(window.CDE_WORD&&!sp.word.clip) CDE_WORD(sp.word.id,!S.wmMiss);   // actions are not words of the app
   learned(sp.word.id,!S.wmMiss);
   const react=(NOW()-S.targetAt)/1000, fast=react<4;
   S.streak++; S.combo++;
@@ -366,7 +383,7 @@ function zap(sp){
   S.score+=pts; S.zapped++;
   if(S.score>S.best){ S.best=S.score; writeBest(S.best); }
   S.sprites=S.sprites.filter(s=>s!==sp);
-  if(WORDMODE()) speak(sp.word.en,true);          // reading mode: hear the word you found
+  if(WORDMODE()) speak(sp.word,true);          // reading mode: hear the word you found
   burst(sp.x,sp.y,26,'#3f9bea',5,0.9);
   burst(sp.x,sp.y,12,'#ffd23f',4,0.7);
   S.parts.push({txt:'+'+pts,x:sp.x,y:sp.y-sp.size/2-8,vx:0,vy:-46,life:0.9,max:0.9,color:INK});
@@ -387,7 +404,7 @@ function miss(sp){
   if(S.tier>=2&&S.wrongTaps>=3){ loseShield(); return; }
   const t=targetSprite();
   if(t&&S.tier>=2){ const g=geo(); t.y=Math.max(t.y,Math.min(t.y+g.avail*0.1,g.lineY-t.size/2-g.avail*0.12)); }   // slips a step, never onto the ground
-  speak(S.target?S.target.en:'');                           // re-cue the word they need
+  speak(S.target);                           // re-cue the word they need
   updateHUD();
 }
 function tap(x,y){
@@ -419,6 +436,7 @@ learnBeacon('g_open'); /* per-game opens (cde_land only knows the 'games' class)
 function tierUp(){
   S.tier++;
   wantPhotos(levelsForTier(S.tier));
+  if(S.tier===3&&V.topic==='numbers'&&window.CDE_TOPICS&&!WORDMODE()){ photoQueue=POOL.filter(w=>!w.img&&CDE_TOPICS.twin(w.id)).concat(photoQueue.filter(w=>!CDE_TOPICS.twin(w.id))); pumpPhotos(); }
   S.speedMul=Math.min(2.6,S.speedMul*1.12);
   S.spawnInt=Math.max(1.3,S.spawnInt*0.92);
   toast(L10N('speedUp',CDE_IC('zap')+' SPEED UP — LV ')+S.tier);
@@ -438,7 +456,7 @@ function loseShield(){
 function leak(sp){
   S.sprites=S.sprites.filter(s=>s!==sp);
   if(!sp.isTarget){ burst(sp.x,geo().lineY-10,8,'#fff',3,0.5); return; }   // distractors drift away free
-  if(window.CDE_WORD) CDE_WORD(sp.word.id,false); learned(sp.word.id,false);   // the target fell: a miss for that word
+  if(window.CDE_WORD&&!sp.word.clip) CDE_WORD(sp.word.id,false); learned(sp.word.id,false);   // the target fell: a miss for that word
   burst(sp.x,geo().lineY-10,30,'#ef4444',6,1);
   redFlash(); shakeIt(12); beep(90,0.4,'sawtooth',0.18,50);
   S.shields--; S.streak=0; S.combo=0; S.fastStreak=0;
@@ -509,7 +527,7 @@ function drawSprite(s){
   roundRect(x,y,sz,sz,16); ctx.stroke();
   /* word-card mode: the English word, sized to fit the card */
   if(WORDMODE()){
-    const txt=s.word.en; let fs=Math.min(sz*0.34, 30);
+    const txt=s.word.short||s.word.en; let fs=Math.min(sz*0.34, 30);
     ctx.font='600 '+fs+'px '+FONT;
     while(ctx.measureText(txt).width>sz-14 && fs>10){ fs-=1; ctx.font='600 '+fs+'px '+FONT; }
     ctx.fillStyle=flash?'#ef4444':INK; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -599,7 +617,7 @@ function gameOver(){
 /* ---------------- public contract + test hooks ---------------- */
 const WZ={
   start,
-  say(){ if(S.target) speak(S.target.en,true); },
+  say(){ if(S.target) speak(S.target,true); },
   toggleMute(){ muted=!muted; const m=$('mutePill'); if(m) m.innerHTML=muted?CDE_IC('volume-x'):CDE_IC('volume-2'); if(muted){ try{ speechSynthesis.cancel(); }catch(e){} } },
   dbg:{
     get screen(){ return S.screen; }, get playing(){ return S.playing; },

@@ -9,6 +9,8 @@
  *                           longest ago come first, so nothing comes back soon
  *   sort(topic), partners(topic)   words that fit this topic only, and the topics it can be told apart from (nearest last)
  *   spell(topic,a,b)        one-word words of a..b letters
+ *   actions                 the 16 actions of Simon Says as words: its drawings and its recordings, never mixed with the word list (ids act-*)
+ *   byEar(a,b)              two numbers that sound alike (13 and 30) and may meet in Word Zapper's numbers topic from level 3
  *   fit[game](topic)        does this game find enough fair words? scripts/gen-word-bank.mjs builds the topic table from these
  *   chips(game,opts)        the row of topic buttons under Play
  * ?words=id,id (the app's word path) still wins over ?topic= in the games that know it. Tests: src/__tests__/gameTopics.test.js */
@@ -16,6 +18,32 @@
   'use strict';
   var B=window.CDE_BANK, by={}, ALL=B.words.map(function(r){ return by[r[0]]={id:r[0],en:r[1],he:r[2],es:r[3],t:B.topics[r[4]],lv:r[5],drawn:!!(r[6]&1),skip:!!(r[6]&2),mixed:!!(r[6]&4)}; });
   var bad={}; Object.keys(B.clash).forEach(function(a){ B.clash[a].forEach(function(b){ bad[a+' '+b]=bad[b+' '+a]=1; }); });
+  /* the topic 'actions' (12-25): not a topic of the word list. [action, what the recording says, short form for a word card, he, es, level] */
+  var ACTIONS=[
+    ["clap", "clap your hands", "clap", "למחוא כפיים", "aplaudir", 1],
+    ["run", "run", "", "לרוץ", "correr", 1],
+    ["sleep", "sleep", "", "לישון", "dormir", 1],
+    ["dance", "dance", "", "לרקוד", "bailar", 1],
+    ["swim", "swim", "", "לשחות", "nadar", 1],
+    ["climb", "climb", "", "לטפס", "trepar", 1],
+    ["cry", "cry", "", "לבכות", "llorar", 1],
+    ["ride", "ride a bike", "ride", "לרכוב על אופניים", "montar en bicicleta", 1],
+    ["walk", "walk", "", "ללכת", "caminar", 2],
+    ["laugh", "laugh", "", "לצחוק", "reír", 2],
+    ["wave", "wave", "", "לנופף לשלום", "saludar con la mano", 2],
+    ["hug", "hug", "", "לחבק", "abrazar", 2],
+    ["write", "write your name", "write", "לכתוב את השם", "escribir tu nombre", 2],
+    ["yawn", "yawn", "", "לפהק", "bostezar", 3],
+    ["wink", "wink", "", "לקרוץ", "guiñar un ojo", 3],
+    ["sneeze", "sneeze", "", "להתעטש", "estornudar", 3]
+  ].map(function(r){ return {id:'act-'+r[0],en:r[1],short:r[2]||r[1],he:r[3],es:r[4],lv:r[5],t:'actions',drawn:true,
+    src:'/games/simon-says/img/'+r[0]+'.webp',clip:'/games/simon-says/audio/'+r[1].replace(/ /g,'-')+'.mp3'}; });
+  [['run','walk'],['laugh','cry'],['yawn','sleep']].forEach(function(p){ bad['act-'+p[0]+' act-'+p[1]]=bad['act-'+p[1]+' act-'+p[0]]=1; });   // as in Simon Says (SIMILAR)
+  /* Numbers that sound alike. Only pairs whose two recordings a listener can tell apart (12-25: whisper base.en and
+     small.en, clean and with noise at 20 and 10 dB, never took one for the other) */
+  var SOUND_ALIKE=[['thirteen','thirty'],['fourteen','forty'],['fifteen','fifty'],['sixteen','sixty'],['seventeen','seventy'],['eighteen','eighty'],['nineteen','ninety']], twin={};
+  SOUND_ALIKE.forEach(function(p){ twin[p[0]]=p[1]; twin[p[1]]=p[0]; });
+  function byEar(a,b){ return twin[a]===b; }
   function clash(a,b){ return !!bad[a+' '+b]; }
   function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
   function of(topic){ return ALL.filter(function(w){ return !topic||w.t===topic; }); }
@@ -86,7 +114,7 @@
   }
 
   var fit={
-    'word-zapper':function(t){ return pictures(t).length>=18&&together(pictures(t))>=6; },
+    'word-zapper':function(t){ if(t==='actions') return ACTIONS.length>=12&&together(ACTIONS)>=6; return pictures(t).length>=18&&together(pictures(t))>=6; },
     'word-memory':function(t){ return pictures(t).length>=13&&together(pictures(t))>=6; },
     'picture-bingo':function(t){ return pictures(t).length>=18&&together(pictures(t))>=9; },
     'category-conveyor':function(t){ return sort(t).length>=8&&partners(t).filter(function(p){ return sort(p).length>=8; }).length>=4; },
@@ -101,13 +129,14 @@
     'shopping-list':function(t){ return t==='food'&&together(sort(t).filter(function(w){ return !w.drawn; }))>=12; },
     'true-or-false':function(t){ return sentences(t).length>=12; },
     'sentence-builder':function(t){ return sentences(t,window.TF_WORDS&&window.TF_WORDS.KINDS).length>=12; },
-    'feelings':function(t){ return t==='feelings'; }   // the whole game is this topic
+    'feelings':function(t){ return t==='feelings'; },   // the whole game is this topic
+    'simon-says':function(t){ return t==='actions'; }
   };
 
   /* the topic this page plays: ?topic= when the game has it */
   function asked(game){ return window.CDE_WAY?window.CDE_WAY.topicNow(game):''; }
   var CAP={en:'Pick a topic',he:'בוחרים נושא',es:'Elige un tema'}, ANY={en:'All topics',he:'כל הנושאים',es:'Todos los temas'};
-  var ICON={animals:'paw-print',food:'apple',home:'house',transport:'car',nature:'trees',colors:'palette',numbers:'hash',clothing:'shirt',school:'backpack',sports:'volleyball',feelings:'smile',everyday:'package',toys:'puzzle'};
+  var ICON={animals:'paw-print',food:'apple',home:'house',transport:'car',nature:'trees',colors:'palette',numbers:'hash',clothing:'shirt',school:'backpack',sports:'volleyball',feelings:'smile',everyday:'package',toys:'puzzle',actions:'hand'};
   function chips(game,o){
     var L=window.CDE_LANG==='he'||window.CDE_LANG==='es'?window.CDE_LANG:'en', W=window.CDE_WAY; if(!W||!o.after) return null;
     // the row stands in the page (scripts/gen-word-bank.mjs writes it), so nothing jumps when the scripts arrive
@@ -123,6 +152,6 @@
     if(!box.parentNode) o.after.parentNode.insertBefore(box,o.after.nextSibling);
     return box;
   }
-  window.CDE_TOPICS={all:ALL,small:B.small,get:function(id){ return by[id]; },of:of,pictures:pictures,clash:clash,apart:apart,later:later,together:together,sort:sort,partners:partners,spell:spell,
+  window.CDE_TOPICS={actions:ACTIONS,byEar:byEar,twin:function(id){ return twin[id]||''; },all:ALL,small:B.small,get:function(id){ return by[id]; },of:of,pictures:pictures,clash:clash,apart:apart,later:later,together:together,sort:sort,partners:partners,spell:spell,
     sounds:sounds,gaps:gaps,sentences:sentences,fit:fit,asked:asked,chips:chips,shuffle:shuffle,ICON:ICON};
 })();

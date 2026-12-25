@@ -53,7 +53,8 @@
     animals:['animals','חיות','animales'],food:['food','אוכל','comida'],home:['home','בית','casa'],transport:['transport','תחבורה','transporte'],
     nature:['nature','טבע','naturaleza'],colors:['colors','צבעים','colores'],numbers:['numbers','מספרים','números'],clothing:['clothing','בגדים','ropa'],
     school:['school','בית ספר','escuela'],sports:['sports','ספורט','deportes'],feelings:['feelings','רגשות','emociones'],
-    everyday:['everyday things','דברים של יום יום','cosas de cada día'],toys:['toys','צעצועים','juguetes']
+    everyday:['everyday things','דברים של יום יום','cosas de cada día'],toys:['toys','צעצועים','juguetes'],
+    actions:['actions','פעולות','acciones']   // only in the games: no page about it (NO_PAGE)
   };
   var STR={
     en:{pause:'Pause',paused:'Paused',go:'Continue',nextT:'Next: the same topic, a new game',nextN:'Next: a new game',nextE:'Next: an easier game',
@@ -151,6 +152,8 @@
     o=o||{};
     var t=o.topic!=null?o.topic:topicNow(from), cur=GAMES[from]||{e:3,s:''}, done=o.visit||visit(), ids=Object.keys(GAMES).filter(function(x){ return x!==from; });
     var same=t?ids.filter(function(x){ return topicsOf(x).indexOf(t)>=0; }):[];
+    // a topic of only a few games (actions): once they are played, any other new game, not the same two for ever
+    if(same.length&&same.length<3&&same.every(function(x){ return done.indexOf(x)>=0; })) same=[];
     if(same.length) ids=same; else t='';
     var easy=!!o.easier&&ids.filter(function(x){ return GAMES[x].e<cur.e; }), easier=!!(easy&&easy.length);
     // stuck, and every game of this topic is as hard as this one: help comes before the topic
@@ -173,6 +176,7 @@
     return '/games/'+id+'/'+(q.length?'?'+q.join('&'):'');
   }
   function topicName(t){ var n=TOPIC[t]; return n?n[LANG==='he'?1:LANG==='es'?2:0]:''; }
+  var NO_PAGE={actions:1};
   function moreHref(t){ return LANG==='he'?'/he/english-games/'+t+'/':LANG==='es'?'/vocabulary/'+t+'/spanish/':'/games/'+(t==='feelings'?'feelings-words':t)+'/'; } // the topic pages of the hub (src/data/topicPages.js)
   function allHref(){ return LANG==='he'?'/he/english-games/':'/games/'; }
 
@@ -196,7 +200,7 @@
     return {box:box,go:a};
   }
   function wayOut(t,noMore){   // more of this topic / all games
-    var out=[]; if(t&&!noMore) out.push(quiet(link('cde-btn',moreHref(t),'',L.more.replace('{t}',topicName(t)))));
+    var out=[]; if(t&&!noMore&&!NO_PAGE[t]) out.push(quiet(link('cde-btn',moreHref(t),'',L.more.replace('{t}',topicName(t)))));
     out.push(quiet(link('cde-btn',allHref(),'gamepad-2',L.all))); return out;
   }
 
