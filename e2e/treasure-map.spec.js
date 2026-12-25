@@ -34,11 +34,15 @@ async function solve(page) {
 
 for (const lang of ['en', 'he', 'es']) for (const [w, h] of SIZES.slice(0, 2)) {
   test(`level 1, ${lang}, ${w}x${h}: hear it, tap the place, six chests, then the card with the ways on`, async ({ page }) => {
-    test.setTimeout(90000);
+    test.setTimeout(60000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });   // the pulsing button never stands still for Playwright
     await page.setViewportSize({ width: w, height: h });
     const seen = await open(page, lang);
-    expect(await fitProblems(page, [...BAR, '#hear', '#words', '#help', '#spots .node'])).toEqual([]);
+    expect(await fitProblems(page, [...BAR, '#hear', '#words', '#spots .node'])).toEqual([]);
+    await expect(page.locator('#hear')).toContainText({ en: 'Tap and listen', he: 'לחצו והקשיבו', es: 'Toca y escucha' }[lang]);
+    expect((await page.locator('#hear').boundingBox()).width).toBeGreaterThan(150);
     await page.click('#hear');
+    expect(await fitProblems(page, ['#hear', '#words', '#help'])).toEqual([]);
     const goal = await page.evaluate(() => window.TM.R.path[window.TM.R.done[0]]);
     await page.locator(`#spots [data-n="${goal}"]`).click();   // a real tap in the middle of the place
     await page.waitForFunction(() => window.TM.roundKey === '0:1', null, { timeout: 12000 });
@@ -86,7 +90,20 @@ for (const [w, h, font] of [...SIZES, [320, 568, 'wide'], [740, 360]]) {
   });
 }
 
+test('the level button is never cut in the middle of a word', async ({ page }) => {
+  for (const lang of ['en', 'he', 'es']) {
+    await open(page, lang);
+    for (const w of [320, 360, 390]) for (const free of [false, true]) {
+      await page.setViewportSize({ width: w, height: 700 });
+      await page.evaluate((f) => { window.TM.S.found = Array(120).fill('ball'); window.TM.go(3, f); }, free);
+      const r = await page.evaluate(() => { const s = document.querySelector('#lvl .w'); return { cut: s.scrollWidth > s.clientWidth, seen: s.clientWidth > 8 }; });
+      expect(r, `${lang} ${w} ${free}`).toEqual({ cut: false, seen: true });
+    }
+  }
+});
+
 test('Hebrew: the map is not mirrored, and right on the page is the pirate\'s right', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const at = async (lang) => { await open(page, lang); await to(page, 3, 2, 7); return page.evaluate(() => [...document.querySelectorAll('#spots .node, #land [data-place]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.n, Math.round(r.left), Math.round(r.top)]; })); };
   await page.setViewportSize({ width: 390, height: 844 });
   const en = await at('en'), he = await at('he');
@@ -106,6 +123,7 @@ test('Hebrew: the map is not mirrored, and right on the page is the pirate\'s ri
 });
 
 test('the way is spoken, not written: words come on request, after a wrong try and with the sound off', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   await to(page, 3, 0);
   const NAME = /school|house|tree|shop|bus stop|bank|hospital|library|police|cinema|castle|park|beach|left|right|straight/i;

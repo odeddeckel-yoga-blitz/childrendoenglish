@@ -110,17 +110,24 @@ function enter(speak){
 }
 function redeal(){ twist++; var b = R.m === 'b'; enter(false); clue(T(b ? 'newMapTell' : 'newMap'), 3000); if(b) return; later(sayAll, 500); }
 function sayAll(){
-  heard = true;
-  if(R.m === 'a') voice(R.parts.filter(function(p, i){ return stage === 'scene' ? p.t === 'where' : p.t !== 'where' || i === 0; }).map(function(p){ return src(C.say(p)); }));
+  var first = !heard; heard = true; if(first && R.m === 'a'){ bar(); layout(); }
+  if(R.m === 'a') voice(R.parts.filter(function(p, i){ return stage === 'scene' ? p.t === 'where' : p.t !== 'where' || i === 0; }).map(function(p){ return src(C.say(p)); }), hint);
   else if(LANG === 'en') voice([src(D.SAY[stage === 'scene' ? 'tellLook' : 'tellWay'])]);
 }
+// the way was heard: everything that can be tapped now glows softly, once
+var hintT = null;
+function hint(){
+  var l = stage === 'scene' ? chests.map(function(c){ return c.b; }) : nodes.filter(function(b, i){ return i !== cur && (!walking() || C.dirOf(R.map, cur, i) >= 0); });
+  unhint(); l.forEach(function(b){ if(b && !b.disabled) b.classList.add('hint'); }); hintT = setTimeout(unhint, 1500);
+}
+function unhint(){ clearTimeout(hintT); [].forEach.call(document.querySelectorAll('.hint'), function(b){ b.classList.remove('hint'); }); }
 function pending(){ for(var i = 0; i < R.done.length; i++) if(R.done[i] > at) return i; return R.parts.length - 1; }   // the direction the child is at now
 function warmRound(){
   var l = R.m === 'a' ? R.parts.map(function(p){ return src(C.say(p)); }) : tileList().map(wsrc);
   if(R.m === 'a' && R.map) l = l.concat(R.parts.some(function(p){ return p.t === 'goto' || p.t === 'stopat' && R.parts.length === 1; }) ? Object.keys(R.map.places).map(function(n){ return src(C.say({ t: 'is', p: R.map.places[n] })); }) : ['left', 'right', 'straight'].map(function(k){ return src(D.SAY[k]); }));
   warm(l.concat(src(C.found(nextFind().split('|')[0]))));
 }
-function start(){ if(started) return; started = true; beacon('g_start', GAME); $('hear').classList.remove('call'); warmRound(); }
+function start(){ if(started) return; started = true; beacon('g_start', GAME); warmRound(); }
 
 // ---- the bar: what the pirate is told (a), or what the child should do (b) ----
 function bar(){
@@ -132,17 +139,23 @@ function bar(){
     if(!words()){   // one speaker for the direction of the moment, and a bead for each direction: how far he is
       var now1 = stage === 'scene' ? l[0] : l[Math.min(p0, l.length - 1)], d = btn('part dot', A.ui('on'), 'step', function(){ if(busy) return; start(); heard = true; voice([src(C.say(now1))]); });
       d.setAttribute('aria-label', T('step')); d.title = T('step');
-      if(l.length > 1){ say.appendChild(d); say.appendChild(el('span', 'beads', l.map(function(p, i){ return '<i class="' + (i < p0 ? 'did' : i === p0 ? 'here' : '') + '"></i>'; }).join(''))); }
+      if(l.length > 1 && heard){ say.appendChild(d); say.appendChild(el('span', 'beads', l.map(function(p, i){ return '<i class="' + (i < p0 ? 'did' : i === p0 ? 'here' : '') + '"></i>'; }).join(''))); }
     } else l.forEach(function(p, i){
       var b = btn('part' + (stage === 'map' && i < p0 && p.t !== 'start' ? ' did' : ''), '', '', function(){ if(busy) return; start(); heard = true; voice([src(C.say(p))]); });
       b.lang = 'en'; b.dir = 'ltr'; b.textContent = C.say(p); say.appendChild(b); say.appendChild(document.createTextNode(' '));
     });
     say.lang = 'en'; say.dir = 'ltr'; $('trans').textContent = LANG === 'en' ? '' : l.map(function(p){ return C.tr(p, LANG); }).join(' ');
   } else { var s = el('span', 'task'); s.textContent = T(stage === 'scene' ? 'tellLook' : 'tellWay'); say.appendChild(s); say.lang = LANG; say.dir = LANG === 'he' ? 'rtl' : 'ltr'; $('trans').textContent = ''; }
+  // two looks: a large loudspeaker with "Tap and listen", or a small one beside the words, or beside the beads of a long way
+  var listen = a && !words(), big = listen && (!heard || l.length < 2);
+  $('bar').classList.toggle('listen', big); $('hear').classList.toggle('call', listen && !heard);
+  $('hearText').hidden = !big; $('hearText').textContent = T(heard ? 'hearAgain' : 'hear'); $('hear').setAttribute('aria-label', T(heard ? 'hearAgain' : 'hear'));
   $('tr').hidden = !a || LANG === 'en' || !words(); $('words').hidden = !a || words(); $('hear').hidden = !a && LANG !== 'en';
   $('hands').hidden = stage !== 'map' || !turning(); $('help').hidden = !$('hands').hidden || (stage === 'map' && !a);
+  if(listen && !heard) $('hands').hidden = $('help').hidden = true;   // first of all: listen
   $('again').hidden = a || stage === 'scene';
-  $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + (S.free ? T('freeTitle') : T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.rd + 1) + '/' + level().rounds.length + '</bdi>') + '</span>';
+  $('lvl').innerHTML = A.ui('star') + '<span class="w" dir="auto">' + (S.free ? IC('map') + '<b class="lt">' + T('freeTitle') + '</b>' : '<b class="lt">' + T('level') + ' ' + (S.lvl + 1) + ' </b><bdi class="of" dir="ltr">' + (S.rd + 1) + '/' + level().rounds.length + '</bdi>') + '</span>';
+  $('lvl').setAttribute('aria-label', S.free ? T('freeTitle') : T('level') + ' ' + (S.lvl + 1) + ', ' + (S.rd + 1) + '/' + level().rounds.length);
   $('bar').classList.toggle('long', a && words() && l.length > 1);   // on a phone the written way gets a row of its own
   shelfCount();
 }
@@ -184,7 +197,10 @@ function pose(){
 }
 var U = 1, OX = 0, OY = 0;
 function px(e, x, y, w, h){ e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px'; e.style.width = w.toFixed(1) + 'px'; if(h) e.style.height = h.toFixed(1) + 'px'; }
+// a narrow phone: what does not fit is left out whole ("1/6", or the little map), never cut in the middle of a word
+function pill(){ var l = $('lvl'), w = l.querySelector('.w'); l.classList.remove('short'); if(w && w.scrollWidth > w.clientWidth) l.classList.add('short'); }
 function layout(){
+  pill();
   var r = world.getBoundingClientRect(), w = r.width || 320, h = r.height || 380, top = 56;
   if(stage === 'scene'){ sceneLayout(w, h, top); return; }
   var b = A.box(R.map); U = Math.min((w - 4) / b[2], (h - top - 4) / b[3]); OX = (w - b[2] * U) / 2 - b[0] * U; OY = top + (h - top - b[3] * U) / 2 - b[1] * U;
@@ -497,7 +513,7 @@ function shelf(){
 
 // ---- buttons ----
 function soundIcon(){ $('snd').innerHTML = A.ui(S.snd ? 'on' : 'off'); $('snd').setAttribute('aria-pressed', String(S.snd)); $('snd').setAttribute('aria-label', T('sound')); }
-$('hear').innerHTML = A.ui('on'); $('hear').setAttribute('aria-label', T('hear')); $('hear').addEventListener('click', function(){ if(busy) return; start(); sayAll(); });
+$('hearIcon').innerHTML = A.ui('on'); $('hear').addEventListener('click', function(){ if(busy) return; start(); sayAll(); });
 $('help').innerHTML = A.ui('help'); $('help').setAttribute('aria-label', T('help'));
 $('hands').innerHTML = A.ui('hands'); $('hands').setAttribute('aria-label', T('hands')); $('hands').title = T('hands'); $('hands').setAttribute('aria-pressed', 'false');
 $('again').innerHTML = A.ui('again'); $('again').setAttribute('aria-label', T('again')); $('again').title = T('again');

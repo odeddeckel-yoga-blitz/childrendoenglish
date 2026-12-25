@@ -80,6 +80,31 @@ describe('Treasure Map', () => {
     expect(TM().S.found.length).toBe(56);
   }, 120000);
 
+  it.each([['en', 'Tap and listen', 'Hear it again'], ['he', 'לחצו והקשיבו', 'לשמוע שוב'], ['es', 'Toca y escucha', 'Escuchar otra vez']])('the first screen (%s) has one large button that says what to do; after listening the places glow once', (lang, first, again) => {
+    load(lang);
+    expect([$('#bar').className, $('#hearText').textContent, $('#hearText').hidden, $('#hear').classList.contains('call')]).toEqual(['listen', first, false, true]);
+    expect([...document.querySelectorAll('#bar button')].filter((b) => !b.hidden).map((b) => b.id)).toEqual(['hear', 'words']);
+    $('#hear').click();
+    expect([$('#hearText').textContent, $('#hear').classList.contains('call'), $('#help').hidden]).toEqual([again, false, false]);
+    expect(document.querySelectorAll('.hint').length).toBe(0);
+    vi.advanceTimersByTime(750); expect(document.querySelectorAll('.node.hint').length).toBe(Object.keys(TM().R.map.places).length);
+    vi.advanceTimersByTime(1600); expect(document.querySelectorAll('.hint').length).toBe(0);
+  });
+
+  it('a page opened again in level 4 starts with the same button; after it the next crossings glow, not the far ones', () => {
+    localStorage.clear(); localStorage.setItem('cde_tm', JSON.stringify({ lvl: 3, rd: 0, done: [0, 1, 2], seed: 3, found: [] })); load('en', true);
+    expect([$('#bar').className, $('#hearText').textContent, $('#step'), $('#hands').hidden]).toEqual(['listen', 'Tap and listen', null, true]);
+    $('#hear').click(); expect([$('#bar').className, $('#hearText').hidden, $('#hands').hidden]).toEqual(['', true, false]); expect($('#step')).toBeTruthy();
+    vi.advanceTimersByTime(4 * 700 + 100);
+    const m = TM().R.map, near = [0, 1, 2, 3].map((d) => TM().C.step(m, m.start, d)).filter((n) => n >= 0).sort((a, b) => a - b);
+    expect([...document.querySelectorAll('.hint')].map((b) => +b.dataset.n)).toEqual(near);
+  });
+
+  it('the level button: "1/6" and the little map can stand alone, the whole name is in its label', () => {
+    load('en'); expect($('#lvl').textContent).toBe('Level 1 1/6'); expect($('#lvl .lt').textContent).toBe('Level 1 '); expect($('#lvl').getAttribute('aria-label')).toBe('Level 1, 1/6');
+    TM().go(0, true); expect([$('#lvl .lt').textContent, $('#lvl').getAttribute('aria-label')]).toEqual(['New maps', 'New maps']); expect($('#lvl .ic')).toBeTruthy();
+  });
+
   describe('the directions are spoken, not written', () => {
     it('in no listening round of any level can a sentence or the name of a place be read before the first try', () => {
       load('en');

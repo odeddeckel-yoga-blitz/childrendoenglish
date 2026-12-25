@@ -38,13 +38,14 @@
   #land,#pirate,#goal,#ahead,.hand,.big,.chest,.hit,.who,.splash,.find,.node{position:absolute;} #land svg{width:100%;height:100%;}
   .node{background:none;padding:0;border-radius:18px;z-index:2;}
   .node:focus-visible,.hit:focus-visible{outline-offset:-4px;background:rgba(255,255,255,.35);}
-  .node.near::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:4px solid var(--ink);opacity:.55;left:var(--cx);top:var(--cy);translate:-50% -50%;animation:near 1.6s infinite;} @keyframes near{50%{scale:1.25;opacity:.25;}}
+  .node.near::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:4px solid var(--ink);opacity:.55;left:var(--cx);top:var(--cy);translate:-50% -50%;}
+  .hint::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:18px;background:rgba(255,255,255,.75);box-shadow:0 0 0 4px #fff;opacity:.6;animation:hint 1.5s both;pointer-events:none;} @keyframes hint{0%,100%{opacity:0;}45%{opacity:.75;scale:1.06;}}
   .node:active{background:rgba(255,255,255,.4);} .node.no{background:rgba(255,255,255,.6);} @media(hover:hover){.node:hover,.hit:hover{background:rgba(255,255,255,.28);}}
-  #goal{z-index:3;pointer-events:none;} #pirate{z-index:5;pointer-events:none;transition:left .4s linear,top .4s linear;} #pirate svg,.who svg,.big svg,.chest svg,.splash svg{width:100%;height:auto;}
+  #goal{z-index:3;pointer-events:none;} #pirate{z-index:5;pointer-events:none;} #pirate.walk,#pirate.walk~#ahead{transition:left .4s linear,top .4s linear;} #pirate svg,.who svg,.big svg,.chest svg,.splash svg{width:100%;height:auto;}
   #pirate.walk svg{animation:bob .21s infinite alternate;} @keyframes bob{to{transform:translateY(-7%) rotate(2deg);}}
   #pirate.wet svg{transform:translateY(34%);clip-path:inset(-10% -20% 34% -20%);} .joy svg{animation:joy .35s infinite alternate;} @keyframes joy{to{transform:translateY(-14%);}}
   .shrug svg{animation:shrug .35s 2;} @keyframes shrug{25%{transform:rotate(-8deg);}75%{transform:rotate(8deg);}}
-  #ahead{z-index:4;pointer-events:none;transition:left .4s linear,top .4s linear;} #ahead svg{width:100%;}
+  #ahead{z-index:4;pointer-events:none;} #ahead svg{width:100%;}
   .hand{z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--paper);border-radius:13px;box-shadow:0 3px 0 rgba(24,32,58,.22);} .hand b{font-weight:600;font-size:16px;line-height:1;} .hand i{width:19px;display:block;} .hand svg{width:100%;}
   .splash{animation:pop .4s;z-index:8;} @keyframes pop{0%{transform:scale(.2);}70%{transform:scale(1.15);}}
   #close{background:linear-gradient(#bfe8ff 0 24%,#8ed47a 24%);} .way{position:absolute;background:#fbeccb;border:solid #e2bf7d;border-width:3px 0;pointer-events:none;} .big{z-index:2;pointer-events:none;} .chest{z-index:4;pointer-events:none;transition:opacity .3s;} .chest.behind{z-index:1;} .chest.off{opacity:.22;}
@@ -56,7 +57,7 @@
   .top{position:absolute;top:8px;left:10px;right:66px;display:flex;gap:7px;z-index:20;}
   .pill,#homePill{background:var(--paper);border-radius:99px;min-height:44px;min-width:44px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 3px 0 rgba(24,32,58,.22);white-space:nowrap;}
   #homePill{padding:0;font-size:0;color:var(--ink);} #homePill svg{width:22px!important;height:22px!important;vertical-align:0!important;}
-  .pill svg{width:23px;flex:none;} #lvl{flex:0 1 auto;} #lvl span{min-width:0;overflow:hidden;text-overflow:ellipsis;} #snd,#homePill,#shelf{flex:none;} #snd{padding:0;} #shelf{padding:0 11px 0 8px;} #shelf svg{width:27px;} #shelf.got{animation:pop .5s;} .sp{flex:1;} .of{opacity:.8;font-weight:500;}
+  .pill svg{width:23px;flex:none;} #lvl{flex:0 1 auto;} #lvl span{min-width:0;overflow:hidden;text-overflow:ellipsis;} #snd,#homePill,#shelf{flex:none;} #snd{padding:0;} #shelf{padding:0 11px 0 8px;} #shelf svg{width:27px;} #shelf.got{animation:pop .5s;} #lvl .lt{font-weight:600;} #lvl .ic{display:none;} #lvl.short>svg,#lvl.short .lt{display:none;} #lvl.short .ic{display:block;} .sp{flex:1;} .of{opacity:.8;font-weight:500;}
   #clue{position:absolute;z-index:20;top:60px;left:0;right:0;margin:auto;width:fit-content;max-width:94%;background:var(--ink);color:#fff;border-radius:16px;padding:7px 15px;font-size:18px;font-weight:600;text-align:center;}
 
   #bar{margin:-14px 10px 8px;z-index:15;position:relative;background:var(--paper);border-radius:18px;padding:8px;min-height:62px;display:flex;align-items:center;gap:7px;box-shadow:0 4px 0 rgba(24,32,58,.18);}
@@ -66,6 +67,7 @@
   .beads{display:inline-flex;gap:6px;vertical-align:middle;margin-inline-start:9px;} .beads i{width:13px;height:13px;border-radius:50%;background:#d5cfe8;} .beads .did{background:#4db552;} .beads .here{background:var(--sun);box-shadow:0 0 0 3px var(--ink);}
   #bar.done{background:var(--sun);} #bar.done .ibtn{visibility:hidden;} #bar.done .part{color:var(--ink);text-decoration:none;}
   .ibtn{flex:none;min-width:46px;min-height:46px;border-radius:14px;display:grid;place-items:center;padding:0;background:#ebe5fb;font-weight:600;font-size:15px;} .ibtn svg{width:26px;} .ibtn[aria-pressed=true]{background:var(--ink);} .ibtn[aria-pressed=true] path{fill:#fff;} #bar.done #step,#bar.done .beads{visibility:hidden;}
+  .listen #hear{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;line-height:1.1;padding:4px 10px;min-height:50px;} .listen #hearIcon svg{width:34px;} .listen>p{display:none;}
   #hear{background:var(--sun);} #hear.call{animation:call 1.4s infinite;} @keyframes call{50%{transform:scale(1.1);}} #tr{padding:0 8px;} #words{font-size:18px;padding:0 6px;}
   #toldRow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:0 12px 4px;} #told{font-size:19px;font-weight:600;text-align:center;line-height:1.15;} .gap{display:inline-block;min-width:54px;border-bottom:3px dashed var(--ink);line-height:1;}
 
@@ -89,10 +91,10 @@
   .about{max-width:720px;margin:0 auto;padding:26px 18px 40px;font-family:Rubik,system-ui,sans-serif;font-size:16px;line-height:1.6;font-weight:400;} .about h2,.about h3{font-family:Fredoka,Rubik,system-ui,sans-serif;font-weight:600;} .about b{font-weight:500;} .about h2{font-size:22px;margin:22px 0 6px;} .about h3{font-size:17px;margin:16px 0 2px;} .about p,.about ol{margin:0 0 10px;} .about a{color:#2f2370;font-weight:600;}
 
   @media(max-width:380px){#say{font-size:17px;} #trans{font-size:15px;} #told{font-size:17px;} .t{padding:0 11px 1px;font-size:18px;min-width:50px;} .row{gap:6px;padding:0 6px;} .pill{padding:0 9px;font-size:14px;} #lvl svg{display:none;} .top{gap:6px;} #shelf{padding:0 8px 0 6px;} #bar{gap:6px;}}
-  @media(max-width:560px){#bar.long{flex-wrap:wrap;} #bar.long>p{order:9;flex:1 1 100%;padding:0 4px 2px;} #bar.long #hear{margin-inline-end:auto;}}
+  @media(max-width:560px),(max-height:480px) and (orientation:landscape){#bar.long{flex-wrap:wrap;} #bar.long>p{order:9;flex:1 1 100%;padding:0 4px 2px;} #bar.long #hear{margin-inline-end:auto;}}
   @media(max-height:600px){#tray{gap:5px;padding-bottom:7px;} .t{min-height:44px;} #bar{margin-bottom:5px;padding:6px 8px;min-height:58px;} #toldRow{min-height:26px;padding-bottom:3px;}}
-  @media(min-width:760px){#bar{margin:-14px 16px 10px;padding:10px 14px;gap:10px;} #say{font-size:25px;} #told{font-size:23px;} .t{min-height:50px;font-size:21px;padding:0 19px 1px;} .pill{font-size:17px;} #clue{font-size:21px;top:66px;} .hand b{font-size:17px;}}
-  @media(max-height:480px) and (orientation:landscape){#app{min-height:330px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);} #world{grid-row:1/4;border-radius:0 0 18px 0;} #bar{margin:64px 10px 8px 8px;} #tray{overflow-y:auto;}}
+  @media(min-width:760px){.listen #hear{font-size:23px;min-height:56px;} #bar{margin:-14px 16px 10px;padding:10px 14px;gap:10px;} #say{font-size:25px;} #told{font-size:23px;} .t{min-height:50px;font-size:21px;padding:0 19px 1px;} .pill{font-size:17px;} #clue{font-size:21px;top:66px;} .hand b{font-size:17px;}}
+  @media(max-height:480px) and (orientation:landscape){#app{min-height:330px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);} #world{grid-row:1/4;border-radius:0 0 18px 0;} #bar{margin:64px 10px 8px 8px;} #say{font-size:17px;} #trans{font-size:14px;} #tray{overflow-y:auto;}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Treasure Map?", "acceptedAnswer": {"@type": "Answer", "text": "Listen to the English directions, for example \"Go straight. Turn left at the bank. Stop next to the tree.\" Then tap the next crossing on the map and the small pirate walks there. At the end a chest opens. In every other round your child gives the directions with word tiles, and the pirate does exactly what they say."}}, {"@type": "Question", "name": "Which English words does it practise?", "acceptedAnswer": {"@type": "Answer", "text": "Places in a town (school, park, shop, bank, bus stop, hospital, library, castle and more), the directions go straight, turn left, turn right, cross the bridge, go up the hill and stop, and the place words next to, behind, in front of and between."}}, {"@type": "Question", "name": "My child mixes up left and right. Is that a problem?", "acceptedAnswer": {"@type": "Answer", "text": "No. The first three levels have no left and right. They come in level 4, with the pirate seen from behind and walking up the page. A button shows which way his left and his right hand point. Walking down the page, which is harder, comes in level 6."}}, {"@type": "Question", "name": "Can you lose, and is anything saved?", "acceptedAnswer": {"@type": "Answer", "text": "There is no timer, no score and no lives. A wrong turn is said in words (\"You turned right.\") and your child tries again. The level and the treasures are saved only in the browser on this device."}}, {"@type": "Question", "name": "Is the voice a real person?", "acceptedAnswer": {"@type": "Answer", "text": "No, it is computer-generated. The directions are spoken and can be heard again as often as you like. The written words show when your child taps the abc button, after a wrong try, or when the sound is off."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
@@ -103,7 +105,7 @@
   <div id="app">
     <div id="world" dir="ltr">
       <div id="sea" aria-hidden="true"></div>
-      <div id="map" role="group"><div id="land" aria-hidden="true"></div><div id="spots"></div><div id="goal" aria-hidden="true" hidden></div><div id="ahead" aria-hidden="true"></div><div id="pirate" aria-hidden="true"></div><div class="hand" id="hand-left" hidden></div><div class="hand" id="hand-right" hidden></div></div>
+      <div id="map" role="group"><div id="land" aria-hidden="true"></div><div id="spots"></div><div id="goal" aria-hidden="true" hidden></div><div id="pirate" aria-hidden="true"></div><div id="ahead" aria-hidden="true"></div><div class="hand" id="hand-left" hidden></div><div class="hand" id="hand-right" hidden></div></div>
       <div id="close" hidden></div>
       <div id="fx" aria-hidden="true"></div>
       <div class="top">
@@ -115,7 +117,7 @@
       <div id="clue" role="status" hidden></div>
     </div>
     <div id="bar">
-      <button type="button" class="ibtn call" id="hear"></button>
+      <button type="button" class="ibtn call" id="hear"><span id="hearIcon"></span><span id="hearText" hidden></span></button>
       <p><span id="say"></span><span id="trans" hidden></span></p>
       <button type="button" class="ibtn" id="tr" data-l10n="tr" hidden></button>
       <button type="button" class="ibtn" id="words" hidden></button>
