@@ -325,7 +325,7 @@ $('again').addEventListener('click', function(){ if(busy || !R.map || R.m !== 'b
 // ---- the close-up: next to, behind, in front of, between ----
 var chests = [];
 function drawScene(){
-  map.hidden = true; close.hidden = false; close.innerHTML = ''; chests = []; pick = null; $('ahead').hidden = true; D.HANDS.forEach(function(s){ $('hand-' + s).hidden = true; });
+  map.hidden = true; close.hidden = false; close.innerHTML = ''; chests = []; pick = null; ['backway', 'frontway'].forEach(function(k){ close.appendChild(el('div', 'way')).id = k; }); $('ahead').hidden = true; D.HANDS.forEach(function(s){ $('hand-' + s).hidden = true; });
   R.scene.ab.forEach(function(p, i){ var e = el('div', 'big', A.place(p)); e.setAttribute('data-place', p); e.setAttribute('data-i', i); close.appendChild(e); });
   R.scene.spots.forEach(function(s, i){
     var c = el('div', 'chest ' + s.prep.replace(/ /g, '-'), A.chest(false)), b;
@@ -338,15 +338,20 @@ function spotXY(s, u, w, base){   // where a chest stands: [middle, foot]
   var ab = R.scene.ab, i = ab.indexOf(s.p[0]), x = w / 2 + (i ? 72 : -72) * u;
   if(s.prep === 'between') return [w / 2, base];
   if(s.prep === 'next to') return [w / 2 + (i ? 142 : -142) * u, base];
-  return s.prep === 'behind' ? [x + (i ? -13 : 13) * u, base - 72 * u] : [x, base + 25 * u];
+  if(s.prep === 'in front of') return [x, base + 25 * u];
+  // behind: on the back street, half hidden by the house; it looks out on the side where no other chest stands (never above
+  // the roof: that would be "on the house")
+  var beside = R.scene.spots.length < 2 || R.scene.spots.some(function(o){ return o.prep === 'next to' && o.p[0] === s.p[0]; });
+  return [x + (beside === !i ? 46 : -46) * u, base - 23 * u];
 }
 var SU = 1, SB = 0;
 function sceneLayout(w, h, top){
   var u = Math.min(w / 336, (h - top) / 212, 2.6), base = top + (h - top - 212 * u) / 2 + 134 * u, all = close.children; SU = u; SB = base;
   [].forEach.call(all, function(e){ if(!e.classList.contains('big')) return; var i = +e.getAttribute('data-i'); px(e, w / 2 + (i ? 72 : -72) * u - 47 * u, base - 94 * u, 94 * u, 96 * u); });
+  px($('backway'), 0, base - 33 * u, w, 16 * u); px($('frontway'), 0, base + 44 * u, w, 30 * u);
   chests.forEach(function(c){
-    var p = spotXY(c.s, u, w, base), k = 45 * u, s = Math.max(46, 46 * u); px(c.e, p[0] - k / 2, p[1] - k * .88, k, k * .9);
-    if(c.b) px(c.b, Math.max(0, Math.min(w - s, p[0] - s / 2)), p[1] - k * .45 - s / 2 - (c.s.prep === 'behind' ? 6 * u : 0), s, s);
+    var p = spotXY(c.s, u, w, base), k = (c.s.prep === 'behind' ? 41 : 45) * u, s = Math.max(46, 46 * u); px(c.e, p[0] - k / 2, p[1] - k * .88, k, k * .9);
+    if(c.b) px(c.b, Math.max(0, Math.min(w - s, p[0] - s / 2)), p[1] - k * .45 - s / 2, s, s);
   });
   whoAt(look);
 }

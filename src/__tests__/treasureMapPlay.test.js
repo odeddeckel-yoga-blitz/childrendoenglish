@@ -198,7 +198,10 @@ describe('Treasure Map', () => {
         q.forEach((c, j) => { if (i !== j) expect(a.cx > c.x && a.cx < c.r && a.cy > c.y && a.cy < c.b, `level ${l + 1} ${i} under ${j}`).toBe(false); });
       }); };
       check([...document.querySelectorAll('.node')]);
-      if (TM().R.scene) { solveTo('scene'); check([...document.querySelectorAll('.hit')]); for (const e of document.querySelectorAll('.big, .chest')) { const a = px(e); expect(a.x).toBeGreaterThanOrEqual(-3); expect(a.r).toBeLessThanOrEqual(w + 3); expect(a.y).toBeGreaterThanOrEqual(46); expect(a.b).toBeLessThanOrEqual(h); } }
+      if (TM().R.scene) { solveTo('scene'); check([...document.querySelectorAll('.hit')]); for (const e of document.querySelectorAll('.big, .chest')) { const a = px(e); expect(a.x).toBeGreaterThanOrEqual(-3); expect(a.r).toBeLessThanOrEqual(w + 3); expect(a.y).toBeGreaterThanOrEqual(46); expect(a.b).toBeLessThanOrEqual(h); }
+        // behind = beside the wall and half hidden, never standing above the roof ("on the house")
+        TM().R.scene.spots.forEach((c, i) => { if (c.prep !== 'behind') return; const q = px(document.querySelectorAll('.chest')[i]), b = px($(`.big[data-place="${c.p[0]}"]`)); expect(q.y).toBeGreaterThan(b.y + b.H * 0.3); expect(q.b).toBeLessThan(b.b); expect(q.x < b.r && q.r > b.x).toBe(true); expect(q.x < b.x || q.r > b.r).toBe(true); });
+      }
     }
     rect.mockRestore();
   });

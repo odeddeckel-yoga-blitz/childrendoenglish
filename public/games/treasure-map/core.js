@@ -211,7 +211,7 @@ window.TM_CORE = (function(){
     var q = pick(r, D.PAIRS.filter(function(x){ return !place || x.indexOf(place) >= 0; })), ab = r() < .5 ? q.slice() : [q[1], q[0]], p = place || pick(r, q), o = q[0] === p ? q[1] : q[0];
     var goal = prep === 'between' ? { prep: prep, p: q } : { prep: prep, p: [p] }, others = D.PREPS.filter(function(x){ return x !== 'between' && x !== prep; }), l;
     // a chest between the two is also next to each of them, so "next to" is never asked when one stands there
-    if(prep === 'between') l = [{ prep: 'next to', p: [pick(r, q)] }, { prep: 'behind', p: [p] }, { prep: 'in front of', p: [o] }];
+    if(prep === 'between') l = [{ prep: 'next to', p: [o] }, { prep: 'behind', p: [p] }, { prep: 'in front of', p: [pick(r, q)] }];
     else l = [{ prep: prep, p: [o] }].concat(others.map(function(x){ return { prep: x, p: [p] }; }));
     return { ab: ab, goal: goal, spots: twoOf ? [goal] : shuffle(r, [goal].concat(l)) };
   }
