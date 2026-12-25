@@ -55,7 +55,7 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
         await tile(page, 'fish').click();
         await expect(page.locator('#say')).toHaveText('Put the fish on the plate.');
         await expect(page.locator('#stage .it[data-f="fish"]')).toHaveCount(1);
-        await settled(page);
+        await still(page);
         await expect(page.locator('#stage .it[data-f="fish"]')).toHaveCount(0);
         await expect(page.locator('#wish')).toHaveText(say);
         expect(await page.evaluate(() => RC.roundKey)).toBe('0:1');
