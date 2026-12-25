@@ -72,6 +72,8 @@ describe('a round', () => {
     expect(document.querySelectorAll('.pl-words li')).toHaveLength(5);
     expect(document.querySelectorAll('.pl-words .again')).toHaveLength(1);
     expect(document.querySelectorAll('[data-kdm-primary]')).toHaveLength(1);
+    expect(document.querySelectorAll('.pl-more > *').length).toBeLessThanOrEqual(3);
+    expect(document.querySelector('.pl-all').getAttribute('href')).toBe('/games/');
     expect(r.getByTestId('practice-games').getAttribute('href')).toBe('/games/animals/');
     const wp = loadStats(loadPlayerRegistry().activePlayerId).wordProgress;
     expect(Object.values(wp).filter((c) => c.wrong)).toHaveLength(1);

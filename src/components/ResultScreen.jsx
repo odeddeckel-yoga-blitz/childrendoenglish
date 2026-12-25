@@ -57,7 +57,7 @@ export default function ResultScreen({ namePrompt, cycleNext, cycleRepeats, resu
         results={results} lang={lang} headline={headline} primary={primary}
         retry={(passed || learnFirst) && onRetrySame ? track('retry', onRetrySame) : null}
         more={primaryIsPlayAgain ? null : track('again', onPlayAgain)}
-        links={[[practice.gamesHref, t('practiceGames', lang), 'practice-games'], ...(practice.allHref !== practice.gamesHref ? [[practice.allHref, t('practiceAll', lang)]] : [])]}
+        gamesHref={practice.gamesHref} allHref={practice.allHref}
       />
     );
   }

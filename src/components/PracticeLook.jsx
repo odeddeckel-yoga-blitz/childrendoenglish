@@ -74,8 +74,9 @@ export function PracticeQuestion({ quiz, lang, ttsOk, needTap = false, onHear, s
   );
 }
 
-/** The end of five questions: how it went, the five words (the ones to look at again first), one main button, the way out. */
-export function PracticeResult({ results, lang, headline, primary, retry, more, links }) {
+/** The end of five questions: how it went, the five words (the ones to look at again first), one main button,
+ *  at most three small ones, and all the games as a plain link. Whole at 320 x 568 (e2e/hub.spec.js). */
+export function PracticeResult({ results, lang, headline, primary, retry, more, gamesHref, allHref }) {
   const { score, total, answers = [] } = results;
   const list = [...answers].sort((a, b) => a.correct - b.correct).map((a) => ({ ...a, w: getWordById(a.wordId) })).filter((a) => a.w);
   const missed = list.some((a) => !a.correct);
@@ -103,8 +104,9 @@ export function PracticeResult({ results, lang, headline, primary, retry, more, 
       <div className="pl-more">
         {retry && <button type="button" onClick={retry}>{t('retrySameWords', lang)}</button>}
         {more && <button type="button" onClick={more}>{t('practiceMore', lang)}</button>}
-        {links.map(([href, label, id]) => <a key={href} href={href} data-testid={id}>{label}</a>)}
+        <a href={gamesHref} data-testid="practice-games">{t('practiceGames', lang)}</a>
       </div>
+      {allHref !== gamesHref && <a className="pl-all" href={allHref}>{t('practiceAll', lang)}</a>}
     </div>
   );
 }

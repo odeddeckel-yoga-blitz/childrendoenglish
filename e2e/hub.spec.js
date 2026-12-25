@@ -102,6 +102,24 @@ for (const [w, h, lang] of [[320, 568, 'en'], [390, 740, 'en'], [390, 740, 'he']
   });
 }
 
+for (const lang of ['en', 'he']) {
+  test(`the end of a round at 320x568 (${lang}), all five missed: one main button, at most three small ones, everything on the screen`, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(`/app?practice=animals${lang === 'he' ? '&lang=he' : ''}`);
+    for (let i = 0; i < 5; i++) {
+      await expect(page.locator('.pl-steps .done')).toHaveCount(i, { timeout: 15000 });
+      const word = (await page.locator('.pl-word h2').textContent()).trim();
+      await page.locator(`[data-option]:not([aria-label="${word}"])`).first().click();
+    }
+    await expect(page.locator('.pl-end')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.pl-main')).toHaveCount(1);
+    expect(await page.locator('.pl-more > *').count()).toBeLessThanOrEqual(3);
+    const low = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.pl-end a, .pl-end button')].map((e) => e.getBoundingClientRect().bottom)) - innerHeight);
+    expect(low).toBeLessThanOrEqual(0);
+  });
+}
+
 test('/games/: a skill shows its own games, All shows every one', async ({ page }) => {
   await page.goto('/games/#spelling');
   await expect(page.locator('#spelling')).toBeVisible();
