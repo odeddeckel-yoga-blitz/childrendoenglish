@@ -1,5 +1,6 @@
 // What the hub pages (/, /he/, /games/, /games/<topic>/) say about each game: one line, the skill, the grades it fits,
 // three pictures and a colour. Which games exist comes from arcadeGames.js, the order from the play counts at build time.
+// since: the day a new game goes live; for 30 days it wears "New" and leads Start here (set it again on the real day).
 // A game without an entry here fails src/__tests__/hub.test.js.
 // pics: word ids (public/images/<id>.webp) or @<name> = our own drawing (scripts/hub/art.mjs). No emojis anywhere.
 
@@ -43,7 +44,7 @@ export const GAME_HUB = {
   'letter-drop': { skill: 'spelling', grades: [2, 5], color: C.blue, pics: ['cat', 'star', 'fish'], en: 'Catch the letters in order', he: 'תופסים את האותיות לפי הסדר' },
   'shopping-list': { skill: 'listening', grades: [1, 5], color: C.green, pics: ['milk', 'bread', 'cheese'], en: 'Hear the list, fill the basket', he: 'שומעים רשימה וממלאים את הסל' },
   // built on its own branch (feat/word-world); shown only once arcadeGames.js lists it
-  'word-world': { skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@frog', '@dinosaur', '@pizza'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
+  'word-world': { since: '2026-12-26', skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@frog', '@dinosaur', '@pizza'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
 };
 
 export const fitsGrades = (id, grades) => {

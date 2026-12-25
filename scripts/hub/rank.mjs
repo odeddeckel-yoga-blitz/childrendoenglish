@@ -8,8 +8,13 @@ const stat = (snap, id) => ({ opens: 0, lvl: 0, ...(snap?.games?.[id] || {}) });
 export const byPlays = (games, snap) => games.filter((g) => GAME_HUB[g.id]).map((g, i) => ({ g, i, n: stat(snap, g.id).opens }))
   .sort((a, b) => b.n - a.n || a.i - b.i).map((x) => x.g);
 
-/** Start here: the first six of every grade group and of "All", as one list in play order. → [{ game, groups }] */
-export function startHere(ranked, n = 6) {
+/** A game is new for 30 days after its `since` (gameHub.js), counted to the day of the play counts. */
+export const isNew = (id, snap) => { const s = GAME_HUB[id]?.since; const now = Date.parse(snap?.generatedAt || ''); return !!s && !(now - Date.parse(s) > 30 * 864e5); };
+
+/** Start here: a new game first (nobody could play it yet), then the most played: six for every grade group and for "All",
+ *  as one list. → [{ game, groups }] */
+export function startHere(byPlay, n = 6, snap = null) {
+  const ranked = [...byPlay.filter((g) => isNew(g.id, snap)), ...byPlay.filter((g) => !isNew(g.id, snap))];
   const top = (list) => new Set(list.slice(0, n).map((g) => g.id));
   const sets = { all: top(ranked), ...Object.fromEntries(GRADE_GROUPS.map(({ key }) => [key, top(ranked.filter((g) => groupsOf(g.id).includes(key)))])) };
   return ranked.map((game) => ({ game, groups: Object.keys(sets).filter((k) => sets[k].has(game.id)) })).filter((x) => x.groups.length);

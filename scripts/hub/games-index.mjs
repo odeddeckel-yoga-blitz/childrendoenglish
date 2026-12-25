@@ -2,7 +2,7 @@
 // questions are the ones the page already had (it is found with them).
 import { say, esc, gameCard, topicTiles } from './shell.mjs';
 import { SKILLS, GAME_HUB } from '../../src/data/gameHub.js';
-import { byPlays } from './rank.mjs';
+import { byPlays, isNew } from './rank.mjs';
 
 export function gamesIndexBody({ lang = 'en', games, snap, counts, h1, lead, today = '', about = '', below = '', h = 2 }) {
   const ranked = byPlays(games, snap);
@@ -11,7 +11,7 @@ export function gamesIndexBody({ lang = 'en', games, snap, counts, h1, lead, tod
   return `${h1 ? `<h1>${h1}</h1>\n<p class="lead">${lead}</p>` : ''}
 <nav class="chips" id="skillbar" aria-label="${say(lang, 'skillLabel')}"><a class="chip" href="#games" aria-current="true">${say(lang, 'all')}</a>${skills.map((s) => `<a class="chip" href="#${s.key}">${esc(w(s))}</a>`).join('')}</nav>
 ${today}
-<div id="games">${skills.map((s) => `<section id="${s.key}" data-sec><h${h}>${esc(w(s))}</h${h}><div class="games" style="margin-top:12px">${s.list.map((g) => gameCard(g, { lang })).join('\n')}</div></section>`).join('\n')}</div>
+<div id="games">${skills.map((s) => `<section id="${s.key}" data-sec><h${h}>${esc(w(s))}</h${h}><div class="games" style="margin-top:12px">${s.list.map((g) => gameCard(g, { lang, isNew: isNew(g.id, snap) })).join('\n')}</div></section>`).join('\n')}</div>
 <h2 id="topics">${say(lang, 'topicRow')}</h2><p>${say(lang, 'topicsP')}</p>
 ${topicTiles(counts, { lang })}
 ${about}

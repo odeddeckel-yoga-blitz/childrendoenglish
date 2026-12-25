@@ -3,7 +3,7 @@
 import { pic } from './art.mjs';
 import { TOPICS } from './text.mjs';
 import { say, heb, esc, gameCard, stickers, gameHref, topicTiles, practiceHref, classroomLink, pan, faqHtml, gradeName, topicName, groupsOf } from './shell.mjs';
-import { byPlays, startHere, dayTurns } from './rank.mjs';
+import { byPlays, startHere, dayTurns, isNew } from './rank.mjs';
 import { GAME_HUB, GRADE_GROUPS, SKILLS } from '../../src/data/gameHub.js';
 import { GAME_TOPICS, gameOnTopic } from '../../src/data/gameTopics.js';
 
@@ -33,7 +33,7 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
   const main = byId[dayId] || ranked[0];
   const turns = dayTurns(ranked, snap);
   const others = [...new Set(Object.values(turns).flat())];
-  const starts = startHere(ranked);
+  const starts = startHere(ranked, 6, snap);
   const css = `.start .g{display:none}html:not([data-grade]) .start .s-all,${GRADE_GROUPS.map(({ key }) => `[data-grade="${key}"] .start .s-${key}`).join(',')}{display:flex}`;
   const skillCount = (k) => ranked.filter((g) => GAME_HUB[g.id].skill === k).length;
   const idx = lang === 'he' ? '/he/english-games/' : '/games/';
@@ -46,7 +46,7 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
 <script src="/hub-first.js"></script>
 ${dayCard(main, lang, true)}
 <h2 id="start">${say(lang, 'startH')}</h2><p>${say(lang, 'startP')}</p>
-<div class="games start">${starts.map(({ game, groups }) => gameCard(game, { lang, cls: groups.map((k) => `s-${k}`).join(' ') })).join('\n')}</div>
+<div class="games start">${starts.map(({ game, groups }) => gameCard(game, { lang, isNew: isNew(game.id, snap), cls: groups.map((k) => `s-${k}`).join(' ') })).join('\n')}</div>
 <p class="shr"><a class="share" href="${idx}">${say(lang, 'allGames', { n: ranked.length })}</a></p>
 <h2 id="topics">${say(lang, 'topicsH')}</h2><p>${say(lang, 'topicsP')}</p>
 ${topicTiles(counts, { lang })}

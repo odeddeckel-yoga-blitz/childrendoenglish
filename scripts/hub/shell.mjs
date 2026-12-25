@@ -52,7 +52,7 @@ h2{font-size:28px;margin:34px 0 4px;line-height:1.15}h2+p{margin:0 0 14px;color:
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:14px}
 .g{background:var(--c);border-radius:22px;text-decoration:none;padding:18px 14px 16px;display:flex;flex-direction:column;min-width:0;transition:transform .15s;color:var(--ink)}.g:hover{transform:translateY(-3px)}
 .g .stk{height:104px;align-items:center;margin-bottom:8px}.g .stk img,.g .stk .d{width:86px;border-width:5px;border-radius:16px;margin:0 -7px}
-.g h3{margin:0;font-size:23px;line-height:1.15;overflow-wrap:anywhere}.g p{margin:3px 0 0;font-size:16px}
+.new{align-self:flex-start;background:var(--sun);border-radius:8px;font:600 15px Fredoka,"Trebuchet MS",sans-serif;padding:2px 9px;margin-bottom:-26px;z-index:2}.g h3{margin:0;font-size:23px;line-height:1.15;overflow-wrap:anywhere}.g p{margin:3px 0 0;font-size:16px}
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
 .t{background:var(--card);border-radius:18px;text-decoration:none;padding:10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 0 var(--line);min-height:76px;min-width:0;color:var(--ink)}.t:hover{background:#fff3cf}
 .t .p{width:54px;height:54px;flex:none;border-radius:14px;background:var(--sky);padding:5px}.t b{font:600 18px/1.1 Fredoka,"Trebuchet MS",sans-serif;display:block}.t small{color:var(--soft);font-size:14px;display:block;line-height:1.3}.t>span:last-child{min-width:0}
@@ -104,12 +104,12 @@ export const gameHref = (id, lang) => `/games/${id}/${lang === 'he' ? '?lang=he'
 const nameOf = (name, lang) => (lang === 'he' ? `<bdi lang="en" dir="ltr">${esc(name)}</bdi>` : esc(name));
 
 /** A game card. topic: the game opened on that topic (gameTopics.js must allow it). */
-export function gameCard(game, { lang = 'en', topic = null, pics, idsOf, cls = '', lazy = true, extra = '' } = {}) {
+export function gameCard(game, { lang = 'en', topic = null, pics, idsOf, cls = '', lazy = true, isNew = false } = {}) {
   const h = GAME_HUB[game.id];
   const href = topic ? gameOnTopic(game.id, topic, { lang, idsOf }) : gameHref(game.id, lang);
   if (!href) throw new Error(`hub: ${game.id} does not take the topic ${topic} (src/data/gameTopics.js)`);
   const title = topic ? `${nameOf(game.name, lang)}: ${ui(lang) === 'he' ? heb(topicName(topic, 'he')) : esc(topicName(topic, 'en'))}` : nameOf(game.name, lang);
-  return `<a class="g${cls ? ` ${cls}` : ''}" style="--c:${h.color}" href="${esc(href)}" data-id="${game.id}" data-skill="${h.skill}">${stickers(pics || h.pics, lazy)}<h3>${title}</h3><p>${lang === 'he' ? heb(h.he) : esc(h.en)}</p>${extra}</a>`;
+  return `<a class="g${cls ? ` ${cls}` : ''}" style="--c:${h.color}" href="${esc(href)}" data-id="${game.id}" data-skill="${h.skill}">${isNew ? `<span class="new">${say(lang, 'isNew')}</span>` : ''}${stickers(pics || h.pics, lazy)}<h3>${title}</h3><p>${lang === 'he' ? heb(h.he) : esc(h.en)}</p></a>`;
 }
 
 export const groupsOf = (id) => GRADE_GROUPS.filter(({ grades: [a, b = a] }) => { const [lo, hi] = GAME_HUB[id].grades; return a <= hi && b >= lo; }).map((g) => g.key);

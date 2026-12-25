@@ -15,7 +15,7 @@ import { gameWords } from '../../scripts/game-first.mjs';
 import { ART } from '../../scripts/hub/art.mjs';
 import { TOPICS, T } from '../../scripts/hub/text.mjs';
 import { heb, groupsOf } from '../../scripts/hub/shell.mjs';
-import { byPlays, startHere, dayTurns, strong } from '../../scripts/hub/rank.mjs';
+import { byPlays, startHere, dayTurns, strong, isNew } from '../../scripts/hub/rank.mjs';
 import { hubContext } from '../../scripts/hub/context.mjs';
 import { appShell } from '../../scripts/app-shell.mjs';
 
@@ -110,6 +110,13 @@ describe('order and game of the day', () => {
       expect(mine.length, key).toBe(6);
       if (key !== 'all') for (const x of mine) expect(groupsOf(x.game.id), x.game.id).toContain(key);
     }
+  });
+  it('a new game leads Start here for 30 days, for the grades it fits, and then takes its place by plays', () => {
+    const list = [...GAMES.filter((g) => g.id !== 'word-world'), { id: 'word-world', name: 'Word World' }];
+    const on = (d) => startHere(byPlays(list, null), 6, { generatedAt: d });
+    expect(on('2027-01-10')[0]).toMatchObject({ game: { id: 'word-world' }, groups: ['all', 'g12', 'g3', 'g4', 'g56'] });
+    expect(on('2027-03-01')[0].game.id).not.toBe('word-world');
+    for (const { id } of GAMES.filter((g) => g.id !== 'word-world')) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(false);
   });
   it('byPlays follows the counts', () => {
     const s = { games: { 'read-it': { opens: 9 }, 'word-zapper': { opens: 3 } } };

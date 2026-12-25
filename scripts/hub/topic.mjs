@@ -6,7 +6,7 @@ import { TOPICS } from './text.mjs';
 import { say, heb, esc, gameCard, topicTiles, practiceHref, classroomLink, pan, topicName, crumbs, stickers } from './shell.mjs';
 import { GAME_HUB } from '../../src/data/gameHub.js';
 import { gameOnTopic } from '../../src/data/gameTopics.js';
-import { byPlays } from './rank.mjs';
+import { byPlays, isNew } from './rank.mjs';
 
 /** The games that open on this topic, most played first. */
 export const topicGames = (topic, games, snap, idsOf) => byPlays(games, snap).filter((g) => gameOnTopic(g.id, topic, { idsOf }));
@@ -33,7 +33,7 @@ export function topicBody({ topic, lang = 'en', h1, lead, games, snap, words, co
   return `${crumbs(lang, [[idx, say(lang, 'crumbGames')], [null, w(topicName(topic, lang))]])}
 <h1>${h1}</h1>
 <p class="lead">${lead}</p>
-<div class="games">${own.map((g, i) => gameCard(g, { lang, topic, idsOf, pics: pics(i), lazy: i > 1 })).join('\n')}
+<div class="games">${own.map((g, i) => gameCard(g, { lang, topic, isNew: isNew(g.id, snap), idsOf, pics: pics(i), lazy: i > 1 })).join('\n')}
 ${quiz}</div>
 ${intro}
 <h2 id="words">${wordsHeading}</h2><p>${say(lang, 'wordsP')}</p>
