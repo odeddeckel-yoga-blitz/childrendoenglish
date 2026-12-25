@@ -198,3 +198,5 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 /* our drawings are square: they fill the width of the card instead of standing small in a tall one */
 [data-page]:is([data-game="feelings"],[data-game="opposites"],[data-game="simon-says"]) .opt{padding:3px;border-width:2px;}
 [data-page]:is([data-game="feelings"],[data-game="opposites"],[data-game="simon-says"]) .grid .opt img{height:auto;aspect-ratio:1;max-height:30vh;border-radius:16px;}
+/* three narrow cards: the longest feelings and actions (embarrassed, surprised) stay inside a 320 px phone */
+@media(max-width:620px){[data-page]:is([data-game="feelings"],[data-game="simon-says"]) .grid.three .opt .word{font-size:clamp(13px,4.4vw,20px);letter-spacing:-.01em;}}

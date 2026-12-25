@@ -163,8 +163,8 @@ describe('browser Back in a run', () => {
     await tap(() => button(/End Quiz/i));
     await until(() => view() === 'finished');
     await tap(() => button(/Back to Menu/i));
+    await until(() => view() === 'menu' && window.history.state?.gameState === 'menu'); // the app's own step back has landed
     await wait(80);
-    expect(view()).toBe('menu');
     await back();
     await until(() => view() === 'badges'); // the step lands late on a slow machine (CI 12-22)
   });

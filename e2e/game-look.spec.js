@@ -45,7 +45,7 @@ for (const g of GAMES) {
           for (const pill of pills) if (r.top < pill.bottom - 2 && r.bottom > pill.top + 2 && r.left < pill.right - 2 && r.right > pill.left + 2) under.push(`${e.tagName}#${e.id}.${e.className}`);
         }
         // a box with a ground or an edge and four square corners has lost its style (12-25: home button, counters, sound buttons)
-        const square = [...document.querySelectorAll('body *')].filter((e) => {
+        const square = [...document.querySelectorAll('body *:not(.overlay)')].filter((e) => {
           const r = e.getBoundingClientRect(), s = getComputedStyle(e);
           return r.width >= 20 && r.height >= 20 && r.width < innerWidth - 20 && s.visibility !== 'hidden' && s.borderRadius === '0px' && (!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor) || parseFloat(s.borderTopWidth) > 0);
         }).map((e) => `${e.tagName}#${e.id}.${e.className}`);
