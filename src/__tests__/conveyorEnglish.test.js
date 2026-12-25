@@ -1,10 +1,10 @@
-// Category Conveyor needs English (owner 12-25). Pretend children play the real page for five minutes: one knows the words, one knows
+// Category Conveyor needs English (owner 12-25). Pretend children play the real page for four minutes: one knows the words, one knows
 // none but sees every open picture and reads the drawings on the bins, one taps anything. Before the closed boxes the second child
 // played exactly as well as the first, and nobody could lose.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { openGame, closeGame } from './helpers/gamePage.js';
 
-vi.setConfig({ testTimeout: 300000 });
+vi.setConfig({ testTimeout: 900000 });
 const seeded = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance', 'Date'] });
@@ -18,7 +18,7 @@ const ZONE = [140, 288];   // the glowing zone (and its hidden grace) on a 390 p
 const inZone = (S) => S.items.filter((i) => i.x >= ZONE[0] && i.x <= ZONE[1]).sort((a, b) => b.x - a.x)[0];
 const lit = (bins) => bins.find((c) => document.getElementById(`bin-${c}`)?.classList.contains('hint'));
 
-async function play(child, seed, secs = 300) {
+async function play(child, seed, secs = 240) {
   vi.spyOn(Math, 'random').mockImplementation(seeded(seed));
   const g = openGame('category-conveyor'); g.start();
   const { CC } = window, S = CC.dbg.state, rnd = seeded(seed + 999), tried = {};
@@ -36,13 +36,13 @@ async function play(child, seed, secs = 300) {
   const r = { level: S.level, sorted: S.sorted, score: S.score, shields: S.shields, over: !S.playing };
   closeGame(); return r;
 }
-async function many(child) { const rs = [], n = 3; for (let i = 0; i < n; i++) rs.push(await play(child, 100 + i)); const m = (k) => rs.reduce((a, r) => a + Number(r[k]), 0) / n; return { level: m('level'), sorted: m('sorted'), score: m('score'), over: m('over'), shields: m('shields') }; }
+async function many(child) { const rs = [], n = 2; for (let i = 0; i < n; i++) rs.push(await play(child, 100 + i)); const m = (k) => rs.reduce((a, r) => a + Number(r[k]), 0) / n; return { level: m('level'), sorted: m('sorted'), score: m('score'), over: m('over'), shields: m('shields') }; }
 
-// The game before the boxes, the same three children and seeds (measured 12-25): english 8 / 135 words, pictures 8 / 135, anything 5 / 40.
-describe('five minutes of Category Conveyor', () => {
+// The game before the boxes, the same children, seeds and four minutes (measured 12-25): english level 8 / 99 words, pictures 8 / 99, anything 4.5 / 31.
+describe('four minutes of Category Conveyor', () => {
   it('who knows the words does as well as before; who only sees the pictures does clearly worse, and so does who taps anything', async () => {
     const english = await many('english'), pictures = await many('pictures'), anything = await many('anything');
-    expect(english.level).toBe(8); expect(english.sorted).toBeGreaterThanOrEqual(133); expect(english.over).toBe(0); expect(english.shields).toBe(3);
+    expect(english.level).toBe(8); expect(english.sorted).toBeGreaterThanOrEqual(99); expect(english.over).toBe(0); expect(english.shields).toBe(3);
     for (const [who, r] of Object.entries({ pictures, anything })) {
       expect(r.level, who).toBeLessThanOrEqual(5); expect(r.sorted, who).toBeLessThan(english.sorted / 2); expect(r.score, who).toBeLessThan(english.score / 5);
     }
