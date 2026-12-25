@@ -3,7 +3,7 @@ window.WI_ART = (function () {
 'use strict';
 const K = '#18203a', W = '#fff', Y = '#ffd23f', O = '#ff9533', RD = '#ec4a48', PK = '#ff9ec4', PU = '#8b6be0', B = '#3f9bea', LB = '#a9dcff', DB = '#2a63b5',
   G = '#4db552', DG = '#2c8443', LG = '#a5de73', BR = '#9a5f38', DBR = '#5a3825', TN = '#dba868', GR = '#9aa4b5', LGR = '#dbe1ea', DGR = '#5d6778', CR = '#fff1d0';
-const E = (x, y, a, b, f, t = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b ?? a}" fill="${f}"${t && ` transform="${t}"`}/>`;
+const E = (x, y, a, b, f, t = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b == null ? a : b}" fill="${f}"${t && ` transform="${t}"`}/>`;
 const C = (x, y, r, f) => E(x, y, r, r, f);
 const P = (d, f) => `<path d="${d}" fill="${f}"/>`;
 const R = (x, y, w, h, r, f, t = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${t && ` transform="${t}"`}/>`;

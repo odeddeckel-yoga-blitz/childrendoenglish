@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const here = (f) => fileURLToPath(new URL(f, import.meta.url));
-const plain = (f) => readFileSync(here(f), 'utf8').replace(/^import [^;]*;\n/gm, '').replace(/^export (?=const|function)/gm, '').replace(/^\s*\/\/.*\n/gm, '').trim();
+const plain = (f) => readFileSync(here(f), 'utf8').replace(/^import [^;]*;\n/gm, '').replace(/^export (?=const|function)/gm, '').replace(/^\s*\/\/.*\n/gm, '').replace(/(\w+) \?\? (\w+)/g, '$1 == null ? $2 : $1').trim();   // older tablets: no ?? on a page
 export const build = () => `/* Who Is It?: the drawings. Written by scripts/build-who-is-it-art.mjs from scripts/art/kid.mjs and who-is-it.mjs: change those. */
 window.WI_ART = (function () {
 'use strict';
