@@ -192,7 +192,7 @@ function tray(){
     if(S.free && kinds[0] === 'thing'){
       var m = el('button', 'more', IC('refresh-cw')); m.type = 'button'; m.id = 'moreBtn'; m.setAttribute('aria-label', T('more')); m.title = T('more');
       m.addEventListener('click', function(){ S.page = (S.page + 1) % D.PAGES.length; tray(); $('moreBtn').focus(); warm(words('thing').map(wordSrc)); });
-      row.appendChild(m); row.classList.add('has-more');
+      var line = el('div', 'line'); line.appendChild(row); line.appendChild(m); h.appendChild(line); return;   // beside the words, never over one
     }
     if(row.firstChild) h.appendChild(row);
   });
@@ -202,7 +202,7 @@ function tray(){
 function fit(){
   var h = $('tray'), all = $('app').clientHeight, wide = getComputedStyle($('app')).gridTemplateColumns.split(' ').length > 1;
   var room = all - $('wishBar').offsetHeight - $('sayRow').offsetHeight - (wide ? 0 : all * .36);
-  [].forEach.call(h.children, function(r){ r.classList.add('slide'); r.classList.toggle('over', r.scrollWidth > r.clientWidth + 2); });
+  [].forEach.call(h.querySelectorAll('.row'), function(r){ r.classList.add('slide'); r.classList.toggle('over', r.scrollWidth > r.clientWidth + 2); });
   [].forEach.call(h.querySelectorAll('.over'), function(r){
     r.classList.remove('slide', 'over');
     if(h.offsetHeight > room) r.classList.add('slide', 'over');

@@ -83,6 +83,8 @@ for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], 
           if (q.top < tray.top - 1 || q.bottom > innerHeight) bad.push(b.textContent + ' above or below');
           if (q.right > innerWidth && row.scrollWidth <= row.clientWidth) bad.push(b.textContent + ' out of reach');
         }
+        const more = document.querySelector('#tray .more')?.getBoundingClientRect(), things = document.querySelector('#tray .row')?.getBoundingClientRect();
+        if (more && more.left < things.right - 0.5) bad.push(`the more-words button covers a word ${more.left} < ${things.right}`);
         return bad;
       });
       expect(await look(), `level ${l + 1}`).toEqual([]);
