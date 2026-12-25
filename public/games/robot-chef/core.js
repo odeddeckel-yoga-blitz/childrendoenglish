@@ -178,7 +178,7 @@ window.RC_CORE = (function(){
       if(P.prep === 'in' && F[P.at] && P.act === 'put') it.in = 1;   // what is poured runs over it
       if(P.act === 'pour') it.poured = 1; else if(mixed(it) || P.at !== 'bowl') delete it.poured;
       if(spot === 'fridge'){ K.open = 'fridge'; line = 'Oh! It is cold in there.'; }
-      if(spot === 'robot'){ if(P.act === 'pour'){ line = 'Splash! Now I am wet.'; } else line = 'Hey! I am not a table!'; }
+      if(spot === 'robot'){ if(P.act === 'pour'){ line = 'Oh no! Now I am wet.'; } else line = 'Hey! I am not a table!'; }
       if((spot === 'oven' || spot === 'onoven' || spot === 'onfridge') && P.act === 'pour') line = 'Oh no! What a mess!';
       snap(P.act);
       if(spot === 'oven' && P.act === 'put' && !(x.nobake && !mixed(it))){ fr[0].tool = 'bake'; hotAll(); snap('bake'); }
@@ -320,7 +320,7 @@ window.RC_CORE = (function(){
   function slug(s){ return s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function short(s){ var h = 5381, i; for(i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; s = slug(s); return s.length > 56 ? s.slice(0, 48).replace(/-$/, '') + '-' + h.toString(36) : s; }
   function lines(){
-    var out = ['Hello, penguin!', 'It is dark in here!', 'Oh no! Now it is wet.', 'Round and round and round!', 'Oh no! Too hot for ice cream.', 'Oh! It is cold in there.', 'Splash! Now I am wet.', 'Hey! I am not a table!', 'Oh no! What a mess!'].concat(D.THANKS);
+    var out = ['Hello, penguin!', 'It is dark in here!', 'Oh no! Now it is wet.', 'Round and round and round!', 'Oh no! Too hot for ice cream.', 'Oh! It is cold in there.', 'Oh no! Now I am wet.', 'Hey! I am not a table!', 'Oh no! What a mess!'].concat(D.THANKS);
     Object.keys(F).forEach(function(f){ var x = F[f]; if(x.nocut) out.push(no('cut', f)); if(x.wash === 'no') out.push(no('wash', f)); if(x.nobake) out.push(no('bake', f)); if(!x.pour) out.push(no('pour', f)); });
     Object.keys(D.PLACES).forEach(function(a){ if(D.OPENS.indexOf(a) < 0) out.push('You cannot open the ' + a + '.'); });
     D.TASTES.forEach(function(a, i){ out.push(tasteLine([a])); D.TASTES.slice(i + 1).forEach(function(b){ out.push(tasteLine([a, b])); }); });

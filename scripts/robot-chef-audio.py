@@ -38,7 +38,7 @@ voice = PiperVoice.load(site_voice.model_path(site_voice.SITE_VOICE))
 model = WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=2)
 # the same sounds written another way: "to eggs", "flower", "a peace of"; joined without spaces, "red fish" = "redfish"
 SAME = {'one': '1', 'two': '2', 'to': '2', 'too': '2', 'three': '3', 'flower': 'flour', 'peaces': 'pieces', 'cooky': 'cookie', 'cookies': 'cookies', 'lets': 'lets', 'mm': 'hmm', 'mmm': 'hmm', 'hm': 'hmm', 'hmmm': 'hmm', 'poor': 'pour', 'pore': 'pour', 'an': 'an', 'im': 'im', 'uh': 'a', 'bred': 'bread'}
-tokens = lambda s: [SAME.get(w, w) for w in re.sub(r'[^a-z0-9 ]', '', s.lower().replace('-', ' ').replace("'", '').replace('’', '')).split()]
+tokens = lambda s: [SAME.get(w, w) for w in re.sub(r'[^a-z0-9 ]', '', s.lower().replace('-', ' ').replace("'", '').replace('’', '').replace('i am ', 'im ')).split()]
 norm = lambda s: ''.join(tokens(s))
 
 def sound(mp3):
@@ -110,7 +110,7 @@ for j in JOBS:
     forms = [text.capitalize() + '.', text + '.', text.capitalize() + '!'] if kind in ('word', 'where') else [text.capitalize() + '.', text.capitalize() + '!'] if kind == 'order' else [text]
     heard, ok = [], False
     for form in forms:
-        for sp in (SLOW, *SPEEDS[:-1]) if text.startswith('cut') else SPEEDS:
+        for sp in (SLOW, *SPEEDS[:-1]) if text.startswith('cut') else (*SPEEDS, 1.5, 1.7):
             render(form, kind, mp3, sp); checked += 1; h = hear(mp3)
             if norm(h) == norm(text): ok = True; break
             heard.append(h)
