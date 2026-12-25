@@ -8,6 +8,11 @@ import process from 'node:process';
 const read = (p) => readFileSync(join(process.cwd(), p), 'utf8');
 
 describe('Class Battle IP-hash disclosure', () => {
+  it('says nothing about comparing two versions: the site has no such test', () => {
+    expect(read('src/utils/i18n.js')).not.toMatch(/random (test )?number|compare two versions/i);
+    expect(read('src/utils/i18n-he.js')).not.toMatch(/מספר אקראי|ההשוואה האקראיים|משווים בין שתי גרסאות/);
+  });
+
   it('the store still keeps the hash for CREATE_WINDOW_MS = 10 minutes (what the text promises)', () => {
     const src = read('api/_lib/battleStore.js');
     expect(src).toContain('CREATE_WINDOW_MS = 10 * 60 * 1000');
@@ -25,8 +30,8 @@ describe('Class Battle IP-hash disclosure', () => {
     expect(read('public/battle/battle-l10n.js')).toContain('צורה מגובבת (האש) של כתובת הרשת של יוצר החדר');
   });
   it('the policy carries the same date in en, he and es', () => {
-    expect(read('src/utils/i18n.js')).toContain('Last updated: December 22, 2026');
-    expect(read('src/utils/i18n-he.js')).toContain('עודכן לאחרונה: 22 בדצמבר 2026');
+    expect(read('src/utils/i18n.js')).toContain('Last updated: December 26, 2026');
+    expect(read('src/utils/i18n-he.js')).toContain('עודכן לאחרונה: 26 בדצמבר 2026');
     expect(read('src/utils/i18n-es.js')).toContain('Última actualización: 22 de diciembre de 2026');
   });
 });

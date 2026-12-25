@@ -68,7 +68,7 @@ deploys on every push to main. Audit history: LEARN.md.
   on a new image without one. Owner 11-04: CC BY / BY-SA photos must be credited.
 
 - One visitor split test at a time (owner 12-22). Start one only when no other is open and traffic can show a result within
-  4 weeks. Clear fixes ship without a test. ladder-next-arm, arm-known and arm-nosetup were already running and finish as planned.
+  4 weeks. Clear fixes ship without a test. None is open: the three of December ended with the rebuild (owner 12-25).
 
 ## Recurring checks (kit RECURRING.md, owner OK 11-04)
 - On "status", "what next" or the start of a session: run
