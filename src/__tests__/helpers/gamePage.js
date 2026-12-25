@@ -12,7 +12,8 @@ export const gameIds = fs.readdirSync(GAMES).filter((d) => fs.existsSync(path.jo
 const ctx = new Proxy({}, { get: (_t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: () => true });
 let undo = [];
 
-export function openGame(id, search = '', { skip = [] } = {}) {
+// draw(name, args): called for every canvas command
+export function openGame(id, search = '', { skip = [], draw = null } = {}) {
   closeGame();
   window.history.replaceState(null, '', `/games/${id}/${search}`);
   const html = read(`${id}/index.html`);
@@ -28,7 +29,8 @@ export function openGame(id, search = '', { skip = [] } = {}) {
     const d = Object.getOwnPropertyDescriptor(M, k); undo.push(() => (d ? Object.defineProperty(M, k, d) : delete M[k]));
     Object.defineProperty(M, k, { configurable: true, get() { return get(this); } });
   }
-  swap(HTMLCanvasElement.prototype, 'getContext', { value: () => ctx });
+  const spied = draw && new Proxy({}, { get: (_t, k) => { const f = ctx[k]; return (...a) => { draw(k, a); return f(...a); }; }, set: () => true });
+  swap(HTMLCanvasElement.prototype, 'getContext', { value: () => spied || ctx });
   for (const [k, v] of [['clientWidth', 390], ['clientHeight', 664]]) Object.defineProperty(HTMLCanvasElement.prototype, k, { configurable: true, get: () => v });
   const RealImage = window.Image;
   window.Image = class { set src(u) { this.u = u; setTimeout(() => { this.naturalWidth = 512; this.naturalHeight = 384; this.complete = true; this.onload?.(); }, 0); } get src() { return this.u; } };
