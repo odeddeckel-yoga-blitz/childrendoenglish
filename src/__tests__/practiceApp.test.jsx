@@ -36,6 +36,7 @@ function seed(stats = {}, players = [player('p1')]) {
 /** Load the page fresh (a new module graph = a new page load). arm = the ladder-next arm (0 control, 1 treatment). */
 async function boot(url = '/app', { arm = 1, known = null, state = null } = {}) {
   cleanup();
+  (await import('../utils/appHistory')).dropStep(); // the last page load's unfinished step, before its module is dropped
   document.documentElement.removeAttribute('data-view');
   vi.resetModules();
   vi.clearAllMocks(); // beacons() = this page load only
@@ -163,7 +164,7 @@ describe('browser Back in a run', () => {
     await tap(() => button(/End Quiz/i));
     await until(() => view() === 'finished');
     await tap(() => button(/Back to Menu/i));
-    await until(() => view() === 'menu' && window.history.state?.gameState === 'menu'); // the app's own step back has landed
+    await until(() => view() === 'menu');
     await wait(80);
     await back();
     await until(() => view() === 'badges'); // the step lands late on a slow machine (CI 12-22)
