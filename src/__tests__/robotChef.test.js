@@ -297,7 +297,7 @@ describe('text and pictures', () => {
   it('every interface text the game asks for exists', () => {
     const src = read('game.js'), keys = [...src.matchAll(/\bT\('([A-Za-z0-9_]+)'\)/g)].map((m) => m[1]).filter((k) => k !== 'k_');
     expect(keys.length).toBeGreaterThan(15);
-    expect([...keys, ...[...src.matchAll(/icon\('\w+', '\w+', '(\w+)'\)/g)].map((m) => m[1]), 'later', 'other', 'listen', 'tapHear', 'clue', 'clue2'].filter((k) => STR.en[k] == null)).toEqual([]);
+    expect([...keys, ...[...src.matchAll(/icon\('\w+', '\w+', '(\w+)'\)/g)].map((m) => m[1]), 'later', 'other', 'hear', 'tapHear', 'clue', 'clue2'].filter((k) => STR.en[k] == null)).toEqual([]);
     for (const k of C.ORDER) expect(STR.en['k_' + k]).toBeTruthy();
     for (const l of D.LEVELS) expect(STR.en[l.id]).toBeTruthy();
   });

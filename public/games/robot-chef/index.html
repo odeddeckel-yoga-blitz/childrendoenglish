@@ -63,7 +63,7 @@
   #dots{display:flex;gap:6px;margin-top:5px;} #dots i{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--ink);} #dots i.on{background:var(--ink);}
   #wishBar.done{background:var(--sun);} #wishBar.done button{visibility:hidden;}
   .ibtn{flex:none;min-width:46px;min-height:46px;border-radius:14px;display:grid;place-items:center;padding:0;background:#e4f3ee;font-weight:600;font-size:15px;} .ibtn svg{width:26px;}
-  #hear{background:var(--sun);} .ear #hear{min-width:58px;min-height:52px;} .ear #hear svg{width:32px;} #hear.call{animation:call 1.4s infinite;} @keyframes call{50%{transform:scale(1.1);}}
+  #hear{background:var(--sun);} .ear p{flex:none!important;} .ear #dots{margin:0 4px 0 0;gap:4px;} .ear #hear{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;line-height:1.1;padding:4px 10px;min-height:52px;} .ear #hearIcon svg{width:34px;} #hear.call{animation:call 1.4s infinite;} @keyframes call{50%{transform:scale(1.1);}}
   #hear[aria-disabled=true]{background:#e6e8ee;} #hear[aria-disabled=true] svg{opacity:.35;}
   #tr{padding:0 8px;} #keep{background:var(--sun);padding:0 12px;font-size:17px;} #keep:disabled{background:#e4f3ee;color:#4a5a66;}
   #sayRow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:4px 10px 2px;}
@@ -100,7 +100,7 @@
   @media(max-width:380px){#wishBar p{font-size:17px;} #trans{font-size:15px;} #say{font-size:18px;} #say.long{font-size:16px;} .t{padding:0 11px 1px;font-size:18px;min-width:50px;} .pill{padding:0 9px;font-size:14px;} #lvl svg{display:none;} .top{gap:6px;}}
   @media(max-height:600px){#sayRow{min-height:56px;padding:2px 10px 0;} #tray{gap:2px;padding:1px 0 5px;} .row{padding:1px 10px 3px;gap:6px;}}
   @media(hover:hover) and (pointer:fine){.row.over{scrollbar-width:thin!important;}}
-  @media(min-width:760px){#wishBar{margin:-14px 16px 0;padding:10px 12px 10px 20px;} #wishBar p{font-size:25px;} #say{font-size:27px;} .t{min-height:48px;font-size:21px;padding:0 17px 1px;} #tray{gap:7px;} #who{width:58px;top:-52px;} #talk{font-size:20px;top:66px;} .pill{font-size:17px;} #clue{font-size:19px;top:66px;}}
+  @media(min-width:760px){#wishBar{margin:-14px 16px 0;padding:10px 12px 10px 20px;} #wishBar p{font-size:25px;} .ear #hear{font-size:23px;min-height:58px;} #say{font-size:27px;} .t{min-height:48px;font-size:21px;padding:0 17px 1px;} #tray{gap:7px;} #who{width:58px;top:-52px;} #talk{font-size:20px;top:66px;} .pill{font-size:17px;} #clue{font-size:19px;top:66px;}}
   @media(max-height:480px) and (orientation:landscape){#app{min-height:330px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);} #world{grid-row:1/4;border-radius:0 0 18px 0;} #wishBar{margin:8px 10px 0 8px;} #who{display:none;} #tray{overflow-y:auto;}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;} .spark{display:none;}}
 </style>
@@ -126,7 +126,7 @@
       <p><span id="note" role="status" hidden></span><span id="wish" aria-live="polite"></span><span id="trans" hidden></span><span id="dots" role="img" hidden></span></p>
       <button type="button" class="ibtn" id="tr" data-l10n="tr" hidden></button>
       <button type="button" class="ibtn" id="words" hidden></button>
-      <button type="button" class="ibtn call" id="hear"></button>
+      <button type="button" class="ibtn call" id="hear"><span id="hearIcon"></span><span id="hearText"></span></button>
       <button type="button" class="ibtn" id="clean" hidden></button>
       <button type="button" class="ibtn" id="shelf" hidden></button>
       <button type="button" class="ibtn" id="keep" data-l10n="keep" hidden>Keep it</button>

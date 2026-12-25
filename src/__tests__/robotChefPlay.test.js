@@ -185,11 +185,11 @@ describe('Robot Chef', () => {
     expect($('#wish').textContent).toBe('I want a banana, please.');
     const n = plays.length; solve(); expect(plays.length).toBe(n); expect(RC().roundKey).toBe('0:1');
     expect($('#wish').textContent).toBe('Now I want an apple.');
-    $('#snd').click(); expect($('#wish').textContent).toBe('Listen!');
+    $('#snd').click(); expect($('#wish').textContent).toBe(''); expect($('#hearText').hidden).toBe(false);
     broken = 'NotSupportedError'; load('en'); await Promise.resolve(); await Promise.resolve();
     expect($('#wish').textContent).toBe('I want a banana, please.');
     broken = 'NotAllowedError'; load('en'); await Promise.resolve(); await Promise.resolve();
-    expect($('#wish').textContent).toBe('Tap and listen!'); expect($('#hear').classList.contains('call')).toBe(true);
+    expect($('#wish').textContent).toBe(''); expect($('#hearText').textContent).toBe('Tap and listen'); expect($('#hear').classList.contains('call')).toBe(true);
   });
 
   it('free kitchen: orders that work, orders that are funny, a dish on the shelf that is there next time, at most 12', () => {

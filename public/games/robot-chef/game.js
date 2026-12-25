@@ -213,7 +213,7 @@ function say(){
   $('sayRow').classList.toggle('empty', !some); $('sayRow').classList.toggle('said', !!done);
   $('again').hidden = !done; $('clear').hidden = !!done || !Object.keys(P).some(function(k){ return P[k] !== plain()[k]; });
 }
-function start(){ if(started) return; started = true; beacon('g_start', GAME); $('hear').classList.remove('call'); warmLevel(); }
+function start(){ if(started) return; started = true; beacon('g_start', GAME); warmLevel(); }
 function warmLevel(){
   var r = round(), next = !S.free && level().rounds[S.round + 1];
   warm([r, next].filter(Boolean).map(function(x){ return C.clip('say', x.say); }));
@@ -265,8 +265,8 @@ function advance(){
 // ---- the customer ----
 function ask(){
   var r = round(), my = roundId; if(!r) return;
-  asking = true;
-  voice(C.clip('say', r.say), function(){ if(my !== roundId) return; asking = false; heard++; $('hear').classList.remove('call'); bar(); }, { fail: function(blocked){
+  asking = true; $('hear').classList.remove('call'); bar();
+  voice(C.clip('say', r.say), function(){ if(my !== roundId) return; asking = false; heard++; bar(); }, { fail: function(blocked){
     if(my !== roundId) return; asking = false;
     if(blocked) $('hear').classList.add('call'); else mute = true;   // no sound to be had: the words stand there
     bar();
@@ -278,7 +278,8 @@ function bar(){
   $('hear').hidden = !r; $('help').hidden = !r; $('words').hidden = !r || on; $('tr').hidden = !r || !on || LANG === 'en';
   $('keep').hidden = $('clean').hidden = $('shelf').hidden = !!r; $('who').hidden = !r;
   var spent = !!r && !!level().listen && heard >= 2 && !on; $('hear').setAttribute('aria-disabled', String(spent));   // recipes: once more, then the head has to do it
-  $('wish').textContent = !r ? T('freeText') : on ? r.say : T(started || heard ? 'listen' : 'tapHear');
+  $('hearText').hidden = on; $('hearText').textContent = T(heard || asking ? 'hear' : 'tapHear'); $('hear').setAttribute('aria-label', T(heard || asking || on ? 'hear' : 'tapHear'));   // the big button is the first thing to do
+  $('wish').textContent = !r ? T('freeText') : on ? r.say : '';
   $('wish').lang = r && on ? 'en' : LANG; $('wish').dir = r && on ? 'ltr' : 'auto'; $('wish').classList.toggle('long', !!r && on && r.say.length > 60);
   if(!r || !on){ $('trans').hidden = true; $('trans').textContent = ''; $('tr').setAttribute('aria-expanded', 'false'); }
   var d = $('dots'), n = r ? r.steps.length : 0; d.hidden = n < 2; d.innerHTML = ''; d.setAttribute('aria-label', T('dots') + ' ' + (n - left.length) + '/' + n);
@@ -286,7 +287,7 @@ function bar(){
 }
 function newRound(keep, speak){
   var r = round(); roundId++; busy = false; hush(); if(act) clearTimeout(act.t); if(undo) clearTimeout(undo.t); act = undo = last = null; hot = ''; reach(''); talk(''); note(''); clue(0);
-  P = plain(); shown = false; heard = 0; asking = false; left = r ? r.steps.map(function(s, i){ return i; }) : [];
+  P = plain(); shown = false; heard = 0; $('hear').classList.add('call'); asking = false; left = r ? r.steps.map(function(s, i){ return i; }) : [];
   K = keep || (r ? before(S.lvl, S.round) : C.empty()); touched = 0;
   if(r) $('who').innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + window.RC_KIDS[(S.lvl * 3 + S.round) % window.RC_KIDS.length] + '</svg>';
   $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + (r ? T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.round + 1) + '/' + level().rounds.length + '</bdi>' : T('freeTitle')) + '</span>';
@@ -395,11 +396,11 @@ function keepIt(){
 // ---- buttons ----
 function soundIcon(){ $('snd').innerHTML = A.ui(S.snd ? 'on' : 'off'); $('snd').setAttribute('aria-pressed', String(S.snd)); $('snd').setAttribute('aria-label', T('sound')); }
 function icon(id, pic, label){ $(id).innerHTML = A.ui(pic); $(id).setAttribute('aria-label', T(label)); $(id).title = T(label); }
-icon('hear', 'on', 'hear'); icon('words', 'words', 'words'); icon('help', 'help', 'help'); icon('clear', 'clear', 'clear'); icon('again', 'on', 'again'); icon('clean', 'clean', 'clean'); icon('shelf', 'shelf', 'shelf');
+$('hearIcon').innerHTML = A.ui('on'); icon('words', 'words', 'words'); icon('help', 'help', 'help'); icon('clear', 'clear', 'clear'); icon('again', 'on', 'again'); icon('clean', 'clean', 'clean'); icon('shelf', 'shelf', 'shelf');
 $('hear').addEventListener('click', function(){
   if(busy || !round()) return; start(); if(act || undo) settle(); rest();
   if($('hear').getAttribute('aria-disabled') === 'true') return;
-  ask(); bar();
+  ask();
 });
 $('words').addEventListener('click', function(){ if(busy) return; start(); if(act || undo) settle(); shown = true; bar(); fit(); rest(); if(!asking) ask(); });
 $('help').addEventListener('click', function(){ start(); help(); });

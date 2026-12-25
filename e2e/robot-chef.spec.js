@@ -9,18 +9,26 @@ import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 const URL = '/games/robot-chef/index.html';
 const BAR = ['#homePill', '#lvl', '#cdePause', '#snd', '#hear', '#help'];
 
-async function open(page, lang = 'en') {
+async function open(page, lang = 'en', sound = 'half a second') {
   const seen = { errs: [], land: [] };
   page.on('pageerror', (e) => seen.errs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') seen.errs.push(m.text()); });
   page.on('request', (r) => { if (r.url().includes('/api/land')) seen.land.push(r.url()); });
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
-  await page.addInitScript(() => {
+  // GitHub has no sound device, so a clip "plays" for half a second here; 'blocked' = the browser refuses; 'real' = leave it alone
+  await page.addInitScript((how) => {
     window.__plays = [];
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.replace(/^.*\//, '')); return play.apply(this, arguments); };
+    if (how === 'real') return;
+    HTMLMediaElement.prototype.play = function () {
+      window.__plays.push(this.src.replace(/^.*\//, ''));
+      if (how === 'blocked') return Promise.reject(new DOMException('play() is not allowed', 'NotAllowedError'));
+      if (how === 'broken') return Promise.reject(new DOMException('no source', 'NotSupportedError'));
+      const n = (this.__n = (this.__n || 0) + 1), at = (ms, ev) => setTimeout(() => { if (this.__n === n) this.dispatchEvent(new Event(ev)); }, ms);
+      at(20, 'playing'); at(520, 'ended');
+      return Promise.resolve();
+    };
     if (window.speechSynthesis) window.speechSynthesis.speak = () => window.__plays.push('DEVICE VOICE');
-  });
+  }, sound);
   await page.goto(`${URL}?lang=${lang}`);
   await page.waitForFunction(() => window.RC && document.querySelector('#tray .t'));
   return seen;
@@ -114,10 +122,23 @@ test('one voice: a word is said once, a whole order once in its parts, never the
   expect(await page.evaluate(() => window.__plays.includes('DEVICE VOICE'))).toBe(false);
 });
 
-test('a request that cannot be heard is written down', async ({ page }) => {
-  await page.route('**/robot-chef/audio/r-*', (r) => r.abort());
-  await open(page);
+test('the first screen: a large "Tap and listen" button, no written request; heard, it says "Hear it again"', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });   // the button beats until it is heard: it stands still for the tap
+  await open(page, 'en', 'blocked');
+  await expect(page.locator('#hear')).toContainText('Tap and listen');
+  await expect(page.locator('#hear')).toHaveClass(/call/);
+  await expect(page.locator('#wish')).toHaveText('');
+  const box = await page.locator('#hear').boundingBox();
+  expect(box.width).toBeGreaterThan(130); expect(box.height).toBeGreaterThanOrEqual(50);
+  await page.evaluate(() => { HTMLMediaElement.prototype.play = function () { setTimeout(() => this.dispatchEvent(new Event('ended')), 100); return Promise.resolve(); }; });
   await page.click('#hear');
+  await expect(page.locator('#hear')).toContainText('Hear it again');
+  await expect(page.locator('#hear')).not.toHaveClass(/call/);
+  await expect(page.locator('#wish')).toHaveText('');
+});
+
+test('a request that cannot be heard is written down', async ({ page }) => {
+  await open(page, 'en', 'broken');
   await expect(page.locator('#wish')).toHaveText('I want a banana, please.');
 });
 
@@ -187,7 +208,7 @@ test('the words and their translation only after a tap, and gone again with the 
   await roundDone(page, '0:0');
   await expect(page.locator('#trans')).toBeHidden();
   await expect(page.locator('#tr')).toBeHidden();
-  await expect(page.locator('#wish')).toHaveText('הקשיבו!');
+  await expect(page.locator('#wish')).toHaveText('');
 });
 
 test('keyboard: a word with Enter, Escape closes the level list and gives the focus back', async ({ page }) => {
@@ -241,7 +262,7 @@ test('speech sync: the robot, the thanks and the next request never talk over ea
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');
   test.setTimeout(90000);
   await instrumentSpeech(page, { audio: /\/audio\/[a-z0-9-]+\.mp3/, visual: () => (window.RC && RC.roundKey) || '', answerSel: '#tray .t' });
-  await open(page);
+  await open(page, 'en', 'real');
   for (const w of ['banana', 'apple', 'cheese', 'fish']) { await page.waitForTimeout(1800); const key = await page.evaluate(() => RC.roundKey); await tile(page, w).click(); await roundDone(page, key); }
   await page.waitForTimeout(2500);
   const r = checkSpeech(await page.evaluate(() => window.__sync));

@@ -21,6 +21,7 @@ const KEYS = {
   cde_l1h_pending: 'progress', cde_played: 'games', cde_b1review: 'progress',
   cde_bs_best: 'progress', cde_fe_best: 'progress', cde_oo_best: 'progress', cde_op_best: 'progress', cde_sb_best: 'progress',
   cde_ss_best: 'progress', cde_sp_best: 'progress', cde_t6: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
+  cde_rc: 'progress', // Robot Chef: level, request and the dishes on the child's shelf; no text a child typed
   cde_ww: 'progress', // Word World: level, wish and the child's own world (which things it kept); no text a child typed
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
   cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
