@@ -67,7 +67,7 @@ ${STEPS.map(([h, p], i) => `<h3><bdi dir="ltr">${i + 1}</bdi>. ${heb(h)}</h3><p>
     body: homeBody({
       ...ctx, lang: 'he', h1: 'לימוד אנגלית <span style="white-space:nowrap">לילדים —</span> בחינם ובכיף!', sharePath: '/he/', shareTitle: 'לימוד אנגלית לילדים', wordCount: WORD_COUNT,
       faq: FAQ.map((f) => ({ q: heb(f.q), a: heb(f.a) })), below,
-      teachersNav: `<nav class="mini" id="teachers" aria-label="למורים"><span><strong>למורים:</strong></span><a href="/band-1/">${heb('רשימת Band I')}</a><a href="/units/">יחידות לימוד</a><a href="/battle/?lang=he">קרב כיתתי</a><a href="/he/printables/">דפי עבודה</a><a href="/printable-flashcards/hebrew/">כרטיסיות להדפסה</a></nav>`,
+      teachersNav: `<nav class="mini" aria-label="לפי כיתה"><span><strong>לפי כיתה:</strong></span>${[1, 2, 3, 4, 5, 6].map((n) => `<a href="/he/grade-${n}/">${'אבגדהו'[n - 1]}׳</a>`).join('')}</nav><nav class="mini" id="teachers" aria-label="למורים"><span><strong>למורים:</strong></span><a href="/band-1/">${heb('רשימת Band I')}</a><a href="/units/">יחידות לימוד</a><a href="/battle/?lang=he">קרב כיתתי</a><a href="/he/printables/">דפי עבודה</a><a href="/printable-flashcards/hebrew/">כרטיסיות להדפסה</a></nav>`,
     }),
   });
 }

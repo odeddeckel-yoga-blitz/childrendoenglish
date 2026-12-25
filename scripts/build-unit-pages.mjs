@@ -362,10 +362,15 @@ export function buildUnitPages({ SITE, distDir, publicDir, writePage, escapeHtml
     const unitName = `${book.name} Unit ${u.unit}`;
     const fullName = u.title ? `${unitName}: ${u.title}` : unitName;
     const sample = u.words.slice(0, 6).map((w) => w.en).join(', ');
+    // A2575 (owner 12-22): people search "מבחן באנגלית לכיתה ה fantastic five unit 1"; say both words, only where the practice
+    // test is on the page. Title and description only: the H1 is page text, held by next-unit-link-tap to 01-16.
+    const forTest = testReady(u.words) && u.grade;
     kit.setPage({
       dir: join(distDir, 'units', u.book, `unit-${u.unit}`), path, test, footerNote,
-      title: `${fullName} – מילים באנגלית עם הגייה, תרגום ומשחקים`,
-      description: `כל ${u.words.length} המילים של ${unitName}: הגייה באנגלית, תרגום לעברית ומשחקי תרגול — ${sample}… חינם, בלי הרשמה.`,
+      title: forTest ? `${unitName} כיתה ${u.grade}: מילים באנגלית, תרגול למבחן ובוחן להדפסה` : `${fullName} – מילים באנגלית עם הגייה, תרגום ומשחקים`,
+      description: forTest
+        ? `כל ${u.words.length} המילים של ${unitName} לכיתה ${u.grade}: הגייה, תרגום לעברית, תרגול למבחן ובוחן להדפסה שכתבנו — ${sample}… חינם, בלי הרשמה.`
+        : `כל ${u.words.length} המילים של ${unitName}: הגייה באנגלית, תרגום לעברית ומשחקי תרגול — ${sample}… חינם, בלי הרשמה.`,
       crumbItems: [['עברית', '/he/'], ['יחידות לימוד', '/units/'], [book.name, `/units/${u.book}/`], [`Unit ${u.unit}`, path]],
       navHtml: `<a href="/he/">עברית</a> › <a href="/units/">יחידות לימוד</a> › <a href="/units/${u.book}/">${heBidi(book.name)}</a> › ${ltrRun(`Unit ${u.unit}`)}`,
       h1Html: `<span lang="en" dir="ltr">${escapeHtml(fullName)}</span> – מילים באנגלית עם הגייה, תרגום ומשחקים`,

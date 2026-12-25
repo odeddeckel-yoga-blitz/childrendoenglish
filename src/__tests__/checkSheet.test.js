@@ -160,3 +160,23 @@ describe('the ready 10-minute lesson on unit pages (12-22)', () => {
     }
   }, 30000); // 11 pages parsed: over 5 s on a busy machine
 });
+
+describe('unit titles say the grade and the test (12-22)', () => {
+  const page = (u) => new JSDOM(readFileSync(`dist/units/${u.book}/unit-${u.unit}/index.html`, 'utf8')).window.document;
+  it.runIf(existsSync('dist/units'))('only where the practice test is on the page; the H1 is unchanged; never sounds official', () => {
+    const seen = new Set();
+    for (const u of UNITS.filter((x) => !x.test)) {
+      const d = page(u), title = d.title, desc = d.querySelector('meta[name="description"]').content, has = !!d.getElementById('test-h');
+      expect(title.includes('למבחן'), title).toBe(has);
+      if (has) { expect(title).toContain(`כיתה ${u.grade}`); expect(desc).toContain(`לכיתה ${u.grade}`); }
+      expect(title + desc).not.toMatch(/רשמי|המבחן של|מבחן מחצית/);
+      expect(d.querySelector('h1').textContent).toContain('מילים באנגלית עם הגייה, תרגום ומשחקים');
+      expect(seen.has(title)).toBe(false); seen.add(title);
+    }
+  }, 30000);
+  it.runIf(existsSync('dist/he/index.html'))('/he/ links all six grades first in the part for adults', () => {
+    const h = readFileSync('dist/he/index.html', 'utf8'), row = h.indexOf('aria-label="לפי כיתה"');
+    expect(row).toBeGreaterThan(0); expect(row).toBeLessThan(h.indexOf('id="teachers"'));
+    for (let n = 1; n <= 6; n++) expect(h.slice(row, row + 600)).toContain(`href="/he/grade-${n}/"`);
+  });
+});

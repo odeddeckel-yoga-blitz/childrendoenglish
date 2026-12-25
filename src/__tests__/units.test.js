@@ -58,7 +58,7 @@ describe('textbook-unit pages', () => {
     expect(urls.sort()).toEqual(['/units/', '/units/jet-2/', '/units/jet-2/unit-3/']);
     const html = read('/units/jet-2/unit-3/');
     expect(html).toContain('content="index, follow"');
-    expect(html).toContain('<title>Jet 2 Unit 3 – מילים באנגלית עם הגייה, תרגום ומשחקים</title>');
+    expect(html).toContain('<title>Jet 2 Unit 3 כיתה ד׳: מילים באנגלית, תרגול למבחן ובוחן להדפסה</title>');
     expect(html).toContain('"@type":"FAQPage"');
     expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('Eric Cohen Books');
