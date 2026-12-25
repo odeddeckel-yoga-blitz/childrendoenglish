@@ -128,6 +128,7 @@ test('one voice: a tapped word is said once, the sentence of the next wish once,
 });
 
 test('hear first: the girl speaks, the sentence stays away until a word does not fit; a wish come true is read with its words marked', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the pulsing button never stands still for Playwright
   await open(page);
   await expect(page.locator('#hear')).toContainText('Tap and listen');
   expect((await page.locator('#hear').boundingBox()).width).toBeGreaterThan(150);
@@ -156,6 +157,7 @@ test('from level 2 the first wrong word brings her voice again, the second one t
 });
 
 test('no sound (blocked by the browser, or switched off): the sentence is there', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the pulsing button never stands still for Playwright
   await open(page, 'en', 'blocked');
   await expect(page.locator('#words')).toBeHidden();
   await page.click('#hear');
