@@ -55,7 +55,7 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
         await tile(page, 'fish').click();
         await expect(page.locator('#say')).toHaveText('Put the fish on the plate.');
         await expect(page.locator('#stage .it[data-f="fish"]')).toHaveCount(1);
-        await still(page);
+        await settled(page);
         await expect(page.locator('#stage .it[data-f="fish"]')).toHaveCount(0);
         await expect(page.locator('#wish')).toHaveText(say);
         expect(await page.evaluate(() => RC.roundKey)).toBe('0:1');
@@ -71,6 +71,19 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
   });
 }
 
+// the kitchen moves to its new place when the bar or the words change height: measure once it has stood still for 200 ms
+const settled = (page) => page.evaluate(async () => {
+  const at = () => ['#robot svg', '#stage', '#world'].map((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.top, q.left, q.height].map(Math.round); }).join();
+  let was = '', since = performance.now();
+  const end = since + 4000;
+  while (performance.now() < end) {
+    const now = at();
+    if (now !== was) { was = now; since = performance.now(); } else if (performance.now() - since > 200) return;
+    await new Promise((ok) => requestAnimationFrame(ok));
+  }
+  throw new Error('the kitchen never stands still');
+});
+
 for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], [768, 1024, ''], [1366, 768, '']]) {
   test(`${w}x${h} ${font}: every level fits with its words shown, no sideways page scroll, every word 44 px and within reach`, async ({ page }) => {
     test.setTimeout(60000);
@@ -80,6 +93,7 @@ for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], 
     for (let l = 0; l < 10; l++) {
       await page.evaluate((i) => { RC.S.round = 0; RC.go(Math.min(i, 8), i === 9); }, l);
       if (l < 9) await page.click('#words');
+      await settled(page);
       const r = await page.evaluate(() => {
         const bad = [], tray = document.getElementById('tray').getBoundingClientRect(), wr = document.getElementById('world').getBoundingClientRect();
         if (tray.bottom > innerHeight + 1) bad.push('tray below the screen ' + tray.bottom);
@@ -110,11 +124,12 @@ for (const [w, h] of [[320, 568], [390, 740], [768, 740], [1366, 768]]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
     for (const l of [0, 4, 8]) {
-      const r = await page.evaluate((i) => {
-        RC.S.round = 0; RC.go(i);
+      await page.evaluate((i) => { RC.S.round = 0; RC.go(i); }, l);
+      await settled(page);
+      const r = await page.evaluate(() => {
         const box = (s) => document.querySelector(s).getBoundingClientRect(), bar = box('.top').bottom, world = box('#world'), hat = box('#robot svg');
         return { hat: hat.top - bar, part: (world.bottom - hat.top) / (world.bottom - bar), left: hat.left - world.left, right: world.right - hat.right };
-      }, l);
+      });
       expect(r.hat, `level ${l + 1}`).toBeGreaterThan(-6);
       expect(r.part, `level ${l + 1}: empty wall over the robot`).toBeGreaterThan(0.72);
       expect(Math.min(r.left, r.right)).toBeGreaterThan(0);
