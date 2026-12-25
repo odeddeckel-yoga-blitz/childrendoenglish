@@ -32,6 +32,7 @@
         if (window.SL) return SL.S.lvl + 1;
         if (window.BI) return BI.S.lvl + 1;
         if (window.WW) return WW.S.free ? 12 : WW.S.lvl + 1;   // word-world: 12 = free play
+        if (window.WI) return WI.S.free ? { ask: 10, listen: 11, tell: 12 }[WI.S.free] : WI.S.lvl + 1;   // who-is-it: 10-12 = the endless games
         if (window.S && typeof S.lvl === 'number') return S.lvl + 1;   // letter-twins / read-it / sound-pairs (0-based)  (+ rhyme-time, missing-letter, picture-bingo)
       } catch (e) { /* game not up yet */ }
       return 1;
