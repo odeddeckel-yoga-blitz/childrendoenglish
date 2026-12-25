@@ -151,3 +151,37 @@ describe('old addresses at "/"', () => {
     expect(goes('', '#topics')).toBeNull();
   });
 });
+
+describe('what the home page counts (land-beacon.js)', () => {
+  const WORDS = ['grade', 'start', 'topic', 'skill', 'learn', 'book', 'battle', 'back', 'fresh'];
+  const open = (url) => {
+    played({ 'read-it': { t: Date.now(), n: 1, c: '' } });
+    localStorage.setItem('cde_seen', new Date().toISOString().slice(0, 10));
+    load(url);
+    const sent = [];
+    Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: (u, b) => { sent.push(...(JSON.parse(b).batch || [])); return true; } });
+    const on = [];
+    const add = vi.spyOn(document, 'addEventListener').mockImplementation((t, f) => { if (t === 'click') on.push(f); });
+    delete window.__cdeLand;
+    run('land-beacon.js');
+    add.mockRestore();
+    return { sent, tap: (el) => { for (const f of on) f({ target: el, isTrusted: true }); } };
+  };
+  const mine = (sent) => sent.filter((x) => x.e === 'hub' || x.e === 'spot');
+  it('nine fixed words, once each per page view; the game of the day goes under its old name', () => {
+    const { sent, tap } = open('/');
+    for (const w of WORDS) { const el = document.querySelector(`[data-h="${w}"]`); const b = el.matches('a,button') ? el : el.querySelector('a,button'); tap(b); tap(b); }
+    tap(document.querySelector('.day.main .btn'));
+    const id = document.querySelector('.day.main').dataset.id;
+    expect(mine(sent)).toEqual([...WORDS.map((i) => ({ e: 'hub', i })), { e: 'spot', i: `g_${id}` }]);
+  });
+  it('the page has no other word, a tap beside a button counts nothing, and other pages count none of it', () => {
+    const { sent, tap } = open('/');
+    expect(new Set([...document.querySelectorAll('[data-h]')].map((e) => e.dataset.h))).toEqual(new Set([...WORDS, 'day']));
+    tap(document.querySelector('h1')); tap(document.getElementById('topics'));
+    expect(mine(sent)).toEqual([]);
+    const other = open('/games/animals/');
+    other.tap(document.querySelector('[data-h="topic"] a'));
+    expect(mine(other.sent)).toEqual([]);
+  });
+});

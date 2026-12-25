@@ -157,6 +157,21 @@ describe('api/land games wave 3 events', () => {
     expect(written).toEqual(expect.arrayContaining(good.map((i) => `rvw:${i}`)));
     for (const b of bad) expect(written).not.toContain(`rvw:${b}`);
   });
+
+  it('records a tap on a part of the home page (hub) under nine fixed words and drops anything else', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const good = ['grade', 'start', 'topic', 'skill', 'learn', 'book', 'battle', 'back', 'fresh'];
+    const bad = ['day', 'grade-3', 'g12', 'topic_animals', 'learn~1', 'start@cat', 'starts', 'Grade', 'word-zapper'];
+    const batch = [...good, ...bad].map((i) => ({ e: 'hub', i }));
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'he' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    expect(written.filter((w) => w.startsWith('hub:')).sort()).toEqual(good.map((i) => `hub:${i}`).sort());
+  });
 });
 
 describe('api/land returning-home Next card events (owner D4 11-26)', () => {

@@ -119,7 +119,7 @@ export function topicTiles(counts, { lang = 'en', except = null } = {}) {
 export const practiceHref = (topic, lang = 'en') => `/app?practice=${topic}${lang === 'en' ? '' : `&lang=${lang}`}`;
 /** Google's own share address: a plain link, no script of theirs. Counted under the share name the unit pages already use. */
 export const classroomLink = (path, title, lang = 'en') => `<p class="shr"><a class="share" data-share="gc" href="https://classroom.google.com/share?url=${encodeURIComponent(SITE + path)}&amp;title=${encodeURIComponent(title)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(T[lang].classroom)} ${esc(T[lang].newTab)}">${say(lang, 'classroom')}</a></p>`;
-export const pan = (color, h, p, btns, more = '') => `<section class="pan" style="--c:${color}"><h2>${h}</h2><p>${p}</p>${more}<div class="btns">${btns.map(([href, text, alt]) => `<a class="btn${alt ? ' alt' : ''}" href="${esc(href)}">${text}</a>`).join('')}</div></section>`;
+export const pan = (color, h, p, btns, more = '', count = '') => `<section class="pan"${count ? ` data-h="${count}"` : ''} style="--c:${color}"><h2>${h}</h2><p>${p}</p>${more}<div class="btns">${btns.map(([href, text, alt]) => `<a class="btn${alt ? ' alt' : ''}" href="${esc(href)}">${text}</a>`).join('')}</div></section>`;
 export const faqHtml = (pairs) => pairs.map((f) => `<details class="q"><summary>${f.q}</summary><p>${f.a}</p></details>`).join('\n');
 
 /** The whole page. writePage() in generate-seo-pages.js adds the counting script, the links row and the legal row. */

@@ -23,7 +23,7 @@ export function hubData(ranked, { snap, lang, idsOf }) {
 
 const dayCard = (g, lang, main) => {
   const h = GAME_HUB[g.id];
-  return `<section class="day${main ? ' main' : ''}" data-id="${g.id}" style="--c:${h.color}"><div><span class="tag">${say(lang, 'dayTag')}</span><h2>${lang === 'he' ? `<bdi lang="en" dir="ltr">${esc(g.name)}</bdi>` : esc(g.name)}</h2><p>${lang === 'he' ? heb(h.he) : esc(h.en)}</p><a class="btn" href="${gameHref(g.id, lang)}" aria-label="${say(lang, 'play').replace(/<[^>]+>/g, '')}: ${esc(g.name)}">${say(lang, 'play')}</a></div>${stickers(h.pics, !main)}</section>`;
+  return `<section class="day${main ? ' main' : ''}" data-id="${g.id}" data-h="day" style="--c:${h.color}"><div><span class="tag">${say(lang, 'dayTag')}</span><h2>${lang === 'he' ? `<bdi lang="en" dir="ltr">${esc(g.name)}</bdi>` : esc(g.name)}</h2><p>${lang === 'he' ? heb(h.he) : esc(h.en)}</p><a class="btn" href="${gameHref(g.id, lang)}" aria-label="${say(lang, 'play').replace(/<[^>]+>/g, '')}: ${esc(g.name)}">${say(lang, 'play')}</a></div>${stickers(h.pics, !main)}</section>`;
 };
 
 /** games: the registry (arcadeGames.js), in its order. dayId: the daily job's pick. counts: words per topic. */
@@ -40,21 +40,21 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
   return `<style>${css}</style>
 <h1>${h1}</h1>
 <p class="lead">${say(lang, 'lead')}</p>
-<div class="chips" id="grades" role="group" aria-label="${say(lang, 'gradeLabel').replace(/<[^>]+>/g, '')}"><button type="button" class="chip" data-g="" aria-pressed="true">${say(lang, 'gradeAll')}</button>${GRADE_GROUPS.map((g) => `<button type="button" class="chip" data-g="${g.key}" aria-pressed="false">${gradeName(g, lang)}</button>`).join('')}</div>
-<section class="back" id="back" aria-label="${say(lang, 'back').replace(/<[^>]+>/g, '')}" data-hub='${JSON.stringify(hubData(ranked, { snap, lang, idsOf })).replace(/&/g, '&amp;').replace(/'/g, '&#39;')}'><div class="back-h"><p>${say(lang, 'back')}</p><button type="button" id="fresh">${say(lang, 'fresh')}</button></div><div class="back-r" id="back-r"></div></section>
+<div class="chips" id="grades" data-h="grade" role="group" aria-label="${say(lang, 'gradeLabel').replace(/<[^>]+>/g, '')}"><button type="button" class="chip" data-g="" aria-pressed="true">${say(lang, 'gradeAll')}</button>${GRADE_GROUPS.map((g) => `<button type="button" class="chip" data-g="${g.key}" aria-pressed="false">${gradeName(g, lang)}</button>`).join('')}</div>
+<section class="back" id="back" aria-label="${say(lang, 'back').replace(/<[^>]+>/g, '')}" data-hub='${JSON.stringify(hubData(ranked, { snap, lang, idsOf })).replace(/&/g, '&amp;').replace(/'/g, '&#39;')}'><div class="back-h"><p>${say(lang, 'back')}</p><button type="button" id="fresh" data-h="fresh">${say(lang, 'fresh')}</button></div><div class="back-r" id="back-r" data-h="back"></div></section>
 <template id="days">${others.map((id) => dayCard(byId[id], lang, false)).join('')}</template><div id="day"></div>
 <script src="/hub-first.js"></script>
 ${dayCard(main, lang, true)}
 <h2 id="start">${say(lang, 'startH')}</h2><p>${say(lang, 'startP')}</p>
-<div class="games start">${starts.map(({ game, groups }) => gameCard(game, { lang, isNew: isNew(game.id, snap), cls: groups.map((k) => `s-${k}`).join(' ') })).join('\n')}</div>
+<div class="games start" data-h="start">${starts.map(({ game, groups }) => gameCard(game, { lang, isNew: isNew(game.id, snap), cls: groups.map((k) => `s-${k}`).join(' ') })).join('\n')}</div>
 <p class="shr"><a class="share" href="${idx}">${say(lang, 'allGames', { n: ranked.length })}</a></p>
 <h2 id="topics">${say(lang, 'topicsH')}</h2><p>${say(lang, 'topicsP')}</p>
-${topicTiles(counts, { lang })}
+<div data-h="topic">${topicTiles(counts, { lang })}</div>
 <h2 id="skills">${say(lang, 'skillsH')}</h2><p>${say(lang, 'skillsP')}</p>
-<div class="topics">${SKILLS.filter((s) => skillCount(s.key)).map((s) => `<a class="t" href="${idx}#${s.key}"><span class="p">${pic(s.art)}</span><span><b>${lang === 'he' ? heb(s.he) : esc(s.en)}</b><small>${skillCount(s.key) === 1 ? say(lang, 'oneGame') : say(lang, 'nGames', { n: skillCount(s.key) })}</small></span></a>`).join('')}</div>
-<div class="two">${pan('#ffe9a3', say(lang, 'learnH'), say(lang, 'learnP'), [[practiceHref('mix', lang), say(lang, 'learnBtn')]], `<div class="mini" style="margin:0 0 14px"><span>${say(lang, 'learnPick')}</span>${Object.keys(TOPICS).filter((c) => counts[c]).map((c) => `<a href="${esc(practiceHref(c, lang))}">${lang === 'he' ? heb(TOPICS[c].he) : esc(TOPICS[c].en)}</a>`).join('')}</div>`)}
-${pan('#d6ccff', say(lang, 'bookH'), say(lang, 'bookP'), [['/units/', say(lang, 'bookBtn')]])}
-${pan('#c9efb8', say(lang, 'battleH'), say(lang, 'battleP'), [[`/battle/${lang === 'he' ? '?lang=he' : ''}`, say(lang, 'battleBtn')]])}</div>
+<div class="topics" data-h="skill">${SKILLS.filter((s) => skillCount(s.key)).map((s) => `<a class="t" href="${idx}#${s.key}"><span class="p">${pic(s.art)}</span><span><b>${lang === 'he' ? heb(s.he) : esc(s.en)}</b><small>${skillCount(s.key) === 1 ? say(lang, 'oneGame') : say(lang, 'nGames', { n: skillCount(s.key) })}</small></span></a>`).join('')}</div>
+<div class="two">${pan('#ffe9a3', say(lang, 'learnH'), say(lang, 'learnP'), [[practiceHref('mix', lang), say(lang, 'learnBtn')]], `<div class="mini" style="margin:0 0 14px"><span>${say(lang, 'learnPick')}</span>${Object.keys(TOPICS).filter((c) => counts[c]).map((c) => `<a href="${esc(practiceHref(c, lang))}">${lang === 'he' ? heb(TOPICS[c].he) : esc(TOPICS[c].en)}</a>`).join('')}</div>`, 'learn')}
+${pan('#d6ccff', say(lang, 'bookH'), say(lang, 'bookP'), [['/units/', say(lang, 'bookBtn')]], '', 'book')}
+${pan('#c9efb8', say(lang, 'battleH'), say(lang, 'battleP'), [[`/battle/${lang === 'he' ? '?lang=he' : ''}`, say(lang, 'battleBtn')]], '', 'battle')}</div>
 ${classroomLink(sharePath, shareTitle, lang)}
 <h2 id="adults">${say(lang, 'adultsH')}</h2>${teachersNav}
 <div class="links">${say.adults(lang, wordCount)}</div>

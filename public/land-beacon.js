@@ -223,6 +223,23 @@
         })();
       }
     } catch (e) { /* never break the page */ }
+    /* hub (12-25, owner OK): which part of the home page ("/", "/he/") is used. Item = one of nine fixed words written in the page
+       (data-h), at most once per page view each: grade · start · topic · skill · learn · book · battle · back (the played
+       row) · fresh. The game of the day is the existing spot @ g_<game>. No game, no topic, no grade value, nothing about
+       the visitor; api/land.js takes no other item. */
+    try {
+      if (p === '/' || p === '/he/') {
+        var hubSent = {};
+        document.addEventListener('click', function (ev) {
+          var a = ev.target && ev.target.closest && ev.target.closest('a[href], button'), part = a && a.closest('[data-h]');
+          var what = part && part.getAttribute('data-h');
+          if (!what || hubSent[what]) return;
+          hubSent[what] = true;
+          var game = what === 'day' && (part.getAttribute('data-id') || '');
+          navigator.sendBeacon('/api/land', JSON.stringify({ batch: [game ? { e: 'spot', i: 'g_' + game } : { e: 'hub', i: what }], l: l }));
+        }, true);
+      }
+    } catch (e) { /* never break the page */ }
     /* t1 (kit R2X7 "verified session"): once per page load, the first TRUSTED
        pointerdown / keydown on a play surface — a quiz or flashcard screen in the
        app (<html data-view>), anything on a game page except its links, or a

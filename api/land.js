@@ -92,7 +92,10 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1 | ret1 / ret7 its first return came
   // the next local day / on day 2-7, B1a 12-12, public/land-beacon.js); nsf = its first answered question
   // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
-  'nsd', 'nsf']);
+  'nsd', 'nsf',
+  // Home page hub (12-25, owner OK): hub = which part of "/" or "/he/" was tapped, once per page view each, nine fixed
+  // words (public/land-beacon.js). The game of the day there is spot @ g_<game>, as in the app.
+  'hub']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
 // tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the no-setup
 // split); anywhere else the item is rejected. cyd, knd, kna, wkn, nsd and nsf exist only for their
@@ -167,6 +170,7 @@ const EV_ITEM = {
   ld: /^l[1-3]_(word|miss|over)$/,
   sl: /^n[2-4]_(ok|no)$/,
   bi: /^[a-z]{3}_(ok|no)$/,
+  hub: /^(grade|start|topic|skill|learn|book|battle|back|fresh)$/,
   rvw: /^((view|open)_(app|batch|game|unit|read|word)|start|done)$/,
   hn: /^(see|next)_(mreq|path|game)$/,
   mreq_notme: /^tap$/,
