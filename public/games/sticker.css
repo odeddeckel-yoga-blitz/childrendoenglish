@@ -187,7 +187,7 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 :is(.cde-topics button,.cde-btn,.cde-gc,#cdePause,#cdeChip):focus-visible{outline:4px solid #1c6fb8;outline-offset:3px;}
 .cde-paused *{animation-play-state:paused !important;}
 /* the home button gives its words up to the offer on a phone (the icon stays); wider, the offer hangs under the pause button */
-@media(max-width:600px){.cde-chip #homePill:not(.leave){max-width:46px;overflow:hidden;white-space:nowrap;padding-inline:13px;}}
+@media(max-width:600px){.cde-chip #homePill:not(.leave){max-width:46px;overflow:hidden;white-space:nowrap;padding-inline:13px;gap:30px;}}
 @media(min-width:601px){#cdeBand{flex-direction:column-reverse;align-items:flex-end;}}
 @media(max-height:600px){.cde-nx{padding:10px;grid-template-columns:72px minmax(0,1fr);}.cde-nx img{width:64px;height:64px;border-width:4px;}.cde-nx .cde-btn{min-height:48px;margin-top:4px;}#cdeCard>div{gap:8px;padding:12px;}#cdeCard .cde-on{min-height:54px;}}
 

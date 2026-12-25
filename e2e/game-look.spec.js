@@ -95,3 +95,20 @@ test('game look: the longest words of Beginning Sounds fit three narrow cards', 
     expect(r, `${width}px`).toEqual([]);
   }
 });
+
+test('beside "Another game?" the home button shows its icon only, no cut letter', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/games/category-conveyor/index.html');
+  await page.waitForSelector('#homePill');
+  await page.evaluate(() => document.documentElement.classList.add('cde-chip'));
+  const seen = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const pill = document.getElementById('homePill'), box = pill.getBoundingClientRect(), range = document.createRange();
+    const texts = document.createTreeWalker(pill, NodeFilter.SHOW_TEXT);
+    let most = -99;
+    while (texts.nextNode()) if (texts.currentNode.data.trim()) { range.selectNodeContents(texts.currentNode); most = Math.max(most, box.right - range.getBoundingClientRect().left); }
+    return { width: box.width, most };
+  });
+  expect(seen.width).toBeLessThanOrEqual(48);
+  expect(seen.most).toBeLessThanOrEqual(0);
+});
