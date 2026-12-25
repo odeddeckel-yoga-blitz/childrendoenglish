@@ -199,6 +199,7 @@ var U = 1, OX = 0, OY = 0;
 function px(e, x, y, w, h){ e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px'; e.style.width = w.toFixed(1) + 'px'; if(h) e.style.height = h.toFixed(1) + 'px'; }
 // a narrow phone: what does not fit is left out whole ("1/6", or the little map), never cut in the middle of a word
 function pill(){ var l = $('lvl'), w = l.querySelector('.w'); l.classList.remove('short'); if(w && w.scrollWidth > w.clientWidth) l.classList.add('short'); }
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ pill(); });   // our font is wider than the one shown until it arrives
 function layout(){
   pill();
   var r = world.getBoundingClientRect(), w = r.width || 320, h = r.height || 380, top = 56;

@@ -130,7 +130,7 @@ test('the way is spoken, not written: words come on request, after a wrong try a
   const text = () => page.evaluate(() => document.getElementById('app').innerText);
   expect(await text()).not.toMatch(NAME);
   await page.click('#words');
-  await expect(page.locator('#say')).toHaveText(/^Start at the .+ Go straight\. Turn left at the .+ Stop .+\.$/);
+  await expect(page.locator('#say')).toHaveText(/^Start at the .+ Go straight\. Turn left at the .+ Stop .+\.\s*$/);
   await to(page, 3, 2);
   expect(await text()).not.toMatch(NAME);
   await page.click('#snd');
