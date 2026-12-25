@@ -47,7 +47,7 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
 ${dayCard(main, lang, true)}
 <h2 id="start">${say(lang, 'startH')}</h2><p>${say(lang, 'startP')}</p>
 <div class="games start" data-h="start">${starts.map(({ game, groups }) => gameCard(game, { lang, isNew: isNew(game.id, snap), cls: groups.map((k) => `s-${k}`).join(' ') })).join('\n')}</div>
-<p class="shr"><a class="share" href="${idx}">${say(lang, 'allGames', { n: ranked.length })}</a></p>
+<p class="shr"><a class="share" href="${idx}"><span>${say(lang, 'allGames', { n: ranked.length })}</span></a></p>
 <h2 id="topics">${say(lang, 'topicsH')}</h2><p>${say(lang, 'topicsP')}</p>
 <div data-h="topic">${topicTiles(counts, { lang })}</div>
 <h2 id="skills">${say(lang, 'skillsH')}</h2><p>${say(lang, 'skillsP')}</p>

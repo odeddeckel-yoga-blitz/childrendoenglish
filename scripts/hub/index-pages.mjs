@@ -31,7 +31,7 @@ export function heGamesIndexPage(ctx, { path, title, description, h1, lead, cite
     schemas: [JSON.parse(breadcrumbSchema), JSON.parse(faqSchema)],
     body: gamesIndexBody({
       ...ctx, lang: 'he', h1, lead: heb(lead),
-      today: day ? `<p class="shr"><a class="share" href="/games/${day.id}/?lang=he">${say('he', 'dayTag')}: <bdi lang="en" dir="ltr">${esc(day.name)}</bdi></a></p>` : '',
+      today: day ? `<p class="shr"><a class="share" href="/games/${day.id}/?lang=he"><span>${say('he', 'dayTag')}: <bdi lang="en" dir="ltr">${esc(day.name)}</bdi></span></a></p>` : '',
       about: `<div class="prose"><p style="margin-top:22px">${heb(cite)}</p></div>`,
       below: `${below}\n<h2 id="faq">${say('he', 'faqH')}</h2>\n${faqHtml(faq.map((f) => ({ q: heb(f.q), a: heb(f.a) })))}`,
     }),

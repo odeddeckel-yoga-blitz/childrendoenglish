@@ -127,3 +127,23 @@ test('/games/: a skill shows its own games, All shows every one', async ({ page 
   await page.locator('#skillbar .chip').first().click();
   await expect(page.locator('#listening')).toBeVisible();
 });
+
+// A button drawn as a flex row drops the space between a word and the tag after it ("גילאי" + "6-8" became one word).
+test('no lost space between words in buttons and links', async ({ page }) => {
+  for (const path of ['/', '/he/', '/games/', '/he/english-games/', '/games/animals/', '/he/english-games/animals/', '/he/grade-4/', '/he/tnufa-6-english/']) {
+    await page.goto(`${path}?internal=1`);
+    const lost = await page.evaluate(() => {
+      const out = [];
+      for (const e of document.querySelectorAll('a, button, .mini, .chips, summary')) {
+        const s = getComputedStyle(e);
+        if (!/flex|grid/.test(s.display) || parseFloat(s.columnGap) > 0) continue;
+        for (const n of e.childNodes) {
+          if (n.nodeType !== 3 || !n.data.trim()) continue;
+          if ((/ $/.test(n.data) && n.nextElementSibling) || (/^ /.test(n.data) && n.previousElementSibling)) out.push(e.textContent.trim().slice(0, 60));
+        }
+      }
+      return [...new Set(out)];
+    });
+    expect(lost, path).toEqual([]);
+  }
+});
