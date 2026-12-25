@@ -48,11 +48,11 @@ function voice(list, cb, each){
     if(i >= list.length){ if(ch) ch.onended = ch.onerror = null; if(cb) cb(); return; }
     if(each) each(i);
     if(!S.snd){ cap = setTimeout(next, 650); return; }
-    var my = i, once = function(){ if(my === i) next(); };
+    var my = i, once = function(){ if(my === i) next(); }, silent = function(k){ if(id === now && k === i && phase === 'listen' && !shown) show(); };   // no sound came: the words have to say it
     try{
       if(!ch) ch = new Audio();
-      ch.onended = ch.onerror = once; ch.src = list[i];
-      var p = ch.play(); if(p && p.catch) p.catch(function(e){ if(!e || e.name !== 'AbortError') setTimeout(once, 500); });
+      ch.onended = once; ch.onerror = function(){ silent(my); once(); }; ch.src = list[i];
+      var p = ch.play(); if(p && p.catch) p.catch(function(e){ if(!e || e.name !== 'AbortError'){ silent(my); setTimeout(once, 500); } });
     }catch(e){}
     cap = setTimeout(once, 7000);
   }
@@ -229,7 +229,12 @@ function label(){
   $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + n + '</span>';
 }
 
-function start(){ if(started) return; started = true; beacon('g_start', GAME); $('hear').classList.remove('call'); warmRound(); }
+function start(){ if(started) return; started = true; beacon('g_start', GAME); hearLook(); warmRound(); }
+// the first screen: a large "Tap and listen", because no page may speak before the first touch; after it a small loudspeaker
+function hearLook(){
+  var f = !started && mode() !== 'tell'; $('hear').classList.toggle('call', f); $('bar').classList.toggle('first', f);
+  $('hear').innerHTML = A.ui('on') + (f ? '<span dir="auto">' + T('tapListen') + '</span>' : ''); $('hear').setAttribute('aria-label', T(f ? 'tapListen' : 'hear')); refit();
+}
 function warmRound(){
   if(mode() === 'listen'){ warm(R.lines.map(src)); return; }
   var w = []; R.rows.forEach(function(r){ r.forEach(function(g){ w = w.concat(g[1]); }); });
@@ -415,7 +420,6 @@ function redoTalk(){
 
 // ---- buttons ----
 function soundIcon(){ $('snd').innerHTML = A.ui(S.snd ? 'on' : 'off'); $('snd').setAttribute('aria-pressed', String(S.snd)); $('snd').setAttribute('aria-label', T('sound')); }
-$('hear').innerHTML = A.ui('on'); $('hear').setAttribute('aria-label', T('hear'));
 $('hear').addEventListener('click', function(){
   start(); rest();
   if(phase === 'listen') tellLines();
@@ -436,7 +440,7 @@ $('place').innerHTML = A.PLACE; $('who').innerHTML = A.ui('who');
 field.setAttribute('aria-label', T('kids')); $('tray').setAttribute('aria-label', T('words'));
 window.CDE_PLAYING = function(){ return $('card').hidden; };   // when the pause button shows (next-game.js)
 if(window.CDE_WAY) window.CDE_WAY.sync();
-soundIcon(); newRound(false);
+soundIcon(); newRound(false); hearLook();
 
 // test / debug contract (no shortcuts: step() taps the real tiles and children)
 window.WI = {

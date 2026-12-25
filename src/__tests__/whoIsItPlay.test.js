@@ -87,6 +87,19 @@ describe('Who Is It?', () => {
     const a = R.kids[R.who].tc === 'red' ? 'Yes, it is.' : "No, it isn't."; expect($('#say').textContent).toBe(a); expect(plays.at(-1)).toBe(src(a));
   });
 
+  it('the first screen has a large "Tap and listen", also when it opens on a description; the first touch makes it small', () => {
+    load('en'); expect($('#hear').textContent).toBe('Tap and listen'); expect($('#bar').classList.contains('first')).toBe(true);
+    $('#hear').click(); expect(plays).toEqual([src(window.WI.C.intro(window.WI.R.g))]); expect($('#hear').textContent).toBe(''); expect($('#hear').getAttribute('aria-label')).toBe('Hear it again');
+    localStorage.setItem('cde_wi', '{"lvl":6}'); load('he', true); plays = [];
+    expect($('#hear').textContent).toBe('לחצו והקשיבו'); $('#hear').click(); expect(plays).toEqual([src(window.WI.R.lines[0])]);
+  });
+
+  it('a description that makes no sound shows its words', async () => {
+    load('en'); vi.stubGlobal('Audio', class { play() { return Promise.reject(new DOMException('no', 'NotAllowedError')); } pause() {} });
+    window.WI.go(6); vi.advanceTimersByTime(500); await Promise.resolve(); await Promise.resolve();
+    expect($('#panel').textContent).toContain(window.WI.R.lines[0]);
+  });
+
   it('the wrong he / she, or Is for Does: the tile stays out, the game says why', () => {
     load('en');
     const { R } = window.WI, no = R.g === 'she' ? 'his' : 'her';

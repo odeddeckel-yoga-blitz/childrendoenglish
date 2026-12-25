@@ -10,18 +10,25 @@ import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 const URL = '/games/who-is-it/index.html';
 const BAR = ['#homePill', '#lvl', '#cdePause', '#snd', '#hear', '#help'];
 
-async function open(page, lang = 'en') {
+async function open(page, lang = 'en', sound = 'ok') {
   const seen = { errs: [], land: [] };
   page.on('pageerror', (e) => seen.errs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') seen.errs.push(m.text()); });
   page.on('request', (r) => { if (r.url().includes('/api/land')) seen.land.push(r.url()); });
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
-  await page.addInitScript(() => {
+  // GitHub has no sound device, so a clip "plays" for half a second here; 'blocked' = the browser refuses; 'real' = leave it alone
+  await page.addInitScript((how) => {
     window.__plays = [];
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.replace(/^.*\//, '')); return play.apply(this, arguments); };
     if (window.speechSynthesis) window.speechSynthesis.speak = () => window.__plays.push('DEVICE VOICE');
-  });
+    if (how === 'real') return;
+    HTMLMediaElement.prototype.play = function () {
+      window.__plays.push(this.src.replace(/^.*\//, ''));
+      if (how === 'blocked') return Promise.reject(new DOMException('play() is not allowed', 'NotAllowedError'));
+      const n = (this.__n = (this.__n || 0) + 1);
+      setTimeout(() => { if (this.__n === n) this.dispatchEvent(new Event('ended')); }, 500);
+      return Promise.resolve();
+    };
+  }, sound);
   await page.goto(`${URL}?lang=${lang}`);
   await page.waitForFunction(() => window.WI && document.querySelector('#tray .t'));
   return seen;
@@ -106,6 +113,25 @@ test('one voice: a tapped word is said once, then the question and its answer; s
   const n = await page.evaluate(() => window.__plays.length);
   await tile(page, 'glasses').click(); await page.waitForTimeout(400);
   expect(await page.evaluate(() => window.__plays.length)).toBe(n);
+});
+
+test('first screen: a large "Tap and listen" says the first sentence, then it is a small loudspeaker', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });   // a pulsing button never stands still for Playwright
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page);
+  await expect(page.locator('#hear')).toHaveText('Tap and listen');
+  expect((await page.locator('#hear').boundingBox()).width).toBeGreaterThan(200);
+  expect(await fitProblems(page, [...BAR, '#tray .t', '.kid'])).toEqual([]);
+  await page.click('#hear');
+  expect(await page.evaluate(() => window.__plays)).toEqual([await page.evaluate(() => (WI.R.g === 'she' ? 'it-is-a-girl-who-is-she.mp3' : 'it-is-a-boy-who-is-he.mp3'))]);
+  await expect(page.locator('#hear')).toHaveText('');
+  expect((await page.locator('#hear').boundingBox()).width).toBeLessThan(60);
+});
+
+test('no sound (blocked by the browser): a description shows its words', async ({ page }) => {
+  await open(page, 'en', 'blocked');
+  await page.evaluate(() => WI.go(6));
+  await expect(page.locator('#panel .lt').first()).toHaveText(await page.evaluate(() => WI.R.lines[0]));
 });
 
 test('level 3: the player taps the children who do not fit; one who fits stays and the game says why; help repeats the answer', async ({ page }) => {
@@ -199,7 +225,7 @@ test('speech sync: nothing from one round plays over the next', async ({ page })
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');
   test.setTimeout(90000);
   await instrumentSpeech(page, { audio: /\/audio\/[a-z0-9-]+\.mp3/, visual: () => (window.WI && WI.roundKey) || '', answerSel: '#tray .t, .kid' });
-  await open(page);
+  await open(page, 'en', 'real');
   for (let i = 0; i < 3; i++) await solve(page);
   await page.waitForTimeout(2500);
   const r = checkSpeech(await page.evaluate(() => window.__sync));
