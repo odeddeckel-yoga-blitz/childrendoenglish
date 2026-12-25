@@ -33,7 +33,7 @@ window.WI_TR = (function(){
     red: ['rojo', 'roja'], blue: ['azul', 'azul'], green: ['verde', 'verde'], yellow: ['amarillo', 'amarilla'], white: ['blanco', 'blanca'],
     happy: ['contento', 'contenta'], sad: ['triste', 'triste'], angry: ['enojado', 'enojada'], tired: ['cansado', 'cansada'], surprised: ['sorprendido', 'sorprendida'],
     shirt: 'camisa', dress: 'vestido', hat: 'sombrero', 'a ball': 'una pelota', 'a book': 'un libro', 'a cat': 'un gato', 'a flower': 'una flor', 'a balloon': 'un globo', 'an apple': 'una manzana', glasses: 'gafas',
-    'long hair': 'el pelo largo', 'short hair': 'el pelo corto', 'black hair': 'el pelo negro', 'brown hair': 'el pelo castaño', 'red hair': 'el pelo rojizo', 'blond hair': 'el pelo rubio', long: 'largo', short: 'corto'
+    'long hair': 'el pelo largo', 'short hair': 'el pelo corto', 'black hair': 'el pelo negro', 'brown hair': 'el pelo castaño', 'red hair': 'el pelo pelirrojo', 'blond hair': 'el pelo rubio', long: 'largo', short: 'corto'
   };
   var RULES = [   // [pattern, Hebrew, Spanish]; f = about a girl; h / e = the word in that language (second value true = feminine)
     [/^It is a (boy|girl)\. Who is s?he\?$/, function(m, f){ return f ? 'זאת ילדה. מי היא?' : 'זה ילד. מי הוא?'; }, function(m, f){ return f ? 'Es una niña. ¿Quién es ella?' : 'Es un niño. ¿Quién es él?'; }],
