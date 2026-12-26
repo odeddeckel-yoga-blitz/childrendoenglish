@@ -2027,7 +2027,7 @@ const HE_ARCADE_GAMES = [
   { slug: 'word-zapper', name: 'Word Zapper', desc: 'שומעים מילה באנגלית ותופסים את התמונה הנכונה לפני שהיא חומקת.' },
   { slug: 'spelling-forge', name: 'Spelling Forge', desc: 'שומעים מילה ובונים אותה אות אחרי אות, בזהירות מאותיות מטעות.' },
   { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לסל הנכון: חיות, אוכל, תחבורה ועוד.' },
-  { slug: 'three-blue-cats', name: 'Three Blue Cats', desc: 'לוחצים על מילים באנגלית, והעולם המצויר עושה מה שאמרתם: צבעים, מספרים, פעולות ומילים כמו on ו-under. 48 בקשות ומשחק חופשי.' },
+  { slug: 'three-blue-cats', name: 'Three Blue Cats', desc: 'משחק לתרגול מספרים, צבעים ומילות מקום באנגלית, כמו on ו-under: לוחצים על מילים, והעולם המצויר עושה מה שאמרתם. 48 בקשות ומשחק חופשי.' },
 ];
 
 const HE_GAMES_AGES = [

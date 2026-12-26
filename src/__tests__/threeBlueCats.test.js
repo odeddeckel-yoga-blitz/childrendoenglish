@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 import process from 'node:process';
 import { Buffer } from 'node:buffer';
 import sharp from 'sharp';
@@ -296,7 +297,7 @@ describe('text and pictures', () => {
 describe('the name', () => {
   it('Three Blue Cats is the name everywhere: page, structured data, next-game card, hub, lists', () => {
     const html = read('index.html'), NAME = 'Three Blue Cats', src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-    expect(html).toMatch(/<title>Three Blue Cats: [^<]+<\/title>/); expect(html).toContain(`<h1 class="vh">${NAME}</h1>`);
+    expect(html).toContain(`<h1 class="vh">${NAME}</h1>`);
     expect(html.match(/property="og:title" content="([^"]+)"/)[1]).toContain(NAME);
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     expect(ld[0]).toMatchObject({ name: NAME, url: 'https://childrendoenglish.com/games/three-blue-cats/' });
@@ -305,6 +306,20 @@ describe('the name', () => {
     for (const q of ld[1].mainEntity) { expect(html).toContain(`<h3>${q.name}</h3>`); expect(html).toContain(`<p>${q.acceptedAnswer.text}</p>`); }
     expect(src('public/games/next-game.js')).toContain(`'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'${NAME}'`);
     expect(src('src/data/arcadeGames.js')).toContain(`{ id: 'three-blue-cats', name: '${NAME}'`);
+  });
+  it('the title says in plain words what the wishes ask for most, and every text says the same', () => {
+    const html = read('index.html'), TITLE = 'Numbers, Colors and Places Game for Kids: Three Blue Cats';
+    const n = (k) => wishes.filter((w) => w.g[k]).length;
+    expect(Math.min(n('num'), n('color'), n('prep'))).toBeGreaterThan(Math.max(n('size'), n('act')));   // the three kinds asked for most, after the things themselves
+    expect(html).toContain(`<title>${TITLE} | Children Do English</title>`); expect(html).toContain(`property="og:title" content="${TITLE}"`); expect(STR.en.title).toBe(`${TITLE} | Children Do English`);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]), about = html.slice(html.indexOf('class="about"')).match(/<p>([\s\S]*?)<\/p>/)[1];
+    for (const s of [html.match(/name="description" content="([^"]+)"/)[1], ld.description, about]) expect(s.slice(0, 140)).toMatch(/numbers, colors and place words/);
+    for (const [l, words] of [['he', ['מספרים', 'צבעים', 'מילות מקום']], ['es', ['números', 'colores', 'lugares']]]) for (const x of [...words, 'Three Blue Cats']) expect(STR[l].title).toContain(x);
+    for (const l of ['en', 'he', 'es']) {   // the tab and a saved link carry it in the language of the page
+      const w = new JSDOM(`<title>${TITLE} | Children Do English</title>`, { runScripts: 'outside-only', url: `https://x.test/?lang=${l}` }).window;
+      w.eval(read('../cde-l10n.js')); w.eval(read('l10n.js')); w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+      expect(w.document.title).toBe(STR[l].title);
+    }
   });
   it('its picture is three blue cats, drawn from the game by scripts/three-blue-cats-cover.mjs', async () => {
     const px = (input) => sharp(input).resize(80, 50).removeAlpha().raw().toBuffer();
