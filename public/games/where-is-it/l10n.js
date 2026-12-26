@@ -86,7 +86,7 @@ window.CDE_STRINGS={
       free:'Juego libre',
       keep:'Seguir jugando',
       gap:'palabra que falta',
-      thisOne:'En esta imagen:',
+      thisOne:'Esta imagen dice:',
       look:'Esta no. Mira:',
       almost:'¡Casi!',
       onceMore:'Jugamos este nivel una vez más, con calma.'}
