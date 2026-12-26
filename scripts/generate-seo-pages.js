@@ -2028,6 +2028,7 @@ const HE_ARCADE_GAMES = [
   { slug: 'spelling-forge', name: 'Spelling Forge', desc: 'שומעים מילה ובונים אותה אות אחרי אות, בזהירות מאותיות מטעות.' },
   { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לסל הנכון: חיות, אוכל, תחבורה ועוד.' },
   { slug: 'three-blue-cats', name: 'Three Blue Cats', desc: 'משחק לתרגול מספרים, צבעים ומילות מקום באנגלית, כמו on ו-under: לוחצים על מילים, והעולם המצויר עושה מה שאמרתם. 48 בקשות ומשחק חופשי.' },
+  { slug: 'word-in-the-wall', name: 'Word in the Wall', desc: 'משחק תנועות קצרות באנגלית: הקיר אומר מילה, מחליפים אות אחת (cat, cut, cup) ועוברים דרכו. 12 שלבים, מהאות הראשונה ועד sh, ch ו-ee, וקירות בלי סוף.' },
 ];
 
 const HE_GAMES_AGES = [
