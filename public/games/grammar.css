@@ -1,0 +1,65 @@
+/* The layout of the three grammar games; colours, fonts and buttons come from sticker.css, which is loaded after this file. */
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+body{margin:0;min-height:100vh;min-height:100dvh;}
+#homePill{position:fixed;left:12px;z-index:9;direction:ltr;text-decoration:none;box-sizing:border-box;display:inline-flex;align-items:center;min-height:46px;}
+main{max-width:560px;margin:0 auto;padding:64px 16px 28px;text-align:center;}
+.sub{margin:0 auto 18px;}
+.pills,.lvls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
+.about{text-align:left;}
+.hud{margin-bottom:8px;}
+.dots{display:flex;justify-content:center;}
+.dot{border-radius:50%;}
+.pic{display:flex;justify-content:center;margin:0 auto 8px;overflow:hidden;width:-webkit-fit-content;width:fit-content;max-width:100%;}
+.pic img{display:block;width:clamp(112px,22vh,210px);height:clamp(112px,22vh,210px);object-fit:cover;}
+.pic svg,.mini svg,.opts.scenes svg{display:block;width:auto;max-width:100%;}
+.pic svg{height:clamp(112px,24vh,230px);border-radius:17px;}
+.pic.both{gap:8px;}
+.sent-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px;}
+.say{flex:none;width:46px;height:46px;border:0;padding:0;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.sent{font-size:clamp(20px,5.8vw,28px);line-height:1.45;}
+.gap{display:inline-block;min-width:3.2em;border-bottom:4px dashed currentColor;margin:0 .15em;line-height:1.15;}
+.gap.filled{border-bottom-style:solid;}
+.target{color:inherit;border-radius:8px;padding:0 .2em;}
+.find-ask{font-size:19px;margin:4px 0 12px;}
+.chip{display:inline-block;border-radius:12px;padding:3px 16px;font-size:24px;}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;}
+.opt{cursor:pointer;min-height:54px;min-width:64px;padding:4px 14px;font-size:21px;line-height:1.15;transition:transform .12s;}
+.opt:active{transform:scale(.97);}
+.opt[aria-disabled=true]{cursor:default;}
+.opts.scenes{display:grid;grid-template-columns:1fr 1fr;}
+.opts.scenes .opt{padding:2px;min-width:0;overflow:hidden;}
+.opts.scenes svg{width:100%;height:auto;max-height:28vh;border-radius:16px;}
+.opts.lines{flex-direction:column;flex-wrap:nowrap;align-items:center;}
+.opts.lines .opt{width:100%;max-width:480px;font-size:clamp(17px,4.9vw,21px);min-height:50px;padding:4px 10px;}
+.sent.chunks{align-items:center;row-gap:8px;}
+.sent.chunks .opt{font-size:inherit;padding:2px 12px;}
+.chunks .tail{padding:0 1px;}
+.chunks .end{display:inline-flex;align-items:center;flex:none;max-width:100%;}
+.feedback{min-height:26px;margin:10px 0 0;}
+.feedback p{margin:0;}
+.why{display:flex;align-items:center;justify-content:center;gap:12px;text-align:start;}
+.mini{flex:none;overflow:hidden;border-radius:14px;}
+.mini img{display:block;width:66px;height:66px;object-fit:cover;}
+.mini svg{height:66px;}
+.next{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;margin-top:8px;}
+.tip{margin:10px auto 0;}
+.card{padding:24px 18px;}
+.card h2{margin:6px 0;}
+.card p{font-size:18px;}
+.stars{font-size:40px;letter-spacing:4px;}
+/* the right answer is shown after a second wrong tap: the words and Next in one line */
+.feedback.known{display:flex;align-items:center;justify-content:center;gap:6px 14px;flex-wrap:wrap;}
+.feedback.known .next{margin-top:0;}
+/* a large screen (kit check desktop-chromebook-fit): the pictures and the sentence grow with it */
+@media (min-width:900px) and (min-height:600px){main{max-width:min(820px,94vw);}.sent{font-size:32px;}.opt{font-size:26px;min-height:62px;padding:6px 22px;}.opts.lines .opt{font-size:24px;min-height:56px;max-width:600px;}.opts.scenes{max-width:min(720px,80vh);margin:0 auto;}.mini img{width:88px;height:88px;}.mini svg{height:88px;}}
+/* short phones: the picture gives way, the buttons keep their 44 px. Worked out for 320 x 568, the tallest screen of each level: a
+   long sentence, two rows of words and the explanation after a wrong tap */
+@media(max-height:700px){.pic img,.pic svg{height:clamp(84px,18vh,130px);}.pic img{width:clamp(84px,18vh,130px);}.sent-row{margin-bottom:6px;}.sent{line-height:1.3;}.opt{min-height:48px;}.opts.lines .opt{min-height:46px;}.feedback{margin-top:7px;}.why{gap:9px;}.why p{font-size:16px;line-height:1.25;}.mini img{width:52px;height:52px;}.mini svg{height:52px;}.tip{margin-top:6px;}}
+@media(max-height:620px){.hud-level{line-height:1.1;}.pic{margin-bottom:5px;}.pic svg{height:76px;}.pic img{width:78px;height:78px;}.sent-row{margin:0 0 5px;}.find-ask{margin:0 0 6px;}}
+@media(max-width:360px){.opt{padding-left:10px;padding-right:10px;}}
+[data-cde-lang="he"] main{direction:rtl;}
+/* English inside a Hebrew line stays one piece: it moves to the next line as a whole, and wraps left to right only when it is wider than the line */
+[data-cde-lang="he"] bdi{display:inline-block;max-width:100%;vertical-align:top;}
+[data-cde-lang="he"] .about{text-align:right;}
+@media(prefers-reduced-motion:reduce){.opt{transition:none;}}

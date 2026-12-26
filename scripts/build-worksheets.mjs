@@ -282,3 +282,80 @@ export function buildWorksheets({ SITE, distDir, publicDir, writePage, escapeHtm
   }
   return out.length;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// The worksheets of the grammar pages (scripts/build-grammar-pages.mjs): one A4 sheet and its answers. The items come from the
+// game's own list (paper in public/games/<game>/items.js), each checked by scripts/grammar-gate.mjs; a fixed shuffle picks them,
+// so the answers always belong to the sheet and the three languages have the same sentences. A = circle the right word,
+// B = write the word. The English stays English on the Hebrew and Spanish sheets, what to do is in the language of the page.
+const GR_SEED = { 'where-is-it': 12, 'pronoun-swap': 5, 'yesterday-i': 7 };
+const grBank = (publicDir, game) => gameData(publicDir, `games/${game}/items.js`, 'GR_BANK');
+const grScene = (publicDir, sc) => gameData(publicDir, 'games/where-is-it/scene.js', 'WI_SCENE')(sc);
+// n items of a list, seeded, with at least two different answers and never one sentence twice
+function grTake(items, n, seed) {
+  for (let k = 0; k < 200; k++) {
+    const p = shuffle(items, seed + k * 101).slice(0, n);
+    if (new Set(p.map((x) => x.a.toLowerCase())).size > 1 && new Set(p.map((x) => x.v || x.s)).size === n) return p;
+  }
+  throw new Error('grammar worksheet: one answer only');
+}
+// which list feeds task A (circle) and task B (write), per game
+const GR_PLAN = {
+  'where-is-it': { a: [['gap', 4], ['mix', 4]], b: [['gap', 2], ['mix', 2]], bKind: 'prep' },
+  'pronoun-swap': { a: [['subject', 4], ['object', 4]], b: [['subject', 2], ['object', 2]], bKind: 'swap' },
+  'yesterday-i': { a: [['ed', 4], ['was', 4]], b: [['spell', 4]], bKind: 'verb' },
+};
+export function grammarWorksheetData(publicDir, game) {
+  const bank = grBank(publicDir, game), plan = GR_PLAN[game], seed = GR_SEED[game];
+  const used = new Set();
+  const pickFrom = (spec, s0) => spec.flatMap(([id, n], i) => {
+    const L = bank.paper.find((l) => l.id === id);
+    const p = grTake(L.items.filter((it) => !used.has(it.s)), n, s0 + i * 7);
+    p.forEach((it) => used.add(it.s));
+    return p.map((it) => ({ ...it, mode: L.mode }));
+  });
+  const a = pickFrom(plan.a, seed).map((it, i) => ({ ...it, opts: shuffle(it.o, seed * 31 + i) }));
+  return { game, a, b: pickFrom(plan.b, seed + 1000), bKind: plan.bKind };
+}
+
+// the look of the hub (scripts/hub/shell.mjs: its colours and fonts)
+export const GR_SHEET_CSS = `
+.gsheet{background:var(--card);border-radius:24px;padding:18px 20px;margin:18px 0 0}.gsheet h2{margin:0 0 8px}.gsheet .grade{display:inline-block;background:var(--sun);border-radius:8px;font:600 15px Fredoka,"Fredoka F","Trebuchet MS",sans-serif;padding:2px 10px;margin-bottom:6px}
+.gsheet .task{font:600 19px/1.3 Fredoka,"Fredoka F","Trebuchet MS",sans-serif;margin:14px 0 8px}.gsheet ol{margin:0;padding-inline-start:26px}.gsheet li{margin:0 0 9px}.gsheet .en{font-size:18px}.gsheet .ch{font-weight:500;color:#2f2370}.gsheet .blank{display:inline-block;min-width:92px;border-bottom:2px solid var(--ink)}
+.gsheet .scn{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}.gsheet .scn .en{display:block}.gsheet .scn svg{width:150px;height:auto;border-radius:10px}.gsheet .wordbox{border:2px dashed #8d8672;border-radius:14px;padding:7px 14px;margin:8px 0;font-weight:500}
+.name-line{display:flex;gap:24px;margin:0 0 8px;flex-wrap:wrap}.name-line span{flex:1;min-width:130px;border-bottom:2px solid #8d8672}
+@media(max-width:480px){.gsheet .scn{grid-template-columns:1fr}.gsheet{padding:16px 12px}}
+@page{size:A4 portrait;margin:12mm}
+@media print{.gsheet{border-radius:0;padding:0;margin:8px 0 0}.gsheet h2{font-size:20px}.gsheet .task{font-size:15px;margin:8px 0 5px}.gsheet .en{font-size:15px}.gsheet li{margin-bottom:5px}.gsheet.gkey{break-before:page;page-break-before:always}.gsheet .scn{grid-template-columns:1fr 1fr;gap:4px 18px}.gsheet .scn svg{width:112px}.gsheet .scn li{break-inside:avoid}svg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+`;
+
+// T = the words of the sheet in the language of the page: {sheet, grade, name, date, taskA, taskB, key, wordBox}
+export function grammarWorksheetHtml({ publicDir, game, T, esc }) {
+  const d = grammarWorksheetData(publicDir, game);
+  const E = (s) => `<span class="en" dir="ltr" lang="en">${s}</span>`;
+  const gapped = (s, fill) => esc(s).replace('___', fill);
+  const underline = (it) => esc(it.s).replace(esc(it.t), `<u>${esc(it.t)}</u>`);
+  const choice = (opts) => `<span class="ch">( ${opts.map(esc).join(' / ')} )</span>`;
+  const blank = '<span class="blank">&nbsp;</span>';
+  const isScene = game === 'where-is-it', scene = (it) => (isScene ? grScene(publicDir, it.scene) : '');
+  const row = (line) => (it) => `<li data-answer="${esc(it.a)}">${scene(it)}${E(line(it))}</li>`;
+  const aItems = d.a.map(row((it) => `${it.mode === 'swap' ? underline(it) : gapped(it.s, blank)} ${choice(it.opts)}`)).join('');
+  const bItems = d.b.map(row((it) => (d.bKind === 'swap' ? `${underline(it)} → ${esc(it.s).replace(esc(it.t), blank)}` : gapped(it.s, d.bKind === 'verb' ? `${blank} (${esc(it.v)})` : blank)))).join('');
+  const box = isScene ? `<p class="wordbox">${T.wordBox} ${E('in · on · under · next to · behind · between')}</p>` : '';
+  const sheet = `<section class="gsheet" id="sheet" data-game="${game}">
+<span class="grade">${T.grade}</span>
+<h2>${T.sheet}</h2>
+<div class="name-line"><span>${T.name}</span><span>${T.date}</span></div>
+<p class="task">${T.taskA}</p>
+<ol class="circle${isScene ? ' scn' : ''}">${aItems}</ol>
+<p class="task">${T.taskB}</p>${box}
+<ol class="write${isScene ? ' scn' : ''}">${bItems}</ol>
+</section>`;
+  const keyList = (list) => `<ol>${list.map((it) => `<li>${E(`<b>${esc(it.a)}</b>`)}</li>`).join('')}</ol>`;
+  const key = `<section class="gsheet gkey" id="key">
+<h2>${T.key}</h2>
+<p class="task">${T.keyA}</p>${keyList(d.a)}
+<p class="task">${T.keyB}</p>${keyList(d.b)}
+</section>`;
+  return { html: `${sheet}\n${key}`, data: d };
+}

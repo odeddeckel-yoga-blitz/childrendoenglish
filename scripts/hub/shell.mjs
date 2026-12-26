@@ -81,6 +81,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid #1c
 const ui = (lang) => (lang === 'he' ? 'he' : 'en');
 const NAV = {
   en: { home: '/', links: [['/games/', 'navGames'], ['/games/#topics', 'navTopics'], ['/app?practice=mix', 'navLearn'], ['/teachers/', 'navTeachers']], other: ['/he/', 'he', 'עברית'] },
+  // the Spanish pages have no hub of their own: their games are on /es/primaria/ (used by the grammar pages)
+  es: { home: '/es/', links: [['/es/primaria/#games-h', 'navGames'], ['/es/fichas/', 'navSheets'], ['/printable-flashcards/spanish/', 'navCards'], ['/app?practice=mix&lang=es', 'navLearn']], other: ['/', 'en', 'English'] },
   he: { home: '/he/', links: [['/he/english-games/', 'navGames'], ['/he/english-games/#topics', 'navTopics'], ['/app?practice=mix&lang=he', 'navLearn'], ['/he/#teachers', 'navTeachers']], other: ['/', 'en', 'English'] },
 };
 function header(lang, alt) {
@@ -123,8 +125,8 @@ export const classroomLink = (path, title, lang = 'en') => `<p class="shr"><a cl
 export const pan = (color, h, p, btns, more = '', count = '') => `<section class="pan"${count ? ` data-h="${count}"` : ''} style="--c:${color}"><h2>${h}</h2><p>${p}</p>${more}<div class="btns">${btns.map(([href, text, alt]) => `<a class="btn${alt ? ' alt' : ''}" href="${esc(href)}">${text}</a>`).join('')}</div></section>`;
 export const faqHtml = (pairs) => pairs.map((f) => `<details class="q"><summary>${f.q}</summary><p>${f.a}</p></details>`).join('\n');
 
-/** The whole page. writePage() in generate-seo-pages.js adds the counting script, the links row and the legal row. */
-export function hubPage({ lang = 'en', path, title, description, alternates = [], schemas = [], head = '', body, altPath, first = '', image = '/og-image.png' }) {
+/** A page of the site in the look of the hub. css: more styles for this page. writePage() in generate-seo-pages.js adds the counting script, the links row and the legal row. */
+export function hubPage({ lang = 'en', path, title, description, alternates = [], schemas = [], head = '', body, altPath, first = '', image = '/og-image.png', css = '' }) {
   const url = SITE + path;
   return `<!DOCTYPE html>
 <html lang="${lang}"${lang === 'he' ? ' dir="rtl"' : ''} data-hub="1">
@@ -139,7 +141,7 @@ ${alternates.map(([l, p]) => `  <link rel="alternate" hreflang="${l}" href="${SI
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="theme-color" content="#fff8e8" />
-  <meta property="og:locale" content="${lang === 'he' ? 'he_IL' : 'en_US'}" />
+  <meta property="og:locale" content="${{ he: 'he_IL', es: 'es_ES' }[lang] || 'en_US'}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Children Do English" />
   <meta property="og:url" content="${url}" />
@@ -153,7 +155,7 @@ ${alternates.map(([l, p]) => `  <link rel="alternate" hreflang="${l}" href="${SI
 ${head}${preloads(lang)}
 ${first ? '  <link rel="preload" as="script" href="/hub-first.js" />\n' : ''}${schemas.map((s) => `  <script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`).join('\n')}
   <style>
-  ${CSS}
+  ${CSS}${css}
   </style>
   <script defer src="/hub.js"></script>
 </head>

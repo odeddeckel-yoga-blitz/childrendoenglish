@@ -113,6 +113,14 @@ describe('generated pages: picture claims', () => {
   });
 });
 
+describe('the grammar pages (scripts/build-grammar-pages.mjs)', () => {
+  it('9 pages, and the ways to them: /he/, /es/, /es/primaria/ and /games/', async () => {
+    const { grammarLinks } = await import('../../scripts/build-grammar-pages.mjs');
+    expect([...pages.keys()].filter((p) => /^\/(grammar|es\/gramatica|he\/english-grammar)\//.test(p))).toHaveLength(9);
+    for (const [p, lang] of Object.entries({ '/he/': 'he', '/es/': 'es', '/es/primaria/': 'es', '/games/': 'en' })) for (const g of grammarLinks(lang)) expect(page(p), `${p} → ${g.href}`).toContain(`href="${g.href}"`);
+  });
+});
+
 describe('/games/ hub', () => {
   const registry = [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES].map((g) => g.id);
   it('lists exactly the registry games and says how many', () => {

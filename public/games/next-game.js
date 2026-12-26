@@ -47,6 +47,9 @@
     'true-or-false':{p:'/images/lion',n:'True or False',s:'sentences',e:4,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
     'shopping-list':{p:'/images/bread',n:'Shopping List',s:'listen',e:4,en:'Hear the list and find everything.',he:'שומעים את הרשימה ומוצאים הכול.',es:'Escucha la lista y encuentra todo.'},
     'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'Three Blue Cats',s:'sentences',e:3,en:'Tap English words and the world does what they say.',he:'לוחצים על מילים באנגלית והעולם עושה מה שאמרתם.',es:'Toca palabras en inglés y el mundo hace lo que dicen.'},
+    'where-is-it':{p:'/games/where-is-it/shot',n:'Where Is It?',s:'sentences',e:3,en:'In, on or under? Find where the cat is.',he:'in, on או under? מוצאים איפה החתול.',es:'¿In, on o under? Encuentra dónde está el gato.'},
+    'pronoun-swap':{p:'/games/pronoun-swap/shot',n:'Pronoun Swap',s:'sentences',e:4,en:'Swap the names for he, she, it or they.',he:'מחליפים את השמות ב-he, she, it או they.',es:'Cambia los nombres por he, she, it o they.'},
+    'yesterday-i':{p:'/games/yesterday-i/shot',n:'Yesterday I',s:'sentences',e:5,en:'Yesterday or now? Pick the right verb.',he:'אתמול או עכשיו? בוחרים את הפועל הנכון.',es:'¿Ayer o ahora? Elige el verbo correcto.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
   var TOPIC={
@@ -185,13 +188,19 @@
   function icon(name){ return window.CDE_IC?window.CDE_IC(name):''; }
   function link(cls,to,ic,text){ var a=el('a',cls); a.href=to; a.innerHTML=ic?icon(ic):''; a.appendChild(document.createTextNode(text)); return a; }
   function dir(n){ if(LANG==='he') n.setAttribute('dir','rtl'); return n; }
+  // the line about a game; the English words in a Hebrew line (in, on · he, she) are marked and keep their own direction
+  function whyLine(text){
+    var w=el('span','cde-why'); if(LANG!=='he'){ w.textContent=text; return w; }
+    text.split(/([A-Za-z]+(?:,? [A-Za-z]+)*)/).forEach(function(p,i){ if(!p) return; if(i%2){ var b=el('bdi','',p); b.setAttribute('lang','en'); b.setAttribute('dir','ltr'); w.appendChild(b); } else w.appendChild(document.createTextNode(p)); });
+    return w;
+  }
   // the card for one game: picture, one line why, name, button. kind = 'next' (end card) or 'other' (pause, offer)
   function gameCard(p,kind){
     var g=GAMES[p.id], main=kind==='next', box=dir(el('div','cde-nx')), im=el('img'); im.src=g.p+'.webp'; im.alt=''; im.width=88; im.height=88; im.decoding='async';
     box.appendChild(im);
     box.appendChild(el('span','cde-lead',L[kind+(p.easier?'E':p.topic?'T':'N')]));
     var nm=el('bdi','cde-name',g.n+(p.topic&&LANG==='en'?': '+topicName(p.topic):'')); nm.setAttribute('lang','en'); nm.setAttribute('dir','ltr'); box.appendChild(nm);
-    box.appendChild(el('span','cde-why',g[LANG]));
+    box.appendChild(whyLine(g[LANG]));
     var a=link('cde-btn'+(main?' go':''),href(p.id,p.topic),'play',kind==='next'?L.play:L.playIt); quiet(a); box.appendChild(a);   // the end card's tap is counted there (ge _next)
     return {box:box,go:a};
   }
