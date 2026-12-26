@@ -1,9 +1,5 @@
-// Known split by device (src/utils/visitorArm.js, salt 'known', 11-27; from feat/known-two-days-1127 0020ca97).
-// ARM 1 (the tests from 0020ca97, run with the arm forced): a word is KNOWN = right on the first try on two DIFFERENT
-// local days. ARM 0 / uncounted (the last block): main's rule exactly, no new card fields, no wpV, no migration.
-// Before this, updateWordSR stepped the interval on every right answer (3 in one sitting: 1 -> 3 -> 7 -> 14)
-// and "mastered" / lesson completed / the map's ● all came true in one sitting. Every test below fails on
-// the previous commit (the helpers it imports did not exist, or the old rule gives the opposite answer).
+// A word is KNOWN = right on the first try on two DIFFERENT local days. One sitting is never enough: "mastered", a
+// completed lesson and the map's ● all need a second day.
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import {
@@ -16,16 +12,12 @@ import { knownTopicCounts } from '../utils/mastery';
 import { WORDS } from '../data/words';
 import MasteryMap from '../components/MasteryMap';
 import { addPlayer, saveStats, loadStats, resetPlayerProgress } from '../utils/storage';
-import { setArmForTests } from '../utils/visitorArm';
 
 vi.mock('../utils/learnBeacon', () => ({ sendLearn: vi.fn(), sendLearnBatch: vi.fn() }));
 
 const DAY = 86400000;
 const T0 = new Date(2026, 10, 26, 10, 0, 0).getTime(); // a local morning
 const lesson = LESSONS[0];
-
-beforeEach(() => setArmForTests('known', 1));
-afterEach(() => setArmForTests());
 
 const answerAll = (wp, ids, correct, now, times = 1) => {
   let out = wp;
@@ -158,7 +150,6 @@ describe('blocked storage (in-memory copy for the visit)', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it('known days survive within the visit, and an old-shape copy is migrated', async () => {
-    (await import('../utils/visitorArm')).setArmForTests('known', 1); // the fresh module graph reads its own arm
     const s = await import('../utils/storage');
     const sr = await import('../utils/spaced-repetition');
     const id = s.addPlayer('Dana', '🐱', true);
@@ -172,47 +163,4 @@ describe('blocked storage (in-memory copy for the visit)', () => {
     expect(back.wpV).toBe(sr.WP_V);
     expect(back.wordProgress.dog.known).toBe(true);
   });
-});
-
-describe('arm 0 and uncounted: main\'s rule, nothing new written', () => {
-  for (const arm of [0, null]) {
-    it(`arm ${arm}: three right answers in one sitting = interval 14 = mastered, the lesson completed`, () => {
-      setArmForTests('known', arm);
-      const wp = answerAll({}, lesson.wordIds, true, T0, 3);
-      const c = wp[lesson.wordIds[0]];
-      expect(c).toEqual({ lastSeen: T0 + 2 * 60000, interval: 14, correct: 3, wrong: 0 }); // no rd / known / ud / li
-      expect(isWordMastered(wp, lesson.wordIds[0])).toBe(true);
-      expect(getLessonStatus(lesson, wp)).toBe('completed');
-      expect(masteredCount({ wordProgress: wp })).toBe(lesson.wordIds.length);
-      expect(knownCount(wp)).toBe(lesson.wordIds.length);
-      // a miss resets and un-masters (main's rule)
-      const missed = updateWordSR(wp, lesson.wordIds[0], false, { now: T0 + DAY });
-      expect(missed[lesson.wordIds[0]]).toEqual({ lastSeen: T0 + DAY, interval: 1, correct: 3, wrong: 1 });
-      expect(isKnownCard(missed[lesson.wordIds[0]])).toBe(false);
-    });
-
-    it(`arm ${arm}: a saved v1 blob is not migrated and a new player has no wpV`, () => {
-      setArmForTests('known', arm);
-      localStorage.clear();
-      const id = addPlayer('Old', '⭐', true);
-      const old = { cat: { lastSeen: T0, interval: 14, correct: 3, wrong: 0 } };
-      localStorage.setItem(`childrendoenglish-player-${id}`, JSON.stringify({ totalQuizzes: 4, wordProgress: old }));
-      const s = loadStats(id);
-      expect(s.wpV).toBeUndefined();
-      expect(s.wordProgress).toEqual(old);
-      expect(migrateWordProgress({ wordProgress: old })).toEqual({ wordProgress: old });
-      resetPlayerProgress(id);
-      expect(loadStats(id).wpV).toBeUndefined();
-    });
-
-    it(`arm ${arm}: the inbox tally-only path notes no known-day; the map ● is main's wordMap`, () => {
-      setArmForTests('known', arm);
-      let wp = updateWordSR({}, 'cat', true, { now: T0 + DAY });
-      wp = applyInboxEntries(wp, [{ w: 'cat', ok: true, t: T0, s: 'g-x' }], { now: T0 + DAY + 1000 });
-      expect(wp.cat.rd).toBeUndefined();
-      const wordMap = { cat: { s: 2, d: '2026-11-26' } };
-      render(<MasteryMap wordMap={wordMap} wordProgress={wp} words={WORDS} lang="en" onPickTopic={() => {}} />);
-      expect(screen.getByRole('button', { name: /^Animals: 1 /i })).toBeInTheDocument();
-    });
-  }
 });

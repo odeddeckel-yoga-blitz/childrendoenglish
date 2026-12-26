@@ -6,6 +6,8 @@
  * NOT a load failure — TTS would be blocked the same way. */
 (function () {
   var clip = null;
+  var CLIP_V = { socks: 2 };   // recorded again: a new address, as in src/data/clipVersions.js
+  var urlOf = function (key) { return '/audio/' + key + '.mp3' + (CLIP_V[key] ? '?v=' + CLIP_V[key] : ''); };
   var keyOf = function (text) { return String(text).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'); };
   /* Words loaded ahead (cdePreload): on a slow line a word fetched only when it is due started up to ~1 s after the
    * word before it (Rhyme Time's pair after an answer, cold speech-sync 11-08). The same element is played later, so it
@@ -16,7 +18,7 @@
       (words || []).forEach(function (w) {
         var key = keyOf(w);
         if (!key || pre[key]) return;
-        var a = new Audio('/audio/' + key + '.mp3'); a.preload = 'auto';
+        var a = new Audio(urlOf(key)); a.preload = 'auto';
         pre[key] = a; preOrder.push(key);
         if (preOrder.length > 40) delete pre[preOrder.shift()];
       });
@@ -29,7 +31,7 @@
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
       var key = keyOf(text), ready = !src && pre[key];
       if (ready && !ready.error) { clip = ready; try { clip.currentTime = 0; } catch (e) {} }
-      else clip = new Audio(src || '/audio/' + key + '.mp3');
+      else clip = new Audio(src || urlOf(key));
       var failed = false;
       var fail = function () { if (!failed) { failed = true; if (fallback) fallback(); } };
       /* a preloaded element is played again later: drop the last word's handler, or its fallback would speak it */

@@ -13,63 +13,63 @@
   "rewrites": [
     {
       "source": "/play",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/learn",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/flashcards",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/badges",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/progress",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/path",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/parent",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/players",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/manage",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/new-player",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/my-words",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/app",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/daily-review",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/today",
-      "destination": "/"
+      "destination": "/app/index.html"
     },
     {
       "source": "/letters",
-      "destination": "/"
+      "destination": "/app/index.html"
     }
   ],
   "headers": [
@@ -140,6 +140,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },

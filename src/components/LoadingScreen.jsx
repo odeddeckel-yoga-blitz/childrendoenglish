@@ -1,7 +1,12 @@
 import { useState, useEffect } from 'react';
 import { t } from '../utils/i18n';
+import { PracticeLoading, usePracticeLook } from './PracticeLook';
 
-export default function LoadingScreen({ progress = 0, lang = 'en', failed = false, onRetry, onCancel }) {
+export default function LoadingScreen(props) {
+  return usePracticeLook() ? <PracticeLoading progress={0} lang="en" {...props} /> : <Loading {...props} />;
+}
+
+function Loading({ progress = 0, lang = 'en', failed = false, onRetry, onCancel }) {
   const circumference = 2 * Math.PI * 80;
   const offset = circumference - (circumference * progress) / 100;
   const [timedOut, setTimedOut] = useState(false);

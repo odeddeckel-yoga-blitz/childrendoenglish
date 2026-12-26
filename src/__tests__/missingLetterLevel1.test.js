@@ -17,6 +17,7 @@ function boot() {
   window.cdeSay = (w, fb, src) => said.push({ w, src });
   window.cdeSayDone = (ms, cb) => cb();
   delete window.ML;
+  window.CDE_WAY = { topic() {} }; window.CDE_TOPICS = { asked: () => '', chips() {} };   // a run without a topic (topic runs: gameTopics.test.js)
   new Function(SRC)();
   return said;
 }

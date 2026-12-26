@@ -2,15 +2,13 @@ import { useEffect } from 'react';
 import { Map, Check } from 'lucide-react';
 import { t } from '../utils/i18n';
 import { sendLearn } from '../utils/learnBeacon';
-import { topicCounts, knownTopicCounts, hasEarlierProgress, todayKey } from '../utils/mastery';
-import { treatFor } from '../utils/visitorArm';
+import { knownTopicCounts, hasEarlierProgress, todayKey } from '../utils/mastery';
 
 // Mastery map on the menu (kit RL16 rules, src/utils/mastery.js): one button per word category with
 // ● mastered / ◐ learning / ○ not yet; a tap starts a quiz on that category (RL14 topic pick).
 // No points, streaks or timers; nothing decays. Shown once the child has answered a word.
 // ● counts KNOWN words (first-try right on two different days, wordProgress), not wordMap's one-try ●.
-// Known split (utils/visitorArm.js, salt 'known'): the control arm keeps main's wordMap ● (one first-try right).
-export default function MasteryMap({ wordMap, wordProgress, words, lang, onPickTopic, v2 = treatFor('known') }) {
+export default function MasteryMap({ wordMap, wordProgress, words, lang, onPickTopic }) {
   const has = wordMap && Object.keys(wordMap).length > 0;
   useEffect(() => {
     if (!has) return;
@@ -19,7 +17,7 @@ export default function MasteryMap({ wordMap, wordProgress, words, lang, onPickT
   }, [has]); // eslint-disable-line react-hooks/exhaustive-deps -- once per menu visit
   if (!has) return null;
   const cats = [...new Set(words.map((w) => w.category))];
-  const rows = cats.map((c) => ({ c, n: v2 ? knownTopicCounts(wordProgress, wordMap, words, c) : topicCounts(wordMap, words, c) }))
+  const rows = cats.map((c) => ({ c, n: knownTopicCounts(wordProgress, wordMap, words, c) }))
     // topics the child has started first, then the rest in our own order
     .sort((a, b) => (b.n.mastered + b.n.learning > 0) - (a.n.mastered + a.n.learning > 0));
   return (

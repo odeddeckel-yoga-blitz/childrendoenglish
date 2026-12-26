@@ -1,4 +1,4 @@
-/* Feelings (/games/feelings/, wave 2 11-08). Thirteen feeling words, each a Microsoft Fluent 3D face (MIT; data.js).
+/* Feelings (/games/feelings/, wave 2 11-08). Thirteen feeling words, each our own drawing (data.js).
    Level 1 = "Which face is happy?": the word is said, tap its face from three.
    Level 2 = one face, pick its word from three (each word has a speaker).
    Level 3 = a situation ("I got a new puppy!", said by Piper): pick how they feel from three faces. A feeling that could
@@ -174,6 +174,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){
@@ -188,6 +189,7 @@ function renderEnd(){
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
+if(window.CDE_WAY) CDE_WAY.topic('feelings');   // the whole game is this topic
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;

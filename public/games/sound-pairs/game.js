@@ -2,10 +2,10 @@
    One word plays; the child taps which of two near-identical words it was.
    Each level is one sound contrast Hebrew speakers merge (p/b, a/u, e/a, th,
    ee/i). A wrong tap replays the heard word and its partner so the difference
-   is audible. Audio = /audio/pairs/<word>.mp3, rendered for this game and
-   whisper-checked to be heard as itself and never as its partner (2026-10-29).
-   v/w: whisper can't confirm a clear "v", so vest/vet/vent are the clips the
-   owner confirmed by ear (2026-10-29: vest amy 1.2, vet + vent amy 1.5).
+   is audible. Audio = /audio/pairs/<word>.mp3, recorded for this game by
+   scripts/pairs-audio.py. RULE: the two words of a pair are ONE speaker at one
+   speed and one loudness; otherwise a child can go by the voice and never listen
+   to the sound (src/__tests__/soundPairsVoice.test.js).
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open /
    g_start / g_lvl / g_cmp @ sound-pairs, and mp @ <contrast>_<ok|no>. */
 (function(){
@@ -38,8 +38,8 @@ var LEVELS=[
   {id:'p-b', label:{en:'P or B?',he:'P או B',es:'¿P o B?'}, pairs:[['pear','bear'],['pea','bee'],['pig','big'],['pack','back'],['park','bark']]},
   {id:'a-u', label:{en:'a (cat) or u (cut)?',he:'a (cat) או u (cut)',es:'¿a (cat) o u (cut)?'}, pairs:[['cat','cut'],['cap','cup'],['bag','bug'],['hat','hut'],['fan','fun'],['ran','run']]},
   {id:'e-a', label:{en:'e (pen) or a (pan)?',he:'e (pen) או a (pan)',es:'¿e (pen) o a (pan)?'}, pairs:[['pen','pan'],['bed','bad'],['ten','tan'],['men','man'],['pet','pat']]},
-  {id:'th', label:{en:'th (three) or t/s (tree)?',he:'th (three) או t/s (tree)',es:'¿th (three) o t/s (tree)?'}, pairs:[['three','tree'],['thin','tin'],['think','sink'],['mouth','mouse'],['thank','tank'],['path','pass']]},
-  {id:'th-d', label:{en:'th (they) or d (day)?',he:'th (they) או d (day)',es:'¿th (they) o d (day)?'}, pairs:[['they','day'],['then','den'],['though','dough'],['those','doze'],['breathe','breed']]},
+  {id:'th', label:{en:'th (three) or t/s (tree)?',he:'th (three) או t/s (tree)',es:'¿th (three) o t/s (tree)?'}, pairs:[['three','tree'],['think','sink'],['mouth','mouse'],['thank','tank'],['path','pass']]},
+  {id:'th-d', label:{en:'th (they) or d (day)?',he:'th (they) או d (day)',es:'¿th (they) o d (day)?'}, pairs:[['they','day'],['then','den'],['those','doze']]},
   {id:'ee-i', label:{en:'ee (sheep) or i (ship)?',he:'ee (sheep) או i (ship)',es:'¿ee (sheep) o i (ship)?'}, pairs:[['sheep','ship'],['seat','sit'],['feet','fit'],['heel','hill'],['eat','it'],['leave','live'],['sleep','slip'],['cheek','chick']]},
   {id:'v-w', label:{en:'v (vest) or w (west)?',he:'v (vest) או w (west)',es:'¿v (vest) o w (west)?'}, pairs:[['vest','west'],['vet','wet'],['vent','went']]}
 ];
@@ -48,11 +48,11 @@ var ROUNDS=8;
 /* SP v2 data, one table (used only when SP_V2_ON):
    teach = the two sounds of each contrast + one example word each (the first
            pair of the level, so it is a clip that level already plays);
-   es    = contrasts Spanish speakers merge (sh/ch, short e/i). Their clips are
-           /audio/cvc/ (Read It!), where each pair below was whisper-checked as a
-           neighbour of the other (shown together in a Read It! hear triple).
+   es    = contrasts Spanish speakers merge (sh/ch, short e/i). Same clips folder
+           and same rule as above (until 12-26 they borrowed Read It!'s /audio/cvc/
+           clips, where the two words of a pair could be two different speakers).
            b/v, j/y and s+consonant were dropped: no pair with clips for both words.
-           Pairs are 'a/b' strings so the /audio/pairs/ coverage regex skips them.
+           quiet = its answers are not counted until the shape of that item is approved.
    order = levels easiest first per interface language. Evidence for he and en: right
            answers per contrast, 6 weeks to 12-22 (he: v-w 80, p-b 65, th-d 63, th 61,
            a-u 60, e-a 59, ee-i 45; en: v-w 90, th 78, a-u 75, p-b 74, e-a 67, th-d 63,
@@ -64,10 +64,10 @@ var SP_V2={
   teach:{'p-b':'p/pear b/bear','a-u':'a/cat u/cut','e-a':'e/pen a/pan','th':'th/three t/tree','th-d':'th/they d/day',
     'ee-i':'ee/sheep i/ship','v-w':'v/vest w/west','sh-ch':'sh/ship ch/chip','e-i':'e/pen i/pin'},
   es:[
-    {id:'sh-ch', dir:'cvc', label:{en:'sh (ship) or ch (chip)?',he:'sh (ship) או ch (chip)',es:'¿sh (ship) o ch (chip)?'},
+    {id:'sh-ch', quiet:1, label:{en:'sh (ship) or ch (chip)?',he:'sh (ship) או ch (chip)',es:'¿sh (ship) o ch (chip)?'},
      pairs:'ship/chip shop/chop sheep/cheap dish/ditch cash/catch'},
-    {id:'e-i', dir:'cvc', label:{en:'e (pen) or i (pin)?',he:'e (pen) או i (pin)',es:'¿e (pen) o i (pin)?'},
-     pairs:'pen/pin ten/tin pet/pit set/sit let/lit peg/pig'}
+    {id:'e-i', quiet:1, label:{en:'e (pen) or i (pin)?',he:'e (pen) או i (pin)',es:'¿e (pen) o i (pin)?'},
+     pairs:'pen/pin pet/pit set/sit peg/pig'}
   ],
   // [word, he, es] for the es-set words W lacks (MACHINE DRAFT)
   gloss:{chip:['צ׳יפס','papa frita'],shop:['חנות','tienda'],chop:['לקצוץ','picar'],cheap:['זול','barato'],
@@ -82,7 +82,7 @@ var SP_V2={
 if(SP_V2_ON){
   var byId={};
   LEVELS.concat(SP_V2.es.map(function(l){
-    return {id:l.id, dir:l.dir, label:l.label, pairs:l.pairs.split(' ').map(function(p){ return p.split('/'); })};
+    return {id:l.id, quiet:l.quiet, label:l.label, pairs:l.pairs.split(' ').map(function(p){ return p.split('/'); })};
   })).forEach(function(l){ byId[l.id]=l; });
   LEVELS=(SP_V2.order[LANG]||SP_V2.order.en).map(function(id){ return byId[id]; });
   Object.keys(SP_V2.gloss).forEach(function(k){ if(!W[k]) W[k]=SP_V2.gloss[k]; });
@@ -103,11 +103,13 @@ function beacon(ev,item){
 }
 beacon('g_open','sound-pairs');
 
-var clip=null, clipDir='pairs'; // clipDir: the level's audio set (v2 es levels use 'cvc')
+// ?v: browsers keep a clip for a week whatever the service worker does, so a set that is recorded again needs a new address.
+// Without it a child who played before would hear one word of a pair from the old set and its partner from the new one.
+var clip=null, CLIPS='?v=2';
 function play(word, done){
   try{
     if(clip){ clip.onended=null; clip.pause(); }
-    clip=new Audio('/audio/'+clipDir+'/'+word+'.mp3');
+    clip=new Audio('/audio/pairs/'+word+'.mp3'+CLIPS);
     if(done) clip.onended=done;
     var p=clip.play(); if(p&&p.catch) p.catch(function(){ if(done) done(); });
   }catch(e){ if(done) done(); }
@@ -132,10 +134,7 @@ function plan(level){
 
 function startLevel(i){
   S.lvl=i; S.round=0; S.score=0; S.rounds=plan(LEVELS[i]);
-  if(SP_V2_ON){
-    clipDir=LEVELS[i].dir||'pairs';
-    if(!taught[LEVELS[i].id]) return renderTeach();
-  }
+  if(SP_V2_ON&&!taught[LEVELS[i].id]) return renderTeach();
   renderRound();
 }
 
@@ -219,7 +218,7 @@ function renderRound(){
     b.addEventListener('click',function(){
       if(answered) return; answered=true;
       var ok=w===r.target;
-      if(!lv.dir) beacon('mp',lv.id+'_'+(ok?'ok':'no')); // v2 es levels: no mp item until its shape is approved
+      if(!lv.quiet) beacon('mp',lv.id+'_'+(ok?'ok':'no'));
       if(ok){
         S.score++; b.classList.add('ok');
         fb.innerHTML=T('right');
@@ -272,13 +271,14 @@ function nextRound(){
   var last=S.lvl===LEVELS.length-1;
   if(last){ beacon('g_cmp','sound-pairs'); return renderEnd(); }
   var box=el('div','card');
-  box.appendChild(el('div','stars','⭐'.repeat(stars)+'☆'.repeat(3-stars)));
+  var st=elh('div','stars',IC('star').repeat(stars)+'<span style="opacity:.25">'+IC('star').repeat(3-stars)+'</span>'); st.setAttribute('role','img'); st.setAttribute('aria-label',stars+' / 3'); box.appendChild(st);
   box.appendChild(el('h2',null,T('levelDone')));
   box.appendChild(el('p','score',S.score+' / '+ROUNDS));
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:'sound-pairs',level:S.lvl,stars:stars,at:box});
 }
 
 function renderEnd(){

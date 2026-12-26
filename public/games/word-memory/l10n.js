@@ -2,7 +2,7 @@
    stay English; only the chrome (and the meaning line under a found word) switches. */
 var IC=window.CDE_IC||function(){return '';};
 window.CDE_STRINGS={
-  en:{sub:'A memory game in English. Flip two cards and find a <b>picture and its word</b>. Each word is read aloud when you find it.',
+  en:{keep:'Keep playing',stop:'Finish here',sub:'A memory game in English. Flip two cards and find a <b>picture and its word</b>. Each word is read aloud when you find it.',
       pickTopic:'Pick a topic:',start:IC("play")+' Start',
       tAnimals:IC("paw-print")+' Animals',tFood:IC("apple")+' Food',tToys:IC("puzzle")+' Toys',tHome:IC("house")+' Home',
       tClothing:IC("shirt")+' Clothing',tTransport:IC("bus")+' Transport',tMixed:IC("dices")+' Mixed',
@@ -12,7 +12,7 @@ window.CDE_STRINGS={
       levelDone:'Level done!',movesLine:'{m} moves',starsOf:'{s} of 3 stars',
       nextLevel:'Next level '+IC("arrow-right"),retry:IC("rotate-ccw")+' Try this level again',
       allDone:IC("trophy")+' Great memory!',totalMoves:'Total moves: {m}',playAgain:IC("rotate-ccw")+' Play again',otherTopic:IC("layers")+' Pick another topic'},
-  he:{sub:'משחק זיכרון באנגלית. הופכים שני קלפים ומחפשים <b>תמונה והמילה שלה</b>. כל מילה נקראת בקול כשמוצאים אותה. אפשר לשחק לבד או עם כל הכיתה על המקרן.',
+  he:{keep:'ממשיכים לשחק',stop:'מסיימים כאן',sub:'משחק זיכרון באנגלית. הופכים שני קלפים ומחפשים <b>תמונה והמילה שלה</b>. כל מילה נקראת בקול כשמוצאים אותה. אפשר לשחק לבד או עם כל הכיתה על המקרן.',
       pickTopic:'בוחרים נושא:',start:IC("play")+' מתחילים',
       tAnimals:IC("paw-print")+' בעלי חיים',tFood:IC("apple")+' אוכל',tToys:IC("puzzle")+' צעצועים',tHome:IC("house")+' בבית',
       tClothing:IC("shirt")+' בגדים',tTransport:IC("bus")+' תחבורה',tMixed:IC("dices")+' מעורב',
@@ -22,7 +22,7 @@ window.CDE_STRINGS={
       levelDone:'השלב הושלם!',movesLine:'{m} מהלכים',starsOf:'{s} מתוך 3 כוכבים',
       nextLevel:'לשלב הבא '+IC("arrow-left"),retry:IC("rotate-ccw")+' לנסות את השלב שוב',
       allDone:IC("trophy")+' זיכרון של אלופים!',totalMoves:'סך הכול מהלכים: {m}',playAgain:IC("rotate-ccw")+' לשחק שוב',otherTopic:IC("layers")+' לבחור נושא אחר'},
-  es:{sub:'Un juego de memoria en inglés. Voltea dos cartas y encuentra <b>una imagen y su palabra</b>. Cada palabra se lee en voz alta cuando la encuentras.',
+  es:{keep:'Seguir jugando',stop:'Terminar aquí',sub:'Un juego de memoria en inglés. Voltea dos cartas y encuentra <b>una imagen y su palabra</b>. Cada palabra se lee en voz alta cuando la encuentras.',
       pickTopic:'Elige un tema:',start:IC("play")+' Empezar',
       tAnimals:IC("paw-print")+' Animales',tFood:IC("apple")+' Comida',tToys:IC("puzzle")+' Juguetes',tHome:IC("house")+' La casa',
       tClothing:IC("shirt")+' Ropa',tTransport:IC("bus")+' Transporte',tMixed:IC("dices")+' Mezcla',

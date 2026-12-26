@@ -14,6 +14,7 @@
 // until the /he/ head-term test ends (~Nov 14) — keep it that way.
 import { printQrBlock } from './qr-svg.mjs';
 import { collides } from '../src/data/words.js';
+import { clipFile } from '../src/data/clipVersions.js';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { existsSync } from 'fs';
 import { join, dirname } from 'path';
@@ -220,7 +221,7 @@ ${body}
   function setPage({ dir, path, title, description, test, crumbItems, navHtml, h1Html, answer, listHeading, words, afterTable = '', practiceKey, faqPairs, sheetsName, shareTitle, ctaUtm, footerNote, battleHref = null, step = null, pin = null, afterPractice = '', gameFirst = '', packHref = null, packRow = '' }) {
     const items = words.map((w) => {
       const base = byId.get(w.wordId);
-      return { en: w.en, he: w.he, ex: w.ex || null, chip: w.chip || null, id: w.wordId || null, audio: `/audio/${audioKey(w.en)}.mp3`, img: base?.imageUrl || null, ...hebrewOptions(w, words) };
+      return { en: w.en, he: w.he, ex: w.ex || null, chip: w.chip || null, id: w.wordId || null, audio: `/audio/${clipFile(audioKey(w.en))}`, img: base?.imageUrl || null, ...hebrewOptions(w, words) };
     });
     const rows = items.map((it) => `
           <tr>
@@ -242,7 +243,7 @@ ${body}
   <header class="hero">
     <h1>${h1Html}</h1>
     <p class="answer">${heBidi(answer).replaceAll('\u0001', CHECK_ICON)}</p>
-    <p class="jump-row"><a class="jump-btn" href="#practice-h"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> תרגול</a></p>
+    <p class="jump-row"><a class="jump-btn" href="#practice-h"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> תרגול</a>${pin ? ` <a class="share-btn" data-share="gc" href="https://classroom.google.com/share?url=${pageUrl}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Google Classroom')}</a>` : ''}</p>
     ${pin ? `<p class="pin-row"><button type="button" class="pin-btn" data-pin-unit="${path}" data-pin-name="${escapeHtml(pin)}" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-pin"/></svg> זו היחידה שלנו השבוע</button></p>
     <p class="pin-hint" hidden>נשמר במכשיר הזה: האפליקציה תיפתח עם כרטיס ליחידה הזו.</p>` : ''}
   </header>

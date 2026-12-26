@@ -6,6 +6,7 @@ import useSoundFallback from '../hooks/useSoundFallback';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
 import MissHelp from './MissHelp';
+import { PracticeQuestion, usePracticeLook } from './PracticeLook';
 import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable, isSlowAudio, setSlowAudio } from '../utils/sound';
 import { t } from '../utils/i18n';
@@ -27,6 +28,7 @@ export default function AudioQuiz({ words, lang = 'en', wordProgress, soundEnabl
 
   const ttsOk = isTTSAvailable();
 
+  const look = usePracticeLook();
   const quiz = useQuizState({
     words,
     mode: 'audio',
@@ -88,6 +90,20 @@ export default function AudioQuiz({ words, lang = 'en', wordProgress, soundEnabl
   }, [quiz.currentIndex, quiz.currentWord, ttsOk, q1, onPlayed]);
 
   if (!quiz.currentWord) return null;
+
+  if (look) {
+    const shown = !ttsOk || fb.revealed || quiz.answered || firstQuiz;
+    return (
+      <PracticeQuestion
+        quiz={quiz} lang={lang} ttsOk={ttsOk} soundEnabled={soundEnabled} onToggleSound={onToggleSound} needTap={needTap}
+        onHear={() => { if (needTap && quiz.currentIndex === 0) q1('q1_hear_tap'); setNeedTap(false); onReplay(); speakWord(quiz.currentWord.word); }}
+        slow={slow} onSlow={() => { setSlowAudio(!slow); setSlow(!slow); onReplay(); speakWord(quiz.currentWord.word); }}
+        word={shown ? quiz.currentWord.word : null} revealed={fb.revealed ? fb.reason : null}
+        help={!ttsOk ? (ttsUnavailableToast ? t('audioUnavailable', lang) : null) : needTap ? t('tapToHearWord', lang) : fb.revealed ? t('cantHearWord', lang) : shown ? null : t('hearAgain', lang)}
+        loadedImages={loadedImages} onImageLoad={(id) => setLoadedImages((prev) => new Set(prev).add(id))}
+      />
+    );
+  }
 
   return (
     <div className="animate-fade-in space-y-4">
