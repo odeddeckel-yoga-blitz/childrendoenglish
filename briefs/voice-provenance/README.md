@@ -16,3 +16,6 @@ file; remove the line when the owner clears the clip and ship its re-render in a
 `ship-10.csv` (Sound Pairs, `scripts/pairs-audio.py`): the first batch with clips that did not exist before; those rows say
 `new clip` in `old_voice` and have no `old_sha1`. `src/__tests__/soundPairsVoice.test.js` reads the voice of both words of
 every pair from the last row of each file: a pair with two voices or two speeds fails.
+`heard.csv` (`scripts/clip-rerecord.py`): clips that were recorded again because they were unclear, with how many of six hearings
+(three speech models, two windows each) equal the clip's own text. `src/__tests__/clipHeard.test.js` wants five of six and the
+exact bytes; `scripts/clip-rerecord.py --check` listens again. Hearings are evidence, not proof: a person should listen too.

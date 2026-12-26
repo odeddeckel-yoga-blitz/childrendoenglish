@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import ES_GLOSSES from '../src/data/word-glosses-es.js';
+import { clipFile } from '../src/data/clipVersions.js';
 import { READING_UI } from '../src/data/readingUi.js';
 import { TNUFA6_HOLD, TNUFA_PATH, TNUFA_UI } from '../src/data/tnufa6.js';
 import { printQrBlock, PRINT_QR_CSS } from './qr-svg.mjs';
@@ -627,7 +628,7 @@ function buildWordPage(word, categorySlug, categoryDisplayName, categoryWords) {
   const title = override.title || `${capitalWord} | ${he} באנגלית — Meaning for Kids, Picture & Audio | Children Do English`;
   // An override's "real photo" stays only when this word's picture is a photo (page triage 11-08).
   const description = truthfulPictureText(override.description, isPhoto(word.id)) || `${he} באנגלית: ${word.word}. ` + `What does "${word.word}" mean? Kid-friendly definition: ${word.definition}. With picture, audio pronunciation (${word.phonetic}), example sentence, and Hebrew translation (${word.hebrewTranslation}). Free for kids ages 6-12.`;
-  const audioFile = word.word.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') + '.mp3';
+  const audioFile = clipFile(word.word.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'));
   // Deterministic same-category distractors (different word text AND Hebrew, so
   // the mini-quiz never shows a synonym pair like taxi/cab as separate options)
   const sibs = categoryWords.filter((w) => w.id !== word.id
@@ -1365,8 +1366,8 @@ const ES_PLAY_WITH = {
   nature: 'la naturaleza', colors: 'los colores', numbers: 'los números', clothing: 'la ropa', school: 'la escuela',
   sports: 'los deportes', feelings: 'las emociones', everyday: 'las cosas de todos los días', toys: 'los juguetes',
 };
-const audioFor = (w) => `/audio/${w.word.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-')}.mp3`;
-const hasAudio = (w) => existsSync(join(ROOT, 'public', audioFor(w)));
+const audioFor = (w) => `/audio/${clipFile(w.word.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'))}`;
+const hasAudio = (w) => existsSync(join(ROOT, 'public', audioFor(w).split('?')[0]));
 
 // `words` (held: SEO_TEST_HOLDOUT out) feeds only the <title>/<meta>/og/twitter, frozen for the 11-14
 // count-led title test; the visible page lists `listWords` (every live word in the category, mockup b:
@@ -4921,7 +4922,7 @@ function miniQuizHtml(pool, seed, { title = '<svg class="ic" aria-hidden="true" 
   const opts = [word, d1, d2];
   const rot = hash % 3;
   const ordered = opts.slice(rot).concat(opts.slice(0, rot));
-  const audioFile = word.word.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') + '.mp3';
+  const audioFile = clipFile(word.word.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'));
   return `
     <div class="mini-quiz" data-answer="${word.id}">
       <h2>${title}</h2>
