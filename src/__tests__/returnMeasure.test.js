@@ -91,6 +91,21 @@ describe('B1b: h1 and first-return buckets (public/land-beacon.js)', () => {
     expect(localStorage.getItem(RET_KEY)).toBe('n');
   });
 
+  it.each(['/es/', '/es/juegos/', '/games/word-zapper/?lang=es'])('a Spanish page (%s) sets no flag, counts no first tap and no first return, and drops a flag it finds', (url) => {
+    const tap = load(url);
+    tap();
+    expect(items('vis')).toEqual(['vis@new']);
+    expect(localStorage.getItem(RET_KEY)).toBeNull();
+    localStorage.setItem('cde_seen', daysAgo(1));
+    localStorage.setItem(RET_KEY, 'h');
+    load(url);
+    expect(items('vis')).toEqual(['vis@r1']);
+    expect(localStorage.getItem(RET_KEY)).toBeNull();
+    load('/games/word-zapper/'); localStorage.setItem(RET_KEY, 'n'); // first seen on an English page, then a tap on a Spanish one
+    load(url)();
+    expect(b1()).toEqual([]);
+  });
+
   it('nothing but the bucket word leaves the device: no date, no flag value in any body', () => {
     localStorage.setItem('cde_seen', daysAgo(1));
     localStorage.setItem(RET_KEY, 'h');

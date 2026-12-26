@@ -255,6 +255,9 @@
     // Nobody is counted before their privacy page says so: the Spanish one does not yet. src/__tests__/arrivals.test.js ties
     // this switch to the sentence in i18n-es.js.
     var ARR_ES = false;
+    // The same for the first-return flags (cde_ret): the Spanish privacy page does not name them yet, so a Spanish page sets,
+    // counts and keeps none. src/__tests__/privacyReturnCount.test.js ties this switch to the sentence in i18n-es.js.
+    var RET_ES = false, retOk = RET_ES || !(l === 'es' || /[?&]lang=es/.test(location.search));
     try {
       var heTopic = /^\/he\/english-games\/([a-z]+)\/?$/.exec(p), enTopic = TOPIC_PAGE.exec(p), aGame = gameOf(p);
       var where = aGame ? 'g-' + aGame[1] : enTopic ? 't-' + enTopic[1] : heTopic ? 'he-' + heTopic[1]
@@ -293,7 +296,7 @@
         // below when the day's bucket was new) → vis @ h1 once per browser, the bot-free denominator of site D1/D7.
         try {
           var rf = (localStorage.getItem(RET_KEY) || '').split(',').filter(Boolean);
-          if (rf.indexOf('n') >= 0 && localStorage.getItem('cde_seen') === ymdLocal()) {
+          if (retOk && rf.indexOf('n') >= 0 && localStorage.getItem('cde_seen') === ymdLocal()) {
             var rn = rf.map(function (x) { return x === 'n' ? 'h' : x; }).join(',');
             localStorage.setItem(RET_KEY, rn);
             if (localStorage.getItem(RET_KEY) === rn) tb.push({ e: 'vis', i: 'h1' });
@@ -334,7 +337,8 @@
         var out = [{ e: 'vis', i: b }];
         try {
           var rflags = (localStorage.getItem(RET_KEY) || '').split(',').filter(Boolean), rx = [];
-          if (rflags.length || b === 'new') {
+          if (!retOk) localStorage.removeItem(RET_KEY);
+          else if (rflags.length || b === 'new') {
             if (rflags.indexOf('h') >= 0) {
               var fr = b === 'r1' ? 'fr1' : b === 'r2-7' ? 'fr2-7' : b === 'r8-30' ? 'fr8-30' : '';
               if (fr) rx.push({ e: 'vis', i: fr });
