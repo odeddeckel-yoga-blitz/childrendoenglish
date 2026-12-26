@@ -13,9 +13,8 @@ import HE from '../src/utils/i18n-he.js';
 import ES from '../src/utils/i18n-es.js';
 
 export const DATA = { steps: LADDER.length, bonus: BONUS.length, games: SPOTLIGHT_GAMES.length + HUB_ONLY_GAMES.length };
-// Texts that may still say 11 steps (and nothing else that is wrong) until the Spanish texts are changed; the commit that changes them empties this list, and the
-// check itself fails when a place named here is no longer wrong.
-export const WAITING = ['es/index.html', 'es/about/index.html', 'app texts es'];
+// Places that may go on saying 11 steps for a while. None now; the check fails when a place named here is right by then.
+export const WAITING = [];
 
 const WORDS = {};
 const list = (s) => s.split(' ').forEach((w, i) => { for (const x of w.split('/')) WORDS[x] = i + 2; });

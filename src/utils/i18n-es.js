@@ -454,13 +454,13 @@ export default {
   faq6Q: '¿Pueden varios niños usar la app?',
   faq6A: '¡Sí! La app admite múltiples perfiles de jugador para que cada hermano pueda seguir su propio progreso de forma independiente.',
   faq7Q: '¿Cómo enseña vocabulario?',
-  faq7A: 'Cada grupo de 10 palabras sube una escalera de práctica de 11 pasos — tarjetas, quizzes de escucha y lectura, juegos de letras que faltan, práctica de oraciones y juegos arcade — con repetición espaciada hasta dominarlas.',
+  faq7A: 'Cada grupo de 10 palabras sube una escalera de práctica de {{steps}} pasos — tarjetas, quizzes de escucha y lectura y juegos — con repetición espaciada hasta dominarlas. La ortografía y las oraciones son opcionales.',
 
   // Language select
   confirmLanguage: '¿Qué idioma hablas?',
   landingStatsWords: '{{n}}+ Palabras',
   landingStatsCategories: '13 Categorías',
-  landingStatsModes: 'Escalera de 11 pasos',
+  landingStatsModes: 'Escalera de {{steps}} pasos',
   landingFeaturesHeading: 'Todo lo que tu hijo necesita',
   landingReadyTitle: '¿Listo para empezar a aprender?',
   landingReadyDesc: 'Elige tu idioma y comienza de inmediato.',

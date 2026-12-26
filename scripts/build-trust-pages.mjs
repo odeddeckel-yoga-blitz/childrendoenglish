@@ -195,8 +195,8 @@ const ABOUT_FAQ_EN = [
   ['Does it support Hebrew and Spanish?', 'Yes. The app interface is available in English, Hebrew and Spanish, and every word has a Hebrew translation, which makes it a good fit for bilingual families.'],
 ];
 
-export function factsEs({ words, cats, games, band1, units, es, total }) {
-  const v = { words, cats, games, band1, units, es };
+export function factsEs({ words, cats, games, steps, band1, units, es, total }) {
+  const v = { words, cats, games, steps, band1, units, es };
   return [FACTS_ES.words, es === total ? FACTS_ES.glossAll : FACTS_ES.glossSome, FACTS_ES.audio, FACTS_ES.ladder, FACTS_ES.games, FACTS_ES.band1, FACTS_ES.free].map((s) => fill(s, v));
 }
 
