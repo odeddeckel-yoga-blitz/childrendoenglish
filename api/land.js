@@ -155,7 +155,7 @@ const HOW = /^(ladder|menu|hub|game|app|page|ext|direct)$/;
 // Every game with an end card, and what is counted there (owner OK 12-25 for the pause .. classroom items: daily totals only).
 export const GE_GAMES = ['word-zapper', 'category-conveyor', 'word-memory', 'picture-bingo', 'odd-one-out', 'spelling-forge', 'beginning-sounds',
   'missing-letter', 'letter-drop', 'simon-says', 'opposites', 'feelings', 'rhyme-time', 'letter-twins', 'sound-pairs', 'read-it', 'true-or-false',
-  'shopping-list', 'three-blue-cats', 'sentence-builder'];
+  'shopping-list', 'three-blue-cats', 'robot-chef', 'treasure-map', 'sentence-builder'];
 export const GE_ITEMS = ['view-good', 'view-low', 'next', 'again', 'menu', 'ladder', // the end card
   'pause', 'pause-on', 'pause-other', 'pause-day', 'offer-view', 'offer-tap', 'easier-view', 'easier-tap', 'more', 'classroom'];
 /** The pages of arr: every game, the topic pages in both languages, the two lists of games. */

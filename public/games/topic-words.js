@@ -101,7 +101,8 @@
     'shopping-list':function(t){ return t==='food'&&together(sort(t).filter(function(w){ return !w.drawn; }))>=12; },
     'true-or-false':function(t){ return sentences(t).length>=12; },
     'sentence-builder':function(t){ return sentences(t,window.TF_WORDS&&window.TF_WORDS.KINDS).length>=12; },
-    'feelings':function(t){ return t==='feelings'; }   // the whole game is this topic
+    'feelings':function(t){ return t==='feelings'; },   // the whole game is this topic
+    'robot-chef':function(t){ return t==='food'; }      // this one too: food to cut, mix, bake and serve
   };
 
   /* the topic this page plays: ?topic= when the game has it */

@@ -21,6 +21,8 @@ const KEYS = {
   cde_bs_best: 'progress', cde_fe_best: 'progress', cde_oo_best: 'progress', cde_op_best: 'progress', cde_sb_best: 'progress',
   cde_ss_best: 'progress', cde_sp_best: 'progress', cde_t6: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
   cde_tbc: 'progress', // Three Blue Cats: level, wish and the child's own world (which things it kept); no text a child typed
+  cde_rc: 'progress', // Robot Chef: level, request and the dishes on the child's shelf; no text a child typed
+  cde_tm: 'progress', // Treasure Map: level, map, finished levels and the found treasures; no text a child typed
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
   cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
   'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings',

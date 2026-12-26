@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cooking and Food Words Game for Kids: Robot Chef | Children Do English</title>
+<meta name="description" content="A free cooking and food words game for kids learning English: hear what a child wants, tap words like cut, tomato, in the bowl, and a robot does exactly that. 51 requests, then a free kitchen.">
+<link rel="canonical" href="https://childrendoenglish.com/games/robot-chef/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
+<meta name="theme-color" content="#c3e8dc">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Children Do English">
+<meta property="og:title" content="Cooking and Food Words Game for Kids: Robot Chef">
+<meta property="og:description" content="Cut the tomato. Put three bananas on the cake. The robot does exactly what you say. Free, no sign-up.">
+<meta property="og:url" content="https://childrendoenglish.com/games/robot-chef/">
+<meta property="og:image" content="https://childrendoenglish.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoGame", "name": "Robot Chef", "url": "https://childrendoenglish.com/games/robot-chef/", "description": "A free cooking and food words game for kids learning English: a child asks for food in spoken English, the player builds the order from word tiles such as cut, two, eggs, in and bowl, and a drawn robot does exactly what it is told. 51 requests in 9 levels, then a free kitchen with 25 foods.", "inLanguage": "en", "genre": "Educational", "gamePlatform": "Web Browser", "playMode": "SinglePlayer", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (modern web browser)", "isFamilyFriendly": true, "isAccessibleForFree": true, "typicalAgeRange": "6-12", "learningResourceType": "Game", "educationalUse": "Practice", "keywords": "english cooking game for kids, english listening game, action verbs, food words, first and then, a some two three, esl kids", "author": {"@type": "Organization", "name": "Children Do English", "url": "https://childrendoenglish.com"}, "publisher": {"@type": "Organization", "name": "Children Do English", "url": "https://childrendoenglish.com"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}}
+</script>
+<script defer src="/land-beacon.js"></script>
+<link rel="stylesheet" href="../sticker.css">
+<style>
+  :root{--ink:#18203a;--paper:#fff;--sun:#ffd23f;--tray:#c3e8dc;color-scheme:light;}
+  *{box-sizing:border-box;}
+  [hidden]{display:none!important;}
+  body{margin:0;background:var(--tray);color:var(--ink);font-family:Fredoka,Rubik,ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:500;font-size:18px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font-synthesis:none;}
+  button,a{font:inherit;color:inherit;touch-action:manipulation;} button{border:0;cursor:pointer;}
+  :focus-visible{outline:4px solid var(--ink);outline-offset:2px;}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  svg{display:block;overflow:visible;}
+
+  #app{position:relative;max-width:1180px;margin:0 auto;height:100vh;height:100dvh;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(130px,1fr) auto auto auto;}
+  #world{position:relative;overflow:hidden;border-radius:0 0 22px 22px;container-type:size;background:#ffe2b8;}
+  #stage{position:absolute;left:50%;bottom:0;width:min(100cqw,calc((100cqh - 54px)*1.923));aspect-ratio:200/104;transform:translateX(-50%);}
+  .full{position:absolute;top:0;right:0;bottom:0;left:0;} .full svg{width:100%;height:100%;}
+  #robot{position:absolute;left:37.5%;top:-6%;width:26%;z-index:2;transition:left .3s,top .3s,width .3s;} #robot svg,.it svg,.kept svg,#tool svg{width:100%;}
+  #counter{z-index:3;} #front{z-index:9;pointer-events:none;} #arm{z-index:32;} .kept{position:absolute;display:block;}
+  .it{position:absolute;transition:left .4s,top .4s cubic-bezier(.3,-.5,.6,1),width .4s;} .it.new{animation:pop .4s;} @keyframes pop{0%{transform:scale(.1);}70%{transform:scale(1.15);}}
+  .it.shake{animation:shake .4s 2;} @keyframes shake{25%{transform:rotate(-14deg);}75%{transform:rotate(14deg);}}
+  #tool{position:absolute;z-index:33;transform-origin:50% 0;} #tool.use-cut{animation:press .42s infinite alternate ease-in;} @keyframes press{from{transform:translateY(-34%);}to{transform:none;}}
+  #tool.use-wash .rain{animation:rain .3s infinite linear;} @keyframes rain{from{transform:translateY(-6px);}to{transform:translateY(8px);}}
+  #tool.use-mix{animation:stir .5s infinite linear;} @keyframes stir{0%,100%{transform:translate(-22%,0);}25%{transform:translate(0,-5%);}50%{transform:translate(22%,0);}75%{transform:translate(0,5%);}}
+  #tool.use-cook{animation:heat .5s infinite alternate;} @keyframes heat{from{transform:translateY(8%);opacity:.5;}to{transform:translateY(-6%);}}
+  #tool.use-put{animation:grab .4s ease-out;} @keyframes grab{from{transform:translateY(-60%);}}
+  .steam{animation:steam 1.8s infinite ease-in-out;} @keyframes steam{0%,100%{opacity:.35;transform:translateY(5px);}50%{opacity:1;transform:translateY(-4px);}}
+  .dizzy{animation:dizzy .8s infinite linear;transform-origin:50px 14px;} @keyframes dizzy{50%{transform:scaleX(-1);}}
+  .spark{position:absolute;left:50%;top:60%;width:26px;z-index:34;animation:spark 1.1s forwards;} @keyframes spark{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0;}}
+
+  .top{position:absolute;top:8px;left:10px;right:66px;display:flex;gap:7px;z-index:20;}
+  .pill,#homePill{background:var(--paper);border-radius:99px;min-height:44px;min-width:44px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 3px 0 rgba(24,32,58,.22);white-space:nowrap;}
+  #homePill{padding:0;font-size:0;color:var(--ink);} #homePill svg{width:22px!important;height:22px!important;vertical-align:0!important;}
+  .pill svg{width:23px;flex:none;} #lvl{flex:0 1 auto;} #lvl span{min-width:0;overflow:hidden;text-overflow:ellipsis;} #snd,#homePill{flex:none;} #snd{padding:0;} .sp{flex:1;} .of{opacity:.8;font-weight:500;}
+  #clue{position:absolute;z-index:20;top:60px;left:0;right:0;margin:auto;width:fit-content;max-width:94%;background:var(--ink);color:#fff;border-radius:16px;padding:6px 14px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px;text-align:center;}
+  .letter{font-size:28px;line-height:1.15;min-width:42px;padding:0 8px 3px;border-radius:10px;border:3px dashed var(--sun);color:var(--sun);}
+
+  #talk{position:absolute;z-index:19;top:60px;left:8px;max-width:min(38%,260px);background:var(--paper);border-radius:16px 16px 4px 16px;padding:7px 12px;font-size:16px;line-height:1.2;font-weight:600;box-shadow:0 3px 0 rgba(24,32,58,.2);}
+  #who{position:absolute;left:8px;top:-40px;width:46px;pointer-events:none;}
+  #wishBar{margin:-14px 10px 0;z-index:15;position:relative;background:var(--paper);border-radius:18px;padding:8px 8px 8px 14px;min-height:62px;display:flex;align-items:center;gap:7px;box-shadow:0 4px 0 rgba(24,32,58,.18);}
+  #wishBar p{margin:0;flex:1;min-width:0;font-size:20px;line-height:1.2;font-weight:600;} #wish,#trans,#note{display:block;} #trans{font-family:Rubik,system-ui,sans-serif;font-weight:500;font-size:17px;color:#48506b;margin-top:2px;}
+  #wish.long{font-size:.85em;} #note{font-size:16px;font-weight:600;color:#8a3410;margin-bottom:2px;}
+  #dots{display:flex;gap:6px;margin-top:5px;} #dots i{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--ink);} #dots i.on{background:var(--ink);}
+  #wishBar.done{background:var(--sun);} #wishBar.done button{display:none;}
+  .ibtn{flex:none;min-width:46px;min-height:46px;border-radius:14px;display:grid;place-items:center;padding:0;background:#e4f3ee;font-weight:600;font-size:15px;} .ibtn svg{width:26px;}
+  #hear{background:var(--sun);} .ear p{flex:none!important;} .ear #dots{margin:0 4px 0 0;gap:4px;} .ear #hear{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;line-height:1.1;padding:4px 10px;min-height:52px;} .ear #hearIcon svg{width:34px;} #hear.call{animation:call 1.4s infinite;} @keyframes call{50%{transform:scale(1.1);}}
+  #hear[aria-disabled=true]{background:#e6e8ee;} #hear[aria-disabled=true] svg{opacity:.35;}
+  #tr{padding:0 8px;} #keep{background:var(--sun);padding:0 12px;font-size:17px;} #keep:disabled{background:#e4f3ee;color:#4a5a66;}
+  #sayRow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:4px 10px 2px;}
+  #say{flex:0 1 auto;font-size:21px;font-weight:600;text-align:center;line-height:1.25;} .empty #say{color:#2f5148;font-size:18px;}
+  .gap{display:inline-block;min-width:44px;border-bottom:4px dashed var(--ink);color:transparent;line-height:.9;}
+  #help{background:var(--paper);} #clear,#again{background:none;}
+
+  #tray{padding:2px 0 calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:5px;min-width:0;}
+  .row{flex:none;display:flex;gap:7px;padding:2px 10px 4px;justify-content:center;flex-wrap:wrap;} .g{display:contents;}
+  .row.slide{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;} .row.slide::-webkit-scrollbar{display:none;}
+  .row.slide:not(.over){justify-content:center;} .row.over{-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.25));}
+  .t{flex:none;white-space:nowrap;min-height:44px;min-width:54px;padding:0 14px 1px;border-radius:13px;font-weight:600;font-size:19px;box-shadow:0 3px 0 rgba(24,32,58,.22);}
+  .t:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(24,32,58,.22);}
+  .t-food{background:#fff;} .t-seq{background:#e0ccff;} .t-det{background:#ffe27a;} .t-act{background:#ffc794;} .t-prep{background:#a9dcff;} .t-at{background:#e3f4ff;}
+  .t[aria-disabled=true]{opacity:.45;box-shadow:none;}
+  .t[aria-pressed=true]{background:var(--ink);color:#fff;}
+  .t:focus-visible,.more:focus-visible{outline-offset:-4px;} .t[aria-pressed=true]:focus-visible{outline-color:var(--sun);}
+  .more{flex:none;min-width:48px;min-height:44px;border-radius:13px;background:#1f6d58;color:#fff;font-size:20px;display:grid;place-items:center;}
+  .line{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;padding-right:10px;} .line .row{flex:0 1 auto;min-width:0;}
+
+  #card{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:rgba(24,32,58,.6);display:flex;padding:14px;overflow-y:auto;}
+  .card{position:relative;margin:auto;background:var(--paper);border-radius:26px;padding:20px 18px;width:100%;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .card h2{margin:0;font-size:28px;outline-offset:4px;} .card p{font-family:Rubik,system-ui,sans-serif;font-weight:400;margin:0;font-size:18px;line-height:1.35;}
+  .stars{display:flex;gap:3px;} .stars svg{width:28px;}
+  .primary,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:16px;padding:8px 22px;font-weight:600;font-size:19px;text-decoration:none;}
+  .primary{background:var(--ink);color:#fff;} .ghost{background:#e4f3ee;min-height:46px;font-size:17px;} .ghost svg{flex:none;}
+  .txt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;font-weight:600;font-size:17px;}
+  .lv{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;} .lv .ghost{justify-content:flex-start;padding:4px 10px;font-size:16px;line-height:1.15;text-align:start;} .lv svg{width:24px;} .lv .on{outline:3px solid var(--ink);}
+  .list{padding-top:14px;} .list h2{font-size:24px;} .x{position:absolute;top:8px;right:8px;width:46px;height:46px;border-radius:50%;background:none;font-size:24px;}
+
+  .dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;width:100%;} .dish{background:#fff3dc;border-radius:16px;padding:8px 6px;font-weight:600;font-size:16px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:4px;} .dish svg{width:96px;}
+
+  .about{max-width:720px;margin:0 auto;padding:26px 18px 40px;font-family:Rubik,system-ui,sans-serif;font-size:16px;line-height:1.6;font-weight:400;} .about h2,.about h3{font-family:Fredoka,Rubik,system-ui,sans-serif;font-weight:600;} .about b{font-weight:500;} .about h2{font-size:22px;margin:22px 0 6px;} .about h3{font-size:17px;margin:16px 0 2px;} .about p,.about ol{margin:0 0 10px;} .about a{color:#2f2370;font-weight:600;}
+
+  /* a long request on a narrow phone: its two buttons stand one above the other, and the translation takes the place of the English */
+  @media(max-width:480px){#wishBar.tall{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 7px;} .tall p{grid-row:1/3;} .tall .ibtn{grid-column:2;} .tall.other #wish{display:none;}}
+  @media(max-width:380px){#wishBar p{font-size:17px;} #trans{font-size:15px;} #say{font-size:18px;} #say.long{font-size:16px;} .t{padding:0 11px 1px;font-size:18px;min-width:50px;} .pill{padding:0 9px;font-size:14px;} #lvl svg{display:none;} .top{gap:6px;}}
+  @media(max-height:600px){#sayRow{min-height:56px;padding:2px 10px 0;} #tray{gap:2px;padding:1px 0 5px;} .row{padding:1px 10px 3px;gap:6px;}}
+  @media(hover:hover) and (pointer:fine){.row.over{scrollbar-width:thin!important;}}
+  @media(min-width:760px){#wishBar{margin:-14px 16px 0;padding:10px 12px 10px 20px;} #wishBar p{font-size:25px;} .ear #hear{font-size:23px;min-height:58px;} #say{font-size:27px;} .t{min-height:48px;font-size:21px;padding:0 17px 1px;} #tray{gap:7px;} #who{width:58px;top:-52px;} #talk{font-size:20px;top:66px;} .pill{font-size:17px;} #clue{font-size:19px;top:66px;}}
+  @media(max-height:480px) and (orientation:landscape){#app{min-height:330px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);} #world{grid-row:1/4;border-radius:0 0 18px 0;} #wishBar{margin:8px 10px 0 8px;} #who{display:none;} #tray{overflow-y:auto;}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;} .spark{display:none;}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Robot Chef?", "acceptedAnswer": {"@type": "Answer", "text": "A child in the kitchen asks for something in spoken English. Tap English words to build the order, for example \"Cut the tomato.\" The robot says the order and does it at once. If it was a different order, the robot shows it, puts everything back, and you try again."}}, {"@type": "Question", "name": "Which English does it practise?", "acceptedAnswer": {"@type": "Answer", "text": "Food words with put, then cut and wash, then mix, pour and cook, then in and on, then first and then, then a, some, two and three. After that the children ask in other words, such as \"I'm so thirsty!\", and the last two levels are whole recipes. There are 51 requests in 9 levels."}}, {"@type": "Question", "name": "Why is the request not written on the screen?", "acceptedAnswer": {"@type": "Answer", "text": "So that a child listens instead of looking for the same letters. The request can be heard again, and the written words appear after a different try or with the \"Show the words\" button. With the sound off they are always there. In the recipe levels the request can be heard once more."}}, {"@type": "Question", "name": "What is the free kitchen?", "acceptedAnswer": {"@type": "Answer", "text": "A kitchen with 25 foods, 9 action words and 9 places. Every order gets an answer: a fish in a cake, a banana on the robot, or \"You cannot cut milk.\" The robot can taste a dish and say what it is like, and up to 12 dishes stay on a shelf in the browser on this device."}}, {"@type": "Question", "name": "What if my child cannot read English yet?", "acceptedAnswer": {"@type": "Answer", "text": "Every word is spoken when it is tapped. The Help button says one of the missing words, then shows its first letter. It does not tap the word for the child. The voice is computer-generated."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. There is no timer and nothing to lose. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
+</head>
+<body>
+<main>
+  <h1 class="vh">Robot Chef</h1>
+  <div id="app">
+    <div id="world">
+      <div id="stage" aria-hidden="true">
+        <div class="full" id="back"></div><div id="onShelf"></div><div id="robot"></div><div class="full" id="counter"></div><div class="full" id="front"></div><div class="full" id="arm"></div><div id="tool"></div>
+      </div>
+      <div class="top">
+        <a id="homePill" href="/" aria-label="Children Do English">Children Do English</a>
+        <button type="button" class="pill" id="lvl"></button><span class="sp"></span>
+        <button type="button" class="pill" id="snd"></button>
+      </div>
+      <div id="talk" role="status" lang="en" dir="ltr" hidden></div>
+      <div id="clue" role="status" hidden></div>
+    </div>
+    <div id="wishBar"><span id="who" aria-hidden="true"></span>
+      <p><span id="note" role="status" hidden></span><span id="wish" aria-live="polite"></span><span id="trans" hidden></span><span id="dots" role="img" hidden></span></p>
+      <button type="button" class="ibtn" id="tr" data-l10n="tr" hidden></button>
+      <button type="button" class="ibtn" id="words" hidden></button>
+      <button type="button" class="ibtn call" id="hear"><span id="hearIcon"></span><span id="hearText"></span></button>
+      <button type="button" class="ibtn" id="clean" hidden></button>
+      <button type="button" class="ibtn" id="shelf" hidden></button>
+      <button type="button" class="ibtn" id="keep" data-l10n="keep" hidden>Keep it</button>
+    </div>
+    <div id="sayRow" role="group"><button type="button" class="ibtn" id="help"></button><span id="say" aria-live="polite"></span><button type="button" class="ibtn" id="again" hidden></button><button type="button" class="ibtn" id="clear" hidden></button></div>
+    <div id="tray" dir="ltr"></div>
+  </div>
+  <div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle" hidden></div>
+  <section class="about">
+    <h2>Robot Chef: an English cooking game</h2>
+    <p>Robot Chef is a free game for kids to practise cooking and food words in English. A robot stands in the kitchen and does exactly what it is told, in English: <b>Cut the tomato.</b> <b>Put two eggs in the bowl.</b> <b>Bake the cake.</b> The food really changes: a cut tomato is cut, mixed eggs are mixed, and a cake in the oven rises.</p>
+    <h2>How to play</h2>
+    <ol>
+      <li>Listen to what the child wants. Tap the speaker to hear it again.</li>
+      <li>Tap English words to build the order. Each word is spoken, and the robot starts when the order is complete.</li>
+      <li>Stuck? Help says a missing word, then shows its first letter. "Show the words" writes the request down.</li>
+      <li>Open the free kitchen at any time, cook what you like and keep it on your shelf.</li>
+    </ol>
+    <h2>Questions parents ask</h2>
+    <h3>How do you play Robot Chef?</h3>
+    <p>A child in the kitchen asks for something in spoken English. Tap English words to build the order, for example "Cut the tomato." The robot says the order and does it at once. If it was a different order, the robot shows it, puts everything back, and you try again.</p>
+    <h3>Which English does it practise?</h3>
+    <p>Food words with put, then cut and wash, then mix, pour and cook, then in and on, then first and then, then a, some, two and three. After that the children ask in other words, such as "I'm so thirsty!", and the last two levels are whole recipes. There are 51 requests in 9 levels.</p>
+    <h3>Why is the request not written on the screen?</h3>
+    <p>So that a child listens instead of looking for the same letters. The request can be heard again, and the written words appear after a different try or with the "Show the words" button. With the sound off they are always there. In the recipe levels the request can be heard once more.</p>
+    <h3>What is the free kitchen?</h3>
+    <p>A kitchen with 25 foods, 9 action words and 9 places. Every order gets an answer: a fish in a cake, a banana on the robot, or "You cannot cut milk." The robot can taste a dish and say what it is like, and up to 12 dishes stay on a shelf in the browser on this device.</p>
+    <h3>What if my child cannot read English yet?</h3>
+    <p>Every word is spoken when it is tapped. The Help button says one of the missing words, then shows its first letter. It does not tap the word for the child. The voice is computer-generated.</p>
+    <h3>Is it free?</h3>
+    <p>Yes. No ads, no sign-up and nothing to install. There is no timer and nothing to lose. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish.</p>
+    <p>More: <a href="/games/">all games</a>, <a href="/vocabulary/food/">food words</a>, <a href="/">childrendoenglish.com</a>.</p>
+  </section>
+</main>
+<script src="../cde-l10n.js" defer></script>
+<script src="../game-topics.js" defer></script>
+<script src="../next-game.js" defer></script>
+<script src="../end-card.js" defer></script>
+<script src="./l10n.js" defer></script>
+<script src="./data.js" defer></script>
+<script src="./core.js" defer></script>
+<script src="./art.js" defer></script>
+<script src="./kids.js" defer></script>
+<script src="./game.js" defer></script>
+</body>
+</html>

@@ -23,6 +23,9 @@ export const SKILLS = [
 
 const C = { blue: '#bfe0ff', yellow: '#ffd968', orange: '#ffcf9e', pink: '#ffc1d6', violet: '#e0ccff', coral: '#ffb8a6', green: '#c9efb8', mint: '#b9ecdf' };
 
+// THE DAY Robot Chef and Treasure Map go live. Set this one line on the real day; until then they count as new anyway.
+export const PAIR_SINCE = '2027-01-02';
+
 export const GAME_HUB = {
   'word-zapper': { skill: 'listening', grades: [1, 6], color: C.blue, pics: ['rocket', 'cow', 'apple'], en: 'Hear it, zap it!', he: 'שומעים מילה ותופסים את התמונה' },
   'category-conveyor': { skill: 'meaning', grades: [1, 6], color: C.orange, pics: ['penguin', 'pizza', 'hat'], en: 'Sort it before it slides away', he: 'ממיינים לפני שזה נוסע' },
@@ -44,6 +47,8 @@ export const GAME_HUB = {
   'letter-drop': { skill: 'spelling', grades: [2, 5], color: C.blue, pics: ['cat', 'star', 'fish'], en: 'Catch the letters in order', he: 'תופסים את האותיות לפי הסדר' },
   'shopping-list': { skill: 'listening', grades: [1, 5], color: C.green, pics: ['milk', 'bread', 'cheese'], en: 'Hear the list, fill the basket', he: 'שומעים רשימה וממלאים את הסל' },
   'three-blue-cats': { since: '2026-12-26', skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@blueCat', '@blueCat', '@blueCat'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
+  'robot-chef': { since: PAIR_SINCE, skill: 'sentences', grades: [2, 6], color: C.orange, pics: ['@robot', 'cake', 'tomato'], en: 'Tell the robot what to cook', he: 'אומרים לרובוט מה לבשל' },
+  'treasure-map': { since: PAIR_SINCE, skill: 'listening', grades: [2, 6], color: C.blue, pics: ['@house', '@tree', '@key'], en: 'Hear the way, find the treasure', he: 'שומעים את הדרך ומוצאים אוצר' },
 };
 
 export const fitsGrades = (id, grades) => {
