@@ -13,3 +13,6 @@ fails while a clip is on amy, lessac, hfc_female or ryan. `src/__tests__/voiceSh
 batches never edit the same file): clips the owner keeps on their old voice until they have listened (one `<file> | <date> | <why>` per
 line). The check lists them as HELD and does not fail on them (also with `--strict`) while their bytes are the baseline
 file; remove the line when the owner clears the clip and ship its re-render in a batch.
+`ship-10.csv` (Sound Pairs, `scripts/pairs-audio.py`): the first batch with clips that did not exist before; those rows say
+`new clip` in `old_voice` and have no `old_sha1`. `src/__tests__/soundPairsVoice.test.js` reads the voice of both words of
+every pair from the last row of each file: a pair with two voices or two speeds fails.

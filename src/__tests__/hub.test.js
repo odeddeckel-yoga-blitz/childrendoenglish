@@ -123,11 +123,13 @@ describe('order and game of the day', () => {
     }
   });
   it('a new game leads Start here for 30 days, for the grades it fits, and then takes its place by plays', () => {
-    const list = [...GAMES.filter((g) => g.id !== 'three-blue-cats'), { id: 'three-blue-cats', name: 'Three Blue Cats' }];
-    const on = (d) => startHere(byPlays(list, null), 6, { generatedAt: d });
-    expect(on('2027-01-10')[0]).toMatchObject({ game: { id: 'three-blue-cats' }, groups: ['all', 'g12', 'g3', 'g4', 'g56'] });
-    expect(on('2027-03-01')[0].game.id).not.toBe('three-blue-cats');
-    for (const { id } of GAMES.filter((g) => g.id !== 'three-blue-cats')) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(false);
+    const fresh = GAMES.filter((g) => GAME_HUB[g.id].since).map((g) => g.id), old = GAMES.filter((g) => !fresh.includes(g.id));
+    expect(fresh).toContain('three-blue-cats');
+    const on = (d) => startHere(byPlays(GAMES, null), 6, { generatedAt: d });
+    expect(on('2027-01-10').slice(0, fresh.length).map((x) => x.game.id).sort()).toEqual([...fresh].sort());
+    expect(on('2027-01-10').find((x) => x.game.id === 'three-blue-cats').groups).toEqual(['all', 'g12', 'g3', 'g4', 'g56']);
+    expect(fresh).not.toContain(on('2027-03-01')[0].game.id);
+    for (const { id } of old) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(false);
   });
   it('byPlays follows the counts', () => {
     const s = { games: { 'read-it': { opens: 9 }, 'word-zapper': { opens: 3 } } };
