@@ -8,7 +8,8 @@ import { neon } from '@neondatabase/serverless';
 import { safeEqual } from './_lib/safeCompare.js';
 import { CREATE_WINDOW_MS } from './_lib/battleStore.js';
 import { parseComponentBeacon, pgComponentStore, isBotUA } from './_lib/component-clicks-server.mjs';
-import { WORDS } from '../src/data/words.js';
+import { WORDS, CATEGORIES } from '../src/data/words.js';
+import { topicSlug } from '../src/data/topicPages.js';
 
 // 'teachers' is reserved (11-08): the /teachers page doesn't exist yet; land-beacon.js already classes its path.
 const PAGES = new Set(['home', 'vocab', 'hebrew', 'spanish', 'games', 'tool', 'flashcards', 'guide', 'app', 'unit', 'battle', 'teachers', 'other']);
@@ -89,7 +90,11 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   'nsd', 'nsf',
   // Home page hub (12-25, owner OK): hub = which part of "/" or "/he/" was tapped, once per page view each, nine fixed
   // words (public/land-beacon.js). The game of the day there is spot @ g_<game>, as in the app.
-  'hub']);
+  'hub',
+  // Where the visitors of a game come from (12-26, owner OK): arr = <ai|seo|direct|external>@<page>, once per page load at
+  // the first real tap or key that is not a link. page = g-<game> | t-<topic page> | he-<Hebrew topic page> | list |
+  // list-he, all from closed lists (EV_ITEM). Report: tools/reads/arrivals.mjs.
+  'arr']);
 // Visitor-arm suffix (kit land-beacon.md): a page of an ended split test appends ~0 / ~1 to the item. Accepted ONLY on
 // these events; anywhere else the item is rejected. The site itself sends cyc_* and hn plain. cyd, knd, kna, wkn, nsd and
 // nsf existed only for their split, so they must carry the arm.
@@ -153,7 +158,10 @@ export const GE_GAMES = ['word-zapper', 'category-conveyor', 'word-memory', 'pic
   'shopping-list', 'three-blue-cats', 'sentence-builder'];
 export const GE_ITEMS = ['view-good', 'view-low', 'next', 'again', 'menu', 'ladder', // the end card
   'pause', 'pause-on', 'pause-other', 'pause-day', 'offer-view', 'offer-tap', 'easier-view', 'easier-tap', 'more', 'classroom'];
+/** The pages of arr: every game, the topic pages in both languages, the two lists of games. */
+export const ARR_PAGES = [...GE_GAMES.map((g) => `g-${g}`), ...CATEGORIES.map((c) => `t-${topicSlug(c)}`), ...CATEGORIES.map((c) => `he-${c}`), 'list', 'list-he'];
 const EV_ITEM = {
+  arr: new RegExp(`^(ai|seo|direct|external)@(${ARR_PAGES.join('|')})$`),
   ge: new RegExp(`^(${GE_GAMES.join('|')})_(${GE_ITEMS.join('|')})$`),
   g2: HOW, g3: HOW,
   hop: /^[a-z0-9-]{1,20}@[a-z0-9-]{1,20}$/,
