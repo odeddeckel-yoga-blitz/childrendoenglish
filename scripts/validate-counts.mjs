@@ -54,7 +54,8 @@ export function countProblems(text, d = DATA) {
 export function pageText(html) {
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1].replace(/","|":"|":\[|\{|\}/g, '\n'));
   const attrs = [...html.matchAll(/\b(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1]);
-  const body = html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ').replace(/<\/?(?:a|b|bdi|em|i|span|small|strong|time)\b[^>]*>/g, '').replace(/\s*\n\s*/g, ' ').replace(/<[^>]+>/g, '\n');
+  // a figure and its label are two blocks on the page and one statement to the reader
+  const body = html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ').replace(/(class="stat-num">[^<]*)<\/div>\s*<div class="stat-label">/g, '$1 ').replace(/<\/?(?:a|b|bdi|em|i|span|small|strong|time)\b[^>]*>/g, '').replace(/\s*\n\s*/g, ' ').replace(/<[^>]+>/g, '\n');
   return [body, ...attrs, ...ld].join('\n').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&mdash;/g, '—');
 }
 

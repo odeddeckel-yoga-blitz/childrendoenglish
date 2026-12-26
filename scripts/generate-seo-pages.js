@@ -1807,7 +1807,7 @@ function buildSpanishLandingPage() {
   <div class="stats-bar">
     <div class="stat"><div class="stat-num">${WORDS_N}</div><div class="stat-label">palabras</div></div>
     <div class="stat"><div class="stat-num">${CATEGORIES.length}</div><div class="stat-label">categorías</div></div>
-    <div class="stat"><div class="stat-num">11</div><div class="stat-label">pasos de práctica</div></div>
+    <div class="stat"><div class="stat-num">${STEP_COUNT}</div><div class="stat-label">pasos de práctica</div></div>
     <div class="stat"><div class="stat-num">3</div><div class="stat-label">niveles</div></div>
   </div>
 
