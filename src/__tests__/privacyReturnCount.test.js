@@ -19,4 +19,8 @@ describe('privacy copy for return counting (B1)', () => {
     expect(read('i18n-es.js')).not.toContain('We count how many browsers come back');
     expect(read('i18n-es.js')).not.toContain('סופרים כמה דפדפנים');
   });
+  it('Spanish pages count it only together with that sentence', () => {
+    const on = /var RET_ES = (true|false)/.exec(readFileSync(join(process.cwd(), 'public/land-beacon.js'), 'utf8'))[1] === 'true';
+    expect(on).toBe(/cu[aá]ntos navegadores vuelven/i.test(read('i18n-es.js')));
+  });
 });
