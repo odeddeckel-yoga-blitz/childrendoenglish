@@ -269,8 +269,7 @@ if (cyc.length > 0) {
   // fc → aud → wq → conv → zap; lf1/forge/sent are an optional bonus row (iq/lf2/lf3 only in older days).
   const STEP_ORDER = ['fc', 'aud', 'wq', 'iq', 'conv', 'zap', 'lf1', 'lf2', 'lf3', 'forge', 'sent', 's0', 's1', 's2'];
   const byStep = {};
-  // since the 11-27 split by device the items may end in the visitor arm (~0 / ~1, src/utils/ladderArm.js): pooled
-  // here (the two arms have different ladders), per arm in tools/reads/ladder-arm-counts.mjs
+  // items counted while two ladders were compared end in ~0 / ~1: pooled here
   for (const r of cyc.filter(x => x.ev === 'cyc_stage')) {
     const item = r.item.replace(/~[01]$/, '');
     const key = item.split('_').slice(1).join('_') || item;

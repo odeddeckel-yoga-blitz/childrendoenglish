@@ -11,8 +11,14 @@ function L10N(k,d){try{var v=window.CDE_T&&window.CDE_T(k);return v!=null?v:d;}c
    - real site photos (/images/<id>.webp) drift down the canvas
    - the target word shows as big text AND is spoken (en-US, 0.9)
    - tap the right picture = zap (particles + chime + combo);
-     wrong picture = red flash + streak reset; the TARGET picture
-     reaching the ground costs one of 3 shields; 0 = game over
+     wrong picture = red flash + streak reset; from level 2 on the
+     asked picture also slips down a little, and three wrong taps
+     for one word cost a shield (tapping everything used to be free);
+     the TARGET picture reaching the ground costs one of 3 shields;
+     0 = game over. Level 1 stays without this price
+   - the meaning (he / es) stands under a new word, comes late for a
+     word that was right twice and stays away for one that is known;
+     a miss brings it back
    - two-way adaptive: 4 fast correct → faster + more pictures +
      harder words; any miss → rubber-band down
    ============================================================ */
@@ -72,6 +78,17 @@ const WORDS=[
   {id:'cup',en:'cup',he:'כוס',es:'taza',lv:1,topic:'things'},{id:'key',en:'key',he:'מפתח',es:'llave',lv:1,topic:'things'},{id:'phone',en:'phone',he:'טלפון',es:'teléfono',lv:1,topic:'things'},
   {id:'ball',en:'ball',he:'כדור',es:'pelota',lv:1,grp:'ball',topic:'things'},
 ];
+/* The rest of the site's word list (../word-bank.js, 12-25). The words above are the ones a run starts with when no topic is
+   chosen; the others join from level 2 (tier 2 and tier 4), so the first level stays as easy as it was. In a topic run the level
+   is the word's own. wide = not in the list above. */
+if(window.CDE_TOPICS){
+  const own={}; WORDS.forEach(w=>{ own[w.id]=w; });
+  CDE_TOPICS.all.forEach(b=>{
+    if(b.skip) return;
+    if(own[b.id]){ own[b.id].t=b.t; own[b.id].own=b.lv; }
+    else WORDS.push({id:b.id,en:b.en,he:b.he,es:b.es,lv:b.lv===1?2:3,own:b.lv,t:b.t,topic:'',wide:true});
+  });
+}
 
 /* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to
    the learner's current set. Guarded: falls back to the full catalog when the
@@ -93,26 +110,32 @@ const WORDS=[
 
 
 /* ---------------- variants (C1, 2026-10-29) ----------------
-   topic: all | animals | food | transport | things | nature — the pool for the run.
+   topic: all, or a topic of the word list (the table in ../game-topics.js); things = clothes, home, school and toys (old links).
    mode:  pics  = hear/read the word → zap its PHOTO (the original game)
           words = cards show English WORDS; the cue is the meaning in the
                   interface language (he/es) or the spoken word (en) → reading.
    From the menu chips or ?topic=&mode= (deep links). Counted as zv @ <mode>-<topic>. */
-const TOPICS=['all','animals','food','transport','things','nature'];
+const OLD_TOPICS=['all','animals','food','transport','things','nature'];   // the runs that are counted as zv
+const TOPICS=OLD_TOPICS.concat(window.CDE_WAY?CDE_WAY.topicsOf('word-zapper'):[]);
+const inTopic=(w,t)=>t==='things'||!w.t?w.topic===t:w.t===t;
 const V={ topic:'all', mode:'pics' };
 (function(){ try{
   const q=new URLSearchParams(location.search);
   if(TOPICS.includes(q.get('topic'))) V.topic=q.get('topic');
   if(q.get('mode')==='words') V.mode='words';
 }catch(e){} })();
-let POOL=WORDS;
+let POOL=WORDS, LV=w=>w.lv;
+const NOW=()=>window.CDE_NOW?CDE_NOW():performance.now();   // stands still while the game is paused (next-game.js)
 function applyVariant(){
-  const p=V.topic==='all'?WORDS:WORDS.filter(w=>w.topic===V.topic);
+  if(window.CDE_WAY) CDE_WAY.topic(CDE_WAY.topicsOf('word-zapper').includes(V.topic)?V.topic:'');
+  const p=V.topic==='all'?WORDS:WORDS.filter(w=>inTopic(w,V.topic));
   POOL=p.length>=6?p:WORDS;
   /* one picture style on screen (owner 11-07): a lone drawing/emoji among falling photos gives the target away, so a run
      uses the pool's photo words when there are enough (public/games/image-style.js) */
   const D=window.CDE_DRAWN||[], photos=POOL.filter(w=>D.indexOf(w.id)<0);
-  if(photos.length>=6) POOL=photos;
+  if(photos.length>=6&&photos.length>=POOL.length/2) POOL=photos;
+  else if(V.topic!=='all'&&POOL.length-photos.length>=6) POOL=POOL.filter(w=>D.indexOf(w.id)>=0);   // colours, numbers, feelings: all drawn
+  LV=V.topic==='all'||!window.CDE_TOPICS?w=>w.lv:w=>w.own||w.lv;
 }
 applyVariant();
 const WORDMODE=()=>V.mode==='words';
@@ -138,9 +161,10 @@ function loadWord(w){
   w.img=im;
 }
 function pumpPhotos(){ while(photosOpen<LOAD_AT_ONCE&&photoQueue.length) loadWord(photoQueue.shift()); }
-function wantPhotos(maxLv,limit){
+/* a run needs a few dozen pictures, not the whole list: at most 30 more per harder level */
+function wantPhotos(maxLv,limit=maxLv>1?30:70){
   if(WORDMODE()) return;                          // word cards show no photo
-  let need=POOL.filter(w=>w.lv<=maxLv);
+  let need=POOL.filter(w=>LV(w)<=maxLv);
   if(need.length<6) need=POOL;                    // a small set (?words=) may hold few easy words, or none
   photoQueue=need.filter(w=>!w.img).map(w=>[Math.random(),w]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,limit);
   pumpPhotos();
@@ -224,20 +248,24 @@ function cardSize(){ return clamp(Math.min(W,H)*0.22, 74, 128); }  // always ≥
 /* ---------------- word selection ---------------- */
 function levelsForTier(t){ return t>=4?3 : t>=2?2 : 1; }
 function onScreenIds(){ return new Set(S.sprites.map(s=>s.word.id)); }
-function onScreenGrps(){ const g=new Set(); for(const s of S.sprites) if(s.word.grp) g.add(s.word.grp); return g; }
+/* two pictures that one word could fit never fall together (list: ../word-bank.js; colours one at a time in a mixed run) */
+function alike(w){
+  return S.sprites.some(s=>(window.CDE_TOPICS&&CDE_TOPICS.clash(s.word.id,w.id))||(w.grp&&w.grp===s.word.grp&&(w.grp!=='color'||V.topic!=='colors')));
+}
 function pickWord(opts){
   const {asTarget}=opts||{};
-  const maxLv=levelsForTier(S.tier), ids=onScreenIds(), grps=onScreenGrps();
+  const maxLv=levelsForTier(S.tier), ids=onScreenIds();
   /* word cards need no photo; a photo card needs its image loaded */
   const ok=w=>(WORDMODE()||w.ready)&&!w.broken;
-  /* progressively relax: strict (level+grp) → ignore level → ignore grp */
+  /* progressively relax: right level → any level → (tiny ?words= sets only) a look-alike */
   const passes=[
-    w=>ok(w)&&w.lv<=maxLv&&!ids.has(w.id)&&(!w.grp||!grps.has(w.grp))&&(!asTarget||w.id!==lastTargetId),
-    w=>ok(w)&&!ids.has(w.id)&&(!w.grp||!grps.has(w.grp))&&(!asTarget||w.id!==lastTargetId),
+    w=>ok(w)&&LV(w)<=maxLv&&!ids.has(w.id)&&!alike(w)&&(!asTarget||w.id!==lastTargetId),
+    w=>ok(w)&&!ids.has(w.id)&&!alike(w)&&(!asTarget||w.id!==lastTargetId),
     w=>ok(w)&&!ids.has(w.id)&&(!asTarget||w.id!==lastTargetId),
   ];
   for(const pass of passes){
     const c=POOL.filter(pass);
+    if(pass===passes[2]&&POOL.length>12) break;
     if(c.length) return c[Math.floor(Math.random()*c.length)];
   }
   return null;
@@ -262,9 +290,29 @@ function spawnSprite(word,isTarget){
   return sp;
 }
 
+/* ---------------- how well this device knows a word (12-25) ----------------
+   Right on the first try, counted since the last miss: from the site's word memory (/word-mem.js: this device only) and from
+   this run. 0-1 = new, 2 = nearly, 3 = known. A word the app's own practice has spaced out to a week or more starts nearly known. */
+let KNOWS={};
+function readKnows(){
+  KNOWS={};
+  try{
+    const M=window.CDE_WORDMEM; if(!M) return;
+    const me=M.owner(), st=me&&JSON.parse(localStorage.getItem('childrendoenglish-player-'+me)||'null'), wp=st&&st.wordProgress||{};
+    for(const id in wp) if(wp[id]) KNOWS[id]=wp[id].interval>=14?3:wp[id].interval>=7?2:0;
+    M.entries().forEach(e=>{ if(e&&e.w&&!e.k) learned(e.w,!!e.ok); });
+  }catch(e){ /* storage blocked: this run only */ }
+}
+function learned(id,ok){ KNOWS[id]=ok?Math.min(3,(KNOWS[id]||0)+1):0; }
+let glossT=null;
+function showGloss(text,wait){
+  const he=$('targetHe'); if(!he) return; clearTimeout(glossT);
+  he.textContent=text||'\u00a0'; he.style.opacity=wait?0:1;
+  if(wait>0) glossT=setTimeout(()=>{ he.style.opacity=1; },wait);
+}
 /* ---------------- rounds ---------------- */
 function announce(word){
-  S.target=word; S.targetAt=performance.now(); lastTargetId=word.id;
+  S.target=word; S.targetAt=NOW(); lastTargetId=word.id;
   const en=$('targetEn'), he=$('targetHe');
   const lang=window.CDE_LANG||'en', meaning=(window.CDE_GLOSS?CDE_GLOSS(word):'');
   if(WORDMODE()){
@@ -274,11 +322,12 @@ function announce(word){
     return;
   }
   if(en) en.textContent=word.en;
-  if(he) he.textContent=meaning||'\u00a0';
+  const k=KNOWS[word.id]||0;
+  showGloss(meaning,k>=3?-1:k===2?2500:0);     // known: no translation; nearly: it comes only when the child needs longer
   speak(word.en);
 }
 function newRound(){
-  S.wmMiss=false;
+  S.wmMiss=false; S.wrongTaps=0;
   /* half the time promote an existing high-up distractor to target (so "newest
      card = answer" is never a reliable trick); otherwise spawn a fresh one */
   let sp=null;
@@ -310,16 +359,17 @@ function hitSprite(x,y){
 }
 function zap(sp){
   /* word memory (public/word-mem.js): first-try result per word */ if(window.CDE_WORD) CDE_WORD(sp.word.id,!S.wmMiss);
-  const react=(performance.now()-S.targetAt)/1000, fast=react<4;
+  learned(sp.word.id,!S.wmMiss);
+  const react=(NOW()-S.targetAt)/1000, fast=react<4;
   S.streak++; S.combo++;
   const pts=Math.round(10*(1+0.15*S.streak)*(fast?1.5:1));
   S.score+=pts; S.zapped++;
   if(S.score>S.best){ S.best=S.score; writeBest(S.best); }
   S.sprites=S.sprites.filter(s=>s!==sp);
   if(WORDMODE()) speak(sp.word.en,true);          // reading mode: hear the word you found
-  burst(sp.x,sp.y,26,'#6366f1',5,0.9);
-  burst(sp.x,sp.y,12,'#f59e0b',4,0.7);
-  S.parts.push({txt:'+'+pts,x:sp.x,y:sp.y-sp.size/2-8,vx:0,vy:-46,life:0.9,max:0.9,color:'#f59e0b'});
+  burst(sp.x,sp.y,26,'#3f9bea',5,0.9);
+  burst(sp.x,sp.y,12,'#ffd23f',4,0.7);
+  S.parts.push({txt:'+'+pts,x:sp.x,y:sp.y-sp.size/2-8,vx:0,vy:-46,life:0.9,max:0.9,color:INK});
   chord(523); shakeIt(Math.min(4+S.combo,12));
   if(S.combo>=5&&S.combo%5===0){ toast('◈ '+L10N('combo')+' <bdi dir="ltr">×'+S.combo+'</bdi> ◈'); }
   if(fast){ S.fastStreak++; if(S.fastStreak>=4){ S.fastStreak=0; tierUp(); } } else S.fastStreak=0;
@@ -327,12 +377,16 @@ function zap(sp){
   newRound();
 }
 function miss(sp){
-  S.wmMiss=true;
+  S.wmMiss=true; S.wrongTaps++;
+  if(S.target){ learned(S.target.id,false); if(!WORDMODE()) showGloss(window.CDE_GLOSS?CDE_GLOSS(S.target):''); }
   S.streak=0; S.combo=0; S.fastStreak=0;
   S.speedMul=Math.max(0.65,S.speedMul*0.94);               // rubber-band down
   sp.flashT=0.7;
   redFlash(); shakeIt(6); beep(150,0.22,'sawtooth',0.14,70);
-  S.parts.push({txt:sp.word.en,x:sp.x,y:sp.y-sp.size/2-8,vx:0,vy:-30,life:1.1,max:1.1,color:'#ef4444'});
+  S.parts.push({txt:sp.word.en,x:sp.x,y:sp.y-sp.size/2-8,vx:0,vy:-30,life:1.1,max:1.1,color:'#A33A12'});
+  if(S.tier>=2&&S.wrongTaps>=3){ loseShield(); return; }
+  const t=targetSprite();
+  if(t&&S.tier>=2){ const g=geo(); t.y=Math.max(t.y,Math.min(t.y+g.avail*0.1,g.lineY-t.size/2-g.avail*0.12)); }   // slips a step, never onto the ground
   speak(S.target?S.target.en:'');                           // re-cue the word they need
   updateHUD();
 }
@@ -369,14 +423,22 @@ function tierUp(){
   S.spawnInt=Math.max(1.3,S.spawnInt*0.92);
   toast(L10N('speedUp',CDE_IC('zap')+' SPEED UP — LV ')+S.tier);
   learnBeacon('g_lvl');
+  if(window.CDE_LEVEL) CDE_LEVEL({game:'word-zapper',level:S.tier-1});
   chord(659); shakeIt(5); updateHUD();
 }
 
+/* three wrong taps for one word (level 2 and up): a shield, and on to another word */
+function loseShield(){
+  S.sprites=S.sprites.filter(s=>!s.isTarget);
+  S.shields--; toast(CDE_IC('ear')+' '+L10N('careful','Listen first, then tap')); updateHUD();
+  if(S.shields<=0){ gameOver(); return; }
+  newRound();
+}
 /* the TARGET picture reached the ground → shield loss */
 function leak(sp){
   S.sprites=S.sprites.filter(s=>s!==sp);
-  if(!sp.isTarget){ burst(sp.x,geo().lineY-10,8,'#c7d2fe',3,0.5); return; }   // distractors drift away free
-  if(window.CDE_WORD) CDE_WORD(sp.word.id,false);   // the target fell: a miss for that word
+  if(!sp.isTarget){ burst(sp.x,geo().lineY-10,8,'#fff',3,0.5); return; }   // distractors drift away free
+  if(window.CDE_WORD) CDE_WORD(sp.word.id,false); learned(sp.word.id,false);   // the target fell: a miss for that word
   burst(sp.x,geo().lineY-10,30,'#ef4444',6,1);
   redFlash(); shakeIt(12); beep(90,0.4,'sawtooth',0.18,50);
   S.shields--; S.streak=0; S.combo=0; S.fastStreak=0;
@@ -409,26 +471,16 @@ let flashT2=null;
 function redFlash(){ const f=$('flash'); if(!f) return; f.style.opacity=RM?0.12:0.22; clearTimeout(flashT2); flashT2=setTimeout(()=>{ f.style.opacity=0; },140); }
 
 /* ---------------- render ---------------- */
-let clouds=[];
-function initClouds(){ clouds=[]; for(let i=0;i<7;i++) clouds.push({x:Math.random(),y:Math.random()*0.8,s:rnd(0.5,1.2),v:rnd(0.004,0.012)}); }
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
+const INK='#18203a', SKY='#B9DBFF', LAND='#9FE0C6', FONT="Fredoka,'Fredoka F','Trebuchet MS',sans-serif";   // ../sticker.css
 function render(dt){
-  const bg=ctx.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,'#eef2ff'); bg.addColorStop(0.6,'#e0e7ff'); bg.addColorStop(1,'#dbeafe');
-  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=SKY; ctx.fillRect(0,0,W,H);
   ctx.save();
   if(S.shake>0.2) ctx.translate(rnd(-S.shake,S.shake),rnd(-S.shake,S.shake));
-  /* soft drifting clouds */
-  ctx.fillStyle='rgba(255,255,255,.65)';
-  for(const c of clouds){
-    c.x+=c.v*dt; if(c.x>1.15)c.x=-0.15;
-    const cx=c.x*W, cy=c.y*H, r=26*c.s;
-    ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.arc(cx+r*0.9,cy+4,r*0.75,0,7); ctx.arc(cx-r*0.9,cy+5,r*0.7,0,7); ctx.fill();
-  }
   if(S.screen==='play'){
     drawGround();
     for(const s of S.sprites) drawSprite(s);
@@ -438,8 +490,8 @@ function render(dt){
 }
 function drawGround(){
   const g=geo(), y=g.lineY;
-  ctx.fillStyle='rgba(79,70,229,.10)'; ctx.fillRect(0,y,W,H-y);
-  ctx.strokeStyle='rgba(239,68,68,.55)'; ctx.lineWidth=2.5; ctx.setLineDash([12,9]);
+  ctx.fillStyle=LAND; ctx.fillRect(0,y,W,H-y);
+  ctx.strokeStyle=INK; ctx.lineWidth=4; ctx.setLineDash([12,9]);
   ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); ctx.setLineDash([]);
 }
 function drawSprite(s){
@@ -448,19 +500,19 @@ function drawSprite(s){
   ctx.save();
   ctx.translate(s.x,s.y); ctx.rotate(tilt); ctx.translate(-s.x,-s.y);
   if(flash) ctx.translate(rnd(-2,2),0);
-  ctx.shadowColor=flash?'rgba(239,68,68,.55)':'rgba(79,70,229,.30)';
-  ctx.shadowBlur=flash?20:12; ctx.shadowOffsetY=5;
+  ctx.shadowColor=flash?'rgba(239,68,68,.55)':'rgba(24,32,58,.2)';
+  ctx.shadowBlur=flash?20:0; ctx.shadowOffsetY=5;
   ctx.fillStyle='#fff';
   roundRect(x,y,sz,sz,16); ctx.fill();
   ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-  ctx.strokeStyle=flash?'#ef4444':'rgba(99,102,241,.55)'; ctx.lineWidth=flash?4:2.5;
+  ctx.strokeStyle=flash?'#ef4444':'#fff'; ctx.lineWidth=flash?4:2.5;
   roundRect(x,y,sz,sz,16); ctx.stroke();
   /* word-card mode: the English word, sized to fit the card */
   if(WORDMODE()){
     const txt=s.word.en; let fs=Math.min(sz*0.34, 30);
-    ctx.font='900 '+fs+'px system-ui,-apple-system,sans-serif';
-    while(ctx.measureText(txt).width>sz-14 && fs>10){ fs-=1; ctx.font='900 '+fs+'px system-ui,-apple-system,sans-serif'; }
-    ctx.fillStyle=flash?'#ef4444':'#312e81'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='600 '+fs+'px '+FONT;
+    while(ctx.measureText(txt).width>sz-14 && fs>10){ fs-=1; ctx.font='600 '+fs+'px '+FONT; }
+    ctx.fillStyle=flash?'#ef4444':INK; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(txt, s.x, s.y);
     ctx.restore();
     return;
@@ -481,7 +533,7 @@ function drawSprite(s){
 function drawParts(){
   for(const p of S.parts){
     ctx.globalAlpha=clamp(p.life/p.max,0,1);
-    if(p.txt){ ctx.fillStyle=p.color; ctx.font='900 20px Segoe UI,system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText(p.txt,p.x,p.y); }
+    if(p.txt){ ctx.fillStyle=p.color; ctx.font='600 22px '+FONT; ctx.textAlign='center'; ctx.fillText(p.txt,p.x,p.y); }
     else{ ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
   }
   ctx.globalAlpha=1;
@@ -500,7 +552,7 @@ function loop(ts){
 function updateHUD(){
   const sp=$('shieldPill'), sc=$('scorePill'), tp=$('tierPill');
   if(sp){ const k=Math.max(0,S.shields); sp.innerHTML=CDE_IC('shield')+' '+(k>0?'●'.repeat(k):'')+'○'.repeat(Math.max(0,3-k)); }
-  if(sc) sc.innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?' · '+L10N('lbBest','best')+' '+S.best:'');
+  if(sc) sc.innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?'<span class="best"> · '+L10N('lbBest','best')+' '+S.best+'</span>':'');
   if(tp) tp.innerHTML=CDE_IC('zap')+' '+L10N('lv','LV ')+S.tier;
 }
 let toastT=null;
@@ -516,13 +568,15 @@ function show(s){
 function start(){
   applyVariant();
   wantPhotos(1);
-  learnBeacon('zv', V.mode+'-'+V.topic);
+  learnBeacon('g_start');
+  if(OLD_TOPICS.includes(V.topic)) learnBeacon('zv', V.mode+'-'+V.topic);   // no new names: a topic added 12-25 counts as g_start only
   Object.assign(S,{ playing:true, sprites:[], parts:[], shake:0,
     score:0, shields:3, tier:1, streak:0, combo:0, fastStreak:0,
-    speedMul:1, spawnT:0, spawnInt:2.6, target:null, targetAt:0, zapped:0 });
-  S.runStartBest=S.best;
+    speedMul:1, spawnT:0, spawnInt:2.6, target:null, targetAt:0, zapped:0, wrongTaps:0 });
+  S.runStartBest=S.best; readKnows();
   show('play'); updateHUD();
   const en=$('targetEn'), he=$('targetHe');
+  if(he) he.style.opacity=1;
   if(en) en.textContent='…'; if(he) he.innerHTML=L10N('listening',CDE_IC('volume-2')+' Listen…');
   ac();
   try{ if('speechSynthesis' in window) speechSynthesis.resume(); }catch(e){}
@@ -551,9 +605,12 @@ const WZ={
     get screen(){ return S.screen; }, get playing(){ return S.playing; },
     get score(){ return S.score; }, get shields(){ return S.shields; },
     get tier(){ return S.tier; }, get spriteCount(){ return S.sprites.length; },
-    get streak(){ return S.streak; },
+    get streak(){ return S.streak; }, knows(id){ return KNOWS[id]||0; },
+    tapForTest(x,y){ tap(x,y); }, spritesForTest(){ return S.sprites.map(s=>({x:s.x,y:s.y,id:s.word.id,right:s.isTarget})); },
     get variant(){ return V.mode+'-'+V.topic; },
-    spriteTopics(){ return S.sprites.map(s=>s.word.topic); },
+    spriteTopics(){ return S.sprites.map(s=>V.topic==='things'||!s.word.t?s.word.topic:s.word.t); },
+    spriteIds(){ return S.sprites.map(s=>s.word.id); },
+    get pool(){ return POOL.map(w=>w.id); },
     targetWord(){ return S.target?S.target.id:null; },
     hasTargetSprite(){ return !!targetSprite(); },
     targetPos(){ const t=targetSprite(); return t?{x:t.x,y:t.y}:null; },
@@ -572,7 +629,7 @@ window.WZ=WZ;
 
 /* Hebrew counters read right to left (the page itself stays ltr) */
 if(window.CDE_LANG==='he') ['scorePill','tierPill','combo'].forEach(id=>{ const e=$(id); if(e) e.dir='rtl'; });
-updateHUD(); resize(); initClouds(); requestAnimationFrame(loop);
+updateHUD(); resize(); requestAnimationFrame(loop);
 
 /* ---------------- DOM wiring (CSP-safe: no inline handlers) ---------------- */
 $('startBtn').addEventListener('click',()=>WZ.start());
@@ -620,6 +677,6 @@ $('sayBtn').addEventListener('click',()=>WZ.say());
     return r;
   }
   box.appendChild(row([['pics',L10N('modePics',CDE_IC('image')+' Pictures')],['words',L10N('modeWords',CDE_IC('type')+' Word cards')]],'mode',L10N('modeLabel','Cards')));
-  box.appendChild(row([['all',L10N('tAll',CDE_IC('rainbow')+' All')],['animals',L10N('tAnimals',CDE_IC('paw-print')+' Animals')],['food',L10N('tFood',CDE_IC('apple')+' Food')],['transport',L10N('tTransport',CDE_IC('car')+' Transport')],['things',L10N('tThings',CDE_IC('house')+' Things')],['nature',L10N('tNature',CDE_IC('trees')+' Colors & nature')]],'topic',L10N('topicLabel','Topic')));
-  menu.insertBefore(box, btn);
+  const topics=window.CDE_TOPICS?CDE_TOPICS.chips('word-zapper',{after:btn,now:V.topic==='all'?'':V.topic,pick(t){ V.topic=t||'all'; }}):null;
+  menu.insertBefore(box, (topics||btn).nextSibling);
 })();

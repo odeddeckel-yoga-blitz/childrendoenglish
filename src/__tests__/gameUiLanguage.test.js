@@ -18,9 +18,11 @@ function load(game, lang) {
   localStorage.clear();
   localStorage.setItem('cde_arcade', JSON.stringify({ 'category-conveyor': { best: 50 }, 'word-zapper': { best: 50 } }));
   localStorage.setItem('childrendoenglish-spelling-forge', JSON.stringify({ best: 50 }));
-  delete window.CDE_END;
+  delete window.CDE_END; delete window.CDE_TOPICS;
   const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');   // as on the page: deferred scripts, then DOMContentLoaded
-  for (const src of [read('cde-l10n.js'), read(game, 'l10n.js'), read(game, 'game.js')]) (0, eval)(src);
+  const own = [...html.matchAll(/<script src="(\.[^"]+)" defer>/g)].map((m) => m[1]).filter((s) => !/end-card|word-audio|next-game/.test(s));
+  window.CDE_WAY = { topic() {}, topicNow: () => '', topicsOf: () => [], topicName: () => '' };   // the pause and next-game cards have their own test
+  for (const src of own) (0, eval)(read(game, src));
   state.mockRestore();
   document.dispatchEvent(new Event('DOMContentLoaded'));
 }
@@ -71,8 +73,7 @@ describe.each(['he', 'es'])('arcade game instructions and corrections in %s', (l
     put(cow); CC.tapBin('animals');
     expectLocal(lang, 'right bin', ui('feedback'));
     for (const id of ['orange', 'lime']) {
-      const src = read('category-conveyor', 'game.js').match(new RegExp(`\\{id:'${id}',[^}]*\\}`))[0];
-      const w = (0, eval)(`(${src})`);
+      const w = { id, en: id, cat: id === 'orange' ? 'food' : 'colors', tricky: id === 'orange' ? 'fruit' : 'color' };
       put(w); CC.tapBin('animals');
       expectLocal(lang, `tricky ${id}`, ui('feedback'));
     }

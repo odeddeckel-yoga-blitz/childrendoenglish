@@ -229,6 +229,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:stars,at:box});
 }
 
 function renderEnd(){

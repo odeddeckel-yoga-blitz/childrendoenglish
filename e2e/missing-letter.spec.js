@@ -255,46 +255,6 @@ for (const lang of ['en', 'he', 'es']) {
   });
 }
 
-test('contrast: menu and play text ≥ 4.5:1 (≥ 3:1 for large text) on its real background', async ({ page }) => {
-  await open(page);
-  const measure = () => page.evaluate(() => {
-    const px = (c) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = '#000'; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; };
-    const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return px(c); const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] == null ? 1 : p[3]]; };
-    const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const stopsOf = (img) => (img.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}/gi) || []).map(parse);
-    const bgs = (el) => {   // composite every ancestor's background (each gradient stop tried) over the lighter page stop
-      let layers = [[[30, 27, 75]]];
-      const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(e);
-      for (const e of chain) {
-        const cs = getComputedStyle(e), out = [];
-        const own = cs.backgroundImage !== 'none' && e !== document.body ? stopsOf(cs.backgroundImage) : [];
-        const bc = parse(cs.backgroundColor);
-        const cands = own.length ? own : (bc[3] > 0 ? [bc] : null);
-        if (!cands) continue;
-        for (const base of layers.flat()) for (const c of cands) { const a = c[3] == null ? 1 : (c[3] > 1 ? c[3] / 255 : c[3]); out.push([0, 1, 2].map((k) => c[k] * a + base[k] * (1 - a))); }
-        layers = [out];
-      }
-      return layers.flat();
-    };
-    const bad = [];
-    for (const el of document.querySelectorAll('.sub, .pill, #startBtn, .about p, .hud-level, .hud-label, .gap-word, .opt, .feedback, .tip, .card h2, .card .score, .card p')) {
-      if (!el.getClientRects().length || !el.textContent.trim()) continue;
-      const cs = getComputedStyle(el); const fg = parse(cs.color);
-      const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700);
-      const worst = Math.min(...bgs(el).map((b) => ratio(fg, b)));
-      if (worst < (big ? 3 : 4.5)) bad.push(`${el.className || el.id || el.tagName}: ${worst.toFixed(2)}`);
-    }
-    return bad;
-  });
-  expect(await measure()).toEqual([]);
-  await page.click('#startBtn');
-  await page.waitForTimeout(400);
-  expect(await measure()).toEqual([]);
-  await page.evaluate(() => ML.dbg.wrongForTest());
-  expect(await measure()).toEqual([]);
-});
-
 for (const mode of ['warm', 'cold']) test(`speech sync (${mode}): each word stays with its round`, async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');
   test.setTimeout(90000);

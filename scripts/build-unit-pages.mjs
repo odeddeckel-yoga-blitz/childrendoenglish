@@ -242,7 +242,7 @@ ${body}
   <header class="hero">
     <h1>${h1Html}</h1>
     <p class="answer">${heBidi(answer).replaceAll('\u0001', CHECK_ICON)}</p>
-    <p class="jump-row"><a class="jump-btn" href="#practice-h"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> תרגול</a></p>
+    <p class="jump-row"><a class="jump-btn" href="#practice-h"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> תרגול</a>${pin ? ` <a class="share-btn" data-share="gc" href="https://classroom.google.com/share?url=${pageUrl}" target="_blank" rel="noopener">שיתוף ב-${ltrRun('Google Classroom')}</a>` : ''}</p>
     ${pin ? `<p class="pin-row"><button type="button" class="pin-btn" data-pin-unit="${path}" data-pin-name="${escapeHtml(pin)}" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-pin"/></svg> זו היחידה שלנו השבוע</button></p>
     <p class="pin-hint" hidden>נשמר במכשיר הזה: האפליקציה תיפתח עם כרטיס ליחידה הזו.</p>` : ''}
   </header>

@@ -6,12 +6,13 @@ import { join } from 'node:path';
 import process from 'node:process';
 
 const html = readFileSync(join(process.cwd(), 'public', 'games', 'word-zapper', 'index.html'), 'utf8');
-const px = (re) => { const m = html.match(re); return m ? Number(m[1]) : 0; };
+const css = readFileSync(join(process.cwd(), 'public', 'games', 'sticker.css'), 'utf8');   // the look, after the page's own style
+const px = (re, src = html) => { const m = src.match(re); return m ? Number(m[1]) : 0; };
 
 describe('Word Zapper menu clears the home pill', () => {
   it('#menu padding-top is at least pill top + pill height', () => {
-    const top = px(/#homePill\{[^}]*?top:(\d+)px/);
-    const h = px(/#homePill\{[^}]*?min-height:\s*(\d+)px/);
+    const top = px(/#homePill\{[^}]*?top:(\d+)px/, css);
+    const h = px(/#homePill\{top[^}]*?min-height:\s*(\d+)px/, css);
     const pad = px(/#menu\{[^}]*?padding-top:(\d+)px/);
     expect(top).toBeGreaterThan(0);
     expect(h).toBeGreaterThanOrEqual(44);

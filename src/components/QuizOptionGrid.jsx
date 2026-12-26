@@ -45,7 +45,7 @@ function Grid({ quiz, loadedImages, onImageLoad, lang }) {
   }, []);
 
   return (
-    <div className="grid grid-cols-2 gap-3 landscape:gap-2 landscape:max-w-sm landscape:mx-auto">
+    <div data-quiz-grid="" className="grid grid-cols-2 gap-3 landscape:gap-2 landscape:max-w-sm landscape:mx-auto">
       {quiz.options.map((option, idx) => {
         const isSelected = quiz.selectedAnswer === option.id;
         const isCorrect = option.id === quiz.currentWord.id;
@@ -63,6 +63,7 @@ function Grid({ quiz, loadedImages, onImageLoad, lang }) {
           <button
             key={option.id}
             data-option={option.id}
+            data-state={!quiz.answered ? undefined : isCorrect ? 'right' : isSelected ? 'wrong' : 'dim'}
             onClick={() => quiz.handleAnswer(option)}
             disabled={!!quiz.answered}
             aria-label={quiz.answered && (isCorrect || isSelected)

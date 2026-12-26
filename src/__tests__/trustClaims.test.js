@@ -2,10 +2,10 @@
 // totals and sends error reports, and AI engines quote llms.txt verbatim. This fails on that claim anywhere in the
 // shipped text (public/, and dist/ when a build exists), and checks the generated llms.txt says what is true.
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync, existsSync, mkdtempSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
-import { tmpdir } from 'node:os';
-import { buildLlmsTxt, legalLinks, addLegalRow, rich } from '../../scripts/build-trust-pages.mjs';
+import { legalLinks, addLegalRow, rich } from '../../scripts/build-trust-pages.mjs';
+import { llmsFacts, llmsTxt } from '../../scripts/build-llms.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const TEXT = new Set(['.html', '.txt', '.js', '.json', '.md', '.xml', '.webmanifest', '.mjs', '.css']);
@@ -34,14 +34,13 @@ describe('no "no data collection" claim in shipped text', () => {
 });
 
 describe('llms.txt (built from the data)', () => {
-  const distDir = mkdtempSync(join(tmpdir(), 'cde-llms-'));
-  const txt = buildLlmsTxt({ SITE: 'https://childrendoenglish.com', distDir, wordsLabel: '560+', cats: 13, games: 19, band1: 190, units: 11, readings: 8, esWords: 563, totalWords: 563 });
+  const f = llmsFacts(), txt = llmsTxt(f);
   it('states the real data practice and the real facts', () => {
     expect(txt).not.toMatch(BANNED);
     expect(txt).toMatch(/anonymous daily usage totals/);
     expect(txt).toMatch(/error reports/);
     expect(txt).toMatch(/ages 6-12/);
-    expect(txt).toMatch(/560\+ words/);
+    expect(txt).toContain(`${f.words} words`);
     expect(txt).toMatch(/Oded Deckelbaum/);
     expect(txt).not.toMatch(/native/i);
   });
@@ -50,7 +49,7 @@ describe('llms.txt (built from the data)', () => {
     for (const p of ['/he/', '/es/', '/units/', '/band-1/', '/teachers/', '/games/', '/printable-flashcards/', '/band-1/reading/', '/privacy/']) expect(txt).toContain(`https://childrendoenglish.com${p}`);
   });
   it('names Spanish glosses only when every word has one', () => {
-    const some = buildLlmsTxt({ SITE: 'https://x', distDir, wordsLabel: '560+', cats: 13, games: 19, band1: 190, units: 11, readings: 8, esWords: 500, totalWords: 563 });
+    const some = llmsTxt({ ...f, esWords: 500 });
     expect(some).toMatch(/500 also have a Spanish one/);
   });
 });

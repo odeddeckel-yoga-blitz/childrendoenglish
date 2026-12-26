@@ -1,6 +1,6 @@
 /** @module storage — localStorage persistence for user stats, player profiles, and preferences */
 import { migrateWordProgress, WP_V } from './spaced-repetition';
-import { treatFor } from './visitorArm';
+import { migrateLadder } from './learningCycle';
 
 const LEGACY_STATS_KEY = 'childrendoenglish-stats';
 const PLAYERS_KEY = 'childrendoenglish-players';
@@ -23,10 +23,7 @@ const getDefaultStats = () => ({
   badges: [],
   unlockedLevels: ['beginner'],
   wordProgress: {},        // { [wordId]: { lastSeen, interval, correct, wrong, rd, known, ud, li } } (spaced-repetition.js)
-  // wordProgress schema: 2 = known-on-two-days (11-27); a saved blob without it is migrated on load. Treatment arm of the
-  // known split only (utils/visitorArm.js): the control keeps main's v1 blob with no wpV, so it still migrates if the
-  // change later ships to everyone.
-  ...(treatFor('known') ? { wpV: WP_V } : {}),
+  wpV: WP_V,               // wordProgress schema: 2 = known on two days; a saved blob without it is migrated on load
   dailyGoal: { date: null, wordsReviewed: 0 },
   currentStreak: 0,
   longestStreak: 0,
@@ -198,9 +195,9 @@ export const updatePlayerProfile = (id, updates) => {
 
 // --- Stats (now per-player) ---
 
-// A saved blob is migrated BEFORE the defaults are merged in (the defaults carry the current wpV,
-// which would otherwise hide an old blob from the migration).
-const withDefaults = (saved) => ({ ...getDefaultStats(), ...migrateWordProgress(saved) });
+// A saved blob is migrated BEFORE the defaults are merged in (the defaults carry the current wpV, which would otherwise
+// hide an old blob from the migration): its words, then its place on the ladder, which depends on whether this player reads.
+const withDefaults = (saved, player) => ({ ...getDefaultStats(), ...migrateLadder(migrateWordProgress(saved), player) });
 
 /** The storage key of a player's record (no id: the pre-player record). */
 export const statsKey = (id) => (id ? PLAYER_PREFIX + id : LEGACY_STATS_KEY);
@@ -209,15 +206,17 @@ export const statsRaw = (id) => { try { return localStorage.getItem(statsKey(id)
 
 /** Load stats for a player. Defaults to active player if no id given. */
 export const loadStats = (playerId) => {
-  const id = playerId || loadPlayerRegistry()?.activePlayerId;
+  const registry = loadPlayerRegistry();
+  const id = playerId || registry?.activePlayerId;
+  const player = registry?.players?.find((p) => p.id === id);
   if (id) {
     try {
       const saved = localStorage.getItem(PLAYER_PREFIX + id);
-      if (saved) return withDefaults(JSON.parse(saved));
+      if (saved) return withDefaults(JSON.parse(saved), player);
     } catch (e) {
       console.warn('Failed to load player stats:', e);
     }
-    if (storageBlocked && memStats[id]) return withDefaults(memStats[id]);
+    if (storageBlocked && memStats[id]) return withDefaults(memStats[id], player);
   }
   // Fallback: try legacy key (pre-migration or no registry)
   try {
@@ -430,6 +429,6 @@ export const updateDailyGoal = (stats, wordsCount) => {
   };
 };
 
-/** Does "Delete All" remove this browser key? Every key the site writes except the owner's own "don't count this device" flag
- *  and the random comparison numbers (kit_arm_*), which /privacy/ says stay. src/__tests__/storageKeys.test.js lists them all. */
+/** Does "Delete All" remove this browser key? Every key the site writes except the owner's own "don't count this device" flag.
+ *  src/__tests__/storageKeys.test.js lists them all. */
 export const deletedByDeleteAll = (k) => !!k && /^(childrendoenglish-|cde[_-])/.test(k) && k !== 'cde_internal';

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="mint" data-game="read-it">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,74 +20,65 @@
 </script>
 <script defer src="/land-beacon.js"></script>
 <style>
-  /* gradient-text headings use color:transparent — their drawn icon needs its own colour */
-  h1 .ic{color:#fbbf24;}
-  :root{ --bg0:#0b1230; --bg1:#1e1b4b; --ink:#eef2ff; --dim:#a5b4fc; --blue:#60a5fa; --gold:#fbbf24; --grn:#4ade80; --red:#f87171; --glass:rgba(30,27,75,.7); --line:rgba(129,140,248,.35); }
   *{box-sizing:border-box;}
-  body{margin:0;min-height:100dvh;background:radial-gradient(circle at 50% 0%,var(--bg1),var(--bg0) 70%);color:var(--ink);font-family:-apple-system,system-ui,'Segoe UI',sans-serif;}
-  #homePill{position:fixed;left:12px;top:12px;z-index:9;direction:ltr;font:bold 13px/1 -apple-system,system-ui,sans-serif;color:var(--ink);text-decoration:none;background:rgba(11,18,48,.8);border:1px solid rgba(165,180,252,.45);border-radius:999px;padding:9px 14px;}
-  #homePill{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;}
+  body{margin:0;min-height:100dvh;}
+  #homePill{position:fixed;left:12px;z-index:9;direction:ltr;text-decoration:none;}
+  #homePill{box-sizing:border-box;display:inline-flex;align-items:center;}
   main{max-width:560px;margin:0 auto;padding:64px 16px 32px;text-align:center;}
   @media (min-width:900px) and (min-height:600px){main{max-width:min(820px,94vw);font-size:1.12em;}}
-  h1{font-size:clamp(30px,8vw,46px);margin:0 0 8px;background:linear-gradient(90deg,var(--blue),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .sub{font-size:17px;line-height:1.55;color:#dbe4ff;margin:0 auto 18px;max-width:440px;}
+  .sub{margin:0 auto 18px;}
   .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
-  .pill{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;}
-  button,.ghost,.primary{font-family:inherit;}
-  .primary,#startBtn{display:inline-block;background:linear-gradient(135deg,#6366f1,#3b82f6);color:#fff;border:0;border-radius:14px;padding:15px 28px;font-size:19px;font-weight:800;cursor:pointer;min-height:52px;margin:6px;text-decoration:none;}
-  .ghost{display:inline-block;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;margin:6px;text-decoration:none;min-height:46px;}
-  .about{margin-top:28px;text-align:left;font-size:14px;line-height:1.6;color:var(--dim);background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
-  .about a{color:var(--blue);}
+  .primary,#startBtn{text-decoration:none;}
+  .ghost{display:inline-block;cursor:pointer;margin:6px;text-decoration:none;}
+  .about{text-align:left;}
   .hud{margin-bottom:18px;}
-  .hud-level{font-size:14px;color:var(--dim);}
-  .hud-label{font-size:22px;font-weight:800;margin:4px 0 10px;}
-  .dots{display:flex;gap:6px;justify-content:center;}
-  .dot{width:12px;height:12px;border-radius:50%;background:rgba(165,180,252,.25);}
-  .dot.done{background:var(--grn);} .dot.now{background:var(--gold);}
-  .big-say{width:96px;height:96px;border-radius:50%;border:0;font-size:42px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;cursor:pointer;margin:6px auto 22px;display:block;box-shadow:0 8px 30px rgba(99,102,241,.45);}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .opt{background:var(--glass);border:3px solid var(--line);border-radius:18px;padding:22px 8px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:110px;justify-content:center;transition:transform .12s;}
+  .dots{display:flex;justify-content:center;}
+  .dot{border-radius:50%;}
+  .big-say{width:96px;height:96px;border-radius:50%;border:0;font-size:42px;cursor:pointer;margin:6px auto 22px;display:block;}
+  .opts{display:grid;grid-template-columns:1fr 1fr;}
+  .opt{padding:22px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:110px;justify-content:center;transition:transform .12s;}
   .opt:active{transform:scale(.97);}
   .opt-en{font-size:clamp(30px,9vw,44px);font-weight:900;direction:ltr;}
   .opt-gl{font-size:15px;color:var(--dim);}
-  .opt.ok{border-color:var(--grn);background:rgba(74,222,128,.18);}
-  .opt.no{border-color:var(--red);background:rgba(248,113,113,.18);}
-  .opt.pulse{box-shadow:0 0 0 6px rgba(251,191,36,.55);}
-  .feedback{min-height:28px;font-size:18px;margin:16px 0 6px;}
+  .opt.pulse{box-shadow:0 0 0 6px rgba(24,32,58,.55);}
+  .feedback{min-height:28px;margin:16px 0 6px;}
   .feedback .en{direction:ltr;unicode-bidi:isolate;color:var(--gold);}
   .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
-  .next{background:var(--gold);color:#1e1b4b;border:0;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:800;cursor:pointer;margin:6px;min-height:46px;}
-  .tip{font-size:14px;color:var(--dim);margin-top:18px;}
+  .next{cursor:pointer;margin:6px;}
+  .tip{margin-top:18px;}
   .strands{font-size:14px;color:var(--dim);margin:6px 0 0;}
-  .strands .ghost{font-size:15px;padding:9px 14px;}
   .tag{color:var(--gold);font-weight:800;}
   .card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:26px 18px;}
   .card h2{margin:6px 0;font-size:28px;}
   .stars{font-size:40px;letter-spacing:4px;}
   .score{font-size:22px;font-weight:800;color:var(--gold);}
   .hard{font-size:22px;font-weight:800;color:var(--gold);}
-  .big-word{font-size:clamp(56px,18vw,84px);font-weight:900;letter-spacing:4px;margin:4px 0 18px;color:#fff;}
-  .opts.photos{grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .big-word{font-size:clamp(56px,18vw,84px);letter-spacing:4px;margin:4px 0 18px;}
+  .opts.photos{grid-template-columns:1fr 1fr 1fr;}
   .opts.photos .opt{padding:6px;min-height:0;aspect-ratio:1/1;}
-  .opts.photos img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;}
+  .opts.photos img{width:100%;height:100%;object-fit:cover;display:block;}
   .opts.words{grid-template-columns:1fr 1fr 1fr;gap:10px;}
   .opts.words .opt{min-height:90px;padding:14px 4px;}
-  .spelled{direction:ltr;unicode-bidi:isolate;font-weight:900;letter-spacing:2px;color:var(--gold);}
-  .spelled .hl{text-decoration:underline;text-decoration-thickness:3px;color:#fff;background:rgba(251,191,36,.35);border-radius:4px;padding:0 2px;}
+  .spelled{direction:ltr;unicode-bidi:isolate;letter-spacing:2px;}
+  .spelled .hl{text-decoration:underline;text-decoration-thickness:3px;border-radius:4px;padding:0 2px;}
   [data-cde-lang="he"] main{direction:rtl;}
   [data-cde-lang="he"] .about{text-align:right;}
   @media(prefers-reduced-motion:reduce){ .opt{transition:none;} }
 </style>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../sticker.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What are CVC words?","acceptedAnswer":{"@type":"Answer","text":"Three-letter words made of a consonant, a short vowel and a consonant, like cat, pig, dog, bus and bed. They are usually the first words children learn to sound out."}},{"@type":"Question","name":"In what order are the sounds taught?","acceptedAnswer":{"@type":"Answer","text":"The usual phonics order: first one short vowel per level (a, then i, o, u and e), then magic e (cap → cape, kit → kite, hop → hope), then two letters that make one sound (sh, ch, th, ck). Each level has two parts: read a word and tap its picture, then hear a word and pick its spelling from three words that differ by one letter or one sound."}},{"@type":"Question","name":"What age is Read It! for?","acceptedAnswer":{"@type":"Answer","text":"Children aged about 6–10 who are starting to read English, including children whose first language is Hebrew or Spanish."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No ads, no sign-up and nothing to install. It works in any phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
 </head>
 <body>
 <a id="homePill" href="/" aria-label="Back to childrendoenglish.com">← childrendoenglish.com</a>
 <main>
   <div id="menu">
-    <h1><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-book-open"/></svg> READ IT!</h1>
+    <div class="stk" aria-hidden="true"><img src="/images/cat.webp" alt="" width="104" height="104"><img src="/images/bus.webp" alt="" width="104" height="104"><img src="/images/pig.webp" alt="" width="104" height="104"></div>
+    <h1>Read It!</h1>
+    <button type="button" id="startBtn" data-l10n="start"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> Start reading</button>
     <p class="sub" data-l10n="sub">Words, one sound at a time: <b>read the word</b> and tap its picture, then <b>hear a word</b> and pick how it is spelled. Short vowels first, then magic e, then sh, ch, th and ck.</p>
     <div class="pills"><span class="pill" dir="ltr">cat · cut</span><span class="pill" dir="ltr">pig · peg</span><span class="pill" dir="ltr">dog · dig</span><span class="pill" dir="ltr">cap · cape</span><span class="pill" dir="ltr">ship · chip</span></div>
-    <button type="button" id="startBtn" data-l10n="start"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> Start reading</button>
     <p class="strands"><span data-l10n="strandsLabel">Or jump to:</span><br><button type="button" class="ghost" data-strand="1" data-l10n="strand1">Short vowels</button><button type="button" class="ghost" data-strand="2" data-l10n="strand2">Magic e</button><button type="button" class="ghost" data-strand="3" data-l10n="strand3" dir="ltr">sh · ch · th · ck</button></p>
     <section class="about">
       <h2 style="font-size:15px;margin:0 0 4px;color:inherit;">Read It!</h2>
@@ -103,6 +94,8 @@
   <div id="app" aria-live="polite"></div>
 </main>
 <script src="../cde-l10n.js" defer></script>
+<script src="../game-topics.js" defer></script>
+<script src="../next-game.js" defer></script>
 <script src="../end-card.js" defer></script>
 <script src="./l10n.js" defer></script>
 <script src="../image-style.js" defer></script>

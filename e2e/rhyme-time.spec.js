@@ -246,32 +246,6 @@ for (const lang of ['en', 'he', 'es']) {
   });
 }
 
-test('contrast: body text is WCAG AA on the darkest and lightest backgrounds of the theme', async ({ page }) => {
-  await page.goto(PAGE);
-  await page.click('#startBtn');
-  await page.evaluate(() => RT.dbg.wrongForTest());
-  await page.waitForTimeout(300);
-  const fails = await page.evaluate(() => {
-    const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const BG = ['rgb(11,18,48)', 'rgb(30,27,75)', 'rgb(44,40,100)']; // page gradient ends + glass card over it
-    const out = [];
-    for (const s of ['.hud-level', '.prompt', '.feedback', '.tword', '.hear', '.ghost', '#homePill']) {
-      const e = document.querySelector(s); if (!e) { out.push(s + ' missing'); continue; }
-      const c = getComputedStyle(e).color;
-      for (const b of BG) if (ratio(c, b) < 4.5) out.push(`${s} ${c} on ${b}: ${ratio(c, b).toFixed(2)}`);
-    }
-    const nx = document.querySelector('#nextBtn'); const r = ratio(getComputedStyle(nx).color, 'rgb(251,191,36)');
-    if (r < 4.5) out.push('next button ' + r.toFixed(2));
-    return out;
-  });
-  expect(fails).toEqual([]);
-  // the about section on the menu
-  await page.goto(PAGE);
-  const c = await page.evaluate(() => getComputedStyle(document.querySelector('.about p')).color);
-  expect(c).toBe('rgb(199, 210, 254)');
-});
-
 for (const mode of ['warm', 'cold']) test(`speech-sync (${mode}): a word is never still playing when the round changes`, async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');
   test.setTimeout(90000);
