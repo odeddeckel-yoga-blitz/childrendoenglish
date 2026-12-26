@@ -13,7 +13,7 @@ const MODEL_ID = /\ben_[A-Z]{2}-[a-z_]+-(?:x_low|low|medium|high)\b/g;
 const GENERATORS = ['scripts/generate-word-audio.sh', 'scripts/render-word-audio.py', 'scripts/unit-audio.py',
   'scripts/reading-audio.py', 'scripts/chant-audio.py', 'scripts/feelings-audio.py', 'scripts/simon-says-audio.py',
   'scripts/true-or-false-audio.py', 'scripts/voice-improver.py', 'scripts/voice-pass2.py', 'scripts/word-voice-improver.py',
-  'scripts/three-blue-cats-audio.py', 'scripts/robot-chef-audio.py'];
+  'scripts/three-blue-cats-audio.py', 'scripts/robot-chef-audio.py', 'scripts/treasure-map-audio.py'];
 
 function codeFiles(dir, out = []) {
   for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {

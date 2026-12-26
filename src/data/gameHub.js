@@ -45,6 +45,7 @@ export const GAME_HUB = {
   'shopping-list': { skill: 'listening', grades: [1, 5], color: C.green, pics: ['milk', 'bread', 'cheese'], en: 'Hear the list, fill the basket', he: 'שומעים רשימה וממלאים את הסל' },
   'three-blue-cats': { since: '2026-12-26', skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@blueCat', '@blueCat', '@blueCat'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
   'robot-chef': { since: '2026-12-28', skill: 'sentences', grades: [2, 6], color: C.orange, pics: ['@robot', 'cake', 'tomato'], en: 'Tell the robot what to cook', he: 'אומרים לרובוט מה לבשל' },
+  'treasure-map': { since: '2026-12-26', skill: 'listening', grades: [2, 6], color: C.blue, pics: ['@house', '@tree', '@key'], en: 'Hear the way, find the treasure', he: 'שומעים את הדרך ומוצאים אוצר' },
 };
 
 export const fitsGrades = (id, grades) => {
