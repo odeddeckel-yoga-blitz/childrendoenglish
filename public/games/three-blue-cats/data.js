@@ -56,13 +56,13 @@ window.TBC_DATA = {
         { g: { thing: 'unicorn', color: 'yellow' }, en: 'Can a unicorn be yellow?', he: 'חד־קרן יכול להיות צהוב?', es: '¿Un unicornio puede ser amarillo?' }
       ] },
     { id: 'numbers', scene: 'garden',
-      thing: ['mouse', 'egg', 'frog', 'fish', 'bee', 'sheep'], color: ['red', 'blue', 'green', 'yellow'], num: ['one', 'two', 'three', 'four', 'five', 'ten'],
+      thing: ['mouse', 'egg', 'cat', 'fish', 'frog', 'sheep'], color: ['red', 'blue', 'green', 'yellow'], num: ['one', 'two', 'three', 'four', 'five', 'ten'],
       wishes: [
         { g: { thing: 'frog', num: 'two' }, en: 'I want two frogs.', he: 'אני רוצה שתי צפרדעים.', es: 'Quiero dos ranas.' },
         { g: { thing: 'egg', num: 'five' }, en: 'I want five eggs.', he: 'אני רוצה חמש ביצים.', es: 'Quiero cinco huevos.' },
         { g: { thing: 'egg', num: 'one' }, c: 1, en: 'Oh no! Only one egg, please.', he: 'אוי, לא! רק ביצה אחת, בבקשה.', es: '¡Ay, no! Solo un huevo, por favor.' },
         { g: { thing: 'sheep', num: 'four' }, en: 'I want four sheep.', he: 'אני רוצה ארבע כבשים.', es: 'Quiero cuatro ovejas.' },
-        { g: { thing: 'mouse', num: 'three', color: 'blue' }, en: 'I want three blue mice.', he: 'אני רוצה שלושה עכברים כחולים.', es: 'Quiero tres ratones azules.' },
+        { g: { thing: 'cat', num: 'three', color: 'blue' }, en: 'I want three blue cats.', he: 'אני רוצה שלושה חתולים כחולים.', es: 'Quiero tres gatos azules.' },
         { g: { thing: 'fish', num: 'ten', color: 'red' }, en: 'Wow! I want ten red fish.', he: 'וואו! אני רוצה עשרה דגים אדומים.', es: '¡Vaya! Quiero diez peces rojos.' }
       ] },
     { id: 'sizes', scene: 'sea',
