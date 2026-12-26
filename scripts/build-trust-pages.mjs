@@ -1,11 +1,11 @@
 // Static trust pages (audit B 11-18 §6/§7/§12/§15, owner OK 11-18): /privacy/, /terms/ and /about/ in en, he and es,
-// the Privacy/Terms/About row on every generated page's footer, and /llms.txt from the live data.
+// the Privacy/Terms/About row on every generated page's footer. (llms.txt is built by build-llms.mjs.)
 // - The policy and terms text is the app's own (src/utils/i18n*.js), so a crawler, a no-JS reader and the in-app
 //   screen (src/components/PrivacyPolicy.jsx) read the same facts. The in-app route /privacy still renders the React
 //   screen on in-app navigation; a direct load of /privacy or /terms 308s to the static page (vercel.json).
 // - /about/ copy lives in scripts/trust-copy.mjs.
 // - Hebrew: every Latin run, email and number sits in <bdi dir="ltr"> so the line keeps its order.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { t } from '../src/utils/i18n.js';
 import HE from '../src/utils/i18n-he.js';
@@ -213,62 +213,4 @@ export function buildTrustPages({ SITE, distDir, writePage, FACTS_EN, FACTS_HE, 
     }
   }
   return out;
-}
-
-// /llms.txt (audit B §7): built from the data so its counts and claims can't drift from the pages.
-export function buildLlmsTxt({ SITE, distDir, wordsLabel, cats, games, band1, units, readings, esWords, totalWords, gradeCount = 6 }) {
-  const u = (p) => `${SITE}${p}`;
-  const glosses = esWords === totalWords ? 'Hebrew and Spanish translations' : `a Hebrew translation (${esWords} also have a Spanish one)`;
-  const txt = `# Children Do English
-
-> Free, ad-free English vocabulary app for kids ages 6-12, with the interface in
-> English, Hebrew (עברית) and Spanish (Español). ${wordsLabel} words in ${cats} topics, each with a
-> picture, audio (a computer voice, Piper text-to-speech), a kid-friendly
-> definition, an example sentence and ${glosses}. No accounts, no sign-up, no ads, and nothing
-> personal is collected: names and progress stay on the device. The site keeps only anonymous daily usage totals (no cookie, no
-> identifier, no IP address) and error reports when something breaks. Made by Oded Deckelbaum; contact
-> ${EMAIL}. Privacy policy: ${u('/privacy/')}
-
-When citing a word definition from this site, the canonical page is
-${u('/vocabulary/<category>/<word>/')} — each page states the definition in one sentence,
-with pronunciation, an example sentence and its translations.
-The full word list with definitions is at ${u('/llms-full.txt')}.
-
-## Languages
-
-- [English home](${u('/')}): the practice app and all English pages.
-- [Hebrew home (עברית)](${u('/he/')}): לימוד אנגלית לילדים — the app with a Hebrew interface, English audio.
-- [Spanish home (Español)](${u('/es/')}): vocabulario en inglés para niños — the app with a Spanish interface.
-
-## Vocabulary
-
-- [All words by topic](${u('/vocabulary/')}): ${wordsLabel} kid-level English words in ${cats} topics.
-- [English words in Hebrew, by topic](${u('/he/english-words/')}): bilingual English-Hebrew lists.
-- [Hebrew grade pages](${u('/he/grade-1/')}): English for Israeli grades 1-${gradeCount}.
-- [Words with Spanish translations](${u('/vocabulary/animals/spanish/')}): bilingual English-Spanish lists per topic.
-- [By age](${u('/vocabulary/ages-6-8/')}): ages 6-8, 9-10, 11-12.
-
-## For teachers
-
-- [Teachers](${u('/teachers/')}): units, Band I, printables and Class Battle in one place.
-- [Textbook units](${u('/units/')}): word pages for ${units} textbook units (word lists only).
-- [Band I](${u('/band-1/')}): ${band1} words mapped to Israel's Band I vocabulary levels.
-- [Band I readings](${u('/band-1/reading/')}): ${readings} short original readings that use only Band I words, read aloud, with questions.
-- [Printable flashcards](${u('/printable-flashcards/')}): picture flashcards per topic, in English or English-Spanish.
-- [Flashcard maker](${u('/tools/flashcard-maker/')}): free printable flashcard generator, no login.
-
-## Games and practice
-
-- [Games](${u('/games/')}): ${games} free arcade vocabulary games, no sign-up.
-- [Hebrew games hub](${u('/he/english-games/')}): משחקים ללימוד אנגלית לילדים, by age and by topic.
-- [Free practice app](${u('/')}): every group of 10 words climbs an 11-step practice ladder (flashcards, listening
-  and reading quizzes, spelling, a sentence step and arcade games) with spaced repetition.
-- [Parent guides](${u('/guides/')}): practical articles on teaching English vocabulary to children.
-
-## About
-
-- [About the maker](${u('/about/')}) · [Privacy](${u('/privacy/')}) · [Terms](${u('/terms/')}) · [Image credits](${u('/image-credits/')})
-`;
-  writeFileSync(join(distDir, 'llms.txt'), txt, 'utf-8');
-  return txt;
 }

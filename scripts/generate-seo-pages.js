@@ -13,7 +13,9 @@ import { DRAWN, pictureStyle } from '../src/data/imageStyle.js';
 import { PILL_CSS, buildTeachersHtml } from './build-teachers-page.mjs';
 import { wordPageLayout } from '../src/data/wordPageVariant.js';
 import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
-import { addLegalRow, buildTrustPages, buildLlmsTxt } from './build-trust-pages.mjs';
+import { addLegalRow, buildTrustPages } from './build-trust-pages.mjs';
+import { llmsFacts, llmsTxt, llmsFullHead } from './build-llms.mjs';
+import { GAME_CARDS } from './hub/game-cards.mjs';
 import { thumbSet } from './build-thumbs.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
 import { HE_SEASONAL } from '../src/data/heTopics.js';
@@ -4901,16 +4903,8 @@ console.log(`\nGenerated ${generated} vocab pages + ${flashcardsGenerated} flash
 console.log(`Sitemap: ${totalUrls} URLs`);
 
 // ---- llms-full.txt: the complete word dataset for AI answer engines ----
-const llmsFull = [
-  '# Children Do English — Complete Word Data',
-  '',
-  '> Full vocabulary dataset of https://childrendoenglish.com — a free, ad-free English learning app for kids ages 6-12 with Hebrew translations, and spaced repetition. See /llms.txt for the app overview.',
-  '',
-  `Total words: ${WORDS.length} across ${CATEGORIES.length} categories: ${CATEGORIES.map((c) => CATEGORY_NAMES[c] || c).join(', ')}.`,
-  'Every word has a dedicated page at https://childrendoenglish.com/vocabulary/{category}/{word}/ with a picture, phonetics and its translations.',
-  'No accounts and no personal data: progress stays on the device; the site keeps only anonymous daily usage totals and error reports. Privacy policy: https://childrendoenglish.com/privacy/',
-  '',
-];
+const LLMS = llmsFacts(ROOT);
+const llmsFull = llmsFullHead(LLMS);
 for (const slug of CATEGORIES) {
   const name = CATEGORY_NAMES[slug] || slug;
   const words = getWordsByCategory(slug);
@@ -4935,8 +4929,8 @@ for (const slug of CATEGORIES) {
 }
 writeFileSync(join(distDir, 'llms-full.txt'), llmsFull.join('\n'), 'utf-8');
 console.log(`llms-full.txt: ${WORDS.length} words, ${Math.round(llmsFull.join('\n').length / 1024)}KB`);
-buildLlmsTxt({ SITE, distDir, wordsLabel: WORDS_N, cats: CATEGORIES.length, games: FACT_GAMES, band1: FACT_BAND1_N, units: FACT_UNITS_N, readings: READINGS.length, esWords: FACT_ES_N, totalWords: WORDS.length });
-console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
+writeFileSync(join(distDir, 'llms.txt'), llmsTxt(LLMS), 'utf-8');
+console.log('llms.txt: built from the data (scripts/build-llms.mjs)');
 
 // ---------------------------------------------------------------------------
 // /games/ hub — SEO landing for the standalone vocabulary arcade games
@@ -4948,28 +4942,7 @@ console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
   // Conveyor ~4, Forge ~1). Real gameplay thumbnails (public/games/<id>/shot.webp,
   // .image-work/game-shots.mjs) replaced emoji cards; the hub absorbed the
   // never-indexed /guides/english-vocabulary-games-for-kids/ (301 in vercel.json).
-  const GAMES = [
-    { id: 'word-zapper', icon: 'zap', name: 'Word Zapper', desc: 'Hear the word, zap the matching picture before it lands! An endless arcade with shields, combos and adaptive speed.', skill: 'Listening: hear a word, find its picture', who: 'Ages 6-12 · no reading needed', alt: 'Word Zapper: the word cow is spoken and a photo of a cow and an apple fall toward the ground' },
-    { id: 'category-conveyor', icon: 'package', name: 'Category Conveyor', desc: 'Photos ride the conveyor belt — sort each one into the right category bin before it slides away!', skill: 'Word meaning: sort animals, food, clothes and more', who: 'Ages 6-12 · photos carry the meaning', alt: 'Category Conveyor: photos of a bear and a zebra on a belt above Animals and Food bins' },
-    { id: 'spelling-forge', icon: 'hammer', name: 'Spelling Forge', desc: 'See the picture, hear the word, and forge its spelling letter by letter on the anvil. Watch out for tricky look-alike letters!', skill: 'Spelling: build the word letter by letter', who: 'Ages 7-12 · for kids who know their letters', alt: 'Spelling Forge: a photo of baseball bats above empty letter slots for the word bat' },
-    { id: 'sound-pairs', icon: 'ear', name: 'Sound Pairs', desc: 'Ship or sheep? Pen or pan? Hear one word and tap which of two almost-identical words it was. A wrong tap plays both so the difference is easy to hear.', skill: 'Listening: tell apart sounds that learners mix up (p/b, a/u, e/a, th/t, th/d, ee/i, v/w)', who: 'Ages 7-12 · for kids who can read short words', alt: 'Sound Pairs: a speaker button above two word cards, park and bark' },
-    { id: 'read-it', icon: 'book-open', name: 'Read It!', desc: 'Phonics for new readers in three steps: short words like cat, pig and bed, then magic e (cap → cape, kit → kite), then sh, ch, th and ck. Read a word and tap the picture, or hear a word and pick its spelling.', skill: 'Reading: short vowels, magic e and digraphs', who: 'Ages 6-10 · for kids starting to read English', alt: 'Read It!: the word cat above three photos to choose from' },
-    { id: 'letter-twins', icon: 'type', name: 'Letter Twins', desc: 'b or d? m or w? See the picture, hear the word and pick the letter it starts with, or play letter sounds: just listen and tap the letter. A tip after every mistake.', skill: 'Reading: tell apart b, d, p and q', who: 'Ages 6-9 · new readers', alt: 'Letter Twins: a photo of a dog above the word _og and the letter buttons b and d' },
-    { id: 'picture-bingo', icon: 'image', name: 'Picture Bingo', desc: 'Hear an English word and tap its picture on your bingo card. Get a line to win. Class mode makes the card big for a projector.', skill: 'Listening: hear a word, find its picture', who: 'Ages 5-10 · no reading needed', alt: 'Picture Bingo: a 3 by 3 card of photos with a big hear-it-again button' },
-    { id: 'word-memory', icon: 'layers', name: 'Word Memory', desc: 'Flip two cards and match each picture to its English word. Six topics, 6 to 12 cards, and every word is read aloud.', skill: 'Reading: match a word to its picture', who: 'Ages 6-12 · for kids who can read short words', alt: 'Word Memory: face-down cards with one picture and one word turned over' },
-    { id: 'rhyme-time', icon: 'music', name: 'Rhyme Time', desc: 'Hear a word and tap the picture that rhymes: cat and hat, moon and spoon. A wrong tap plays both words so the different ending is easy to hear.', skill: 'Listening: hear which words rhyme', who: 'Ages 5-10 · no reading needed', alt: 'Rhyme Time: a picture of a cat above three pictures to choose from' },
-    { id: 'odd-one-out', icon: 'search', name: 'Odd One Out', desc: 'Four pictures, one does not belong. Tap the odd one out, then see the English name of each group.', skill: 'Word meaning: sort words into groups', who: 'Ages 6-12 · no reading needed', alt: 'Odd One Out: four pictures, three animals and one food' },
-    { id: 'missing-letter', icon: 'pencil', name: 'Missing Letter', desc: 'See the picture, hear the word and tap the missing letter: c_t, _og, ze_ra. Three levels, from short vowels to longer words.', skill: 'Spelling: find the missing letter', who: 'Ages 6-10 · for kids learning their letters', alt: 'Missing Letter: a picture of a cat above the word c_t and four letter buttons' },
-    { id: 'opposites', icon: 'repeat', name: 'Opposites', desc: 'Hot or cold? Big or small? Pick the picture, then the word, then the opposite. Nine pairs of describing words, all spoken.', skill: 'Word meaning: opposite describing words', who: 'Ages 5-10 · no reading needed at level 1', alt: 'Opposites: the question Which one is hot? above a hot face and a cold face' },
-    { id: 'true-or-false', icon: 'circle-check', name: 'True or False', desc: 'One picture, one short sentence: is it true? From "This is a cat." to "A cat is an animal.", with every sentence read aloud.', skill: 'Reading: check a short sentence against a picture', who: 'Ages 6-10 · for kids who can read short words', alt: 'True or False: a photo of a cat above the sentence This is a cat. and True and False buttons' },
-    { id: 'feelings', icon: 'smile', name: 'Feelings', desc: 'Happy, sad, scared or excited? Match thirteen feeling words to faces, then read short stories and decide how the child feels.', skill: 'Word meaning: feelings and emotions', who: 'Ages 5-10 · no reading needed at level 1', alt: 'Feelings: the question Which face is happy? above three faces' },
-    { id: 'sentence-builder', icon: 'blocks', name: 'Sentence Builder', desc: 'Tap the word tiles in order to build a sentence about the picture: "This is a cat." Level 3 adds an extra a or an to leave out.', skill: 'Reading: put words in order to make a sentence', who: 'Ages 6-10 · for kids who can read short words', alt: 'Sentence Builder: a photo of a cat above word tiles and the slots of the sentence' },
-    { id: 'beginning-sounds', icon: 'type', name: 'Beginning Sounds', desc: 'See a letter, hear three words and tap the picture that starts with it: B for bus, M for moon. Level 3 adds sound-alike traps like b and p.', skill: 'Reading: match a letter to the first sound of a word', who: 'Ages 4-8 · for kids learning their letters', alt: 'Beginning Sounds: the question Which one starts with B? above a big letter B and three photos' },
-    { id: 'simon-says', icon: 'hand', name: 'Simon Says', desc: 'Simon says, clap your hands! Hear the instruction and tap the action, but stay still when Simon didn\'t say it. Sixteen action verbs.', skill: 'Listening: action verbs and instructions', who: 'Ages 5-10 · no reading needed', alt: 'Simon Says: the instruction Simon says, clap your hands! above three action pictures' },
-    { id: 'letter-drop', icon: 'target', name: 'Letter Drop', desc: 'Letters are falling! See the picture, hear the word and catch its letters in order: c, a, t. A wrong letter costs a heart. Three levels, from 3-letter to 5-letter words.', skill: 'Spelling: catch the letters of a word in order', who: 'Ages 6-10 · for kids who know their letters', alt: 'Letter Drop: a photo of a cat, the word slots c a t and letters falling down four lanes' },
-    { id: 'shopping-list', icon: 'clipboard-list', name: 'Shopping List', desc: 'Hear a shopping list of 2, then 3, then 4 foods and pick them off the shelf in the same order. The list is never written, so it is all listening.', skill: 'Listening: remember a list of words in order', who: 'Ages 5-10 · no reading needed', alt: 'Shopping List: a basket with numbered spaces above a shelf of food photos' },
-    { id: 'three-blue-cats', icon: 'wand-sparkles', name: 'Three Blue Cats', desc: 'Tap English words and a drawn world does what they say: three, blue, cat, and there are three blue cats. 48 spoken wishes in 8 levels, then free play where every order works.', skill: 'Sentences: things, colors, numbers, action words and in, on, under', who: 'Ages 6-10 · every word is spoken', alt: 'Three Blue Cats: three blue cats in a garden' },
-  ];
+  const GAMES = GAME_CARDS;
   // The hub lists exactly the registry's games (src/data/arcadeGames.js: SPOTLIGHT_GAMES + HUB_ONLY_GAMES), so the
   // count in the copy can't go stale again (it said "Five quick games" with 17 on the page, triage 11-08).
   const REGISTRY_IDS = [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES].map((g) => g.id);

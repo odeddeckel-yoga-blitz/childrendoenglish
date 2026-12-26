@@ -10,8 +10,8 @@
  * index into stepsFor(...). A record without v = CYCLE_V was saved on the older 11-step ladder:
  * migrateLadder() moves it when the player's stats are loaded (storage.js), so nothing here reads one.
  */
-import { WORDS } from '../data/words';
-import { knownCount } from './spaced-repetition';
+import { WORDS } from '../data/words.js';
+import { knownCount } from './spaced-repetition.js';
 
 export const BATCH_SIZE = 10;
 const LEVEL_RANK = { beginner: 0, intermediate: 1, advanced: 2 };
