@@ -24,8 +24,12 @@ OUT = os.path.join(GAME, 'audio')
 JOBS = json.loads(subprocess.run(['node', '-e', "global.window={};require(process.argv[1]+'/data.js');require(process.argv[1]+'/core.js');console.log(JSON.stringify(window.RC_CORE.jobs()))", GAME],
                                  capture_output=True, text=True, check=True).stdout)
 os.makedirs(OUT, exist_ok=True)
+# clips with a weak first word ("pour ...") are recorded and heard by robot-chef-orders.py; this script leaves them alone
+OTHER = os.path.join(ROOT, 'briefs/voice-provenance/robot-chef-heard.csv')
+ALL = {j['file'] for j in JOBS}
+if os.path.exists(OTHER): JOBS = [j for j in JOBS if j['file'] not in {r.split(',')[0].split('/')[-1] for r in open(OTHER)}]
 if '--prune' in sys.argv:
-    keep = {j['file'] for j in JOBS}
+    keep = ALL
     for f in sorted(os.listdir(OUT)):
         if f.endswith('.mp3') and f not in keep: os.remove(os.path.join(OUT, f)); print('pruned', f)
 only = next((a[7:].split(',') for a in sys.argv if a.startswith('--kind=')), None)
