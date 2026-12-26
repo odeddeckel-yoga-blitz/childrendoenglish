@@ -16,7 +16,7 @@ window.CDE_STRINGS={
       next:'הבא '+IC("arrow-left"),levelDone:'השלב הושלם!',nextLevel:'לשלב הבא '+IC("arrow-left"),retry:IC("rotate-ccw")+' לנסות את השלב שוב',
       allDone:IC("trophy")+' מומחים להפכים!',allRight:'צדקתם בכל ההפכים!',endSome:'שיחקתם בכל שלושת השלבים.',
       playAgain:IC("rotate-ccw")+' לשחק שוב',tip:'טיפ: הקישו על הרמקול כדי לשמוע שוב את המילה.'},
-  es:{sheet:'',
+  es:{sheet:'<a href="/printable-worksheets/opposites/">Ficha para imprimir, con respuestas (en inglés)</a>',
       sub:'¿Caliente o frío? ¿Grande o pequeño? ¡Encuentra la imagen, la palabra y el <b>contrario</b>!',start:IC("play")+' Empezar',
       level:'Nivel',of:'de',askWhich:'¿Cuál es {w}?',askWord:'¿Qué palabra va con la imagen?',askOpp:'¿Cuál es el contrario de {w}?',
       hear:'Escuchar la palabra',picture:'Imagen',right:IC("check")+' ¡Bien!',notQuite:'Casi:',

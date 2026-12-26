@@ -74,7 +74,7 @@ function writePage(path, html) {
 const SITE_HEAD = {
   he: { dir: 'rtl', links: [['/he/', 'Children Do English'], ['/he/english-games/', 'משחקים'], ['/he/#teachers', 'למורים'], ['/', 'EN', 'en', 'English'], ['/es/', 'ES', 'es', 'Español']] },
   // Step 4 (mockup b, 11-08): the es switch names the languages (English · עברית · Español), not codes.
-  es: { dir: 'ltr', links: [['/es/', 'Children Do English'], ['/games/', 'Juegos'], ['/printable-flashcards/spanish/', 'Tarjetas'], ['/', 'English', 'en', 'English'], ['/he/', 'עברית', 'he', 'עברית'], ['/es/', 'Español', 'es', 'Español', true]] },
+  es: { dir: 'ltr', links: [['/es/', 'Children Do English'], ['/es/primaria/#games-h', 'Juegos'], ['/printable-flashcards/spanish/', 'Tarjetas'], ['/', 'English', 'en', 'English'], ['/he/', 'עברית', 'he', 'עברית'], ['/es/', 'Español', 'es', 'Español', true]] },
   // 'Teachers' (step 4, 11-08): the teacher door in the English header (kit §3f Q10); /teachers/ is English only for now.
   // The language links use names, as on the es header (mockups a/b).
   en: { dir: 'ltr', links: [['/', 'Children Do English'], ['/games/', 'Games'], ['/printable-flashcards/', 'Printables'], ['/teachers/', 'Teachers'], ['/he/', 'עברית', 'he', 'עברית'], ['/es/', 'Español', 'es', 'Español']] },

@@ -16,7 +16,7 @@ window.CDE_STRINGS={
       next:'הבא '+IC("arrow-left"),levelDone:'השלב הושלם!',nextLevel:'לשלב הבא '+IC("arrow-left"),retry:IC("rotate-ccw")+' לנסות את השלב שוב',
       allDone:IC("trophy")+' הקשבה מצוינת!',allRight:'סיימון לא הצליח לבלבל אתכם!',endSome:'שיחקתם בכל שלושת השלבים.',
       playAgain:IC("rotate-ccw")+' לשחק שוב',tip:'טיפ: הקישו על הרמקול כדי לשמוע שוב.'},
-  es:{sheet:'',
+  es:{sheet:'<a href="/printable-worksheets/action-verbs/">Ficha para imprimir, con respuestas (en inglés)</a>',
       sub:'Escucha a Simón y toca la acción. Si Simón <b>no</b> lo dijo, ¡no te muevas!',start:IC("play")+' Empezar',
       level:'Nivel',of:'de',ask:'Toca la acción',askTrap:'¿Lo dijo Simón?',askTwo:'Toca las dos acciones, en orden',
       hear:'Escuchar otra vez',picture:'Imagen',still:'¡Quieto!',right:IC("check")+' ¡Bien!',notQuite:'Casi.',noSimon:'¡Simón no lo dijo!',

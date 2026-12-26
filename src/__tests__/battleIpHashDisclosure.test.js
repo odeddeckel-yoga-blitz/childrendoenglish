@@ -11,6 +11,7 @@ describe('Class Battle IP-hash disclosure', () => {
   it('says nothing about comparing two versions: the site has no such test', () => {
     expect(read('src/utils/i18n.js')).not.toMatch(/random (test )?number|compare two versions/i);
     expect(read('src/utils/i18n-he.js')).not.toMatch(/מספר אקראי|ההשוואה האקראיים|משווים בין שתי גרסאות/);
+    expect(read('src/utils/i18n-es.js')).not.toMatch(/al azar|comparamos dos versiones/i);
   });
 
   it('the store still keeps the hash for CREATE_WINDOW_MS = 10 minutes (what the text promises)', () => {
@@ -32,6 +33,6 @@ describe('Class Battle IP-hash disclosure', () => {
   it('the policy carries the same date in en, he and es', () => {
     expect(read('src/utils/i18n.js')).toContain('Last updated: December 26, 2026');
     expect(read('src/utils/i18n-he.js')).toContain('עודכן לאחרונה: 26 בדצמבר 2026');
-    expect(read('src/utils/i18n-es.js')).toContain('Última actualización: 22 de diciembre de 2026');
+    expect(read('src/utils/i18n-es.js')).toContain('Última actualización: 26 de diciembre de 2026');
   });
 });

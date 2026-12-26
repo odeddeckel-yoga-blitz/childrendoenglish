@@ -16,7 +16,7 @@ window.CDE_STRINGS={
       next:'הבא '+IC("arrow-left"),levelDone:'השלב הושלם!',nextLevel:'לשלב הבא '+IC("arrow-left"),retry:IC("rotate-ccw")+' לנסות את השלב שוב',
       allDone:IC("trophy")+' מומחים לרגשות!',allRight:'צדקתם בכל הרגשות!',endSome:'שיחקתם בכל שלושת השלבים.',
       playAgain:IC("rotate-ccw")+' לשחק שוב',tip:'טיפ: הקישו על הרמקול כדי לשמוע שוב את המילה.'},
-  es:{sheet:'',
+  es:{sheet:'<a href="/printable-worksheets/feelings/">Ficha para imprimir, con respuestas (en inglés)</a>',
       sub:'¿Contento, triste, asustado o emocionado? ¡Encuentra la cara, la palabra y <b>cómo se sienten</b>!',start:IC("play")+' Empezar',
       level:'Nivel',of:'de',askFace:'¿Qué cara es {w}?',askWord:'¿Cómo se siente esta cara?',askStory:'¿Cómo se sienten?',
       hear:'Escuchar la palabra',hearSit:'Escuchar la historia',face:'Cara',right:IC("check")+' ¡Bien!',notQuite:'Casi. Es',

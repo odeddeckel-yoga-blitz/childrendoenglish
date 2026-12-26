@@ -138,8 +138,9 @@ describe('the report', () => {
 });
 
 describe('the privacy page names this total', () => {
-  it('en and he', () => {
+  it('en, he and es', () => {
     expect(read('src/utils/i18n.js')).toContain('For each game, each topic page and the lists of games we keep one more daily total: how many visits came from an AI assistant, from a search engine, from another site or without a known source. A visit is counted at the first tap or key press on the page.');
     expect(read('src/utils/i18n-he.js')).toContain('לכל משחק, לכל דף נושא ולרשימות המשחקים אנחנו שומרים עוד סיכום יומי אחד: כמה ביקורים הגיעו ממעוזר AI, ממנוע חיפוש, מאתר אחר או בלי מקור ידוע. ביקור נספר בנגיעה הראשונה בדף או בלחיצה הראשונה על מקש.');
+    expect(read('src/utils/i18n-es.js')).toContain('De cada juego, de cada página de tema y de las listas de juegos guardamos un total diario más: cuántas visitas llegaron desde un asistente de IA, desde un buscador, desde otro sitio o sin origen conocido. Una visita se cuenta con el primer toque en la página o la primera tecla.');
   });
 });
