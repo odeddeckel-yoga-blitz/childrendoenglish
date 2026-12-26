@@ -55,11 +55,12 @@ function beacon(ev,item){
 }
 beacon('g_open','letter-twins');
 
+var CLIP_V={socks:2}; // recorded again: a new address, as in src/data/clipVersions.js
 var clip=null;
 function play(word){
   try{
     if(clip){ clip.pause(); }
-    clip=new Audio('/audio/'+word+'.mp3');
+    clip=new Audio('/audio/'+word+'.mp3'+(CLIP_V[word]?'?v='+CLIP_V[word]:''));
     try{ if(localStorage.getItem('cde_slow')==='1'){ clip.playbackRate=0.75; clip.preservesPitch=true; } }catch(e){}
     var p=clip.play(); if(p&&p.catch) p.catch(function(){});
   }catch(e){}

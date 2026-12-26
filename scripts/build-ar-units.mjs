@@ -6,6 +6,7 @@
 import { join } from 'node:path';
 import { existsSync, mkdirSync } from 'node:fs';
 import { audioKey, ltrRun, UNIT_CSS } from './build-unit-pages.mjs';
+import { clipFile } from '../src/data/clipVersions.js';
 import { UNIT_GLOSSES_AR } from '../src/data/unit-glosses-ar.js';
 
 export const AR_UNITS = [['jet-1', 1], ['jet-1', 2], ['fantastic-five', 1]];
@@ -55,9 +56,9 @@ export function buildArUnits({ SITE, distDir, publicDir, writePage, escapeHtml: 
   for (const u of units) {
     const unit = nameOf(u), path = arUnitPath(u.book, u.unit), grade = GRADE[u.book], publisher = BOOKS[u.book].publisher;
     const words = u.words.map((w) => {
-      const ar = UNIT_GLOSSES_AR[w.en], audio = `/audio/${audioKey(w.en)}.mp3`;
+      const ar = UNIT_GLOSSES_AR[w.en], audio = `/audio/${clipFile(audioKey(w.en))}`;
       if (!ar) throw new Error(`ar-units: no Arabic meaning for "${w.en}" (${unit})`);
-      if (!existsSync(join(publicDir, audio))) throw new Error(`ar-units: no audio for "${w.en}"`);
+      if (!existsSync(join(publicDir, audio.split('?')[0]))) throw new Error(`ar-units: no audio for "${w.en}"`);
       return { ...w, ar, audio, img: byId.get(w.wordId)?.imageUrl || null };
     });
     const asWord = (w) => (w.wordId ? byId.get(w.wordId) : { id: `u-${audioKey(w.en)}`, word: w.en, hebrewTranslation: w.he });

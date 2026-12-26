@@ -1,4 +1,5 @@
 import { isSoundEnabled } from './storage';
+import { clipFile } from '../data/clipVersions.js';
 
 let audioCtx = null;
 let ttsAvailable = null; // null = unknown, true/false after check
@@ -48,7 +49,7 @@ export const isTTSAvailable = () => ttsAvailable;
 // (scripts/site_voice.py). One consistent, friendly voice on every device
 // instead of whatever TTS the OS ships. Falls back to on-device TTS for any text without a file.
 const wordAudioUrl = (text) =>
-  '/audio/' + text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') + '.mp3';
+  '/audio/' + clipFile(text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'));
 
 let currentWordAudio = null;
 
