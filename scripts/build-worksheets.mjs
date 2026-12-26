@@ -347,9 +347,9 @@ export function grammarWorksheetHtml({ publicDir, game, T, esc }) {
 <h2>${T.sheet}</h2>
 <div class="name-line"><span>${T.name}</span><span>${T.date}</span></div>
 <p class="task">${T.taskA}</p>
-<ol class="a${isScene ? ' scn' : ''}">${aItems}</ol>
+<ol class="circle${isScene ? ' scn' : ''}">${aItems}</ol>
 <p class="task">${T.taskB}</p>${box}
-<ol class="b${isScene ? ' scn' : ''}">${bItems}</ol>
+<ol class="write${isScene ? ' scn' : ''}">${bItems}</ol>
 </section>`;
   const keyList = (list) => `<ol>${list.map((it) => `<li>${E(`<b>${esc(it.a)}</b>`)}</li>`).join('')}</ol>`;
   const key = `<section class="gsheet gkey" id="key">

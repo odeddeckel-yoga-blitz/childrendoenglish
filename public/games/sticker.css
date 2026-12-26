@@ -206,7 +206,7 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 
 /* the grammar games (grammar.css has their layout): the marked words and the pronoun are sun yellow on every page colour */
 [data-page] .sent{font-family:var(--hf);font-weight:600;color:var(--si);} [data-page] :is(.sent .target,.chip){background:#fff3b0;color:var(--si);box-shadow:inset 0 -4px 0 #FFD23F;} [data-page] .sent :is(.gap,.target).filled{background:var(--okbg);color:var(--ok);box-shadow:none;border-color:var(--ok);}
-[data-page] .opt.right{border-color:var(--ok);background:var(--okbg);box-shadow:none;} [data-page] .chunks{gap:6px 7px;} [data-page] .opts.lines{gap:9px;} [data-page] .opts.toks{gap:10px;}
+[data-page] .opt.right{border-color:var(--ok);background:var(--okbg);box-shadow:none;} [data-page] .chunks{gap:6px 7px;} [data-page] .opts.lines{gap:9px;} [data-page] .opts.toks{gap:10px;} [data-page] .opts.toks .opt{min-width:64px;} [data-page] .chunks .opt{min-width:48px;} /* "it" and "is" are a finger wide too */
 [data-page] .why{background:#fff;border-radius:22px;padding:8px 14px 8px 8px;max-width:560px;margin:0 auto;} [data-page] .why p:only-child{padding:4px 0 4px 6px;} [data-page] .why .reveal b{background:var(--nobg);color:var(--no);border-radius:6px;padding:0 3px;}
 [data-page] .why .mini img{border:0;border-radius:14px;box-shadow:none;} [data-page] .feedback button.next{min-width:0;min-height:52px;font-size:20px;padding:10px 26px;}
 [data-page] .lvls .lv{min-width:104px;}

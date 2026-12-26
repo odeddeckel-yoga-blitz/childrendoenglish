@@ -132,6 +132,15 @@ describe('a level', () => {
   });
 });
 
+describe('a finger', () => {
+  it.each(GRAMMAR_GAMES)('%s: the shortest word (it, is, on) still has a wide button', (game) => {
+    const css = document.createElement('style'); css.textContent = read('grammar.css') + read('sticker.css'); let n = 0;
+    document.documentElement.setAttribute('data-page', 'mint'); open(game); document.head.appendChild(css);
+    for (let lvl = 0; lvl < 3; lvl++) { GR().dbg.startLevel(lvl); for (const b of $$('#app .toks .opt, #app .chunks .opt')) { n++; expect(parseInt(getComputedStyle(b).minWidth, 10), `level ${lvl + 1}: ${b.textContent}`).toBeGreaterThanOrEqual(44); } }
+    document.documentElement.removeAttribute('data-page'); expect(n).toBeGreaterThan(3);
+  });
+});
+
 describe('lines that break', () => {
   it('Pronoun Swap level 3: the full stop is tied to the last part, in every sentence', () => {
     open('pronoun-swap', '', 2); const seen = new Set(), rnd = seeded(8);

@@ -4981,8 +4981,8 @@ console.log('llms.txt: built from the data (scripts/build-llms.mjs)');
     <p>The free <a href="/app">practice app</a> takes each group of words up a ladder: flashcards first, then listening and reading quizzes and games. Spelling and sentences are optional extras. It remembers which words your child still mixes up and brings them back. Teachers can run a live <a href="/battle/">Class Battle</a> where kids join with a room code.</p>
     ${WORKSHEETS_HOLD ? '' : '<p>To practise on paper, print a <a href="/printable-worksheets/">worksheet from the games</a>: one page each, with the answer key on the second page.</p>'}
     <h2>English grammar games</h2>
-    <p>Short sentences, one rule at a time. Each of these comes with the rule and a worksheet to print:</p>
-    <ul>${grammarLinks('en').map((g) => `<li><a href="/games/${g.game}/">${g.gameName}</a> (${g.name.toLowerCase()}): <a href="${g.href}">rule and worksheet</a></li>`).join('')}</ul>
+    <p>Short sentences, one rule at a time.</p>
+    ${grammarLinks('en').map((g) => `<h3><a href="${g.href}">${g.name}</a></h3><p>The rule, the game <a href="/games/${g.game}/">${g.gameName}</a> and a worksheet to print.</p>`).join('')}
     <p><a href="/vocabulary/">Browse all ${WORDS_N} words</a></p>`,
   });
   writePage(join(gamesDir, 'index.html'), html);

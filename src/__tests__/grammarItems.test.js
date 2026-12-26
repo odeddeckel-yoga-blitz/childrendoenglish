@@ -16,6 +16,7 @@ import { itemProblems, roundProblems } from '../../scripts/grammar-gate.mjs';
 import { grammarSentences, loadBank, GRAMMAR_GAMES, seeded } from '../../scripts/grammar-sentences.mjs';
 import { buildGrammarPages, GRAMMAR_TOPICS, grammarLinks, grammarPath } from '../../scripts/build-grammar-pages.mjs';
 import { grammarWorksheetData } from '../../scripts/build-worksheets.mjs';
+import { CSS as HUB_CSS } from '../../scripts/hub/shell.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const PUB = join(ROOT, 'public');
@@ -171,6 +172,13 @@ describe('grammar topic pages', () => {
       expect(html).toContain(`href="/games/${t.game}/${lang === 'en' ? '' : `?lang=${lang}`}"`);
       expect(html).toContain('id="sheet"'); expect(html).toContain('id="key"'); expect(html).toContain('data-print');
       expect(html).not.toMatch(/native[- ]speaker|דובר(י)? שפת אם|hablante nativo|recorded voice|voz grabada/i);
+    }
+  });
+  it('the sheet has no class that means something else in the look of the hub (task B stood in one row: ".b" is a card there)', () => {
+    const hub = new Set([...HUB_CSS.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1])); expect(hub.has('b')).toBe(true);
+    for (const [path, html] of pages) {
+      const doc = new DOMParser().parseFromString(html, 'text/html'), used = new Set([...doc.querySelectorAll('#sheet, #sheet *, #key, #key *, #rule, #rule *')].flatMap((e) => [...e.classList]));
+      expect([...used].filter((c) => hub.has(c)), path).toEqual([]);
     }
   });
   it('worksheet key = the bank answers, and the same items in every language', () => {

@@ -215,6 +215,13 @@ describe('the built hub pages', () => {
     expect(deadLinks('<a href="/games/no-such-topic/">x</a><a href="#nope">y</a><a href="/app?practice=cars">z</a><a href="/games/#nope">w</a>', has, PARTS)).toHaveLength(4);
   });
 
+  it('a link in the text below the hub is in a sentence or a heading of its own, never a bare list entry: those are lower than a finger', () => {
+    for (const p of ALL) {
+      const d = new DOMParser().parseFromString(page(p), 'text/html');
+      expect([...d.querySelectorAll('.prose a')].filter((a) => !a.closest('p, h3, details') && !a.matches('.btn, .share')).map((a) => a.outerHTML), p).toEqual([]);
+    }
+  });
+
   it('no emoji and no emoji picture; one h1; a title, a description and an address of their own', () => {
     const src = JSON.parse(read('scripts/IMAGE_SOURCES.json'));
     const seen = new Set();

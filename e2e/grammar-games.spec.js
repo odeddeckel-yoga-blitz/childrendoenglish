@@ -177,7 +177,7 @@ test.describe('topic pages', () => {
       await expect(page.locator('h1')).toHaveCount(1);
       await page.evaluate(() => { document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); return Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))); });
       expect(await page.evaluate(() => [...document.querySelectorAll('main img')].filter((i) => !i.naturalWidth).map((i) => i.src))).toEqual([]);
-      expect(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.scrollingElement.scrollWidth), 'a phone zooms out for a page that is too wide, so innerWidth grows with it').toBeLessThanOrEqual(vp.width + 1);
       expect(await broken(page)).toEqual([]);
       expect(await page.evaluate(() => [...document.querySelectorAll('.hh a, main a, main button')].map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, b]) => b.width && (b.height < 43.5 || b.width < 43.5)).map(([t, b]) => `${t} ${Math.round(b.width)}x${Math.round(b.height)}`))).toEqual([]);
       expect(await contrastProblems(page, 'main h1, main h2, main p, main li, main dt, main dd, main .btn, main .en, main .ch, .hh a')).toEqual([]);
