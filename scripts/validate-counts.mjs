@@ -25,7 +25,7 @@ list('שני/שתי שלושה/שלוש ארבעה/ארבע חמישה/חמש ש
 WORDS['עשרים'] = 20;
 const value = (s) => WORDS[s.toLowerCase()] ?? Number(s);
 const NUM = `(?<![\\p{L}\\d.,:%{-])(\\d{1,3}|${Object.keys(WORDS).join('|')})`;
-const STEP = new RegExp(`${NUM}[- ]?((?:optional |short |bonus |easy |simple |guided |practice )*)(?:steps?|שלבים|שלבי|pasos)(?![\\p{L}])`, 'giu');
+const STEP = new RegExp(`${NUM}[- ]?((?:optional |short |bonus |easy |simple |guided |practice )*)(?:steps?|ה?שלבים|שלבי|pasos)(?![\\p{L}])`, 'giu');
 const HE_STEP = /ה?שלבים (\d{1,2})(?!\d|[–-]\d)/gu;
 const GAME = new RegExp(`${NUM} (?:(?:free|quick|arcade|fun|online|word|vocabulary|english|different|small) )*(?:games?|משחקי|משחקים|juegos?)(?![\\p{L}])`, 'giu');
 // a sentence about the practice app's steps (not the steps of a how-to, a staircase or the stages of the readings)

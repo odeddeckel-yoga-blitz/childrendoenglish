@@ -245,6 +245,29 @@
         }, true);
       }
     } catch (e) { /* never break the page */ }
+    /* arr (12-26, owner OK): where the visitors of each game come from. Once per page load, at the first TRUSTED tap or key, a
+       link too: sendBeacon goes out by itself while the link opens, nothing waits for it. Item = <source>@<page>, source =
+       ai | seo | direct | external, page = g-<game> · t-<topic page> · he-<Hebrew topic page> · list · list-he. A page opened
+       from another page of ours is no arrival and sends nothing. A daily total like the others: no address, no time, no
+       identifier, nothing kept on the device. The server takes no other item. Reloads count again, as in hum@. The address
+       keeps its utm_source: without it a reload or Back of an assistant's visit would count as direct, here and in the older
+       ai totals. */
+    // Nobody is counted before their privacy page says so: the Spanish one does not yet. src/__tests__/arrivals.test.js ties
+    // this switch to the sentence in i18n-es.js.
+    var ARR_ES = false;
+    try {
+      var heTopic = /^\/he\/english-games\/([a-z]+)\/?$/.exec(p), enTopic = TOPIC_PAGE.exec(p), aGame = gameOf(p);
+      var where = aGame ? 'g-' + aGame[1] : enTopic ? 't-' + enTopic[1] : heTopic ? 'he-' + heTopic[1]
+        : /^\/games\/?$/.test(p) ? 'list' : /^\/he\/english-games\/?$/.test(p) ? 'list-he' : '';
+      if (where && s !== 'internal' && (ARR_ES || !(l === 'es' || /[?&]lang=es/.test(location.search)))) {
+        var onArr = function (ev) {
+          if (!ev.isTrusted || (ev.type === 'keydown' && (ev.key === 'Tab' || ev.metaKey || ev.ctrlKey || ev.altKey))) return;
+          document.removeEventListener('pointerdown', onArr, true); document.removeEventListener('keydown', onArr, true);
+          navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'arr', i: (s + '@' + where).slice(0, 40) }], l: l }));
+        };
+        document.addEventListener('pointerdown', onArr, true); document.addEventListener('keydown', onArr, true);
+      }
+    } catch (e) { /* never break the page */ }
     /* t1 (kit R2X7 "verified session"): once per page load, the first TRUSTED
        pointerdown / keydown on a play surface — a quiz or flashcard screen in the
        app (<html data-view>), anything on a game page except its links, or a

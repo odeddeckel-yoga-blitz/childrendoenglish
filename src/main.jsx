@@ -20,7 +20,12 @@ if (import.meta.env.PROD) {
       integrations: (defaults) => defaults.filter((i) => i.name !== 'BrowserSession'),
       // no profile names in a crash report: no tap/console breadcrumbs, saved names replaced (utils/sentryScrub.js)
       beforeBreadcrumb: scrub.beforeBreadcrumb,
-      beforeSend: (event) => { event.tags = { ...event.tags, translated: pageTranslated() }; return scrub.beforeSend(event); },
+      beforeSend: (event) => {
+        const translated = pageTranslated();
+        if (scrub.fromTranslationOnly(event, translated === 'yes')) return null; // the browser's translation crashed, not this page
+        event.tags = { ...event.tags, translated };
+        return scrub.beforeSend(event);
+      },
     });
     setTag('appVersion', '1.0.0');
   });
