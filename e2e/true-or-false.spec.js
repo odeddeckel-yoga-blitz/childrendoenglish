@@ -244,3 +244,29 @@ for (const mode of ['warm', 'cold']) test(`speech sync (${mode}): a sentence nev
   expect(r.spoken).toBeGreaterThan(4);
   expect(r.problems).toEqual([]);
 });
+
+test('a true sentence answered right is not said again; after a right "False" the right sentence is said; pictures are square', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.addInitScript(() => {
+    window.__said = [];
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (...a) { window.__said.push(this.currentSrc || this.src); return play.apply(this, a); };
+  });
+  await page.goto(URL);
+  await page.waitForLoadState('load');
+  await page.click('#startBtn');
+  const seen = new Set();
+  for (let i = 0; i < 8 && seen.size < 2; i++) {
+    await expect(page.locator('#app .tf .opt').first()).toBeEnabled();
+    await expect.poll(() => page.evaluate(() => TF.dbg.roundKey), { timeout: 9000 }).toBe(`0:${i}`);
+    await page.waitForTimeout(200);
+    const box = await page.locator('#app .pic img').boundingBox();
+    expect(Math.abs(box.width - box.height)).toBeLessThan(2);
+    const truth = await page.evaluate(() => TF.dbg.round.truth), before = await page.evaluate(() => window.__said.length);
+    await page.locator(`#app .tf .opt[data-ans="${truth}"]`).click();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.__said.length) - before, `answer ${truth}`).toBe(truth ? 0 : 1);
+    seen.add(truth);
+  }
+  expect(seen.size).toBe(2);
+});

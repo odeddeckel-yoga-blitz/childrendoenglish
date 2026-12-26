@@ -133,10 +133,11 @@ function renderRound(){
       var rev=el('bdi','reveal',r.right); rev.setAttribute('lang','en'); rev.setAttribute('dir','ltr'); fb.appendChild(rev);
       line.classList.add('struck');
     }
-    say(r.right);
+    // a true sentence answered right was heard a moment ago: not again (owner 12-27). After "False" the right sentence is a new one.
+    if(!ok||!r.truth) say(r.right);
     if(ok){
       S.score++;
-      setTimeout(function(){ if(live()) sayDone(function(){ if(live()) next(); }); }, 1600);
+      setTimeout(function(){ if(live()) sayDone(function(){ if(live()) next(); }); }, r.truth?1000:1600);
     } else {
       S.misses++;
       b.classList.add('no');

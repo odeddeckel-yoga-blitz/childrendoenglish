@@ -82,6 +82,10 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 @media(max-height:740px){[data-page] main{padding-top:68px;}[data-page] .hud-label{font-size:clamp(20px,6vw,25px);margin-bottom:6px;}[data-page] .stk img{width:84px;}}
 @media(prefers-reduced-motion:reduce){[data-page] *{transition:none !important;}}
 
+/* the word pictures are square. A wide frame cut off their top and bottom: of the sailboat only the sail was left (owner 12-27).
+   Same height as before, so nothing on the page moves */
+[data-page] .pic img,[data-page] #photo,[data-page] .grid:not(.shelf) .opt img{width:auto;max-width:100%;aspect-ratio:1;margin-left:auto;margin-right:auto;}
+
 /* tall phones: bigger pictures and a lower start, so the question does not hang at the top of an empty screen */
 @media(min-height:760px) and (max-width:620px){
   [data-page] main:not(:has(.board,.field,#app.play)){padding-top:88px;}
