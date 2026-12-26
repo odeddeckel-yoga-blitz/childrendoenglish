@@ -405,7 +405,7 @@ window.CDE_BANK={topics:["animals","food","home","transport","nature","colors","
 ["baby","baby","תינוק","bebé",11,1,2],
 ["button","button","כפתור","botón",7,1,4],
 ["beach","beach","חוף ים","playa",4,1,4],
-["bean","bean","שעועית","frijol",1,2,0],
+["bean","bean","שעועית","frijol",1,2,1],
 ["beetle","beetle","חיפושית","escarabajo",0,2,0],
 ["carpet","carpet","שטיח","alfombra",2,1,6],
 ["axe","axe","גרזן","hacha",11,2,0],

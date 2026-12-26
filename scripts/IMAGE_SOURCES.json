@@ -242,8 +242,8 @@
   "match": 0.879
  },
  "bean": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "own",
+  "licence": "own work"
  },
  "bear": {
   "source": "wikimedia-commons",

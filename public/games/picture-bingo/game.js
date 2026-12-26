@@ -264,7 +264,7 @@ function levelDone(){
   if(last){ beacon('g_cmp',ID); return renderEnd(); }
   var box=el('div','card');
   box.appendChild(starRow(stars(S.misses)));
-  box.appendChild(elh('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
+  box.appendChild(elh('h2',null,T('levelDone')));
   box.appendChild(el('p','score',T('misses')+' '+S.misses));
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.id='nextLevel'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });

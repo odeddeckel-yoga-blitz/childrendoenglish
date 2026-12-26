@@ -38,7 +38,8 @@ describe('the card after a level', () => {
     const bad = [];
     for (const g of GAMES) {
       const s = read(g, 'game.js');
-      if (s.includes("T('levelDone')")) bad.push(`${g}: level title without the number`);
+      if (g !== 'picture-bingo' && s.includes("T('levelDone')"))   // it counts cards ("Card done!") and shows no "6 / 8"
+        bad.push(`${g}: level title without the number`);
       if (/'score',S\.score\+' \/ '/.test(s) && !s.includes('CDE_SCORE(')) bad.push(`${g}: bare score`);
     }
     expect(bad).toEqual([]);
