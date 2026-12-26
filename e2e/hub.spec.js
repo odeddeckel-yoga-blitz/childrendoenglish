@@ -24,6 +24,23 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+// the first game of Start here fits the grade and the language (public/games/fit.js), and choosing a grade changes it
+test('start here: the first card is the game that fits', async ({ page }) => {
+  const first = () => page.locator('.start .g:visible').evaluateAll((all) => all.map((a) => { const r = a.getBoundingClientRect(); return { lead: /(^| )f-/.test(a.className), href: a.getAttribute('href'), at: r.top * 1e4 + (document.dir === 'rtl' || document.documentElement.dir === 'rtl' ? -r.left : r.left) }; }).sort((a, b) => a.at - b.at));
+  const seen = {};
+  for (const p of ['/', '/he/']) {
+    await page.goto(p);
+    for (const g of ['', 'g3', 'g56']) {
+      if (g) await page.locator(`#grades [data-g="${g}"]`).click();
+      const cards = await first();
+      expect(cards, p + g).toHaveLength(6); expect(cards[0].lead, p + g).toBe(true);
+      seen[p + g] = cards[0].href.split('/')[2];
+    }
+    await page.locator('#grades [data-g=""]').click();
+  }
+  expect(seen['/']).not.toBe(seen['/he/']); expect(seen['/g3']).not.toBe(seen['/he/g3']); expect(seen['/g3']).not.toBe(seen['/g56']);
+});
+
 for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [1366, 768]]) {
   test(`${w}x${h}: nothing wider than the screen, nothing moves, targets fit a finger`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });

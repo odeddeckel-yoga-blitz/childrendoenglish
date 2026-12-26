@@ -19,7 +19,7 @@ const load = (url = '/') => {
   for (const a of ['data-back', 'data-grade', 'data-day']) root.removeAttribute(a);
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   delete window.CDE_HUB;
-  run('hub-first.js'); run('hub.js');
+  run('games/fit.js'); run('hub-first.js'); run('hub.js');
 };
 const row = () => [...document.querySelectorAll('#back-r a')].map((a) => [a.querySelector('small').textContent, a.querySelector('b').textContent, a.getAttribute('href')]);
 const played = (o) => localStorage.setItem('cde_played', JSON.stringify(o));
@@ -79,6 +79,20 @@ describe('played on this device', () => {
     expect(localStorage.getItem('cde_played')).toBeNull();
     expect(localStorage.getItem('cde_grade')).toBeNull();
     expect(localStorage.getItem('childrendoenglish-players')).toBe('{"players":[]}');
+  });
+  it('try next follows how the levels went here, and the language before anything is known', () => {
+    const try1 = (fit) => { if (fit) localStorage.setItem('cde_fit', JSON.stringify({ l: fit, s: {}, t: Date.now() })); else localStorage.removeItem('cde_fit'); load(); const id = row()[1][2].split('/')[2]; return JSON.parse(document.getElementById('back').getAttribute('data-hub')).games.find((g) => g.i === id).e; };
+    played({ 'category-conveyor': { t: Date.now(), n: 1, c: '' } });
+    expect([1, 2, 3, 4, 5].map(try1)).toEqual([1, 2, 3, 4, 5]);
+    expect(try1(0)).toBe(2);
+    localStorage.setItem('cde_grade', 'g4'); expect(try1(0)).toBe(4);
+  });
+  it('Start fresh and another grade clear the note about the levels; the same grade again keeps it', () => {
+    const fit = () => localStorage.getItem('cde_fit'), set = () => localStorage.setItem('cde_fit', JSON.stringify({ l: 4, s: {}, t: Date.now() }));
+    played({ 'read-it': { t: Date.now(), n: 1, c: '' } }); localStorage.setItem('cde_grade', 'g3'); set(); load();
+    document.querySelector('#grades [data-g="g3"]').click(); expect(fit()).toBeTruthy();
+    document.querySelector('#grades [data-g="g4"]').click(); expect(fit()).toBeNull();
+    set(); document.getElementById('fresh').click(); expect(fit()).toBeNull();
   });
   it('Delete All in the app removes both notes', () => {
     expect(deletedByDeleteAll('cde_played')).toBe(true); expect(deletedByDeleteAll('cde_grade')).toBe(true);

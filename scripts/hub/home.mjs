@@ -12,7 +12,7 @@ export function hubData(ranked, { snap, lang, idsOf }) {
   return {
     lang,
     games: ranked.map((g) => ({
-      i: g.id, n: g.name, s: GAME_HUB[g.id].skill, c: GAME_HUB[g.id].color, p: GAME_HUB[g.id].pics.find((k) => k[0] !== '@') || '', g: groupsOf(g.id),
+      i: g.id, n: g.name, s: GAME_HUB[g.id].skill, e: GAME_HUB[g.id].hard, c: GAME_HUB[g.id].color, p: GAME_HUB[g.id].pics.find((k) => k[0] !== '@') || '', g: groupsOf(g.id),
       t: Object.fromEntries(topicsOfGame(g.id).map((c) => [c, gameOnTopic(g.id, c, { lang, idsOf })]).filter(([, h]) => h)),
     })),
     topics: Object.fromEntries(Object.keys(TOPICS).map((c) => [c, topicName(c, lang)])),
@@ -33,8 +33,8 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
   const main = byId[dayId] || ranked[0];
   const turns = dayTurns(ranked, snap);
   const others = [...new Set(Object.values(turns).flat())];
-  const starts = startHere(ranked, 6, snap);
-  const css = `.start .g{display:none}html:not([data-grade]) .start .s-all,${GRADE_GROUPS.map(({ key }) => `[data-grade="${key}"] .start .s-${key}`).join(',')}{display:flex}`;
+  const starts = startHere(ranked, 6, snap, lang);
+  const css = `.start .g{display:none}html:not([data-grade]) .start .s-all,${GRADE_GROUPS.map(({ key }) => `[data-grade="${key}"] .start .s-${key}`).join(',')}{display:flex}html:not([data-grade]) .start .f-all,${GRADE_GROUPS.map(({ key }) => `[data-grade="${key}"] .start .f-${key}`).join(',')}{order:-1}`;
   const skillCount = (k) => ranked.filter((g) => GAME_HUB[g.id].skill === k).length;
   const idx = lang === 'he' ? '/he/english-games/' : '/games/';
   return `<style>${css}</style>
@@ -43,10 +43,11 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
 <div class="chips" id="grades" data-h="grade" role="group" aria-label="${say(lang, 'gradeLabel').replace(/<[^>]+>/g, '')}"><button type="button" class="chip" data-g="" aria-pressed="true">${say(lang, 'gradeAll')}</button>${GRADE_GROUPS.map((g) => `<button type="button" class="chip" data-g="${g.key}" aria-pressed="false">${gradeName(g, lang)}</button>`).join('')}</div>
 <section class="back" id="back" aria-label="${say(lang, 'back').replace(/<[^>]+>/g, '')}" data-hub='${JSON.stringify(hubData(ranked, { snap, lang, idsOf })).replace(/&/g, '&amp;').replace(/'/g, '&#39;')}'><div class="back-h"><p>${say(lang, 'back')}</p><button type="button" id="fresh" data-h="fresh">${say(lang, 'fresh')}</button></div><div class="back-r" id="back-r" data-h="back"></div></section>
 <template id="days">${others.map((id) => dayCard(byId[id], lang, false)).join('')}</template><div id="day"></div>
+<script src="/games/fit.js"></script>
 <script src="/hub-first.js"></script>
 ${dayCard(main, lang, true)}
 <h2 id="start">${say(lang, 'startH')}</h2><p>${say(lang, 'startP')}</p>
-<div class="games start" data-h="start">${starts.map(({ game, groups }) => gameCard(game, { lang, isNew: isNew(game.id, snap), cls: groups.map((k) => `s-${k}`).join(' ') })).join('\n')}</div>
+<div class="games start" data-h="start">${starts.map(({ game, groups, first }) => gameCard(game, { lang, isNew: isNew(game.id, snap), cls: [...groups.map((k) => `s-${k}`), ...first.map((k) => `f-${k}`)].join(' ') })).join('\n')}</div>
 <p class="shr"><a class="share" href="${idx}"><span>${say(lang, 'allGames', { n: ranked.length })}</span></a></p>
 <h2 id="topics">${say(lang, 'topicsH')}</h2><p>${say(lang, 'topicsP')}</p>
 <div data-h="topic">${topicTiles(counts, { lang })}</div>

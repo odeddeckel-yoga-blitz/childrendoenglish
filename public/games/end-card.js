@@ -49,7 +49,7 @@
     var wrap=again.parentNode.querySelector('.cde-end');
     if(!wrap){ wrap=document.createElement('div'); wrap.className='cde-end'; again.parentNode.insertBefore(wrap,again); }
     wrap.textContent='';
-    var player=hasPlayer(), low=W.ended(!!o.good), p=W.next(o.game,{easier:low}), card=W.gameCard(p,'next'), next=card.go;
+    var player=hasPlayer(), low=W.ended(!!o.good,o.game), p=W.next(o.game,{easier:low}), card=W.gameCard(p,'next'), next=card.go;
     W.calm(next);
     var home=null;
     if(player){

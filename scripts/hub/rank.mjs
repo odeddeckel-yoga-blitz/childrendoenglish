@@ -2,6 +2,7 @@
 
 import { GAME_HUB, GRADE_GROUPS } from '../../src/data/gameHub.js';
 import { groupsOf } from './shell.mjs';
+import '../../public/games/fit.js'; // sets globalThis.CDE_FIT: the same rules as on the pages
 
 const stat = (snap, id) => ({ opens: 0, lvl: 0, ...(snap?.games?.[id] || {}) });
 /** Most opened first; a game nobody could open yet comes last. Ties keep the registry's order. */
@@ -11,13 +12,25 @@ export const byPlays = (games, snap) => games.filter((g) => GAME_HUB[g.id]).map(
 /** A game is new for 30 days after its `since` (gameHub.js), counted to the day of the play counts. */
 export const isNew = (id, snap) => { const s = GAME_HUB[id]?.since; const now = Date.parse(snap?.generatedAt || ''); return !!s && !(now - Date.parse(s) > 30 * 864e5); };
 
-/** Start here: a new game first (nobody could play it yet), then the most played: six for every grade group and for "All",
- *  as one list. → [{ game, groups }] */
-export function startHere(byPlay, n = 6, snap = null) {
+/** The first game we suggest to a child we know nothing about but the grade (or not even that) and the page's language: the start
+ *  level of public/games/fit.js, a game that fits it, the most played of those that fit alike. Not one children leave at once. */
+export function firstGame(ranked, lang, key, snap) {
+  const list = ranked.filter((g) => (key === 'all' || groupsOf(g.id).includes(key)) && strong(snap, g.id)).map((game) => ({ game, s: GAME_HUB[game.id].skill, e: GAME_HUB[game.id].hard }));
+  const F = globalThis.CDE_FIT;
+  return F.pick(list, F.start(key, lang), {})?.game;
+}
+
+/** Start here: the first game that fits (with a lang), then a new game (nobody could play it yet), then the most played: six for
+ *  every grade group and for "All", as one list. → [{ game, groups, first }]; first = the groups this game leads (CSS order). */
+export function startHere(byPlay, n = 6, snap = null, lang = null) {
   const ranked = [...byPlay.filter((g) => isNew(g.id, snap)), ...byPlay.filter((g) => !isNew(g.id, snap))];
-  const top = (list) => new Set(list.slice(0, n).map((g) => g.id));
-  const sets = { all: top(ranked), ...Object.fromEntries(GRADE_GROUPS.map(({ key }) => [key, top(ranked.filter((g) => groupsOf(g.id).includes(key)))])) };
-  return ranked.map((game) => ({ game, groups: Object.keys(sets).filter((k) => sets[k].has(game.id)) })).filter((x) => x.groups.length);
+  const keys = ['all', ...GRADE_GROUPS.map(({ key }) => key)];
+  const lead = Object.fromEntries(keys.map((k) => [k, lang ? firstGame(byPlay, lang, k, snap)?.id : null]));
+  const sets = Object.fromEntries(keys.map((k) => {
+    const mine = ranked.filter((g) => k === 'all' || groupsOf(g.id).includes(k)).map((g) => g.id);
+    return [k, new Set([...mine.filter((id) => id === lead[k]), ...mine.filter((id) => id !== lead[k])].slice(0, n))];
+  }));
+  return ranked.map((game) => ({ game, groups: keys.filter((k) => sets[k].has(game.id)), first: keys.filter((k) => lead[k] === game.id) })).filter((x) => x.groups.length);
 }
 
 // Game of the day.

@@ -12,12 +12,13 @@ const GROUPS = {
   settings: /settings \(/i,               // sound, dark mode, slow audio, language, a closed banner, a pinned unit
   visit: /last visit/i,                   // last visit and its coarse range
   tab: /tab|session/i,                    // where the visit came from, which games were opened
+  fit: /note of how the games went here/i, // the level and skill sums that choose the next game (public/games/fit.js)
   games: /grade you choose[\s\S]*games played on this device/i, // the hub: chosen grade, games with their last time
 };
 const KEYS = {
   'childrendoenglish-players': 'names', 'childrendoenglish-player-': 'progress', 'childrendoenglish-stats': 'progress',
   'childrendoenglish-word-inbox': 'progress', 'childrendoenglish-spelling-forge': 'progress', cde_arcade: 'progress',
-  cde_l1h_pending: 'progress', cde_played: 'games', cde_b1review: 'progress',
+  cde_l1h_pending: 'progress', cde_played: 'games', cde_fit: 'fit', cde_b1review: 'progress',
   cde_bs_best: 'progress', cde_fe_best: 'progress', cde_oo_best: 'progress', cde_op_best: 'progress', cde_sb_best: 'progress',
   cde_ss_best: 'progress', cde_sp_best: 'progress', cde_t6: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
   cde_tbc: 'progress', // Three Blue Cats: level, wish and the child's own world (which things it kept); no text a child typed

@@ -38,14 +38,15 @@
     if (byId[id] && p && p.t > 0 && now - p.t < 30 * 864e5) last.push({ g: byId[id], t: p.t, c: byId[id].t[p.c] ? p.c : '' });
   });
   last.sort(function (a, b) { return b.t - a.t; });
-  // a game not opened here yet: the same topic first (then another skill in it), else the same skill; most played first
+  // a game not opened here yet, on the same topic when there is one, that fits the grade, the language and how the levels went
+  // here (games/fit.js); of two that fit alike, the one played most
   var next = null, from = last[0];
   if (from) {
     var fresh = D.games.filter(function (g) { return !P[g.i] && (!D.day[saved] || g.g.indexOf(saved) >= 0); });
     var onTopic = from.c ? fresh.filter(function (g) { return g.t[from.c]; }) : [];
-    var other = onTopic.filter(function (g) { return g.s !== from.g.s; })[0] || onTopic[0];
-    var same = fresh.filter(function (g) { return g.s === from.g.s; })[0] || fresh[0];
-    next = other ? { g: other, c: from.c } : same ? { g: same, c: '' } : null;
+    var list = onTopic.length ? onTopic : fresh, F = window.CDE_FIT;
+    var best = F ? F.pick(list, F.now(D.lang), { cur: from.g, last: last[1] && last[1].g, topic: onTopic.length > 0 }) : list[0];
+    next = best ? { g: best, c: onTopic.length ? from.c : '' } : null;
   }
   var reg = json('childrendoenglish-players'), kids = reg && reg.players && reg.players.length, words = false;
   if (kids) reg.players.forEach(function (p) { var s = json('childrendoenglish-player-' + p.id); if (s && s.wordProgress && Object.keys(s.wordProgress).length) words = true; });

@@ -5,7 +5,8 @@
  *                              and Spelling Forge never stop between levels) the offer is a small button beside the pause button,
  *                              outside the play area; it opens the pause card and never leaves the game by itself.
  *   CDE_WAY.next(game,opts)    the next game: never this one, never one played in this visit while another is left, the same topic
- *                              when a topic is on, near in difficulty. end-card.js uses it for the end card.
+ *                              when a topic is on, near the child's level (fit.js: grade and language first, then how the levels went).
+ *                              end-card.js uses it for the end card.
  *   CDE_WAY.classroom()        a teacher's one-tap 'Share to Google Classroom' link for the pause and end cards, as on KidsDoMath: a plain
  *                              link to Google's share page (no Google script) that carries this game, its topic and language. Only on a
  *                              computer that did not come from a class link: children do not see it (null otherwise)
@@ -26,26 +27,27 @@
   var LANG=window.CDE_LANG==='he'||window.CDE_LANG==='es'?window.CDE_LANG:'en';
   var ID=(location.pathname.match(/^\/games\/([a-z0-9-]+)/)||[])[1]||'';
 
-  /* ---------- the games: p = a picture (.webp), s = skill, e = how hard (1 easiest .. 5), do = one true line about what you do there ---------- */
+  /* ---------- the games: p = a picture (.webp), s = skill, e = how hard (1 easiest .. 5): both as in src/data/gameHub.js;
+     top = the most stars a level gives (3 when not said), run = plays until it is lost; en, he, es = one true line about what you do there ---------- */
   var GAMES={
-    'word-zapper':{p:'/images/rocket',n:'Word Zapper',s:'listen',e:3,en:'Hear the word and zap its picture.',he:'שומעים מילה ולוחצים על התמונה שלה.',es:'Escucha la palabra y toca su imagen.'},
-    'category-conveyor':{p:'/images/penguin',n:'Category Conveyor',s:'sort',e:3,en:'Sort the pictures before they slip past.',he:'ממיינים את התמונות לפני שהן בורחות.',es:'Clasifica las imágenes antes de que se vayan.'},
-    'word-memory':{p:'/images/cat',n:'Word Memory',s:'read',e:2,en:'Find the picture and its word.',he:'מוצאים את התמונה ואת המילה שלה.',es:'Encuentra la imagen y su palabra.'},
-    'picture-bingo':{p:'/images/pizza',n:'Picture Bingo',s:'listen',e:1,en:'Listen and fill your bingo card.',he:'מקשיבים וממלאים את כרטיס הבינגו.',es:'Escucha y llena tu cartón de bingo.'},
-    'odd-one-out':{p:'/images/banana',n:'Odd One Out',s:'sort',e:2,en:'Find the one that does not belong.',he:'מוצאים את התמונה שלא שייכת.',es:'Encuentra la que no va con las otras.'},
-    'spelling-forge':{p:'/images/duck',n:'Spelling Forge',s:'spell',e:5,en:'Build the word letter by letter.',he:'בונים את המילה אות אחר אות.',es:'Forma la palabra letra por letra.'},
-    'beginning-sounds':{p:'/images/bus',n:'Beginning Sounds',s:'sounds',e:2,en:'Find the picture that starts with the letter.',he:'מוצאים את התמונה שמתחילה באות.',es:'Encuentra la imagen que empieza con la letra.'},
-    'missing-letter':{p:'/images/zebra',n:'Missing Letter',s:'spell',e:4,en:'Put back the letter that is missing.',he:'מחזירים את האות החסרה.',es:'Pon la letra que falta.'},
-    'letter-drop':{p:'/images/fish',n:'Letter Drop',s:'spell',e:4,en:'Catch the letters in the right order.',he:'תופסים את האותיות לפי הסדר.',es:'Atrapa las letras en orden.'},
-    'simon-says':{p:'/games/simon-says/img/dance',n:'Simon Says',s:'listen',e:1,en:'Listen: do it only when Simon says.',he:'מקשיבים, ועושים רק כשסיימון אומר.',es:'Escucha: hazlo solo si Simón lo dice.'},
-    'opposites':{p:'/games/opposites/img/big',n:'Opposites',s:'read',e:2,en:'Hot or cold? Find the opposite.',he:'חם או קר? מוצאים את ההפך.',es:'¿Frío o caliente? Encuentra el contrario.'},
-    'feelings':{p:'/games/feelings/img/happy',n:'Feelings',s:'listen',e:3,en:'Find the face that fits the feeling.',he:'מוצאים את הפנים שמתאימות לרגש.',es:'Encuentra la cara que corresponde a la emoción.'},
-    'rhyme-time':{p:'/images/hat',n:'Rhyme Time',s:'sounds',e:3,en:'Find the word that rhymes.',he:'מוצאים את המילה שמתחרזת.',es:'Encuentra la palabra que rima.'},
-    'letter-twins':{p:'/images/dog',n:'Letter Twins',s:'sounds',e:3,en:'Letters that look alike: pick the right one.',he:'אותיות דומות: בוחרים את הנכונה.',es:'Letras parecidas: elige la correcta.'},
-    'sound-pairs':{p:'/images/sheep',n:'Sound Pairs',s:'sounds',e:4,en:'Two words sound almost the same. Which one was it?',he:'שתי מילים נשמעות כמעט אותו דבר. איזו שמעתם?',es:'Dos palabras suenan casi igual. ¿Cuál fue?'},
-    'read-it':{p:'/images/pig',n:'Read It!',s:'sounds',e:4,en:'Read the short word and find its picture.',he:'קוראים מילה קצרה ומוצאים את התמונה.',es:'Lee la palabra corta y encuentra su imagen.'},
-    'true-or-false':{p:'/images/lion',n:'True or False',s:'sentences',e:4,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
-    'shopping-list':{p:'/images/bread',n:'Shopping List',s:'listen',e:4,en:'Hear the list and find everything.',he:'שומעים את הרשימה ומוצאים הכול.',es:'Escucha la lista y encuentra todo.'},
+    'word-zapper':{p:'/images/rocket',n:'Word Zapper',s:'listening',e:3,run:1,en:'Hear the word and zap its picture.',he:'שומעים מילה ולוחצים על התמונה שלה.',es:'Escucha la palabra y toca su imagen.'},
+    'category-conveyor':{p:'/images/penguin',n:'Category Conveyor',s:'meaning',e:3,run:1,en:'Sort the pictures before they slip past.',he:'ממיינים את התמונות לפני שהן בורחות.',es:'Clasifica las imágenes antes de que se vayan.'},
+    'word-memory':{p:'/images/cat',n:'Word Memory',s:'reading',e:2,en:'Find the picture and its word.',he:'מוצאים את התמונה ואת המילה שלה.',es:'Encuentra la imagen y su palabra.'},
+    'picture-bingo':{p:'/images/pizza',n:'Picture Bingo',s:'listening',e:1,en:'Listen and fill your bingo card.',he:'מקשיבים וממלאים את כרטיס הבינגו.',es:'Escucha y llena tu cartón de bingo.'},
+    'odd-one-out':{p:'/images/banana',n:'Odd One Out',s:'meaning',e:2,en:'Find the one that does not belong.',he:'מוצאים את התמונה שלא שייכת.',es:'Encuentra la que no va con las otras.'},
+    'spelling-forge':{p:'/images/duck',n:'Spelling Forge',s:'spelling',e:5,en:'Build the word letter by letter.',he:'בונים את המילה אות אחר אות.',es:'Forma la palabra letra por letra.'},
+    'beginning-sounds':{p:'/images/bus',n:'Beginning Sounds',s:'letters',e:2,en:'Find the picture that starts with the letter.',he:'מוצאים את התמונה שמתחילה באות.',es:'Encuentra la imagen que empieza con la letra.'},
+    'missing-letter':{p:'/images/zebra',n:'Missing Letter',s:'spelling',e:4,top:2,en:'Put back the letter that is missing.',he:'מחזירים את האות החסרה.',es:'Pon la letra que falta.'},
+    'letter-drop':{p:'/images/fish',n:'Letter Drop',s:'spelling',e:4,top:2,en:'Catch the letters in the right order.',he:'תופסים את האותיות לפי הסדר.',es:'Atrapa las letras en orden.'},
+    'simon-says':{p:'/games/simon-says/img/dance',n:'Simon Says',s:'listening',e:1,en:'Listen: do it only when Simon says.',he:'מקשיבים, ועושים רק כשסיימון אומר.',es:'Escucha: hazlo solo si Simón lo dice.'},
+    'opposites':{p:'/games/opposites/img/big',n:'Opposites',s:'meaning',e:2,en:'Hot or cold? Find the opposite.',he:'חם או קר? מוצאים את ההפך.',es:'¿Frío o caliente? Encuentra el contrario.'},
+    'feelings':{p:'/games/feelings/img/happy',n:'Feelings',s:'meaning',e:3,en:'Find the face that fits the feeling.',he:'מוצאים את הפנים שמתאימות לרגש.',es:'Encuentra la cara que corresponde a la emoción.'},
+    'rhyme-time':{p:'/images/hat',n:'Rhyme Time',s:'letters',e:3,en:'Find the word that rhymes.',he:'מוצאים את המילה שמתחרזת.',es:'Encuentra la palabra que rima.'},
+    'letter-twins':{p:'/images/dog',n:'Letter Twins',s:'letters',e:3,en:'Letters that look alike: pick the right one.',he:'אותיות דומות: בוחרים את הנכונה.',es:'Letras parecidas: elige la correcta.'},
+    'sound-pairs':{p:'/images/sheep',n:'Sound Pairs',s:'listening',e:4,en:'Two words sound almost the same. Which one was it?',he:'שתי מילים נשמעות כמעט אותו דבר. איזו שמעתם?',es:'Dos palabras suenan casi igual. ¿Cuál fue?'},
+    'read-it':{p:'/images/pig',n:'Read It!',s:'reading',e:4,en:'Read the short word and find its picture.',he:'קוראים מילה קצרה ומוצאים את התמונה.',es:'Lee la palabra corta y encuentra su imagen.'},
+    'true-or-false':{p:'/images/lion',n:'True or False',s:'reading',e:4,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
+    'shopping-list':{p:'/images/bread',n:'Shopping List',s:'listening',e:4,top:2,en:'Hear the list and find everything.',he:'שומעים את הרשימה ומוצאים הכול.',es:'Escucha la lista y encuentra todo.'},
     'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'Three Blue Cats',s:'sentences',e:3,en:'Tap English words and the world does what they say.',he:'לוחצים על מילים באנגלית והעולם עושה מה שאמרתם.',es:'Toca palabras en inglés y el mundo hace lo que dicen.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
@@ -146,6 +148,17 @@
     var q=''; try{ q=new URLSearchParams(location.search).get('topic')||''; }catch(e){}
     return topicsOf(id||ID).indexOf(q)>=0?q:'';
   }
+  /* ---------- how the levels go here → which game fits (fit.js; an old page without it goes by the game's own difficulty) ---------- */
+  var F=window.CDE_FIT||null, me=null, kept=false, touched=-Infinity;
+  var UI=(function(){ var l=''; try{ l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('cde_lang')||''; }catch(e){} return l==='es'||l==='ar'?l:LANG; })();
+  // from the note; what this page saw itself counts only where no note can be kept (a cleared note stays cleared)
+  function child(){ return !kept&&me||F.now(UI); }
+  function judge(id,r){
+    var g=GAMES[id]; if(!F||!g||!r) return;
+    if(r<0&&window.CDE_NOW()-touched>30000) return;   // nobody was playing: left, not lost
+    me=F.adjust(child(),g,r); kept=F.keeps(UI)&&F.save(me);
+  }
+  ['pointerdown','keydown'].forEach(function(t){ window.addEventListener(t,function(){ touched=window.CDE_NOW(); },true); });
   // → {id,topic,easier}: always a game, never `from`
   function next(from,o){
     o=o||{};
@@ -158,14 +171,8 @@
     if(easier) ids=easy;
     var fresh=ids.filter(function(x){ return done.indexOf(x)<0; });
     if(!fresh.length) return {id:ids.slice().sort(function(a,b){ return done.indexOf(a)-done.indexOf(b); })[0],topic:t,easier:easier};
-    var last=GAMES[done[done.length-2]]||{};
-    function cost(x){
-      var g=GAMES[x], c=Math.abs(g.e-cur.e)*2;
-      if(t) c+=g.s===cur.s?3:0;                          // the same words: practise them in another way
-      else c+=(g.s===cur.s)===(last.s!==cur.s)?0:2;      // no topic: one more of the same skill, then something else
-      return c;
-    }
-    var best=fresh[0]; fresh.forEach(function(x){ if(cost(x)<cost(best)) best=x; });
+    var best=fresh.slice().sort(function(a,b){ return Math.abs(GAMES[a].e-cur.e)-Math.abs(GAMES[b].e-cur.e); })[0];
+    if(F) best=F.pick(fresh.map(function(x){ return {id:x,s:GAMES[x].s,e:GAMES[x].e}; }),child(),{cur:cur,last:GAMES[done[done.length-2]],topic:t}).id;
     return {id:best,topic:t,easier:easier};
   }
   function href(id,t){
@@ -272,6 +279,7 @@
   }
   window.CDE_LEVEL=function(o){
     if(!o) return;
+    judge(o.game||ID,F&&F.result(o,(GAMES[o.game||ID]||{}).top));
     var k=o.level!=null?o.level:'', bad=o.fail||o.stars===1;
     if(bad) fails[k]=(fails[k]||0)+1; else if(!o.fail) fails[k]=0;
     if(!o.fail) levels++;
@@ -299,7 +307,10 @@
   }
   // the end screen: twice in a row not a good run → the next game offered is an easier one
   var low=0;
-  function ended(good){ low=good?0:low+1; easier=low>=2; return easier; }
+  function ended(good,game){
+    if(!good&&(GAMES[game||ID]||{}).run) judge(game||ID,-1);   // these two never report a failed level: a run that ends early is one
+    low=good?0:low+1; easier=low>=2; return easier;
+  }
   window.CDE_WAY={ge:ge,ended:ended,calm:calm,quiet:quiet,GAMES:GAMES,topic:function(t){ topic=t||''; },topicNow:topicNow,topicName:topicName,topicsOf:topicsOf,next:next,href:href,gameCard:gameCard,wayOut:wayOut,classroom:classroom,
     pause:pause,resume:resume,visit:visit,played:played,playing:playing,sync:sync,get paused(){ return on; }};
   if(!ID) return;

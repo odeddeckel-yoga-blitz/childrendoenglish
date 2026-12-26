@@ -8,13 +8,14 @@
   if (grades && window.CDE_HUB) grades.addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
     var g = b.getAttribute('data-g');
+    if (g !== (h.getAttribute('data-grade') || '')) forget('cde_fit'); // another grade is another start (games/fit.js)
     if (g) { try { localStorage.setItem('cde_grade', g); } catch (x) { /* this page only */ } } else forget('cde_grade');
     window.CDE_HUB.grade(g);
   });
 
   var fresh = d.getElementById('fresh');
   if (fresh) fresh.addEventListener('click', function () {
-    forget('cde_played'); forget('cde_grade');
+    forget('cde_played'); forget('cde_grade'); forget('cde_fit');
     h.removeAttribute('data-back');
     if (window.CDE_HUB) window.CDE_HUB.grade('');
     var t = d.querySelector('#grades .chip'); if (t) t.focus();
