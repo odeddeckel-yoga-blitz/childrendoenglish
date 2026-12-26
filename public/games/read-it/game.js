@@ -47,11 +47,12 @@ function beacon(ev,item){
 }
 beacon('g_open','read-it');
 
+var CLIP_V={sock:2}; // recorded again: a new address, as in src/data/clipVersions.js
 var clip=null;
 function play(word, done){
   try{
     if(clip){ clip.onended=null; clip.pause(); }
-    clip=new Audio('/audio/cvc/'+word+'.mp3');
+    clip=new Audio('/audio/cvc/'+word+'.mp3'+(CLIP_V[word]?'?v='+CLIP_V[word]:''));
     if(done) clip.onended=done;
     var p=clip.play(); if(p&&p.catch) p.catch(function(){ if(done) done(); });
   }catch(e){ if(done) done(); }

@@ -14,6 +14,7 @@
 // until the /he/ head-term test ends (~Nov 14) — keep it that way.
 import { printQrBlock } from './qr-svg.mjs';
 import { collides } from '../src/data/words.js';
+import { clipFile } from '../src/data/clipVersions.js';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { existsSync } from 'fs';
 import { join, dirname } from 'path';
@@ -220,7 +221,7 @@ ${body}
   function setPage({ dir, path, title, description, test, crumbItems, navHtml, h1Html, answer, listHeading, words, afterTable = '', practiceKey, faqPairs, sheetsName, shareTitle, ctaUtm, footerNote, battleHref = null, step = null, pin = null, afterPractice = '', gameFirst = '', packHref = null, packRow = '' }) {
     const items = words.map((w) => {
       const base = byId.get(w.wordId);
-      return { en: w.en, he: w.he, ex: w.ex || null, chip: w.chip || null, id: w.wordId || null, audio: `/audio/${audioKey(w.en)}.mp3`, img: base?.imageUrl || null, ...hebrewOptions(w, words) };
+      return { en: w.en, he: w.he, ex: w.ex || null, chip: w.chip || null, id: w.wordId || null, audio: `/audio/${clipFile(audioKey(w.en))}`, img: base?.imageUrl || null, ...hebrewOptions(w, words) };
     });
     const rows = items.map((it) => `
           <tr>

@@ -15,6 +15,7 @@ import { wordSetKit, heBidi, audioKey } from './build-unit-pages.mjs';
 import { READING_CSS } from './build-reading-pages.mjs';
 import { BAND_CHIPS } from './build-band1-pages.mjs';
 import { printQrBlock } from './qr-svg.mjs';
+import { clipFile } from '../src/data/clipVersions.js';
 import { TNUFA6_HOLD, TNUFA_PATH, TNUFA_SPEC_URL, TNUFA_WORD_CHECKS, TNUFA_READINGS, TNUFA_PHRASE_SETS, TNUFA_UI as U } from '../src/data/tnufa6.js';
 
 const hashOf = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -125,7 +126,7 @@ export function buildTnufa6Pages({ SITE, distDir, publicDir, writePage, escapeHt
             <tr>
               <td class="col-img"><img src="${w.imageUrl}" alt="${escapeHtml(w.word)}" width="56" height="56" loading="lazy" /></td>
               <td class="col-en" lang="en" dir="ltr">${escapeHtml(w.word)} <span class="chip ${chip.cls}" lang="en" dir="ltr">${escapeHtml(chip.label)}</span></td>
-              <td class="col-say"><button type="button" class="say" data-say="/audio/${audioKey(w.word)}.mp3" aria-label="השמעה: ${escapeHtml(w.word)}">${icon('volume-2')}</button></td>
+              <td class="col-say"><button type="button" class="say" data-say="/audio/${clipFile(audioKey(w.word))}" aria-label="השמעה: ${escapeHtml(w.word)}">${icon('volume-2')}</button></td>
               <td class="col-he">${escapeHtml(w.hebrewTranslation)}</td>
             </tr>`;
       }).join('');
