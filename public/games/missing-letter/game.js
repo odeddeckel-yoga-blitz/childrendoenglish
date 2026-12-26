@@ -111,7 +111,7 @@ var S={lvl:0,round:0,score:0,total:0,rounds:[],missed:false,done:false,started:f
 window.S=S; // game-clicks.js reads S.lvl (0-based)
 var roundId=0, cur=null;
 
-function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(i); render(); }
+function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(i); S.rounds.forEach(function(r){ new Image().src='/images/'+r.word+'.webp'; }); render(); }
 
 function render(){
   var r=S.rounds[S.round], my=++roundId;

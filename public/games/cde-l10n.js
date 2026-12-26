@@ -20,6 +20,21 @@
   window.CDE_LVL=function(n,m){ return END?END[0].replace('{n}',n).replace('{m}',m):window.CDE_T('levelDone'); };
   window.CDE_SCORE=function(score){ if(END){ var p=document.createElement('p'); p.className='score-l'; p.textContent=END[1]; score.parentNode.insertBefore(p,score); } };
   window.CDE_GLOSS=function(w){ if(!w||lang==='en') return ''; return (lang==='es'&&w.es)?w.es:(w.he||''); };
+  // A picture that does not load (a weak connection) used to leave an empty frame, and in most games the picture IS the question
+  // (owner 12-27: "vest" in Letter Drop). Every word has a picture file (levelCard.test.js), so it is asked for again three
+  // times; after that a small drawing says "picture missing, tap to load", and it comes by itself when the connection is back.
+  var WAIT=[600,2000,5000], NOPIC='/games/no-picture.svg';
+  function again(im){ im.removeAttribute('data-gone'); im.src=im.getAttribute('data-src')+'?r='+Date.now(); }
+  document.addEventListener('error',function(e){
+    var im=e.target; if(!im||im.tagName!=='IMG'||!im.closest('#app')) return;
+    var src=im.getAttribute('src')||'', n=+(im.getAttribute('data-try')||0);
+    if(!/\.webp(\?|$)/.test(src)) return;
+    if(!im.hasAttribute('data-src')) im.setAttribute('data-src',src.split('?')[0]);
+    if(n<WAIT.length){ im.setAttribute('data-try',n+1); setTimeout(function(){ if(im.isConnected) again(im); },WAIT[n]); }
+    else { im.setAttribute('data-gone',''); im.src=NOPIC; }
+  },true);
+  document.addEventListener('click',function(e){ var im=e.target; if(im&&im.hasAttribute&&im.hasAttribute('data-gone')&&!im.closest('button')) again(im); });
+  window.addEventListener('online',function(){ [].forEach.call(document.querySelectorAll('#app img[data-gone]'),again); });
   function apply(){
     if(lang==='en') return;
     var S=(window.CDE_STRINGS||{})[lang]; if(!S) return;

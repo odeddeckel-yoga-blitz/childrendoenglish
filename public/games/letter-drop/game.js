@@ -79,6 +79,7 @@ var S={lvl:0,round:0,score:0,words:[],pos:0,hearts:HEARTS,misses:0,missed:false,
 var roundId=0, tiles=[], field=null, fieldH=300, laneW=80, spawnIn=0, dry=0, raf=0, last=0, spawned=[];
 
 function startLevel(i){ roundId++; stop(); S.lvl=i; S.round=0; S.score=0; S.hearts=HEARTS; S.over=false; S.words=plan(i);
+  S.words.forEach(function(w){ new Image().src='/images/'+w+'.webp'; });   // the letters start to fall at once: the picture must be there
   try{ if(window.cdePreload) cdePreload(S.words); }catch(e){} render(); }
 
 function stop(){ S.running=false; if(raf) cancelAnimationFrame(raf); raf=0; tiles.forEach(function(t){ if(t.el.parentNode) t.el.parentNode.removeChild(t.el); }); tiles=[]; }
