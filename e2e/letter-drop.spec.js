@@ -171,7 +171,7 @@ test('full run: 3 levels to the end card, zero errors, no /api/land under automa
       expect(await page.evaluate(() => LD.S.answered)).toBe(true);
     }
     if (li < 2) {
-      await expect(page.locator('#app .card h2')).toHaveText('Level done!', { timeout: 10000 });
+      await expect(page.locator('#app .card h2')).toHaveText(/^Level \d of \d+ done!$/, { timeout: 10000 });
       await expect(page.locator('#app .card .score')).toHaveText('4 / 5');
       await page.click('#nextLevelBtn');
     }

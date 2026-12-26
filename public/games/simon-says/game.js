@@ -168,8 +168,8 @@ function next(){
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
   var box=el('div','card');
   box.appendChild(stars(st));
-  box.appendChild(el('h2',null,T('levelDone')));
-  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc);
+  box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
+  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc); CDE_SCORE(sc);
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.id='nextLevelBtn'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);

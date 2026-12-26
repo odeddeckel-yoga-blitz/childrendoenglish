@@ -143,6 +143,8 @@ test('a fresh round is not solved or hinted; a miss shows the letter and needs t
   await expect(page.locator('.gap-word .blank')).toHaveText(before.ans);
   await expect(page.locator('#app .opt.no')).toHaveCount(1);
   await expect(page.locator('#app .opt.no')).toBeDisabled();
+  await expect(page.locator('#app .opt:not(:disabled)')).toHaveCount(1);          // one thing left to tap, and it is ringed
+  await expect(page.locator('#app .opt.hint')).toHaveAttribute('data-letter', before.ans);
   await expect(page.locator('.feedback .en').first()).toHaveText(before.ans);
   await page.waitForTimeout(3000);
   expect(await page.evaluate(() => ML.dbg.round)).toBe(before.round);   // no auto-advance
@@ -172,7 +174,7 @@ test('full run: 3 levels to the end card, zero page or console errors, no beacon
       if (r < 7) await expect.poll(() => page.evaluate(() => ML.dbg.round), { timeout: 6000 }).toBe(r + 1);
     }
     if (li < 2) {
-      await expect(page.locator('.card h2')).toHaveText('Level done!');
+      await expect(page.locator('.card h2')).toHaveText(/^Level \d of \d+ done!$/);
       await expect(page.locator('.card .score')).toHaveText('7 / 8');
       await page.click('#nextLevelBtn');
     }

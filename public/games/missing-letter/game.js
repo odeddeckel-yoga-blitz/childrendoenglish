@@ -153,7 +153,12 @@ function render(){
       }
       // wrong: show the right letter in the gap, say the word again, and wait for the child to tap it
       S.missed=true;
-      b.classList.add('no'); b.disabled=true; b.setAttribute('aria-disabled','true');
+      b.classList.add('no');
+      // what to do next is on the buttons, not only in the line under them: one letter is left to tap, and it is ringed
+      [].forEach.call(opts.children,function(o){
+        if(o.getAttribute('data-letter')===r.answer) o.classList.add('hint');
+        else { o.disabled=true; o.setAttribute('aria-disabled','true'); if(o!==b) o.classList.add('off'); }
+      });
       blank.textContent=r.answer; blank.className='blank shown';
       var parts=T('nowTap').split('{L}');
       fb.textContent='';
@@ -185,8 +190,8 @@ function next(){
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',ID); return renderEnd(); }
   var box=el('div','card');
   box.appendChild(stars(S.score));
-  box.appendChild(el('h2',null,T('levelDone')));
-  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc);
+  box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
+  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc); CDE_SCORE(sc);
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.id='nextLevelBtn'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);

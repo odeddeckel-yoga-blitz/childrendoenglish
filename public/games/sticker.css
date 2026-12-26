@@ -105,6 +105,11 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 [data-page] .shelf{background:rgba(255,255,255,.55);border:0;border-radius:26px;padding:12px;}
 [data-page] .slot{border-color:var(--si);background:rgba(255,255,255,.6);color:var(--si);} [data-page] .slot .num{color:var(--si);font-family:var(--hf);font-weight:600;}
 [data-page] .slot.speaking{background:#fff;} [data-page] .opt .label{background:var(--si);color:#fff;font-family:var(--hf);font-weight:600;} [data-page] .opt.hint{border-color:var(--si);box-shadow:0 0 0 3px var(--si);}
+/* the one thing left to tap after a miss: ringed, and the ring breathes (the button itself stands still); what can no longer be tapped steps back */
+@keyframes cdeHint{50%{box-shadow:0 0 0 10px rgba(24,32,58,.28);}}
+[data-page] .opts .opt.hint{animation:cdeHint 1s ease-in-out infinite;} [data-page] .opts .opt.off{opacity:.35;}
+@media(prefers-reduced-motion:reduce){[data-page] .opts .opt.hint{animation:none;}}
+[data-page] .score-l{margin:6px 0 0;font-size:18px;color:var(--si);}
 [data-page] :is(.placed,.chip,.bank button){font-family:var(--hf);font-weight:600;border-radius:18px;} [data-page] .placed{background:var(--si);color:#fff;} [data-page] .slots.no .placed{background:var(--no);color:#fff;}
 [data-page] .target img,[data-page] .pic img{border:7px solid #fff;border-radius:24px;background:#fff;box-shadow:var(--sh);} [data-page] .pic:has(img){border:0;box-shadow:none;background:none;}
 [data-page] .say{box-shadow:none;} [data-page] .opt .step{background:var(--si);color:#fff;} [data-page] :is(.opt.ok,.opt.no){box-shadow:none;}

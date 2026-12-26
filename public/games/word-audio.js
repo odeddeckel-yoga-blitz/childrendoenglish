@@ -6,7 +6,7 @@
  * NOT a load failure — TTS would be blocked the same way. */
 (function () {
   var clip = null;
-  var CLIP_V = { socks: 2 };   // recorded again: a new address, as in src/data/clipVersions.js
+  var CLIP_V = { socks: 2, panda: 2 };   // recorded again: a new address, as in src/data/clipVersions.js
   var urlOf = function (key) { return '/audio/' + key + '.mp3' + (CLIP_V[key] ? '?v=' + CLIP_V[key] : ''); };
   var keyOf = function (text) { return String(text).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'); };
   /* Words loaded ahead (cdePreload): on a slow line a word fetched only when it is due started up to ~1 s after the

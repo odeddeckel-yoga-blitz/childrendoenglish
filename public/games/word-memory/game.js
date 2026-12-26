@@ -240,7 +240,7 @@ function levelDone(){
   S.phase='level';
   var box=el('div','card');
   box.appendChild(starRow(st));
-  box.appendChild(el('h2',null,T('levelDone')));
+  box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
   var sc=el('p','score',fill(T('movesLine'),{m:S.moves})); box.appendChild(sc);
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.id='wmNext'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ S.totalMoves-=S.moves; startLevel(S.lvl); });

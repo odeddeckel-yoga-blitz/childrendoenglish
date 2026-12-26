@@ -23,7 +23,7 @@ test('magic e chip (Hebrew): level 6 of 10, tip, a full level', async ({ page })
   await expect(page.locator('.hud-level .tag')).toHaveText('a_e');
   await expect(page.locator('.tip')).toContainText('cape');
   await playLevel(page);
-  await expect(page.locator('.card h2')).toHaveText('השלב הושלם!');
+  await expect(page.locator('.card h2')).toHaveText(/^שלב \d+ מתוך \d+ הושלם!$/);
   await expect(page.locator('.card .score')).toHaveText('8 / 8');
 });
 
@@ -34,5 +34,5 @@ test('digraph chip: sh · ch level, every option is a real button with a word', 
   await expect(page.locator('.hud-level .tag')).toHaveText('sh · ch');
   await expect(page.locator('#app .opt')).toHaveCount(3);
   await playLevel(page);
-  await expect(page.locator('.card h2')).toHaveText('Level done!');
+  await expect(page.locator('.card h2')).toHaveText(/^Level \d of \d+ done!$/);
 });

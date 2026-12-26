@@ -1,0 +1,54 @@
+// The card after a level, and what a child sees after a miss (owner 12-26: "In stage it shows the number of the stage, at the end
+// of the stage it is the number of correct answers: confusing" and "When wrong it is not clear what to do next").
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import process from 'node:process';
+
+const DIR = join(process.cwd(), 'public', 'games');
+const read = (...p) => readFileSync(join(DIR, ...p), 'utf8');
+const GAMES = readdirSync(DIR).filter((g) => existsSync(join(DIR, g, 'game.js')));
+function shared(lang) {
+  localStorage.setItem('cde_lang', lang);
+  delete window.CDE_STRINGS;
+  new Function(read('cde-l10n.js'))();
+}
+beforeEach(() => { document.body.innerHTML = '<div id="box"><p class="score">6 / 8</p></div>'; });
+afterEach(() => { vi.useRealTimers(); localStorage.clear(); });
+
+describe('the card after a level', () => {
+  it.each([['en', 'Level 1 of 7 done!', 'Right on the first try:'], ['he', 'שלב 1 מתוך 7 הושלם!', 'נכון כבר בניסיון הראשון:']])('%s: names the level, and says what the figure counts', (lang, title, label) => {
+    shared(lang);
+    expect(window.CDE_LVL(1, 7)).toBe(title);
+    window.CDE_SCORE(document.querySelector('.score'));
+    expect(document.querySelector('.score').previousElementSibling.textContent).toBe(label);
+  });
+  it('es keeps its old text for now', () => {
+    shared('es');
+    window.CDE_STRINGS = { es: { levelDone: '¡Nivel completado!' } };
+    expect(window.CDE_LVL(1, 7)).toBe('¡Nivel completado!');
+    window.CDE_SCORE(document.querySelector('.score'));
+    expect(document.querySelectorAll('#box p')).toHaveLength(1);
+  });
+  it('no game shows a bare "6 / 8" or a level title without its number', () => {
+    const bad = [];
+    for (const g of GAMES) {
+      const s = read(g, 'game.js');
+      if (s.includes("T('levelDone')")) bad.push(`${g}: level title without the number`);
+      if (/'score',S\.score\+' \/ '/.test(s) && !s.includes('CDE_SCORE(')) bad.push(`${g}: bare score`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Missing Letter after a miss', () => {
+  it('rings the one letter left to tap; the others can no longer be tapped', () => {
+    vi.useFakeTimers();
+    const src = read('missing-letter', 'game.js');
+    const body = src.slice(src.indexOf('// what to do next is on the buttons'), src.indexOf('blank.textContent=r.answer; blank.className=\'blank shown\''));
+    document.body.innerHTML = ['a', 'b', 'c', 'd'].map((l) => `<button class="opt" data-letter="${l}"></button>`).join('');
+    const opts = document.body, b = opts.children[0];
+    new Function('opts', 'b', 'r', body)(opts, b, { answer: 'c' });
+    expect([...opts.children].map((o) => [o.disabled, o.classList.contains('hint'), o.classList.contains('off')])).toEqual([[true, false, false], [true, false, true], [false, true, false], [true, false, true]]);
+  });
+});

@@ -134,7 +134,7 @@ test('full run: 3 levels to the end card, zero errors, no /api/land under automa
       if (i < 5) await page.waitForFunction((k) => SB.S.round === k, i + 1, { timeout: 9000 });
     }
     if (lv < 2) {
-      await expect(page.locator('#app .card h2')).toHaveText('Level done!', { timeout: 9000 });
+      await expect(page.locator('#app .card h2')).toHaveText(/^Level \d of \d+ done!$/, { timeout: 9000 });
       await expect(page.locator('#app .card .score')).toHaveText('6 / 6');
       await page.click('#nextLevelBtn');
     }
