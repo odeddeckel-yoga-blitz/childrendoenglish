@@ -7,6 +7,7 @@ import { printQrBlock, PRINT_QR_CSS } from './qr-svg.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { withArticle, isPhoto, pictureClaim, truthfulPictureText, countWord } from './page-copy.mjs';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../src/data/arcadeGames.js';
+import { grammarLinks, GRAMMAR_HOLD as GR_HOLD } from './build-grammar-pages.mjs';
 import { WORD_COUNT } from '../src/data/wordCount.js';
 import { gameForCategory, gameFirstCard, GAME_FIRST_CSS } from './game-first.mjs';
 import { DRAWN, pictureStyle } from '../src/data/imageStyle.js';
@@ -181,7 +182,10 @@ const fillPics = (text, words) => text.replace(/\{PICS\}/g, pics(words, 'many', 
 // every number computed from the data (no hand-typed counts).
 const { UNITS: FACT_UNITS } = await import(join(ROOT, 'src', 'data', 'units.js'));
 const { BAND1_BY_ID: FACT_BAND1 } = await import(join(ROOT, 'src', 'data', 'band1.js'));
-const FACT_GAMES = (await import('fs')).readdirSync(join(ROOT, 'public', 'games'), { withFileTypes: true }).filter((d) => d.isDirectory()).length;
+// the vocabulary arcade only: the grammar pilot games (scripts/grammar-sentences.mjs) are grammar practice, not "arcade
+// games", and counting them would rewrite this fact on pages under an open read (/he/english-games/, he-headterms)
+const { GRAMMAR_GAMES: FACT_GRAMMAR } = await import(join(ROOT, 'scripts', 'grammar-sentences.mjs'));
+const FACT_GAMES = (await import('fs')).readdirSync(join(ROOT, 'public', 'games'), { withFileTypes: true }).filter((d) => d.isDirectory() && !FACT_GRAMMAR.includes(d.name)).length;
 const FACT_UNITS_N = FACT_UNITS.filter((u) => !u.test).length;
 const FACT_BAND1_N = Object.keys(FACT_BAND1).length;
 const FACT_ES_N = WORDS.filter((w) => ES_GLOSSES[w.id]).length;
@@ -1888,7 +1892,8 @@ function buildSpanishLandingPage() {
       </div>
       <p style="text-align:center;margin-top:1.25rem;font-size:0.9rem"><a href="/printable-flashcards/spanish/">Tarjetas imprimibles de vocabulario en inglés y español &rarr;</a></p>
       <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem"><a href="/es/primaria/">Inglés para niños de primaria: fichas, juegos y lecturas &rarr;</a></p>
-      <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem"><a href="/es/lecturas/">${READING_UI.es.landingLink} &rarr;</a></p>
+${GR_HOLD ? '' : `      <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem">Gramática en inglés para primaria: ${grammarLinks('es').map((g) => `<a href="${g.href}">${g.name.toLowerCase()}</a>`).join(' &middot; ')}</p>
+`}      <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem"><a href="/es/lecturas/">${READING_UI.es.landingLink} &rarr;</a></p>
     </div>
   </div>
 
@@ -3493,6 +3498,12 @@ console.log(`  \u2713 /printable-flashcards/*/hebrew/ (${heFlashcardsGenerated} 
 const { buildWorksheets, WORKSHEETS_HOLD } = await import(join(ROOT, 'scripts', 'build-worksheets.mjs'));
 const worksheetsGenerated = buildWorksheets({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml });
 console.log(`  \u2713 /printable-worksheets/ (${worksheetsGenerated} pages${WORKSHEETS_HOLD ? ', held: noindex + unlinked' : ''})`);
+
+// --- Grammar pilot topic pages (scripts/build-grammar-pages.mjs): rule + game + worksheet, en / he / es — HELD (noindex,
+// linked only from each other) until the pilot ships after 11-28 ---
+const { buildGrammarPages, GRAMMAR_HOLD } = await import(join(ROOT, 'scripts', 'build-grammar-pages.mjs'));
+const grammarGenerated = buildGrammarPages({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml });
+console.log(`  \u2713 grammar pilot pages (${grammarGenerated} pages${GRAMMAR_HOLD ? ', held: noindex + unlinked' : ''})`);
 
 // Printable flashcards index page
 const fcIndexUrl = `${SITE}/printable-flashcards/`;
