@@ -12,7 +12,8 @@ import vm from 'vm';
 import { pageLd } from './page-ld.mjs';
 
 // Released 11-11 (owner 11-10, push method v2: only the title-holdout pages wait for the 11-14 read). Linked from the
-// printable-flashcards index and /games/; the 3 game pages link after the 11-28 game reads.
+// printable-flashcards index and /games/; each links to its game and, since 12-26, the game
+// links back under its first screen (public/games/{feelings,opposites,simon-says}, src/__tests__/worksheetLinks.test.js).
 export const WORKSHEETS_HOLD = false;
 
 // the games' data files are browser scripts (window.X = …): run them in a sandbox to read the same lists the games use

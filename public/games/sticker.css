@@ -47,6 +47,8 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 [data-page] .about{background:#fff;border:0;border-radius:28px;color:var(--soft);font-size:16px;line-height:1.55;font-weight:500;padding:22px 20px;margin-top:max(48px,calc(100dvh - 640px));}
 [data-page] .about :is(h2,h3){font:600 19px/1.25 var(--hf) !important;color:var(--si) !important;}
 [data-page] .about a{color:var(--si);text-underline-offset:3px;}
+/* the worksheet of a game: the first line under the first screen, in every language */
+[data-page] .about.sheet{text-align:center;padding:6px 20px;} [data-page] .about.sheet a{display:inline-block;padding:10px 0;font-weight:600;} [data-page] .about.sheet+.about{margin-top:16px;}
 
 /* question: heading, dots, sticker cards */
 [data-page] .hud-level{font-size:16px;color:var(--si);font-weight:500;}
