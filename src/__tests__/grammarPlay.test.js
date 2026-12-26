@@ -108,6 +108,7 @@ describe('a level', () => {
       }
       expect($('#app .card h2').textContent).toBe('Almost!'); expect($('#nextLevelBtn')).toBeNull(); expect($$('.stars')).toHaveLength(0);
       expect(localStorage.getItem({ 'where-is-it': 'cde_wi_best', 'pronoun-swap': 'cde_ps_best', 'yesterday-i': 'cde_yi_best' }[game])).toBeNull();
+      const on = $$('#app .card a[href^="/games/"]'); expect(on, 'the way to another game, every time').toHaveLength(1); expect(on[0].getAttribute('href')).not.toContain(game); expect(document.activeElement).toBe($('#retryBtn'));
       expect(!!$('.cde-offer')).toBe(go === 1); if (go === 1) expect($('.cde-offer').textContent).toContain('easier');
       $('#retryBtn').click(); expect(GR().S.lvl).toBe(0); expect($$('.dot.done')).toHaveLength(0);
     }

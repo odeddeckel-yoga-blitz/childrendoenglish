@@ -156,11 +156,13 @@ window.CDE_GRAMMAR=function(cfg){
     c.appendChild(nx); c.appendChild(btn('ghost',T('retry'),'retryBtn',function(){ startLevel(S.lvl); })); nx.focus();
     if(window.CDE_LEVEL) window.CDE_LEVEL({game:GAME,level:S.lvl,stars:n,at:c});
   }
-  // fewer than six dots: nothing is taken away, the same level is offered once more
+  // fewer than six dots: nothing is taken away, the same level is offered once more, and another game stands under it every time
   function notYet(){
     var c=card(); S.weak++; c.appendChild(el('h2','',T('almost'))); c.appendChild(el('p','',T('onceMore')));
     var a=btn('primary',T('retry'),'retryBtn',function(){ startLevel(S.lvl); }); c.appendChild(a); a.focus();
     if(window.CDE_LEVEL) window.CDE_LEVEL({game:GAME,level:S.lvl,fail:true,at:c});
+    var W=window.CDE_WAY; if(!W||c.querySelector('.cde-offer')) return;   // the second time in a row the shared offer comes, with an easier game
+    var g=W.gameCard(W.next(GAME),'other'); W.ge('offer-view'); W.calm(g.go); g.go.addEventListener('click',function(){ W.ge('offer-tap'); }); c.appendChild(g.box);
   }
   function end(c){
     beacon('g_cmp'); var good=!S.weak; c.appendChild(el('p','',T(good?'allRight':'endSome'))); S.weak=0;

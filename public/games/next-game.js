@@ -188,13 +188,19 @@
   function icon(name){ return window.CDE_IC?window.CDE_IC(name):''; }
   function link(cls,to,ic,text){ var a=el('a',cls); a.href=to; a.innerHTML=ic?icon(ic):''; a.appendChild(document.createTextNode(text)); return a; }
   function dir(n){ if(LANG==='he') n.setAttribute('dir','rtl'); return n; }
+  // the line about a game; the English words in a Hebrew line (in, on · he, she) are marked and keep their own direction
+  function whyLine(text){
+    var w=el('span','cde-why'); if(LANG!=='he'){ w.textContent=text; return w; }
+    text.split(/([A-Za-z]+(?:,? [A-Za-z]+)*)/).forEach(function(p,i){ if(!p) return; if(i%2){ var b=el('bdi','',p); b.setAttribute('lang','en'); b.setAttribute('dir','ltr'); w.appendChild(b); } else w.appendChild(document.createTextNode(p)); });
+    return w;
+  }
   // the card for one game: picture, one line why, name, button. kind = 'next' (end card) or 'other' (pause, offer)
   function gameCard(p,kind){
     var g=GAMES[p.id], main=kind==='next', box=dir(el('div','cde-nx')), im=el('img'); im.src=g.p+'.webp'; im.alt=''; im.width=88; im.height=88; im.decoding='async';
     box.appendChild(im);
     box.appendChild(el('span','cde-lead',L[kind+(p.easier?'E':p.topic?'T':'N')]));
     var nm=el('bdi','cde-name',g.n+(p.topic&&LANG==='en'?': '+topicName(p.topic):'')); nm.setAttribute('lang','en'); nm.setAttribute('dir','ltr'); box.appendChild(nm);
-    box.appendChild(el('span','cde-why',g[LANG]));
+    box.appendChild(whyLine(g[LANG]));
     var a=link('cde-btn'+(main?' go':''),href(p.id,p.topic),'play',kind==='next'?L.play:L.playIt); quiet(a); box.appendChild(a);   // the end card's tap is counted there (ge _next)
     return {box:box,go:a};
   }

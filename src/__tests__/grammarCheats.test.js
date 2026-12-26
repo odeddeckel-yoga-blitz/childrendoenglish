@@ -81,10 +81,13 @@ describe('level 2 of Where Is It?', () => {
 });
 
 describe('these checks find a game that can be won without reading', () => {
-  const one = (rnd, l) => l[Math.floor(rnd() * l.length)], round = (a, opts, rnd) => ({ mode: 'gap', s: 'x', a, opts: opts.slice().sort(() => rnd() - 0.5) });
+  const one = (rnd, l) => l[Math.floor(rnd() * l.length)];
+  // a real shuffle with the seeded numbers: sort() with a random answer comes out differently in every version of Node
+  const mix = (rnd, l) => { const b = l.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const round = (a, opts, rnd) => ({ mode: 'gap', s: 'x', a, opts: mix(rnd, opts) });
   it('always the -ed word (level 3 of Yesterday I as it was)', () => {
-    const h = cheats((rnd) => { const v = one(rnd, ['cri', 'carri', 'tidi']); return round(`${v}ed`, [`${v}ed`, v, `${v}es`], rnd); });
-    expect(h['the buttons alone']).toBeGreaterThan(0.99); expect(h['the longest']).toBeGreaterThan(0.6);
+    const h = cheats((rnd) => { const v = one(rnd, [['stopped', 'stop', 'stops'], ['hopped', 'hop', 'hops'], ['dropped', 'drop', 'drops']]); return round(v[0], v, rnd); });
+    expect(h['the buttons alone']).toBe(1); expect(h['the longest']).toBe(1); expect(h['the same place']).toBeLessThan(0.4);
   });
   it('was / were with "am" or "are" as the third word (level 2 as it was)', () => {
     expect(cheats((rnd) => one(rnd, [() => round('was', ['was', 'were', 'am'], rnd), () => round('were', ['was', 'were', 'are'], rnd)])())['the buttons alone']).toBeGreaterThan(0.99);
