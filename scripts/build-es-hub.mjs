@@ -31,7 +31,7 @@ const GAME_ES = {
   'simon-says': 'Escucha la orden y toca la acción.',
   'letter-drop': 'Atrapa las letras de la palabra, en orden.',
   'shopping-list': 'Escucha la lista de compras y elige los alimentos en orden.',
-  'word-world': 'Toca palabras en inglés y el mundo dibujado hace lo que dicen.',
+  'three-blue-cats': 'Toca palabras en inglés y el mundo dibujado hace lo que dicen.',
 };
 
 export function buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collides, CATEGORIES, CATEGORY_NAMES_ES, ES_GLOSSES, GAMES, READINGS }) {

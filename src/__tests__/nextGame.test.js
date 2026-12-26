@@ -220,11 +220,11 @@ describe('counts: daily totals from a closed list', () => {
     for (const it of GE_ITEMS) expect(src, it).toContain(`'${it}'`);
   });
   it('pause: opened, continue, another game, the game of the day', async () => {
-    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ id: 'word-world' }) }));
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ id: 'three-blue-cats' }) }));
     const g = openGame('opposites'); g.start(); await tick(100); take();
     document.getElementById('cdePause').click(); await tick(0); expect(take()).toEqual(['opposites_pause']);
     tap(document.querySelector('#cdeCard .cde-nx a')); expect(take()).toEqual(['opposites_pause-other']);
-    tap(document.querySelector('#cdeCard a[href="/games/word-world/"]')); expect(take()).toEqual(['opposites_pause-day']);
+    tap(document.querySelector('#cdeCard a[href="/games/three-blue-cats/"]')); expect(take()).toEqual(['opposites_pause-day']);
     document.querySelector('#cdeCard .cde-on').click(); expect(take()).toEqual(['opposites_pause-on']);
   });
   it('the quiet offer and the easier game: shown and taken', () => {

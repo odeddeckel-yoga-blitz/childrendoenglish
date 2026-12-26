@@ -1,8 +1,8 @@
-/* Word World: every picture in the game, our own drawings (flat shapes, one palette, dot eyes, no outlines, no emoji).
-   WW_ART.draw(thing, color, asleep) → svg markup, 100 × 104. A thing is drawn from three of its own colours (a main,
-   b dark, c light); a colour word swaps those three. WW_ART.place(at, part) → the places; 'back' / 'front' is the same
+/* Three Blue Cats: every picture in the game, our own drawings (flat shapes, one palette, dot eyes, no outlines, no emoji).
+   TBC_ART.draw(thing, color, asleep) → svg markup, 100 × 104. A thing is drawn from three of its own colours (a main,
+   b dark, c light); a colour word swaps those three. TBC_ART.place(at, part) → the places; 'back' / 'front' is the same
    place opened up, so something can stand between the two parts ("in the box"). */
-window.WW_ART = (function(){
+window.TBC_ART = (function(){
   'use strict';
   var K='#18203a',W='#fff',CR='#fff1d0',Y='#ffd23f',DY='#dd9c12',O='#ff9533',DO='#d9701c',RD='#ec4a48',DR='#b52d33',PK='#ff9ec4',PU='#8b6be0',B='#3f9bea',LB='#a9dcff',DB='#2a63b5',G='#4db552',DG='#2c8443',LG='#a5de73',BR='#9a5f38',DBR='#6b3f26',TN='#dba868',GR='#9aa4b5',LGR='#dbe1ea',DGR='#5d6778';
   var COLOR={red:['#ec4a48','#b52d33','#ff9b92'],blue:['#3f9bea','#2a63b5','#a9dcff'],green:['#4db552','#2c8443','#a5de73'],yellow:['#ffd23f','#dd9c12','#fff0a8'],orange:['#ff9533','#d9701c','#ffcf9c'],purple:['#8b6be0','#6244b5','#cbb9ff'],pink:['#ff8fbb','#e2578f','#ffd0e2'],black:['#3b4260','#20263f','#8f97b3']};
@@ -76,7 +76,7 @@ window.WW_ART = (function(){
     return wrap(s,100,104,-4);
   }
 
-  // places: 4 drawing units = 1 unit of WW_CORE.PL
+  // places: 4 drawing units = 1 unit of TBC_CORE.PL
   var PLACE={
     house:[176,160,{
       full:function(){ return R(128,14,18,40,2,BR)+R(20,62,136,98,4,CR)+P('M4 72 L42 5 Q46 0 52 0 H124 Q130 0 134 5 L172 72Z',RD)+P('M4 72 H172 L168 64 H8Z',DR)+R(74,94,30,66,4,DB)+C(97,128,3,Y)+R(34,92,28,28,3,LB)+R(114,92,28,28,3,LB)+L('M48 92 V120 M34 106 H62 M128 92 V120 M114 106 H142',W,3); },

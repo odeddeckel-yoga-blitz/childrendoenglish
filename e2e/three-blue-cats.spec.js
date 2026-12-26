@@ -1,12 +1,12 @@
-// Word World (/games/word-world/): level 1 played to its card in all three languages on phones, the tray of the fullest
+// Three Blue Cats (/games/three-blue-cats/): level 1 played to its card in all three languages on phones, the tray of the fullest
 // level on a small phone, one voice that says a tapped word once, help that never gives the answer, the saved world,
-// keyboard and reduced motion. The English of every order, the wishes and the clips: src/__tests__/wordWorld.test.js.
+// keyboard and reduced motion. The English of every order, the wishes and the clips: src/__tests__/threeBlueCats.test.js.
 import { test, expect } from '@playwright/test';
 import process from 'node:process';
 import { fitProblems, wideFont, leak, contrastProblems } from './lib/game-checks.mjs';
 import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 
-const URL = '/games/word-world/index.html';
+const URL = '/games/three-blue-cats/index.html';
 const BAR = ['#homePill', '#lvl', '#cdePause', '#snd', '#hear', '#help'];
 // A wish is heard first: its sentence is hidden until it is needed (see the unit tests for every case).
 
@@ -30,11 +30,11 @@ async function open(page, lang = 'en', sound = 'ok') {
     if (window.speechSynthesis) window.speechSynthesis.speak = () => window.__plays.push('DEVICE VOICE');
   }, sound);
   await page.goto(`${URL}?lang=${lang}`);
-  await page.waitForFunction(() => window.WW && document.querySelector('#tray .t'));
+  await page.waitForFunction(() => window.TBC && document.querySelector('#tray .t'));
   return seen;
 }
 const tile = (page, w) => page.locator(`#tray .t[data-w="${w}"]`);
-async function wishDone(page, key) { await page.waitForFunction((k) => WW.roundKey !== k || !document.getElementById('card').hidden, key, { timeout: 12000 }); }
+async function wishDone(page, key) { await page.waitForFunction((k) => TBC.roundKey !== k || !document.getElementById('card').hidden, key, { timeout: 12000 }); }
 
 for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 844]]) {
   test(`level 1, ${lang}, ${w}x${h}: six wishes by tapping words, then the card with the ways on`, async ({ page }) => {
@@ -43,13 +43,13 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
     const seen = await open(page, lang);
     expect(await fitProblems(page, [...BAR, '#show', '#tray .t'])).toEqual([]);
     for (const word of ['frog', 'dog', 'hat', 'pizza', 'dinosaur', 'rocket']) {
-      const key = await page.evaluate(() => WW.roundKey);
+      const key = await page.evaluate(() => TBC.roundKey);
       await expect(page.locator('#words')).toBeHidden();
       await expect(page.locator('#show')).toBeVisible();
       if (word === 'dog') {   // a wrong word: the world does it, nothing is lost, the wish stays
         await tile(page, 'car').click();
         await expect(page.locator('#say')).toHaveText('A car');
-        expect(await page.evaluate(() => WW.roundKey)).toBe(key);
+        expect(await page.evaluate(() => TBC.roundKey)).toBe(key);
         await expect(page.locator('#wish')).toHaveText('Now I want a dog.');   // and now the sentence helps
       }
       await tile(page, word).click();
@@ -60,7 +60,7 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
     expect(await fitProblems(page, ['#nextLevelBtn', '#freeBtn', '#card .cde-nx a', '#card a.txt'])).toEqual([]);
     expect(await leak(page)).toEqual([]);
     await page.click('#nextLevelBtn');
-    expect(await page.evaluate(() => WW.roundKey)).toBe('1:0');
+    expect(await page.evaluate(() => TBC.roundKey)).toBe('1:0');
     expect(seen).toEqual({ errs: [], land: [] });
   });
 }
@@ -71,7 +71,7 @@ for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], 
     if (font) await wideFont(page);
     await open(page, 'he');
     for (let l = 0; l < 9; l++) {
-      await page.evaluate((i) => WW.go(Math.min(i, 7), i === 8), l);
+      await page.evaluate((i) => TBC.go(Math.min(i, 7), i === 8), l);
       const look = () => page.evaluate(() => {
         const bad = [], tray = document.getElementById('tray').getBoundingClientRect(), wr = document.getElementById('world').getBoundingClientRect();
         if (tray.bottom > innerHeight + 1) bad.push('tray below the screen ' + tray.bottom);
@@ -102,7 +102,7 @@ for (const [w, h] of [[320, 568], [390, 740], [768, 740], [1366, 768]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
-    await page.evaluate(() => WW.go(0, true));
+    await page.evaluate(() => TBC.go(0, true));
     const above = () => page.evaluate(() => {
       const bar = Math.max(...[...document.querySelectorAll('.top > *')].map((e) => e.getBoundingClientRect().bottom));
       return [...document.querySelectorAll('#stage .place:not(.away):not(:empty), #stage .one')].filter((e) => e.getBoundingClientRect().top < bar - 1).map((e) => `${e.className} ${Math.round(e.getBoundingClientRect().top)} < ${Math.round(bar)}`);
@@ -150,7 +150,7 @@ test('hear first: the girl speaks, the sentence stays away until a word does not
 test('from level 2 the first wrong word brings her voice again, the second one the sentence', async ({ page }) => {
   await open(page);
   await tile(page, 'cat').click();
-  await page.evaluate(() => { window.__plays = []; WW.go(1); });
+  await page.evaluate(() => { window.__plays = []; TBC.go(1); });
   await tile(page, 'car').click();
   await expect.poll(() => page.evaluate(() => window.__plays)).toEqual(['i-want-a-blue-frog.mp3', 'car.mp3', 'i-want-a-blue-frog.mp3']);
   await expect(page.locator('#words')).toBeHidden();
@@ -173,7 +173,7 @@ test('no sound (blocked by the browser, or switched off): the sentence is there'
 test('a wish by meaning takes any right answer', async ({ page }) => {
   await open(page);
   for (const food of ['banana', 'apple']) {
-    await page.evaluate(() => { WW.S.lvl = 5; WW.S.wish = 2; WW.S.free = false; WW.go(5); });
+    await page.evaluate(() => { TBC.S.lvl = 5; TBC.S.wish = 2; TBC.S.free = false; TBC.go(5); });
     for (const w of [food, 'in', 'box']) await tile(page, w).click();
     await expect(page.locator('#wish mark').first()).toHaveText('something to eat');
     await wishDone(page, '5:2');
@@ -182,7 +182,7 @@ test('a wish by meaning takes any right answer', async ({ page }) => {
 
 test('help: first the sound of a missing word, then its first letter; the word is never tapped or marked', async ({ page }) => {
   await open(page);
-  await page.evaluate(() => WW.go(1));
+  await page.evaluate(() => TBC.go(1));
   const looks = () => page.evaluate(() => [...document.querySelectorAll('#tray .t')].map((b) => b.className + b.getAttribute('style') + b.getAttribute('aria-pressed') + getComputedStyle(b).outlineStyle).join('|'));
   const before = await looks();
   await page.click('#help');
@@ -193,13 +193,13 @@ test('help: first the sound of a missing word, then its first letter; the word i
   await expect(page.locator('#clue .letter')).toHaveText('f');
   await page.click('#help');
   expect(await looks()).toBe(before);
-  expect(await page.evaluate(() => [Object.keys(WW.P).length, WW.roundKey])).toEqual([0, '1:0']);
+  expect(await page.evaluate(() => [Object.keys(TBC.P).length, TBC.roundKey])).toEqual([0, '1:0']);
   await tile(page, 'frog').click();
   await expect(page.locator('#clue')).toBeHidden();
-  await page.evaluate(() => WW.setWait(300));   // a pause brings the same two clues, then stays quiet
+  await page.evaluate(() => TBC.setWait(300));   // a pause brings the same two clues, then stays quiet
   await expect(page.locator('#clue .letter')).toHaveText('b');
   await page.waitForTimeout(900);
-  expect(await page.evaluate(() => WW.roundKey)).toBe('1:0');
+  expect(await page.evaluate(() => TBC.roundKey)).toBe('1:0');
 });
 
 test('free play: every order works, a kept thing and the level are still there after a reload', async ({ page }) => {
@@ -210,15 +210,15 @@ test('free play: every order works, a kept thing and the level are still there a
   for (const w of ['three', 'blue', 'small', 'cat', 'sleep', 'under', 'table']) await tile(page, w).click();
   await expect(page.locator('#say')).toHaveText('Three small blue cats sleep under the table.');
   await expect(page.locator('#stage .one')).toHaveCount(3);
-  expect(await page.evaluate(() => WW.scene)).toBe('home');
+  expect(await page.evaluate(() => TBC.scene)).toBe('home');
   await page.click('#moreBtn');
   await tile(page, 'dragon').click();
   await expect(page.locator('#say')).toHaveText('Three small blue dragons sleep under the table.');
   await page.click('#keep');
   await expect(page.locator('#kept .k')).toHaveCount(3);
   await page.reload();
-  await page.waitForFunction(() => window.WW);
-  expect(await page.evaluate(() => [WW.S.free, WW.S.world.home.map((p) => p.thing)])).toEqual([true, ['dragon']]);
+  await page.waitForFunction(() => window.TBC);
+  expect(await page.evaluate(() => [TBC.S.free, TBC.S.world.home.map((p) => p.thing)])).toEqual([true, ['dragon']]);
   await page.click('#lvl');
   await page.click('#card [data-lvl="7"]');
   await expect(page.locator('#hearText')).toHaveText('Hear it again');
@@ -230,10 +230,10 @@ test('the last level ends on the shared end card with one next game', async ({ p
   test.setTimeout(90000);
   await open(page);
   await page.click('#snd');
-  await page.evaluate(() => WW.go(7));
+  await page.evaluate(() => TBC.go(7));
   for (let i = 0; i < 6; i++) {
-    const key = await page.evaluate(() => WW.roundKey);
-    for (let n = 0; n < 8 && !(await page.evaluate(() => WW.busy)); n++) await page.evaluate(() => WW.dbg.solveForTest());
+    const key = await page.evaluate(() => TBC.roundKey);
+    for (let n = 0; n < 8 && !(await page.evaluate(() => TBC.busy)); n++) await page.evaluate(() => TBC.dbg.solveForTest());
     await wishDone(page, key);
   }
   await expect(page.locator('#card .cde-end')).toBeVisible();
@@ -254,7 +254,7 @@ test('translation only after a tap, and gone again with the next wish', async ({
   await expect(page.locator('#trans')).toBeHidden();
   await page.click('#show');
   await page.click('#tr');
-  await page.evaluate(() => WW.go(0, true));   // free play has no wish to translate
+  await page.evaluate(() => TBC.go(0, true));   // free play has no wish to translate
   await expect(page.locator('#trans')).toBeHidden();
   await expect(page.locator('#trans')).toHaveText('');
 });
@@ -277,7 +277,7 @@ test('keyboard: a word with Enter, Escape closes the level list and gives the fo
 test('reduced motion: nothing moves, and the action still shows', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
-  await page.evaluate(() => WW.go(0, true));
+  await page.evaluate(() => TBC.go(0, true));
   for (const w of ['cat', 'fly']) await tile(page, w).click();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   const up = await page.evaluate(() => { const o = document.querySelector('.one').getBoundingClientRect(), b = document.querySelector('.one .body').getBoundingClientRect(); return o.bottom - b.bottom; });
@@ -296,7 +296,7 @@ test('the page brings its own fonts and asks no other site for anything', async 
 
 test('contrast: text is WCAG AA', async ({ page }) => {
   await open(page, 'es');
-  await page.evaluate(() => WW.go(7));
+  await page.evaluate(() => TBC.go(7));
   expect(await contrastProblems(page, '#hearText, #show')).toEqual([]);
   await page.click('#show'); await page.click('#tr'); await page.click('#help'); await page.click('#help');
   expect(await contrastProblems(page, '#wish, #trans, #say, .t, .pill, .ibtn, #clue span, #clue .letter')).toEqual([]);
@@ -309,10 +309,10 @@ test('contrast: text is WCAG AA', async ({ page }) => {
 test('speech sync: a word never plays over the next wish', async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');
   test.setTimeout(60000);
-  await instrumentSpeech(page, { audio: /\/audio\/[a-z0-9-]+\.mp3/, visual: () => (window.WW && WW.roundKey) || '', answerSel: '#tray .t' });
+  await instrumentSpeech(page, { audio: /\/audio\/[a-z0-9-]+\.mp3/, visual: () => (window.TBC && TBC.roundKey) || '', answerSel: '#tray .t' });
   await open(page, 'en', 'real');
   for (const w of ['frog', 'dog', 'hat', 'pizza']) {
-    const key = await page.evaluate(() => WW.roundKey);
+    const key = await page.evaluate(() => TBC.roundKey);
     await page.waitForTimeout(1500);
     await tile(page, w).click();
     await wishDone(page, key);

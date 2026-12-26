@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Clips for Word World (public/games/word-world/audio/) from its data.js: every wish as one recorded sentence, and the
-words in WW_DATA.OWN (the site's clip for them is another voice, was never heard right, or does not exist). ONE voice
+"""Clips for Three Blue Cats (public/games/three-blue-cats/audio/) from its data.js: every wish as one recorded sentence, and the
+words in TBC_DATA.OWN (the site's clip for them is another voice, was never heard right, or does not exist). ONE voice
 only: Jenny (scripts/site_voice.py), so a wish and its words always sound like the same person; a clip no Jenny speed
 passes is reported, never replaced by another voice. Pipeline as grammar-audio.py: Piper -> lead-in + tail -> mono
 22.05 kHz mp3 -> heard back by faster-whisper small.en (the expected text is never given to it).
 
-  ~/.venvs/whisper/bin/python scripts/word-world-audio.py [--recheck] [--prune]
+  ~/.venvs/whisper/bin/python scripts/three-blue-cats-audio.py [--recheck] [--prune]
 """
 import os, re, sys, json, wave, subprocess
 import numpy as np
@@ -14,9 +14,9 @@ from piper import PiperVoice, SynthesisConfig
 from faster_whisper import WhisperModel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAME = os.path.join(ROOT, 'public', 'games', 'word-world')
+GAME = os.path.join(ROOT, 'public', 'games', 'three-blue-cats')
 OUT = os.path.join(GAME, 'audio')
-D = json.loads(subprocess.run(['node', '-e', "global.window={};require(process.argv[1]);console.log(JSON.stringify(window.WW_DATA))",
+D = json.loads(subprocess.run(['node', '-e', "global.window={};require(process.argv[1]);console.log(JSON.stringify(window.TBC_DATA))",
                               os.path.join(GAME, 'data.js')], capture_output=True, text=True, check=True).stdout)
 slug = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower().replace("'", '')).strip('-')
 jobs = [(w['en'], slug(w['en']), [w['en']]) for lv in D['LEVELS'] for w in lv['wishes']]

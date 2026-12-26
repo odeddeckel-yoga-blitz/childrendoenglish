@@ -1,5 +1,5 @@
 // Our own drawings for the hub pages: 100x100, flat shapes, one palette, no outlines. No emojis (owner 12-25).
-// Made for Children Do English; the animals and things come from the same set as the Word World game.
+// Made for Children Do English; the animals and things come from the same set as the Three Blue Cats game.
 const K='#18203a',r=(x,y,w,h,q,f,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${t}/>`,c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`,l=(d,f,w)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,tx=(s,x,y,z,f)=>`<text x="${x}" y="${y}" font-family="Fredoka,sans-serif" font-weight="600" font-size="${z}" fill="${f}" text-anchor="middle">${s}</text>`;
 const face = (more, mouth, shirt = '#3f9bea') => `<ellipse cx="50" cy="46" rx="34" ry="34" fill="#5a3825"/><rect x="22" y="46" width="14" height="30" rx="7" fill="#5a3825"/><rect x="64" y="46" width="14" height="30" rx="7" fill="#5a3825"/><path d="M20 100 Q22 78 50 78 T80 100Z" fill="${shirt}"/><ellipse cx="50" cy="52" rx="25" ry="25" fill="#e9b48a"/><path d="M24 46 Q30 26 52 26 T76 46 Q60 44 50 36 Q42 46 24 46Z" fill="#5a3825"/>${more}${mouth}`;
 const eyes = c(41, 54, 3.4, K) + c(59, 54, 3.4, K);
@@ -34,6 +34,9 @@ talk:p('M16 14 H84 Q96 14 96 26 V62 Q96 74 84 74 H50 L28 94 V74 H16 Q4 74 4 62 V
   print: r(22, 8, 56, 30, 4, '#fff') + r(8, 34, 84, 40, 9, '#9aa4b5') + r(22, 58, 56, 34, 4, '#fff') + l('M30 70 H70 M30 81 H58', '#9aa4b5', 4) + c(80, 46, 4, '#4db552'),
   sound: p('M12 38 H30 L54 18 V82 L30 62 H12Z', '#18203a') + l('M66 36 Q76 50 66 64 M78 26 Q94 50 78 74', '#18203a', 7),
 };
+
+// Three of these are the picture of the game Three Blue Cats.
+ART.blueCat = ART.cat.replaceAll('#ff9533', '#3f9bea').replaceAll('#d9701c', '#2a63b5').replaceAll('#9a5f38', '#2a63b5');
 
 /** An inline picture. It is decoration: the text next to it says the same. */
 export const pic = (k) => {

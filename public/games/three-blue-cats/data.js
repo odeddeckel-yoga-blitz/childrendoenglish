@@ -1,10 +1,10 @@
-/* Word World: the words and the wishes. Plain data, no page code: game.js draws it, core.js does the English,
-   scripts/word-world-audio.py records it, src/__tests__/wordWorld.test.js checks it.
+/* Three Blue Cats: the words and the wishes. Plain data, no page code: game.js draws it, core.js does the English,
+   scripts/three-blue-cats-audio.py records it, src/__tests__/threeBlueCats.test.js checks it.
    A wish = { g: what must be true, en, he, es, c: 1 when it goes on with what is already in the world }.
    From level 5 on every third wish asks by MEANING ("I'm hungry!", "two birds"): the word on the tile is not in the
    sentence. Then g may hold a list, every right answer on the tray, and k names the words that carry the meaning.
    Hebrew and Spanish are machine-made; the owner reads the Hebrew. */
-window.WW_DATA = {
+window.TBC_DATA = {
   // word → { pl: plural when it is not word + s, an: 1 when "an" goes before it }
   THINGS: {
     cat: {}, dinosaur: {}, pizza: {}, rocket: {}, frog: {}, unicorn: {}, ball: {}, bee: {},

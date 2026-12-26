@@ -1,5 +1,5 @@
-// Word World played with its real page and code (no browser): all 48 wishes by tapping tiles, in three languages, the
-// cards between levels, free play, help, the saved world, and one sound at a time. Sizes and looks: e2e/word-world.spec.js.
+// Three Blue Cats played with its real page and code (no browser): all 48 wishes by tapping tiles, in three languages, the
+// cards between levels, free play, help, the saved world, and one sound at a time. Sizes and looks: e2e/three-blue-cats.spec.js.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,13 +10,13 @@ const read = (...p) => readFileSync(join(G, ...p), 'utf8');
 let plays, playing, voices, sound;   // sound: 'ok' | 'blocked' (the browser says no) | 'broken' (no file)
 
 function load(lang, keep) {
-  const html = read('word-world', 'index.html');
+  const html = read('three-blue-cats', 'index.html');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  window.history.replaceState(null, '', `/games/word-world/?lang=${lang}`);
+  window.history.replaceState(null, '', `/games/three-blue-cats/?lang=${lang}`);
   if (!keep) localStorage.clear();
   delete window.CDE_WAY; delete window.CDE_PLAYING;   // one instance per load, in this language
   const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
-  for (const f of ['../cde-l10n.js', '../next-game.js', '../end-card.js', 'l10n.js', 'data.js', 'core.js', 'art.js', 'game.js']) (0, eval)(read('word-world', f));
+  for (const f of ['../cde-l10n.js', '../next-game.js', '../end-card.js', 'l10n.js', 'data.js', 'core.js', 'art.js', 'game.js']) (0, eval)(read('three-blue-cats', f));
   state.mockRestore();
   document.dispatchEvent(new Event('DOMContentLoaded'));
 }
@@ -42,10 +42,10 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 function solve() {
-  const key = window.WW.roundKey;
-  for (let i = 0; i < 8 && !window.WW.busy; i++) { expect(window.WW.dbg.solveForTest(), key).toBe(true); expect(playing).toBeLessThanOrEqual(1); }
+  const key = window.TBC.roundKey;
+  for (let i = 0; i < 8 && !window.TBC.busy; i++) { expect(window.TBC.dbg.solveForTest(), key).toBe(true); expect(playing).toBeLessThanOrEqual(1); }
   vi.advanceTimersByTime(4000);
-  expect(window.WW.busy).toBe(false);
+  expect(window.TBC.busy).toBe(false);
 }
 // Everything a child can read outside the word tiles: text, and the names buttons announce.
 function onScreen() {
@@ -62,24 +62,24 @@ function byLetters() {
   for (const w of [...document.querySelectorAll('#tray .t')].map((b) => [b.dataset.k, b.dataset.w])) {
     if (kinds.has(w[0]) || ![w[1], FORMS[w[1]] || w[1] + 's'].some((f) => seen.includes(` ${f} `))) continue;
     kinds.add(w[0]);
-    if (!window.WW.busy && window.WW.P[w[0]] !== w[1]) tapWord(w[1]);
+    if (!window.TBC.busy && window.TBC.P[w[0]] !== w[1]) tapWord(w[1]);
   }
-  return window.WW.busy;
+  return window.TBC.busy;
 }
 
-describe('Word World', () => {
+describe('Three Blue Cats', () => {
   it.each(['en', 'he', 'es'])('all 48 wishes, 8 cards and the end, in %s', (lang) => {
     load(lang);
     for (let l = 0; l < 8; l++) {
       for (let i = 0; i < 6; i++) {
-        expect(window.WW.roundKey).toBe(`${l}:${i}`);
-        const { en } = window.WW.wish;
+        expect(window.TBC.roundKey).toBe(`${l}:${i}`);
+        const { en } = window.TBC.wish;
         expect($('#words').hidden).toBe(true); expect($('#app').textContent).not.toContain(en);
         expect($('#trans').hidden).toBe(true); expect($('#tr').hidden).toBe(true);
         $('#show').click();
         expect($('#wish').textContent).toBe(en);
         if (lang === 'en') expect($('#tr').hidden).toBe(true);
-        else { $('#tr').click(); expect($('#trans').textContent).toBe(window.WW.wish[lang]); }
+        else { $('#tr').click(); expect($('#trans').textContent).toBe(window.TBC.wish[lang]); }
         solve();
       }
       expect($('#card').hidden, `card after level ${l + 1}`).toBe(false);
@@ -90,7 +90,7 @@ describe('Word World', () => {
       if (l < 7) $('#nextLevelBtn').click();
     }
     expect($('#card .cde-end')).toBeTruthy();
-    expect(window.WW.S.done.length).toBe(8);
+    expect(window.TBC.S.done.length).toBe(8);
     expect(voices).toBe(1);
     expect(plays.length).toBeGreaterThan(48);
   }, 60000);
@@ -99,9 +99,9 @@ describe('Word World', () => {
     load('en');
     const solved = [];
     for (let l = 0; l < 8; l++) for (let i = 0; i < 6; i++) {
-      window.WW.S.wish = i; window.WW.go(l); window.WW.S.wish = i; window.WW.go(l);
-      expect(window.WW.roundKey).toBe(`${l}:${i}`);
-      if (byLetters()) solved.push(window.WW.wish.en);
+      window.TBC.S.wish = i; window.TBC.go(l); window.TBC.S.wish = i; window.TBC.go(l);
+      expect(window.TBC.roundKey).toBe(`${l}:${i}`);
+      if (byLetters()) solved.push(window.TBC.wish.en);
     }
     expect(solved).toEqual([]);
   }, 60000);
@@ -110,7 +110,7 @@ describe('Word World', () => {
     load('en');
     expect([$('#wishBar').classList.contains('listen'), $('#words').hidden, $('#hearText').textContent, $('#wish').textContent]).toEqual([true, true, 'Tap and listen', '']);
     $('#hear').click();
-    expect(plays).toEqual(['/games/word-world/audio/i-want-a-frog.mp3']);
+    expect(plays).toEqual(['/games/three-blue-cats/audio/i-want-a-frog.mp3']);
     vi.advanceTimersByTime(10000);
     expect([$('#words').hidden, $('#hearText').textContent]).toEqual([true, 'Hear it again']);
   });
@@ -123,8 +123,8 @@ describe('Word World', () => {
 
   it('from level 2: after the first wrong word she says the wish again, after the word has ended; the second brings the sentence', () => {
     load('en');
-    const wish = '/games/word-world/audio/i-want-a-blue-frog.mp3', hidden = () => $('#words').hidden;
-    window.WW.go(1);
+    const wish = '/games/three-blue-cats/audio/i-want-a-blue-frog.mp3', hidden = () => $('#words').hidden;
+    window.TBC.go(1);
     expect(plays).toEqual([wish]);
     tapWord('frog'); vi.advanceTimersByTime(2000);
     expect([hidden(), plays.length]).toEqual([true, 2]);   // a right word: she stays quiet
@@ -139,13 +139,13 @@ describe('Word World', () => {
     expect($('#wish').textContent).toBe('I want a blue frog.');
     const n = plays.length; vi.advanceTimersByTime(3000); expect(plays.length).toBe(n);   // now she can be read: no repeat
     tapWord('blue'); vi.advanceTimersByTime(4000);
-    expect([window.WW.roundKey, hidden()]).toEqual(['1:1', true]);
+    expect([window.TBC.roundKey, hidden()]).toEqual(['1:1', true]);
     tapWord('red'); expect(hidden()).toBe(true);   // every wish counts from nought
   });
 
   it('from level 2: another tap right after a wrong word wins; two voices never sound together', () => {
     load('en');
-    window.WW.go(1);
+    window.TBC.go(1);
     tapWord('car'); vi.advanceTimersByTime(300); tapWord('frog');
     vi.advanceTimersByTime(3000);
     expect(plays.slice(1)).toEqual(['/audio/car.mp3', '/audio/frog.mp3']);
@@ -153,10 +153,10 @@ describe('Word World', () => {
   });
 
   it('from level 2 on a page that has just opened: a right word brings her voice, not the sentence', () => {
-    localStorage.clear(); localStorage.setItem('cde_ww', JSON.stringify({ lvl: 1, wish: 0, done: [0], world: {} }));
+    localStorage.clear(); localStorage.setItem('cde_tbc', JSON.stringify({ lvl: 1, wish: 0, done: [0], world: {} }));
     load('en', true);
     tapWord('frog'); vi.advanceTimersByTime(800);
-    expect([$('#words').hidden, plays]).toEqual([true, ['/audio/frog.mp3', '/games/word-world/audio/i-want-a-blue-frog.mp3']]);
+    expect([$('#words').hidden, plays]).toEqual([true, ['/audio/frog.mp3', '/games/three-blue-cats/audio/i-want-a-blue-frog.mp3']]);
   });
 
   it('the sentence comes with "show the words", and with it the translation button', () => {
@@ -190,27 +190,27 @@ describe('Word World', () => {
 
   it('a wish come true: its whole sentence stands there with the right words marked, then the next wish is only heard', () => {
     load('en');
-    window.WW.go(4);
-    expect(window.WW.wish.en).toBe('The cat is tired. Good night, cat!');
+    window.TBC.go(4);
+    expect(window.TBC.wish.en).toBe('The cat is tired. Good night, cat!');
     tapWord('cat'); tapWord('sleep');
     vi.advanceTimersByTime(900);
     expect($('#wish').textContent).toBe('The cat is tired. Good night, cat!');
     expect([...document.querySelectorAll('#wish mark')].map((m) => m.textContent)).toEqual(['cat', 'tired', 'cat']);
     vi.advanceTimersByTime(2000); expect($('#words').hidden).toBe(false);
     vi.advanceTimersByTime(1500);
-    expect([window.WW.roundKey, $('#words').hidden]).toEqual(['4:1', true]);
-    expect(plays.pop()).toBe('/games/word-world/audio/now-the-cat-wants-to-dance.mp3');
+    expect([window.TBC.roundKey, $('#words').hidden]).toEqual(['4:1', true]);
+    expect(plays.pop()).toBe('/games/three-blue-cats/audio/now-the-cat-wants-to-dance.mp3');
   });
 
   it('the pause card and the level card offer another game; the sound button and the pause button have their own places', () => {
     load('en');
     expect(document.documentElement.classList.contains('cde-play')).toBe(true);
     $('#cdePause').click();
-    expect($('#cdeCard .cde-nx a').getAttribute('href')).toMatch(/^\/games\/(?!word-world)[a-z-]+\/$/);
+    expect($('#cdeCard .cde-nx a').getAttribute('href')).toMatch(/^\/games\/(?!three-blue-cats)[a-z-]+\/$/);
     $('#cdeCard .cde-on').click();
     for (let i = 0; i < 6; i++) solve();
-    expect($('#card .cde-nx a').getAttribute('href')).toMatch(/^\/games\/(?!word-world)[a-z-]+\/$/);
-    expect(read('word-world', 'index.html')).toMatch(/\.top\{[^}]*right:66px/);
+    expect($('#card .cde-nx a').getAttribute('href')).toMatch(/^\/games\/(?!three-blue-cats)[a-z-]+\/$/);
+    expect(read('three-blue-cats', 'index.html')).toMatch(/\.top\{[^}]*right:66px/);
   });
 
 
@@ -219,13 +219,13 @@ describe('Word World', () => {
     tapWord('car');
     expect($('#say').textContent).toBe('A car');
     vi.advanceTimersByTime(5000);
-    expect(window.WW.roundKey).toBe('0:0');
+    expect(window.TBC.roundKey).toBe('0:0');
     expect($('#wish').textContent).toBe('I want a frog.');
   });
 
   it('a pause gives the sound of a missing word, a second one its first letter, then quiet; no tile is tapped or marked', () => {
     load('en');
-    window.WW.go(1);
+    window.TBC.go(1);
     vi.advanceTimersByTime(3000);
     const tray = $('#tray').innerHTML;
     vi.advanceTimersByTime(13000);
@@ -237,47 +237,47 @@ describe('Word World', () => {
     vi.advanceTimersByTime(60000);
     expect(plays.length).toBe(n);
     expect($('#tray').innerHTML).toBe(tray);
-    expect(window.WW.roundKey).toBe('1:0');
+    expect(window.TBC.roundKey).toBe('1:0');
   });
 
   it('free play takes every word; what is kept is there next time, at most 8 in a scene', () => {
     load('en');
-    window.WW.go(0, true);
+    window.TBC.go(0, true);
     for (const w of ['orange', 'cat', 'sleep', 'in', 'bed']) tapWord(w);
     expect($('#say').textContent).toBe('An orange cat sleeps in the bed.');
     for (let i = 0; i < 10; i++) { if (i) { tapWord('cat'); tapWord('bed'); } $('#keep').click(); }
-    expect(window.WW.S.world.home.length).toBe(8);
+    expect(window.TBC.S.world.home.length).toBe(8);
     load('en', true);
-    expect(window.WW.S.free).toBe(true);
-    expect(window.WW.S.world.home.length).toBe(8);
+    expect(window.TBC.S.free).toBe(true);
+    expect(window.TBC.S.world.home.length).toBe(8);
   });
 
   it('coming back in the middle of a wish that goes on with the last one: what it goes on with is there', () => {
-    localStorage.clear(); localStorage.setItem('cde_ww', JSON.stringify({ lvl: 5, wish: 1, done: [], world: {} }));
+    localStorage.clear(); localStorage.setItem('cde_tbc', JSON.stringify({ lvl: 5, wish: 1, done: [], world: {} }));
     load('en', true);
     $('#show').click();
     expect($('#wish').textContent).toBe('Now put it under the table!');
     expect($('#say').textContent).toBe('A book on the table');
     tapWord('under'); tapWord('table');
     vi.advanceTimersByTime(4000);
-    expect(window.WW.roundKey).toBe('5:2');
+    expect(window.TBC.roundKey).toBe('5:2');
   });
 
   it('free play has no wish, so no translation either, even if the hidden button is pressed', () => {
     load('he');
     $('#show').click(); $('#tr').click();
     expect($('#trans').textContent).toBe('אני רוצה צפרדע.');
-    window.WW.go(0, true);
+    window.TBC.go(0, true);
     $('#tr').click();
     expect([$('#tr').hidden, $('#trans').hidden, $('#trans').textContent]).toEqual([true, true, '']);
   });
 
   it('a broken or old save never stops the game', () => {
     for (const bad of ['{', '{"lvl":99,"world":{}}', '{"lvl":2,"wish":77,"done":[1,55],"world":{"garden":[null,{"thing":"zebra"},{"thing":"cat"}]}}', '"x"', 'null']) {
-      localStorage.clear(); localStorage.setItem('cde_ww', bad);
+      localStorage.clear(); localStorage.setItem('cde_tbc', bad);
       load('en', true);
       expect(document.querySelectorAll('#tray .t').length, bad).toBeGreaterThan(5);
-      expect(window.WW.S.world.garden.every((p) => p.thing === 'cat')).toBe(true);
+      expect(window.TBC.S.world.garden.every((p) => p.thing === 'cat')).toBe(true);
     }
   });
 
@@ -286,6 +286,6 @@ describe('Word World', () => {
     $('#snd').click();
     solve();
     expect(plays).toEqual([]);
-    expect(window.WW.roundKey).toBe('0:1');
+    expect(window.TBC.roundKey).toBe('0:1');
   });
 });

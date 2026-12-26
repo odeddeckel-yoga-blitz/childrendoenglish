@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 
 const GAMES = path.resolve(import.meta.dirname, '../../../public/games');
 export const read = (p) => fs.readFileSync(path.join(GAMES, p), 'utf8');
-// the games with a start screen (Word World starts with its world: wordWorldPlay.test.js plays it)
+// the games with a start screen (Three Blue Cats starts with its world: threeBlueCatsPlay.test.js plays it)
 export const gameIds = fs.readdirSync(GAMES).filter((d) => fs.existsSync(path.join(GAMES, d, 'game.js')) && read(`${d}/index.html`).includes('id="startBtn"'));
 
 const ctx = new Proxy({}, { get: (_t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: () => true });

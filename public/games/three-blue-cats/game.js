@@ -1,4 +1,4 @@
-/* Word World (/games/word-world/). The child taps English words and the drawn world does what they say at once:
+/* Three Blue Cats (/games/three-blue-cats/). The child taps English words and the drawn world does what they say at once:
    "three small blue cats sleep under the table". A girl asks for things in recorded sentences (48 wishes in 8 levels,
    data.js), and in free play every order works. English is what steers: the tiles are words only, never with a picture,
    and a wish is HEARD FIRST: its sentence is not on the screen (else a child matches letters and needs no English). The
@@ -7,13 +7,13 @@
    also when words are tapped without listening). Once fulfilled it stands there, its words marked.
    Rules kept here: one voice (one Audio element, so two words can never sound together, and never the device's voice);
    help gives a clue (the sound of a missing word, then its first letter), never the answer; no timer, no lives, no
-   streak, nothing is lost. Progress and the world stay on the device (cde_ww).
-   Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start / g_lvl / g_cmp @ word-world and
-   ge @ word-world_next. Test contract: window.WW. */
+   streak, nothing is lost. Progress and the world stay on the device (cde_tbc).
+   Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start / g_lvl / g_cmp @ three-blue-cats and
+   ge @ three-blue-cats_next. Test contract: window.TBC. */
 (function(){
 'use strict';
-var GAME = 'word-world', KEY = 'cde_ww';
-var D = window.WW_DATA, C = window.WW_CORE, A = window.WW_ART;
+var GAME = 'three-blue-cats', KEY = 'cde_tbc';
+var D = window.TBC_DATA, C = window.TBC_CORE, A = window.TBC_ART;
 var LANG = window.CDE_LANG || 'en';
 var T = function(k){ return window.CDE_T ? window.CDE_T(k) : k; };
 var IC = window.CDE_IC || function(){ return ''; };
@@ -43,8 +43,8 @@ beacon('g_open', GAME);
 // ---- one voice. A new word cuts the last one; a clip that can't load stays silent (the words are on the screen). ----
 var ch = null, now = 0, after = null, cap = null;
 function slug(s){ return s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-function wordSrc(w){ return D.OWN.indexOf(w) >= 0 ? '/games/word-world/audio/w-' + slug(w) + '.mp3' : '/audio/' + slug(w) + '.mp3'; }
-function wishSrc(w){ return '/games/word-world/audio/' + slug(w.en) + '.mp3'; }
+function wordSrc(w){ return D.OWN.indexOf(w) >= 0 ? '/games/three-blue-cats/audio/w-' + slug(w) + '.mp3' : '/audio/' + slug(w) + '.mp3'; }
+function wishSrc(w){ return '/games/three-blue-cats/audio/' + slug(w.en) + '.mp3'; }
 var late = null, heard = false;   // heard: the girl's voice has started for this wish
 function finish(id){ if(id !== now) return; clearTimeout(cap); clearTimeout(late); var f = after; after = null; if(f) f(); }
 // no sound came (blocked, a missing file, a slow line): the sentence has to say it
@@ -386,7 +386,7 @@ $('sayRow').setAttribute('aria-label', T('orders')); soundIcon();
 enter(false);
 
 // test / debug contract (no shortcuts: solve() taps the real tiles)
-window.WW = {
+window.TBC = {
   S: S, D: D, C: C, get P(){ return P; }, get busy(){ return busy; }, get scene(){ return scene; }, get wish(){ return wish(); },
   wordSrc: wordSrc, wishSrc: wishSrc, go: go, setWait: function(ms){ WAIT = ms; rest(); },
   get shown(){ return shown; }, get heard(){ return heard; },

@@ -1,19 +1,22 @@
-// Word World (/games/word-world/): the child's order is turned into an English sentence, so every possible order must be
+// Three Blue Cats (/games/three-blue-cats/): the child's order is turned into an English sentence, so every possible order must be
 // right English; every wish must be solvable by tapping its own words; every spoken thing must have a clip in the one
 // voice; and nothing in the game may be an emoji (owner rule 12-25).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { Buffer } from 'node:buffer';
+import sharp from 'sharp';
 import { WORDS } from '../data/words';
+import { cover } from '../../scripts/three-blue-cats-cover.mjs';
 
 const ROOT = process.cwd();
-const DIR = path.join(ROOT, 'public/games/word-world');
+const DIR = path.join(ROOT, 'public/games/three-blue-cats');
 const read = (f) => fs.readFileSync(path.join(DIR, f), 'utf8');
 const win = {};
 for (const f of ['data.js', 'core.js', 'art.js']) new Function('window', read(f))(win);
 new Function('window', read('l10n.js'))(win);
-const { WW_DATA: D, WW_CORE: C, WW_ART: A, CDE_STRINGS: STR } = win;
+const { TBC_DATA: D, TBC_CORE: C, TBC_ART: A, CDE_STRINGS: STR } = win;
 const slug = (s) => s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const wishes = D.LEVELS.flatMap((l, i) => l.wishes.map((w, j) => ({ ...w, l: i, j, lvl: l })));
 
@@ -29,7 +32,7 @@ const AN = new Set(['octopus', 'elephant', 'apple', 'ice', 'owl', 'egg', 'orange
 const VERB = { sleep: 'sleeps', dance: 'dances', jump: 'jumps', fly: 'flies', run: 'runs', swim: 'swims', eat: 'eats', sing: 'sings' };
 const IN_THE = ['house', 'tree', 'bed', 'box', 'boat'];
 
-describe('Word World words', () => {
+describe('Three Blue Cats words', () => {
   it('40 things, 8 colours, 6 numbers, 2 sizes, 8 actions, 5 place words, 7 places in 3 scenes; every thing is one of our words', () => {
     const things = Object.keys(D.THINGS), ours = new Set(WORDS.map((w) => w.word));
     expect(things.length).toBe(40);
@@ -287,5 +290,27 @@ describe('text and pictures', () => {
     expect(keys.filter((k) => STR.en[k] == null)).toEqual([]);
     for (const k of C.ORDER) expect(STR.en['k_' + k]).toBeTruthy();
     for (const l of D.LEVELS) expect(STR.en[l.id === 'all' ? 'mix' : l.id]).toBeTruthy();
+  });
+});
+
+describe('the name', () => {
+  it('Three Blue Cats is the name everywhere: page, structured data, next-game card, hub, lists', () => {
+    const html = read('index.html'), NAME = 'Three Blue Cats', src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+    expect(html).toMatch(/<title>Three Blue Cats: [^<]+<\/title>/); expect(html).toContain(`<h1 class="vh">${NAME}</h1>`);
+    expect(html.match(/property="og:title" content="([^"]+)"/)[1]).toContain(NAME);
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    expect(ld[0]).toMatchObject({ name: NAME, url: 'https://childrendoenglish.com/games/three-blue-cats/' });
+    expect(ld[1].mainEntity[0].name).toBe(`How do you play ${NAME}?`);
+    expect(html).toContain('<link rel="canonical" href="https://childrendoenglish.com/games/three-blue-cats/">');
+    for (const q of ld[1].mainEntity) { expect(html).toContain(`<h3>${q.name}</h3>`); expect(html).toContain(`<p>${q.acceptedAnswer.text}</p>`); }
+    expect(src('public/games/next-game.js')).toContain(`'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'${NAME}'`);
+    expect(src('src/data/arcadeGames.js')).toContain(`{ id: 'three-blue-cats', name: '${NAME}'`);
+  });
+  it('its picture is three blue cats, drawn from the game by scripts/three-blue-cats-cover.mjs', async () => {
+    const px = (input) => sharp(input).resize(80, 50).removeAlpha().raw().toBuffer();
+    const [a, b] = await Promise.all([px(path.join(DIR, 'shot.webp')), px(Buffer.from(cover()))]);
+    let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]);
+    expect(d / a.length).toBeLessThan(6);
+    expect(cover().match(/<svg x=/g).length).toBe(3);
   });
 });

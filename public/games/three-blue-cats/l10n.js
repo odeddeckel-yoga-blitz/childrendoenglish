@@ -1,4 +1,4 @@
-/* Word World: interface strings (see ../cde-l10n.js). The word tiles and the wishes stay English; a wish's translation
+/* Three Blue Cats: interface strings (see ../cde-l10n.js). The word tiles and the wishes stay English; a wish's translation
    is in data.js and shows only after a tap. Hebrew and Spanish are machine-made. */
 window.CDE_STRINGS = {
   en: { pick: 'Tap an English word', hear: 'Tap and listen', hearAgain: 'Hear it again', show: 'Show the words', help: 'Help', tr: '', clear: 'Clear', yes: 'Yes!', levels: 'Levels',

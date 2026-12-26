@@ -1,11 +1,11 @@
-/* Word World: the rules, no page code (src/__tests__/wordWorld.test.js runs every order through it).
+/* Three Blue Cats: the rules, no page code (src/__tests__/threeBlueCats.test.js runs every order through it).
    An order P = { thing, color, num, size, act, prep, at, auto }. auto = the word the world chose by itself ("under" alone
    needs a place), so tapping that word keeps it instead of switching it off.
    sentence(P)  the English for it · tap(P,k,w,ctx)  what a tapped word does · match / missing  a wish against the order
    compose(P,W,H,top)  where everything stands, in units (game.js: the world is at least 100 × 62 units; top = kept free). */
-window.WW_CORE = (function(){
+window.TBC_CORE = (function(){
   'use strict';
-  var D = window.WW_DATA;
+  var D = window.TBC_DATA;
   var ORDER = ['thing', 'color', 'num', 'size', 'act', 'prep', 'at'];
   function count(P){ return D.NUMS[P.num] || 1; }
   function inOk(at){ return !!D.PLACES[at].in; }

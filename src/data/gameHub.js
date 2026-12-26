@@ -43,8 +43,7 @@ export const GAME_HUB = {
   'simon-says': { skill: 'listening', grades: [1, 4], color: C.green, pics: ['monkey', 'frog', 'horse'], en: 'Do it only when Simon says', he: 'עושים רק מה שסיימון אומר' },
   'letter-drop': { skill: 'spelling', grades: [2, 5], color: C.blue, pics: ['cat', 'star', 'fish'], en: 'Catch the letters in order', he: 'תופסים את האותיות לפי הסדר' },
   'shopping-list': { skill: 'listening', grades: [1, 5], color: C.green, pics: ['milk', 'bread', 'cheese'], en: 'Hear the list, fill the basket', he: 'שומעים רשימה וממלאים את הסל' },
-  // built on its own branch (feat/word-world); shown only once arcadeGames.js lists it
-  'word-world': { since: '2026-12-26', skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@frog', '@dinosaur', '@pizza'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
+  'three-blue-cats': { since: '2026-12-26', skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@blueCat', '@blueCat', '@blueCat'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
 };
 
 export const fitsGrades = (id, grades) => {
