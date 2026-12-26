@@ -28,7 +28,7 @@ test('a game page sends t1 once, on the first tap that is not a link', async ({ 
   await expect.poll(() => evs.filter((e) => e.startsWith('t1:'))).toEqual(['t1:g-sound-pairs']);
 });
 
-test('a game page counts where the visit came from, once, on the first tap that is not a link', async ({ page }) => {
+test('a game page counts where the visit came from, once, on the first tap', async ({ page }) => {
   const evs = await capture(page);
   const arr = () => evs.filter((e) => e.startsWith('arr:'));
   await page.goto('/games/sound-pairs/index.html?utm_source=chatgpt.com');
@@ -38,6 +38,14 @@ test('a game page counts where the visit came from, once, on the first tap that 
   await page.mouse.click(5, 300);
   await expect.poll(arr).toEqual(['arr:ai@g-sound-pairs']);
   expect(page.url()).toContain('utm_source=chatgpt.com'); // the address stays as it was
+});
+
+test('a first tap on a link that leaves the page is counted, and the link opens', async ({ page }) => {
+  const evs = await capture(page);
+  await page.goto('/games/sound-pairs/index.html');
+  await page.locator('#homePill').click();
+  await page.waitForURL((u) => u.pathname === '/');
+  await expect.poll(() => evs.filter((e) => e.startsWith('arr:'))).toEqual(['arr:direct@g-sound-pairs']);
 });
 
 test('the app sends t1 only once a quiz or flashcard screen is open', async ({ page }) => {

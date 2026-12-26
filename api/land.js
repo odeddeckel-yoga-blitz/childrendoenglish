@@ -92,7 +92,7 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // words (public/land-beacon.js). The game of the day there is spot @ g_<game>, as in the app.
   'hub',
   // Where the visitors of a game come from (12-26, owner OK): arr = <ai|seo|direct|external>@<page>, once per page load at
-  // the first real tap or key that is not a link. page = g-<game> | t-<topic page> | he-<Hebrew topic page> | list |
+  // the first real tap or key. page = g-<game> | t-<topic page> | he-<Hebrew topic page> | list |
   // list-he, all from closed lists (EV_ITEM). Report: tools/reads/arrivals.mjs.
   'arr']);
 // Visitor-arm suffix (kit land-beacon.md): a page of an ended split test appends ~0 / ~1 to the item. Accepted ONLY on

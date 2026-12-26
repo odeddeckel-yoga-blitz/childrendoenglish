@@ -40,10 +40,9 @@ beforeEach(() => localStorage.clear());
 afterEach(() => { delete document.referrer; vi.restoreAllMocks(); });
 
 describe('what a page counts', () => {
-  it('source and game, once per page load, at the first tap that is not on a link', () => {
+  it('source and game, once per page load, at the first tap or key', () => {
     const p = open(`/games/read-it/${CHATGPT}`);
     expect(p.arr()).toEqual([]);                        // opening alone counts nothing
-    p.fire('pointerdown', '#in-link');
     p.fire('pointerdown', '#b', { isTrusted: false });
     p.fire('keydown', '#b', { key: 'Tab' });
     p.fire('keydown', '#b', { key: 'r', metaKey: true });
@@ -52,6 +51,25 @@ describe('what a page counts', () => {
     p.fire('pointerdown'); p.fire('keydown', '#b', { key: 'a' });
     expect(p.arr()).toEqual(['ai@g-read-it']);
     p.end();
+  });
+  it('a tap on a link counts as well: handed to the browser at once, and the link is not held back', () => {
+    for (const [type, extra] of [['pointerdown', {}], ['keydown', { key: 'Enter' }]]) {
+      const p = open('/games/animals/'), hold = vi.fn(), net = vi.spyOn(globalThis, 'fetch').mockImplementation(() => { throw new Error('not with fetch: it dies with the page'); });
+      p.fire(type, '#in-link', { ...extra, preventDefault: hold, stopPropagation: hold, stopImmediatePropagation: hold });
+      expect(p.arr()).toEqual(['direct@t-animals']);      // sent before the listener returns: no timer, nothing to wait for
+      expect(hold).not.toHaveBeenCalled(); expect(net).not.toHaveBeenCalled();
+      p.end();
+    }
+  });
+  it('nobody is counted before their privacy page says so: the Spanish interface exactly when the Spanish page has the sentence', () => {
+    const says = read('src/utils/i18n-es.js').includes('cuántas visitas llegaron desde un asistente de IA'), es = (...i) => (says ? i : []);
+    expect(tapped('/games/read-it/?lang=es')).toEqual(es('direct@g-read-it'));
+    localStorage.setItem('cde_lang', 'es');
+    expect(tapped('/games/read-it/')).toEqual(es('direct@g-read-it')); expect(tapped('/games/')).toEqual(es('direct@list'));
+    localStorage.setItem('cde_lang', 'he');
+    expect(tapped('/games/read-it/')).toEqual(['direct@g-read-it']);
+    localStorage.clear();
+    for (const u of ['/es/', '/es/primaria/']) expect(tapped(u), u).toEqual([]);
   });
   it('the four sources; a page opened from a page of ours is no arrival', () => {
     expect(tapped('/games/read-it/', 'https://chatgpt.com/')).toEqual(['ai@g-read-it']);
@@ -121,7 +139,7 @@ describe('the report', () => {
 
 describe('the privacy page names this total', () => {
   it('en and he', () => {
-    expect(read('src/utils/i18n.js')).toContain('For each game, each topic page and the lists of games we keep one more daily total: how many visits came from an AI assistant, from a search engine, from another site or without a known source.');
-    expect(read('src/utils/i18n-he.js')).toContain('לכל משחק, לכל דף נושא ולרשימות המשחקים אנחנו שומרים עוד סיכום יומי אחד: כמה ביקורים הגיעו ממעוזר AI, ממנוע חיפוש, מאתר אחר או בלי מקור ידוע.');
+    expect(read('src/utils/i18n.js')).toContain('For each game, each topic page and the lists of games we keep one more daily total: how many visits came from an AI assistant, from a search engine, from another site or without a known source. A visit is counted at the first tap or key press on the page.');
+    expect(read('src/utils/i18n-he.js')).toContain('לכל משחק, לכל דף נושא ולרשימות המשחקים אנחנו שומרים עוד סיכום יומי אחד: כמה ביקורים הגיעו ממעוזר AI, ממנוע חיפוש, מאתר אחר או בלי מקור ידוע. ביקור נספר בנגיעה הראשונה בדף או בלחיצה הראשונה על מקש.');
   });
 });

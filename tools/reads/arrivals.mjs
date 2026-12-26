@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Where the visitors of each game, topic page and list of games come from (the daily total "arr", public/land-beacon.js).
 // Reads rows of cde_learn that were exported before, as JSON: [{day, ev, item, lang, n}]. It opens no database and writes
-// no file. Counted are page loads with a real tap or key press that is not on a link, so a class on one link is many.
+// no file. Counted are page loads with a real tap or key press, so a class on one link is many.
 //   node tools/reads/arrivals.mjs <rows.json|-> [--from=YYYY-MM-DD] [--to=YYYY-MM-DD]
 // The rows: SELECT to_char(day, 'YYYY-MM-DD') AS day, ev, item, lang, n::int AS n FROM cde_learn WHERE ev = 'arr'
 import { readFileSync } from 'node:fs';
