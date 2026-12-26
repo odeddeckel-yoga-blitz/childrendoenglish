@@ -15,26 +15,13 @@
  * app (a brand-new player only after the first quiz, or at once if the review link is tapped).
  * Privacy: nothing here leaves the device. The only network call is the cookieless rvw
  * tally (view_/open_<surface>), with the same guards as the other beacons.
- * Storage can throw (kit PATTERNS §41): every touch is guarded; with storage blocked this is a no-op.
- * Split by device (11-27, src/utils/ladderArm.js): the review link is the TREATMENT arm's only (kit /arm-bit.js,
- * kitArm('ladder') === 1 with stable storage). The control arm, crawlers and owner devices see no link, as on main;
- * CDE_WORD still records in every arm (on the device only, nothing shown), and the control app never folds it. */
+ * Storage can throw (kit PATTERNS §41): every touch is guarded; with storage blocked this is a no-op. */
 (function () {
   'use strict';
   var KEY = 'childrendoenglish-word-inbox', MAX = 400;
   var PLAYERS = 'childrendoenglish-players', PFX = 'childrendoenglish-player-', LAST = 'childrendoenglish-last-active';
   var RESUME = 2 * 60 * 60 * 1000, DAY = 86400000, RECENT = 3 * DAY, REVIEW_MAX = 10;
   var ID = /^[a-z0-9-]{1,40}$/;
-
-  // the kit's visitor arm, one copy for the app and the pages (ready long before an activity ends)
-  try {
-    if (!window.kitArm && !document.querySelector('script[src="/arm-bit.js"]')) {
-      var ab = document.createElement('script'); ab.src = '/arm-bit.js'; ab.async = true; document.head.appendChild(ab);
-    }
-  } catch (e) { /* no arm: control (no link) */ }
-  function treat() {
-    try { return !!window.kitArm && window.kitArm('ladder') === 1 && window.kitArm.stable('ladder'); } catch (e) { return false; }
-  }
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function json(k) { try { return JSON.parse(get(k) || 'null'); } catch (e) { return null; } }
@@ -62,24 +49,7 @@
     var p = owner(); if (p) e.p = p;
     if (look) { e.ok = 0; e.k = 'look'; }
     var a = read(); a.push(e); write(a);
-    nosetupFirst();
   };
-
-  // No-setup arm (src/utils/noSetupGame.js, salt 'nosetup'): a device whose funnel `cde_nosetup_fn` has `land` (it saw the
-  // first-visit landing while the test ran; nothing else ever writes it) sends its FIRST answer once, here or in the app:
-  // nsf @ door~a (Word Zapper after a door tap) | page~a (any other page). Same `ans` step as the app, so once per device.
-  function nosetupFirst() {
-    try {
-      var FN = 'cde_nosetup_fn', have = (get(FN) || '').split(',').filter(Boolean);
-      if (have.indexOf('land') < 0 || have.indexOf('ans') >= 0) return;
-      if (!window.kitArm || !navigator.sendBeacon) return;
-      var arm = window.kitArm('nosetup'); if ((arm !== 0 && arm !== 1) || !window.kitArm.stable('nosetup')) return;
-      var where = source() === 'g-word-zapper' && have.indexOf('tap') >= 0 ? 'door' : 'page';
-      var next = have.concat('ans').join(',');
-      localStorage.setItem(FN, next); if (get(FN) !== next) return;
-      navigator.sendBeacon('/api/land', JSON.stringify({ batch: [{ e: 'nsf', i: where + '~' + arm }], l: langNow() }));
-    } catch (e) { /* never break the page for a tally */ }
-  }
 
   // Same fold as the app (src/utils/wordMemory.js applyInboxEntries + reviewTodayWords), reduced to
   // "is this word up for review now?". Kept in step by src/__tests__/wordMemory.test.js.
@@ -134,7 +104,7 @@
   }
   // surface: game | unit | read | word (the rvw item shape is pinned in api/land.js)
   function card(parent, surface, lang) {
-    if (!parent || !treat()) return null;
+    if (!parent) return null;
     var old = parent.querySelector('.cde-review'); if (old) old.parentNode.removeChild(old);
     var n = toReview(); if (!n) return null;
     lang = langNow(lang);
@@ -155,5 +125,5 @@
     return a;
   }
 
-  window.CDE_WORDMEM = { key: KEY, entries: read, owner: owner, toReview: toReview, reviewHref: reviewHref, card: card, treat: treat };
+  window.CDE_WORDMEM = { key: KEY, entries: read, owner: owner, toReview: toReview, reviewHref: reviewHref, card: card };
 })();

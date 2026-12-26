@@ -79,8 +79,7 @@ export const LESSONS = buildLessons();
  */
 export function getLessonStatus(lesson, wordProgress, lessonIndex, allLessons = LESSONS) {
   const wp = wordProgress || {};
-  // completed = every word KNOWN: known split (utils/visitorArm.js, salt 'known') arm 1 = first-try right on two different
-  // days; arm 0 / uncounted = main's rule, interval >= 14 (spaced-repetition.js isKnownCard)
+  // completed = every word KNOWN: first-try right on two different days (spaced-repetition.js isKnownCard)
   const mastered = lesson.wordIds.filter(id => isKnownCard(wp[id])).length;
   const seen = lesson.wordIds.filter(id => wp[id]).length;
 

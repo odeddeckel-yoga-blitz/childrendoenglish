@@ -12,7 +12,7 @@ for (const [path, title] of [['/privacy', 'Privacy Policy'], ['/terms', 'Terms o
     await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(path);
     await page.locator('main button[aria-label], button[aria-label]').first().click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/app$/); // the landing's address since 12-25 ("/" is the hub)
   });
 
   test(`a returning player opening ${path} sees the page`, async ({ page }) => {

@@ -124,12 +124,22 @@ function gloss(w){ return LANG==='he'?W[w][0]:LANG==='es'?W[w][1]:''; }
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,rounds:[],misses:{},started:false};
 
+// Every pair once before any comes back; a pair never comes back before two others were played (three-pair levels
+// included), so no word is asked twice in a row. Which word of a pair is asked is random, but never the same one three times.
+var GAP=2;
 function plan(level){
-  // every pair at least once, then random pairs; target side random
-  var ps=shuffle(level.pairs), out=[];
-  while(out.length<ROUNDS) out=out.concat(shuffle(level.pairs));
-  ps=out.slice(0,ROUNDS);
-  return ps.map(function(p){ var t=Math.random()<0.5?0:1; return {target:p[t], other:p[1-t], order:shuffle(p)}; });
+  var out=[], asked={};
+  while(out.length<ROUNDS){
+    var batch=shuffle(level.pairs), last=out.slice(-Math.min(GAP,level.pairs.length-1));
+    // the pairs just played go to the back of the next batch, in the order they were played
+    out=out.concat(batch.filter(function(p){ return last.indexOf(p)<0; }), last.filter(function(p){ return batch.indexOf(p)>=0; }));
+  }
+  return out.slice(0,ROUNDS).map(function(p){
+    var k=p.join(), was=asked[k]||(asked[k]=[]), t=Math.random()<0.5?0:1;
+    if(was.length>1&&was[was.length-1]===t&&was[was.length-2]===t) t=1-t;
+    was.push(t);
+    return {target:p[t], other:p[1-t], order:shuffle(p)};
+  });
 }
 
 function startLevel(i){
@@ -271,13 +281,14 @@ function nextRound(){
   var last=S.lvl===LEVELS.length-1;
   if(last){ beacon('g_cmp','sound-pairs'); return renderEnd(); }
   var box=el('div','card');
-  box.appendChild(el('div','stars','⭐'.repeat(stars)+'☆'.repeat(3-stars)));
-  box.appendChild(el('h2',null,T('levelDone')));
-  box.appendChild(el('p','score',S.score+' / '+ROUNDS));
+  var st=elh('div','stars',IC('star').repeat(stars)+'<span style="opacity:.25">'+IC('star').repeat(3-stars)+'</span>'); st.setAttribute('role','img'); st.setAttribute('aria-label',stars+' / 3'); box.appendChild(st);
+  box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
+  CDE_SCORE(box.appendChild(el('p','score',S.score+' / '+ROUNDS)));
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:'sound-pairs',level:S.lvl,stars:stars,at:box});
 }
 
 function renderEnd(){

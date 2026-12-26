@@ -108,16 +108,13 @@ describe.each(QUIZZES)('%s quiz', (mode, Quiz, wrong) => {
     expect(screen.getByTestId('l1-hint').textContent).toBe('classroom = salón de clases');
   });
 
-  it('the card itself sends and stores nothing (no split)', () => {
-    window.kitArm = vi.fn(() => 1);
+  it('the card itself sends and stores nothing', () => {
     const { unmount } = renderQuiz('es');
     fireEvent.click(wrong());
     expectCardFor(classroom);
     unmount();
     expect(sendLearnBatch).not.toHaveBeenCalled(); // a first miss: no gloss, so no l1h either
-    expect(window.kitArm).not.toHaveBeenCalledWith('misshelp');
     expect(Object.keys(localStorage).filter((k) => /misshelp|mh_pending/.test(k))).toEqual([]);
-    delete window.kitArm;
   });
 });
 

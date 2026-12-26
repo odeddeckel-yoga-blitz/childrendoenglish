@@ -3,15 +3,16 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import asyncCss from './vite-plugin-async-css.js';
-import { SW_FALLBACK_ALLOW, SW_IMAGE_RE, SW_AUDIO_RE, swCacheCaps } from './sw-routes.js';
+import { SW_FALLBACK_ALLOW, SW_IMAGE_RE, SW_AUDIO_RE, APP_SHELL, swCacheCaps } from './sw-routes.js';
 import { audioCacheName } from './sw-audio-cache.js';
 import { WORD_COUNT } from './src/data/wordCount.js';
+import { STEP_COUNT } from './src/data/stepCount.js';
 
-// index.html's prerendered copy and meta write the one word count as %WORD_COUNT% (persona P5:
+// index.html's prerendered copy and meta write the one word count as %WORD_COUNT% and the steps of a set as %STEP_COUNT% (persona P5:
 // the same number as the app and every generated page; it was a stale hand-typed 480).
 const wordCountHtml = () => ({
   name: 'cde-word-count',
-  transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%WORD_COUNT%', String(WORD_COUNT)) },
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%WORD_COUNT%', String(WORD_COUNT)).replaceAll('%STEP_COUNT%', String(STEP_COUNT)) },
 });
 
 // Runtime-cache caps follow the real file counts (sw-routes.js; 1.5x headroom, swCacheCaps.test.js).
@@ -27,10 +28,14 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.png', 'icon-192.png', 'icon-512.png', 'og-image.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html}', 'favicon.png', 'icon-192.png', 'icon-512.png', 'og-image.png'],
+        globPatterns: ['**/*.{js,css,html}', 'images/avatars/*.svg', 'favicon.png', 'icon-192.png', 'icon-512.png', 'og-image.png'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         clientsClaim: true,
         skipWaiting: true,
+        // scripts/app-shell.mjs moves the app's page to /app/ after this build, so the worker stores it under that name.
+        // "/" (the hub) comes from the network; without one, the app opens there as it always did.
+        manifestTransforms: [(entries) => ({ manifest: entries.map((e) => (e.url === 'index.html' ? { ...e, url: APP_SHELL.slice(1) } : e)), warnings: [] })],
+        navigateFallback: APP_SHELL.slice(1),
         navigateFallbackAllowlist: [SW_FALLBACK_ALLOW],
         navigateFallbackDenylist: [/\/images\//, /\/api\//, /\/battle\//, /\/vocabulary\//, /\/printable-flashcards\//, /\/guides\//, /\/about\//, /\/he\//, /\.webp$/, /\.png$/, /\.js$/, /\.css$/],
         runtimeCaching: [
@@ -38,7 +43,7 @@ export default defineConfig({
             urlPattern: SW_IMAGE_RE,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'word-images-v11',
+              cacheName: 'word-images-v12' /* 12-25: 41 word pictures were redrawn under the same names */,
               expiration: {
                 // Must exceed the full image set or the cache thrashes and quizzes re-fetch.
                 maxEntries: SW_CAPS.imageCap,
@@ -67,6 +72,11 @@ export default defineConfig({
             handler: 'NetworkOnly',
           },
           {
+            urlPattern: ({ url, request }) => request.mode === 'navigate' && url.pathname === '/',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'pages', precacheFallback: { fallbackURL: APP_SHELL.slice(1) } },
+          },
+          {
             urlPattern: /^https?:\/\/.*$/,
             handler: 'NetworkFirst',
             options: {
@@ -82,6 +92,9 @@ export default defineConfig({
       },
       manifest: {
         name: 'Children Do English',
+        // an installed app keeps opening the app, not the hub; id = the address it was installed under
+        id: '/',
+        start_url: '/app',
         short_name: 'KidsEnglish',
         description: 'Fun English vocabulary learning for kids ages 6-12',
         theme_color: '#2563eb',

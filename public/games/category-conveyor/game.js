@@ -17,107 +17,50 @@ function enWord(w){ return '<bdi dir="ltr" lang="en"><b>'+w+'</b></bdi>'; }
    speechSynthesis speaks each word as it enters the active zone.
    External file (not inline) because the site CSP is
    script-src 'self'. Zero inline handlers for the same reason.
+   With ?topic= (or a topic button) that topic is a bin of every
+   level, against topics it is clearly told apart from.
    ============================================================ */
 
-/* ---------------- word data (from src/data/words.js, 6 categories) ---------------- */
+/* ---------------- word data (the full word list, ../topic-words.js) ---------------- */
 const CATS = {
-  animals:  { name:'Animals',   emoji:'🐾', icon:'paw-print', color:'#f59e0b' },
-  food:     { name:'Food',      emoji:'🍎', icon:'apple', color:'#ef4444' },
-  transport:{ name:'Transport', emoji:'🚗', icon:'car', color:'#3b82f6' },
-  clothing: { name:'Clothing',  emoji:'👕', icon:'shirt', color:'#8b5cf6' },
-  home:     { name:'Home',      emoji:'🏠', icon:'house', color:'#16a34a' },
-  colors:   { name:'Colors',    emoji:'🎨', icon:'palette', color:'#ec4899' },
+  animals:  { name:'Animals',   icon:'paw-print' },
+  food:     { name:'Food',      icon:'apple' },
+  transport:{ name:'Transport', icon:'car' },
+  clothing: { name:'Clothing',  icon:'shirt' },
+  home:     { name:'Home',      icon:'house' },
+  colors:   { name:'Colors',    icon:'palette' },
+  nature:   { name:'Nature',    icon:'trees' },
+  school:   { name:'School',    icon:'backpack' },
+  toys:     { name:'Toys',      icon:'puzzle' },
+  sports:   { name:'Sports',    icon:'volleyball' },
+  numbers:  { name:'Numbers',   icon:'hash' },
+  feelings: { name:'Feelings',  icon:'smile' },
 };
 // bin labels follow the interface language (spoken words stay English)
-Object.keys(CATS).forEach(function(k){ var n=L10N('cat_'+k,null); if(n) CATS[k].name=n; });
-/* {id, en, he, cat} — id maps to /images/<id>.webp. "tricky" items are deliberate
-   cross-category traps (foods that are also colors and vice versa); they only
-   spawn at LV6+ when BOTH the Food and Colors bins are on screen. */
-const WORDS = [
-  // animals (21)
-  {id:'cat',en:'cat',he:'חתול',es:'gato',cat:'animals'},{id:'dog',en:'dog',he:'כלב',es:'perro',cat:'animals'},
-  {id:'fish',en:'fish',he:'דג',es:'pez',cat:'animals'},{id:'bird',en:'bird',he:'ציפור',es:'pájaro',cat:'animals'},
-  {id:'rabbit',en:'rabbit',he:'ארנב',es:'conejo',cat:'animals'},{id:'horse',en:'horse',he:'סוס',es:'caballo',cat:'animals'},
-  {id:'cow',en:'cow',he:'פרה',es:'vaca',cat:'animals'},{id:'elephant',en:'elephant',he:'פיל',es:'elefante',cat:'animals'},
-  {id:'penguin',en:'penguin',he:'פינגווין',es:'pingüino',cat:'animals'},{id:'duck',en:'duck',he:'ברווז',es:'pato',cat:'animals'},
-  {id:'pig',en:'pig',he:'חזיר',es:'cerdo',cat:'animals'},{id:'bee',en:'bee',he:'דבורה',es:'abeja',cat:'animals'},
-  {id:'mouse',en:'mouse',he:'עכבר',es:'ratón',cat:'animals'},{id:'snake',en:'snake',he:'נחש',es:'serpiente',cat:'animals'},
-  {id:'tiger',en:'tiger',he:'טיגריס',es:'tigre',cat:'animals'},{id:'zebra',en:'zebra',he:'זברה',es:'cebra',cat:'animals'},
-  {id:'shark',en:'shark',he:'כריש',es:'tiburón',cat:'animals'},{id:'lion',en:'lion',he:'אריה',es:'león',cat:'animals'},
-  {id:'frog',en:'frog',he:'צפרדע',es:'rana',cat:'animals'},{id:'bear',en:'bear',he:'דוב',es:'oso',cat:'animals'},
-  {id:'monkey',en:'monkey',he:'קוף',es:'mono',cat:'animals'},
-  // food (21 + 1 tricky)
-  {id:'apple',en:'apple',he:'תפוח',es:'manzana',cat:'food'},{id:'banana',en:'banana',he:'בננה',es:'banana',cat:'food'},
-  {id:'bread',en:'bread',he:'לחם',es:'pan',cat:'food'},{id:'milk',en:'milk',he:'חלב',es:'leche',cat:'food'},
-  {id:'egg',en:'egg',he:'ביצה',es:'huevo',cat:'food'},{id:'pizza',en:'pizza',he:'פיצה',es:'pizza',cat:'food'},
-  {id:'watermelon',en:'watermelon',he:'אבטיח',es:'sandía',cat:'food'},{id:'carrot',en:'carrot',he:'גזר',es:'zanahoria',cat:'food'},
-  {id:'strawberry',en:'strawberry',he:'תות',es:'fresa',cat:'food'},{id:'chocolate',en:'chocolate',he:'שוקולד',es:'chocolate',cat:'food'},
-  {id:'cake',en:'cake',he:'עוגה',es:'pastel',cat:'food'},{id:'soup',en:'soup',he:'מרק',es:'sopa',cat:'food'},
-  {id:'juice',en:'juice',he:'מיץ',es:'jugo',cat:'food'},{id:'potato',en:'potato',he:'תפוח אדמה',es:'papa',cat:'food'},
-  {id:'cucumber',en:'cucumber',he:'מלפפון',es:'pepino',cat:'food'},{id:'icecream',en:'ice cream',he:'גלידה',es:'helado',cat:'food'},
-  {id:'popcorn',en:'popcorn',he:'פופקורן',es:'palomitas',cat:'food'},{id:'cheese',en:'cheese',he:'גבינה',es:'queso',cat:'food'},
-  {id:'cookie',en:'cookie',he:'עוגיה',es:'galleta',cat:'food'},{id:'grapes',en:'grapes',he:'ענבים',es:'uvas',cat:'food'},
-  {id:'tomato',en:'tomato',he:'עגבנייה',es:'tomate',cat:'food'},
-  {id:'orange',en:'orange',he:'תפוז',es:'naranja',cat:'food',tricky:'fruit'},
-  // transport (16)
-  {id:'car',en:'car',he:'מכונית',es:'carro',cat:'transport'},{id:'bus',en:'bus',he:'אוטובוס',es:'autobús',cat:'transport'},
-  {id:'bicycle',en:'bicycle',he:'אופניים',es:'bicicleta',cat:'transport'},{id:'airplane',en:'airplane',he:'מטוס',es:'avión',cat:'transport'},
-  {id:'train',en:'train',he:'רכבת',es:'tren',cat:'transport'},{id:'boat',en:'boat',he:'סירה',es:'bote',cat:'transport'},
-  {id:'helicopter',en:'helicopter',he:'מסוק',es:'helicóptero',cat:'transport'},{id:'motorcycle',en:'motorcycle',he:'אופנוע',es:'motocicleta',cat:'transport'},
-  {id:'scooter',en:'scooter',he:'קורקינט',es:'patinete',cat:'transport'},{id:'ambulance',en:'ambulance',he:'אמבולנס',es:'ambulancia',cat:'transport'},
-  {id:'tractor',en:'tractor',he:'טרקטור',es:'tractor',cat:'transport'},{id:'rocket',en:'rocket',he:'רקטה',es:'cohete',cat:'transport'},
-  {id:'truck',en:'truck',he:'משאית',es:'camión',cat:'transport'},{id:'ship',en:'ship',he:'ספינה',es:'barco',cat:'transport'},
-  {id:'taxi',en:'taxi',he:'מונית',es:'taxi',cat:'transport'},{id:'firetruck',en:'firetruck',he:'כבאית',es:'camión de bomberos',cat:'transport'},
-  // clothing (16)
-  {id:'hat',en:'hat',he:'כובע',es:'sombrero',cat:'clothing'},{id:'shirt',en:'shirt',he:'חולצה',es:'camisa',cat:'clothing'},
-  {id:'shoes',en:'shoes',he:'נעליים',es:'zapatos',cat:'clothing'},{id:'dress',en:'dress',he:'שמלה',es:'vestido',cat:'clothing'},
-  {id:'jacket',en:'jacket',he:"ז'קט",es:'chaqueta',cat:'clothing'},{id:'gloves',en:'gloves',he:'כפפות',es:'guantes',cat:'clothing'},
-  {id:'scarf',en:'scarf',he:'צעיף',es:'bufanda',cat:'clothing'},{id:'sweater',en:'sweater',he:'סוודר',es:'suéter',cat:'clothing'},
-  {id:'backpack',en:'backpack',he:'תיק גב',es:'mochila',cat:'clothing'},{id:'sunglasses',en:'sunglasses',he:'משקפי שמש',es:'lentes de sol',cat:'clothing'},
-  {id:'helmet',en:'helmet',he:'קסדה',es:'casco',cat:'clothing'},{id:'belt',en:'belt',he:'חגורה',es:'cinturón',cat:'clothing'},
-  {id:'socks',en:'socks',he:'גרביים',es:'calcetines',cat:'clothing'},{id:'hoodie',en:'hoodie',he:"קפוצ'ון",es:'sudadera con capucha',cat:'clothing'},
-  {id:'raincoat',en:'raincoat',he:'מעיל גשם',es:'impermeable',cat:'clothing'},{id:'sandals',en:'sandals',he:'סנדלים',es:'sandalias',cat:'clothing'},
-  // home (14)
-  {id:'house',en:'house',he:'בית',es:'casa',cat:'home'},{id:'bed',en:'bed',he:'מיטה',es:'cama',cat:'home'},
-  {id:'chair',en:'chair',he:'כיסא',es:'silla',cat:'home'},{id:'table',en:'table',he:'שולחן',es:'mesa',cat:'home'},
-  {id:'door',en:'door',he:'דלת',es:'puerta',cat:'home'},{id:'window',en:'window',he:'חלון',es:'ventana',cat:'home'},
-  {id:'lamp',en:'lamp',he:'מנורה',es:'lámpara',cat:'home'},{id:'clock',en:'clock',he:'שעון',es:'reloj',cat:'home'},
-  {id:'mirror',en:'mirror',he:'מראה',es:'espejo',cat:'home'},{id:'curtain',en:'curtain',he:'וילון',es:'cortina',cat:'home'},
-  {id:'pillow',en:'pillow',he:'כרית',es:'almohada',cat:'home'},{id:'bathtub',en:'bathtub',he:'אמבטיה',es:'bañera',cat:'home'},
-  {id:'drawer',en:'drawer',he:'מגירה',es:'cajón',cat:'home'},{id:'ladder',en:'ladder',he:'סולם',es:'escalera de mano',cat:'home'},
-  // colors (10 + 3 tricky)
-  {id:'red',en:'red',he:'אדום',es:'rojo',cat:'colors'},{id:'blue',en:'blue',he:'כחול',es:'azul',cat:'colors'},
-  {id:'green',en:'green',he:'ירוק',es:'verde',cat:'colors'},{id:'yellow',en:'yellow',he:'צהוב',es:'amarillo',cat:'colors'},
-  {id:'black',en:'black',he:'שחור',es:'negro',cat:'colors'},{id:'white',en:'white',he:'לבן',es:'blanco',cat:'colors'},
-  {id:'purple',en:'purple',he:'סגול',es:'morado',cat:'colors'},{id:'pink',en:'pink',he:'ורוד',es:'rosado',cat:'colors'},
-  {id:'brown',en:'brown',he:'חום',es:'marrón',cat:'colors'},{id:'gray',en:'gray',he:'אפור',es:'gris',cat:'colors'},
-  {id:'lime',en:'lime',he:'ירוק ליים',es:'verde limón',cat:'colors',tricky:'color'},
-  {id:'peach',en:'peach',he:'אפרסק',es:'durazno',cat:'colors',tricky:'color'},
-  {id:'cream',en:'cream',he:'קרם',es:'crema',cat:'colors',tricky:'color'},
-];
-
-/* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to
-   the learner's current set. Guarded: falls back to the full catalog when the
-   restricted pool is too small to play well. */
+Object.keys(CATS).forEach(function(k){ var n=L10N('cat_'+k,null)||(window.CDE_LANG!=='en'&&window.CDE_WAY?CDE_WAY.topicName(k):''); if(n) CATS[k].name=n.charAt(0).toUpperCase()+n.slice(1); });
+/* {id, en, he, es, cat} — id maps to /images/<id>.webp. Words that fit two bins, or none clearly, are left out
+   (scripts/gen-word-bank.mjs, SORT_OUT). "tricky" items are deliberate cross-category traps (foods that are also colors and vice
+   versa); they only spawn at LV6+ when BOTH the Food and Colors bins are on screen. */
+const CT = window.CDE_TOPICS;
+const TRICKY = { orange:'fruit', lime:'color', peach:'color', cream:'color' };
+const toItem = w => ({ id:w.id, en:w.en, he:w.he, es:w.es, cat:w.t, tricky:TRICKY[w.id] });
+const WORDS = CT.all.filter(w => CATS[w.t] && !w.skip && (!w.mixed || (TRICKY[w.id] && w.t === 'colors'))).map(toItem);
 const ALL_WORDS = WORDS.slice();   // full catalogue, kept for the empty-pool fallback in pickWord
+
+/* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to the learner's current set (any word of the six
+   first topics, also one that is left out above). Guarded: too small or only one topic = the full catalogue. */
 (function(){
   try {
-    var q = new URLSearchParams(location.search).get('words');
-    if (!q) return;
-    var ids = {}; q.split(',').forEach(function(id){ ids[id.trim()] = 1; });
-    var filtered = WORDS.filter(function(w){ return ids[w.id]; });
-    var cats = {}; filtered.forEach(function(w){ if (w.cat) cats[w.cat] = 1; });
-    var catOk = !('cat' in (WORDS[0] || {})) || Object.keys(cats).length >= 2;
-    if (filtered.length >= 4 && catOk) {
-      WORDS.length = 0;
-      filtered.forEach(function(w){ WORDS.push(w); });
-    }
+    const q = new URLSearchParams(location.search).get('words'); if (!q) return;
+    const ids = q.split(',').map(x => x.trim()), six = Object.keys(CATS).slice(0, 6);
+    const set = CT.all.filter(w => ids.includes(w.id) && six.includes(w.t)).map(toItem);
+    if (set.length >= 4 && new Set(set.map(w => w.cat)).size >= 2) { WORDS.length = 0; set.forEach(w => WORDS.push(w)); }
   } catch(e) { /* never break the game */ }
 })();
 
-
 /* bins per level: 2 (LV1-2) → 3 (LV3-5) → 4 (LV6-8) */
-const LEVEL_BINS = [
+let TOPIC = CT.asked('category-conveyor');
+const BINS = [
   ['animals','food'],
   ['transport','home'],
   ['animals','food','transport'],
@@ -128,12 +71,26 @@ const LEVEL_BINS = [
   ['animals','colors','home','food'],
 ];
 const MAX_LV = 8;
+/* a topic run: the topic in every level, against the topics it is clearly told apart from (far ones first) */
+function topicBins(t){
+  const p = CT.partners(t).filter(x => CT.sort(x).length >= 8);
+  return [[t,p[0]],[t,p[1]],[t,p[0],p[2]],[t,p[1],p[3]],[t,p[2],p[3]],[t,p[0],p[1],p[2]],[t,p[1],p[2],p[3]],[t,p[0],p[2],p[3]]];
+}
+let LEVEL_BINS = BINS;
+/* 24 pictures per bin and run are plenty; the next run takes others (the whole list would be a big download) */
+let RUN = {};
+function newRun(){
+  LEVEL_BINS = TOPIC ? topicBins(TOPIC) : BINS; RUN = {};
+  for(const c of new Set(LEVEL_BINS.flat())){ const ws = WORDS.filter(w => w.cat === c); RUN[c] = CT.shuffle(ws.filter(w => !w.tricky)).slice(0,24).concat(ws.filter(w => w.tricky)); }
+}
+newRun();
 
 /* ---------------- helpers ---------------- */
 const $ = id => document.getElementById(id);
 const rnd = (a,b) => a + Math.random()*(b-a);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
-const FONT = "'Trebuchet MS','Segoe UI',system-ui,sans-serif";
+const FONT = "Fredoka,'Fredoka F','Trebuchet MS',sans-serif", INK = '#18203a', PAGE = '#FFD23F';
+const NOW = () => window.CDE_NOW ? CDE_NOW() : performance.now();   // stands still while the game is paused (next-game.js)
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch(e){ return false; } })();
 
 /* ---------------- audio (WebAudio, zero assets) + speech ---------------- */
@@ -197,7 +154,7 @@ function img(id){
   }
   return m;
 }
-function preloadCats(cats){ for(const w of WORDS) if(cats.includes(w.cat)) img(w.id); }
+function preloadCats(cats){ for(const c of cats) for(const w of RUN[c]||[]) img(w.id); }
 
 /* ---------------- state ---------------- */
 const S = {
@@ -234,10 +191,13 @@ const CARD_W = 92, CARD_H = 104;
 /* ---------------- spawning ---------------- */
 function pickWord(){
   const bs = bins();
-  const trickyOK = S.level >= 6 && bs.includes('food') && bs.includes('colors');
-  let pool = WORDS.filter(w => bs.includes(w.cat) && w.id !== S.lastWordId && (trickyOK || !w.tricky));
+  const trickyOK = !TOPIC && S.level >= 6 && bs.includes('food') && bs.includes('colors');
+  const from = cs => cs.flatMap(c => RUN[c]||[]).filter(w => w.id !== S.lastWordId && (trickyOK || !w.tricky));
+  /* first the bin, then the word: a big topic must not fill the belt; the chosen topic gets half of the words */
+  let pool = from([TOPIC && Math.random() < 0.5 ? TOPIC : bs[Math.floor(Math.random()*bs.length)]]);
+  if(!pool.length) pool = from(bs);
   if(trickyOK && Math.random() < 0.28){
-    const tp = pool.filter(w => w.tricky);
+    const tp = from(bs).filter(w => w.tricky);
     if(tp.length) pool = tp;
   }
   if(!pool.length) pool = WORDS.filter(w => bs.includes(w.cat));
@@ -285,7 +245,7 @@ function tapBin(cat){
 function correct(f, el){
   /* word memory (public/word-mem.js): first-try result per word */ if(window.CDE_WORD) CDE_WORD(f.w.id, !f.wmMiss);
   const g = geo();
-  const react = f.zoneAt ? (performance.now()-f.zoneAt)/1000 : 9;
+  const react = f.zoneAt ? (NOW()-f.zoneAt)/1000 : 9;
   const fast = react < 3.0;
   S.streak++; S.combo++; S.sorted++; S.sortedInLevel++;
   const pts = Math.round(10 * (1 + 0.15*Math.min(S.streak,20)) * (fast?1.5:1));
@@ -296,7 +256,7 @@ function correct(f, el){
   const r = el ? el.getBoundingClientRect() : null, c = cv.getBoundingClientRect();
   const tx = r ? (r.left + r.width/2 - c.left) : f.x, ty = r ? (H + 40) : H + 40;
   S.flights.push({ w:f.w, x:f.x, y:g.beltY + f.yOff, sx:f.x, sy:g.beltY + f.yOff, tx, ty, t:0, dur:0.45 });
-  S.parts.push({ txt:'+'+pts, x:f.x, y:g.beltY-70, vx:0, vy:-46, life:0.9, max:0.9, color:'#f59e0b' });
+  S.parts.push({ txt:'+'+pts, x:f.x, y:g.beltY-70, vx:0, vy:-46, life:0.9, max:0.9, color:INK });
   burst(f.x, g.beltY, 20, '#16a34a', 5, 0.8);
   chord(392); shakeIt(Math.min(4 + S.combo, 12));
   if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
@@ -367,11 +327,12 @@ function levelUp(){
   if(S.level < MAX_LV){
     S.level++;
     const g = geo();
-    for(const it of S.items) burst(it.x, g.beltY, 12, '#3b82f6', 5, 0.7);
+    for(const it of S.items) burst(it.x, g.beltY, 12, INK, 5, 0.7);
     S.items.length = 0; S.spawnT = 0.6;                      // sweep the belt — new bins
     renderBins(); preloadCats(bins());
     toast(CDE_IC('zap')+' ' + L10N('lv','LV ') + S.level + ' — ' + (bins().length) + L10N('bins',' BINS!'));
     learnBeacon('g_lvl');
+    if(window.CDE_LEVEL) CDE_LEVEL({game:'category-conveyor',level:S.level-1});
   } else {
     toast(L10N('fasterBelt',CDE_IC('zap')+' FASTER BELT!'));
   }
@@ -414,7 +375,7 @@ function update(dt){
     if(it.bounceGlow > 0) it.bounceGlow -= dt;
     /* entering the active zone: speak the word once */
     if(!it.spoken && it.x >= g.zone.x0){
-      it.spoken = true; it.zoneAt = performance.now();
+      it.spoken = true; it.zoneAt = NOW();
       speak(it.w.en);
     }
   }
@@ -436,29 +397,15 @@ function burst(x,y,n,c,sp=5,lf=1){
 function shakeIt(v){ if(RM) return; S.shake = Math.max(S.shake, v); }
 
 /* ---------------- render ---------------- */
-let clouds = [];
-function initClouds(){
-  clouds = [];
-  for(let i=0;i<6;i++) clouds.push({ x:Math.random(), y:Math.random()*0.35, s:rnd(0.5,1.2), v:rnd(0.004,0.012) });
-}
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
 function render(dt){
-  const bg = ctx.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,'#bfdbfe'); bg.addColorStop(1,'#eff6ff');
-  ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = PAGE; ctx.fillRect(0,0,W,H);
   ctx.save(); ctx.direction = 'ltr';
   if(S.shake > 0.2) ctx.translate(rnd(-S.shake,S.shake), rnd(-S.shake,S.shake));
-  /* drifting clouds */
-  ctx.fillStyle = 'rgba(255,255,255,.8)';
-  for(const c of clouds){
-    c.x += c.v*dt*(RM?0.4:1); if(c.x > 1.15) c.x = -0.15;
-    const cx = c.x*W, cy = c.y*H, s = c.s*22;
-    ctx.beginPath(); ctx.arc(cx,cy,s,0,7); ctx.arc(cx+s*0.9,cy+s*0.2,s*0.75,0,7); ctx.arc(cx-s*0.9,cy+s*0.25,s*0.7,0,7); ctx.fill();
-  }
   if(S.screen === 'play'){
     const g = geo();
     drawZone(g);
@@ -482,19 +429,19 @@ function drawZone(g){
   const y = g.beltY, x0 = g.zone.x0, w = g.zone.x1-g.zone.x0;
   const ph = RM ? 0.5 : (Math.sin(performance.now()/380)+1)/2;
   ctx.save();
-  ctx.fillStyle = 'rgba(37,99,235,' + (0.10+ph*0.08) + ')';
+  ctx.fillStyle = 'rgba(255,255,255,' + (0.45+ph*0.25) + ')';
   roundRect(x0, y-CARD_H/2-26, w, CARD_H+62, 18); ctx.fill();
-  ctx.strokeStyle = 'rgba(37,99,235,' + (0.5+ph*0.4) + ')';
+  ctx.strokeStyle = INK;
   ctx.lineWidth = 3; ctx.setLineDash([8,6]); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#2563eb'; ctx.font = 'bold 13px ' + FONT; ctx.textAlign = 'center';
-  ctx.fillText('⬇ ' + L10N('sortNow') + ' ⬇', x0+w/2, y-CARD_H/2-32);
+  ctx.fillStyle = INK; ctx.font = '600 17px ' + FONT; ctx.textAlign = 'center';
+  ctx.fillText('↓ ' + L10N('sortNow') + ' ↓', x0+w/2, y-CARD_H/2-32);
   ctx.restore();
 }
 function drawBelt(g){
   const y = g.beltY + CARD_H/2, bx = g.beltL, bw = g.beltR-bx;
-  ctx.fillStyle = '#475569';
+  ctx.fillStyle = INK;
   roundRect(bx, y-4, bw, 26, 10); ctx.fill();
-  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+  
   ctx.save(); roundRect(bx+2, y-2, bw-4, 22, 8); ctx.clip();
   ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 3;
   for(let x = bx-26+S.beltOff; x < bx+bw+26; x += 26){
@@ -507,16 +454,16 @@ function drawBelt(g){
   ctx.fillStyle = grd; ctx.fillRect(g.beltR-46, y-CARD_H-10, 46, CARD_H+36);
   ctx.strokeStyle = 'rgba(239,68,68,.85)'; ctx.lineWidth = 3; ctx.setLineDash([8,6]);
   ctx.beginPath(); ctx.moveTo(g.beltR-2, y-CARD_H-6); ctx.lineTo(g.beltR-2, y+22); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#ef4444'; ctx.font = 'bold 15px ' + FONT; ctx.textAlign = 'center';
-  ctx.fillText('⚠', g.beltR-16, y-CARD_H-14);
+  ctx.fillStyle = '#ef4444'; ctx.font = '600 24px ' + FONT; ctx.textAlign = 'center';
+  ctx.fillText('!', g.beltR-16, y-CARD_H-14);
 }
 function drawCard(x, y, w, glowRed, active){
   const cw = CARD_W, chh = CARD_H, x0 = x-cw/2, y0 = y-chh/2;
   ctx.save();
   ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = glowRed ? '#ef4444' : (active ? '#2563eb' : '#cbd5e1');
+  ctx.strokeStyle = glowRed ? '#ef4444' : (active ? INK : '#fff');
   ctx.lineWidth = active ? 3.5 : 2;
-  ctx.shadowColor = glowRed ? '#ef4444' : (active ? '#2563eb' : 'rgba(30,41,59,.3)');
+  ctx.shadowColor = glowRed ? '#ef4444' : 'rgba(24,32,58,.25)';
   ctx.shadowBlur = active ? 16 : 7;
   roundRect(x0, y0, cw, chh, 12); ctx.fill(); ctx.stroke();
   ctx.shadowBlur = 0;
@@ -528,15 +475,15 @@ function drawCard(x, y, w, glowRed, active){
   } else {
     ctx.fillStyle = '#e2e8f0';
     roundRect(x0+pad, y0+pad, iw, ih, 8); ctx.fill();
-    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 22px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('📷', x, y0+pad+ih/2);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 22px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('…', x, y0+pad+ih/2);
     ctx.textBaseline = 'alphabetic';
   }
   /* the English word, labeled beneath the photo */
-  ctx.fillStyle = '#1e293b';
-  let fs = 15;
-  ctx.font = 'bold ' + fs + 'px ' + FONT;
-  while(fs > 9 && ctx.measureText(w.en).width > cw-10){ fs--; ctx.font = 'bold ' + fs + 'px ' + FONT; }
+  ctx.fillStyle = INK;
+  let fs = 18;
+  ctx.font = '600 ' + fs + 'px ' + FONT;
+  while(fs > 9 && ctx.measureText(w.en).width > cw-10){ fs--; ctx.font = '600 ' + fs + 'px ' + FONT; }
   ctx.textAlign = 'center';
   ctx.fillText(w.en, x, y0+chh-9);
   ctx.restore();
@@ -544,7 +491,7 @@ function drawCard(x, y, w, glowRed, active){
 function drawParts(){
   for(const p of S.parts){
     ctx.globalAlpha = clamp(p.life/p.max, 0, 1);
-    if(p.txt){ ctx.fillStyle = p.color; ctx.font = 'bold 20px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(p.txt, p.x, p.y); }
+    if(p.txt){ ctx.fillStyle = p.color; ctx.font = '600 20px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(p.txt, p.x, p.y); }
     else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   }
   ctx.globalAlpha = 1;
@@ -560,8 +507,8 @@ function loop(ts){
 
 /* ---------------- HUD / feedback / bins / screens ---------------- */
 function updateHUD(){
-  $('shieldPill').innerHTML = CDE_IC('shield').repeat(Math.max(0,S.shields)) + '▫'.repeat(Math.max(0, 3-S.shields));
-  $('scorePill').innerHTML = CDE_IC('star')+' ' + S.score + (S.best > 0 ? ' · ' + L10N('lbBest','best') + ' ' + S.best : '');
+  $('shieldPill').innerHTML = CDE_IC('shield').repeat(Math.max(0,S.shields)) + '<span style="opacity:.3">' + CDE_IC('shield').repeat(Math.max(0, 3-S.shields)) + '</span>';
+  $('scorePill').innerHTML = CDE_IC('star')+' ' + S.score + (S.best > 0 ? '<span class="best"> · ' + L10N('lbBest','best') + ' ' + S.best + '</span>' : '');
   $('levelPill').innerHTML = CDE_IC('zap')+' ' + L10N('lv','LV ') + S.level;
 }
 const NEUTRAL = L10N('neutral');
@@ -586,7 +533,6 @@ function renderBins(){
   for(const cat of bins()){
     const c = CATS[cat], b = document.createElement('button');
     b.type = 'button'; b.className = 'bin'; b.id = 'bin-'+cat;
-    b.style.setProperty('--bc', c.color);
     b.setAttribute('aria-label', say10n('sortInto', { c:c.name }));
     const be = document.createElement('span'); be.className = 'be'; be.innerHTML = CDE_IC(c.icon);
     const bn = document.createElement('span'); bn.className = 'bn'; bn.textContent = c.name;
@@ -609,7 +555,7 @@ function start(){
     score:0, shields:3, level:1, streak:0, combo:0, fastStreak:0, sortedInLevel:0,
     speedMul:1, spawnT:0.2, spawnInt:3.6, sorted:0, lastWordId:null, lastOk:false,
   });
-  S.runStartBest = S.best;
+  S.runStartBest = S.best; newRun();
   renderBins(); preloadCats(bins());
   show('play');
   updateHUD();
@@ -624,6 +570,8 @@ function toggleMute(){
 }
 
 $('startBtn').addEventListener('click', start);
+CDE_WAY.topic(TOPIC);
+CT.chips('category-conveyor', { after:$('startBtn'), now:TOPIC, pick(t){ TOPIC = t; CDE_WAY.topic(t); } });
 $('againBtn').addEventListener('click', start);
 $('mute').addEventListener('click', toggleMute);
 /* keyboard: 1-4 tap the bins left-to-right */
@@ -645,7 +593,7 @@ window.CC = {
     get shields(){ return S.shields; },
     get level(){ return S.level; },
     get sorted(){ return S.sorted; },
-    bins,
+    bins, pickWord,
     activeCat(){ const f = activeItem(); return f ? f.w.cat : null; },
     activeWord(){ const f = activeItem(); return f ? f.w.en : null; },
     itemsOnBelt(){ return S.items.length; },
@@ -654,7 +602,7 @@ window.CC = {
 };
 
 updateHUD();
-resize(); initClouds(); requestAnimationFrame(loop);
+resize(); requestAnimationFrame(loop);
 
 /* ---- leave-guard: during an active run the home pill needs two taps ----
    First tap arms it ("Leave game? Tap again") for 3s; second tap leaves.

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { loadStats, saveStats, statsRaw, loadPlayerRegistry } from '../utils/storage';
 
 /**
@@ -9,20 +9,17 @@ import { loadStats, saveStats, statsRaw, loadPlayerRegistry } from '../utils/sto
  *   setStats(updater | stats)      change the current player's record (returns the new record)
  *   setStats(updater | stats, id)  this tab now plays as `id` (null = nobody)
  *   syncStats()                    take over another tab's version, if there is one
- *   adopted                        ref: the version just taken over, for readers that count changes (App clears it)
  */
 export default function usePlayerStats(initialStats, initialId = null) {
   const [stats, setState] = useState(initialStats);
   // raw = the stored text as this tab last read or wrote it; anything else in storage was written by another tab
   const [tab] = useState(() => ({ id: initialId || null, stats, raw: statsRaw(initialId) }));
-  const adopted = useRef(null);
 
   const takeOver = useCallback(() => {
     const raw = statsRaw(tab.id);
     if (raw === null || raw === tab.raw) return false;
     tab.raw = raw;
     tab.stats = loadStats(tab.id);
-    adopted.current = tab.stats;
     return true;
   }, [tab]);
 
@@ -52,5 +49,5 @@ export default function usePlayerStats(initialStats, initialId = null) {
   // The first load is saved back (a migrated record, the language from ?lang).
   useEffect(() => { write(); }, [write]);
 
-  return { stats, setStats, syncStats, adopted };
+  return { stats, setStats, syncStats };
 }

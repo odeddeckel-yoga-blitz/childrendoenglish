@@ -117,9 +117,9 @@ describe('/games/ hub', () => {
   const registry = [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES].map((g) => g.id);
   it('lists exactly the registry games and says how many', () => {
     const html = page('/games/');
-    const cards = [...html.matchAll(/<a class="card" href="\/games\/([^/]+)\/">/g)].map((m) => m[1]);
+    const cards = [...html.matchAll(/<a class="g" [^>]*href="\/games\/([^/]+)\/"/g)].map((m) => m[1]);
     expect([...cards].sort()).toEqual([...registry].sort());
-    const sub = text((html.match(/<p class="sub">[\s\S]*?<\/p>/) || [''])[0]);
+    const sub = text((html.match(/<p class="lead">[\s\S]*?<\/p>/) || [''])[0]);
     expect(sub).toMatch(new RegExp(`^ ?${registry.length} quick games`));
     expect(text(html)).not.toMatch(/\b(Three|Four|Five|Six) (quick )?games\b/);
   });

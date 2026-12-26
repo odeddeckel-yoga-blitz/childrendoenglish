@@ -223,7 +223,7 @@ test('game-first: the card is on a phone screen and its link opens the game with
     const id = u.pathname.split('/')[2], words = u.searchParams.get('words'), topic = u.searchParams.get('topic');
     /* global WORDS, POOL */
     if (words) await expect.poll(() => page.evaluate(() => WORDS.map((w) => w.id).sort().join(','))).toBe(words.split(',').sort().join(','));
-    if (id === 'word-zapper' && topic) await expect.poll(() => page.evaluate((t) => POOL.length >= 6 && POOL.every((w) => w.topic === t), topic)).toBe(true);
+    if (id === 'word-zapper' && topic) await expect.poll(() => page.evaluate((t) => POOL.length >= 6 && POOL.every((w) => (w.t || w.topic) === t), topic)).toBe(true);
     if (id === 'word-memory') await expect.poll(() => page.evaluate(() => window.WM.S.topic)).toBe(topic);
   }
 });

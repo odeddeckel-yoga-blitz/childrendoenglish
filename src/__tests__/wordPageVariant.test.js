@@ -87,8 +87,8 @@ describe('Option A picture credit', () => {
   it('a photo says Photo + author + licence', () => {
     expect(pictureCredit('cat')).toMatchObject({ label: 'Photo', text: 'Alvesgaspar, CC BY-SA 3.0' });
   });
-  it('an emoji says what it is, never Photo', () => {
-    expect(pictureCredit('nervous')).toMatchObject({ label: 'Picture', text: 'Twemoji emoji drawing, CC BY 4.0' });
+  it('our own drawing says so, never Photo', () => {
+    expect(pictureCredit('nervous')).toMatchObject({ label: 'Picture', text: 'drawing by Children Do English' });
   });
   it('only real photos (page-copy isPhoto) are ever labelled Photo', () => {
     for (const w of LIVE) {

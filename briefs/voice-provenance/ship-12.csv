@@ -1,0 +1,2 @@
+file,family,voice,licence,gate,sha1,old_voice,old_sha1,evidence
+public/audio/panda.mp3,word,en_US-kristin-medium @1,public domain (kristin); verify MODEL_CARD (copied to public/audio/licences/),pass (heard right 5 of 6),6ec98dc01209a700f5375c281f0d3b932d453153,en_GB-jenny_dioco-medium @1.1,2ff031c9394d97a326def3572cf559fea89910b1,"scripts/clip-rerecord.py; unclear recording replaced; text 'panda'; 5 of 6 hearings (tiny.en, base.en, small.en, each with two windows) equal the text"

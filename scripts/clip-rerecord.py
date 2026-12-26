@@ -24,7 +24,7 @@ ITEMS = [(a.split('=', 1)[0], a.split('=', 1)[1] if '=' in a else os.path.basena
 SPEEDS = [float(x) for x in opt.get('speeds', '1.1,1.0').split(',')]
 TAKES, FINAL = int(opt.get('takes', 12)), int(opt.get('final', 5))
 # The short o of "sock" comes out like a short u in every voice when the word stands alone. Held a little longer it is an o.
-SOUNDS = {'sock': ['sˈɒːk'], 'socks': ['sˈɒːks']}
+SOUNDS = {'pasta': ['pˈɑːstə', 'pˈɑːstʌ'], 'sock': ['sˈɒːk'], 'socks': ['sˈɒːks']}
 sha1 = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest()
 key = lambda s: ' '.join(re.sub(r"[^a-z0-9' ]", ' ', s.lower()).split())
 

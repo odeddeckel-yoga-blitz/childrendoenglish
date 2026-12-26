@@ -28,7 +28,7 @@ vi.mock('../data/words', async () => {
     id: `word_${i}`, word: `Word${i}`, category: 'animals', definition: `Def ${i}`, image: `/images/word_${i}.webp`,
     level: i < 7 ? 'beginner' : i < 14 ? 'intermediate' : 'advanced',
   }));
-  return { WORDS: words, getWordsByLevel: (l) => words.filter((w) => w.level === l), getDistractors: (w, n) => words.filter((x) => x.id !== w.id).slice(0, n), getWordById: (id) => words.find((w) => w.id === id) };
+  return { WORDS: words, CATEGORIES: ['animals'], getWordsByLevel: (l) => words.filter((w) => w.level === l), getDistractors: (w, n) => words.filter((x) => x.id !== w.id).slice(0, n), getWordById: (id) => words.find((w) => w.id === id) };
 });
 vi.mock('../data/cde-stats.json', () => ({ default: { words: {} } }));
 

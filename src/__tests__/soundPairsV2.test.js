@@ -22,6 +22,7 @@ function load(src, lang) {
   window.CDE_LANG = lang;
   new Function(L10N)();
   window.CDE_T = (k) => { const D = window.CDE_STRINGS; return (D[lang] || {})[k] ?? D.en[k]; };
+  window.CDE_LVL = (n, m) => `${n}/${m}`; window.CDE_SCORE = () => {}; // ../cde-l10n.js: src/__tests__/levelCard.test.js
   new Function(src)();
   return window.SP_LEVELS;
 }
@@ -128,5 +129,34 @@ describe('Sound Pairs v2 with the flag on', () => {
     const items = sent.flatMap((b) => b.batch).filter((x) => x.e === 'mp').map((x) => x.i);
     expect(items.every((i) => i.startsWith('p-b_'))).toBe(true);
     delete navigator.sendBeacon;
+  });
+});
+
+// Owner 12-26: "I am getting repeating words one after the other in the same stage". The pairs were shuffled, played, and
+// shuffled again without a look at what had just been played.
+describe('Sound Pairs: no pair comes straight back', () => {
+  it.each(['en', 'he', 'es'])('%s: in every level two other pairs come between, every pair is asked, and no word three times running', (lang) => {
+    const levels = load(SRC, lang), bad = new Set();
+    $('#startBtn').click();
+    levels.forEach((lv, li) => {
+      for (let run = 0; run < 25; run++) {
+        $('#teachGo')?.click();
+        const rounds = [];
+        for (let r = 0; r < 8; r++) {
+          vi.advanceTimersByTime(260);
+          const w = word(played[played.length - 1]);
+          rounds.push({ w, pair: lv.pairs.findIndex((p) => p.includes(w)) });
+          $(`#app .opt[data-word="${w}"]`).click();
+          vi.advanceTimersByTime(950);
+        }
+        rounds.forEach((x, i) => { if (rounds.slice(Math.max(0, i - 2), i).some((y) => y.pair === x.pair)) bad.add(`${lv.id}: ${rounds.map((y) => y.w).join(' ')}`); });
+        if (new Set(rounds.map((x) => x.pair)).size !== Math.min(8, lv.pairs.length)) bad.add(`${lv.id}: a pair was never asked`);
+        lv.pairs.forEach((p, k) => { const a = rounds.filter((x) => x.pair === k).map((x) => x.w); if (a.length > 2 && new Set(a).size < 2) bad.add(`${lv.id}: ${a.join(' ')}`); });
+        const last = li === levels.length - 1;
+        if (run < 24) { if (last) break; [...document.querySelectorAll('#app .card button')].find((b) => b.classList.contains('ghost')).click(); }
+      }
+      if (li < levels.length - 1) $('#app .card .primary').click();
+    });
+    expect([...bad]).toEqual([]);
   });
 });

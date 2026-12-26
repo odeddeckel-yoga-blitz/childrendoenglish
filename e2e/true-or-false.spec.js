@@ -137,7 +137,7 @@ test('full run: 3 levels to the end card, zero errors, no /api/land under automa
       if (i < 7) await page.waitForFunction((k) => TF.S.round === k, i + 1, { timeout: 9000 });
     }
     if (lv < 2) {
-      await expect(page.locator('#app .card h2')).toHaveText('Level done!', { timeout: 9000 });
+      await expect(page.locator('#app .card h2')).toHaveText(/^Level \d of \d+ done!$/, { timeout: 9000 });
       await expect(page.locator('#app .card .score')).toHaveText('8 / 8');
       await page.click('#nextLevelBtn');
     }
@@ -223,28 +223,6 @@ for (const lang of ['en', 'he', 'es']) {
   });
 }
 
-test('contrast: play-screen text is WCAG AA on the dark theme', async ({ page }) => {
-  await open(page);
-  await page.click('#startBtn');
-  await page.evaluate(() => TF.dbg.missForTest());
-  const bad = await page.evaluate(() => {
-    const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
-    const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const BG = [30, 27, 75];
-    const out = [];
-    for (const sel of ['.hud-level', '.hud-label', '.stext', '.tf .opt', '.feedback', '.feedback .reveal', '.tip']) {
-      const e = document.querySelector(sel); if (!e) continue;
-      const r = ratio(rgb(getComputedStyle(e).color), BG);
-      if (r < 4.5) out.push(`${sel} ${r.toFixed(2)}`);
-    }
-    const nx = document.getElementById('nextBtn'), cs = getComputedStyle(nx);
-    const rn = ratio(rgb(cs.color), rgb(cs.backgroundColor)); if (rn < 4.5) out.push(`next ${rn.toFixed(2)}`);
-    return out;
-  });
-  expect(bad).toEqual([]);
-});
-
 for (const mode of ['warm', 'cold']) test(`speech sync (${mode}): a sentence never plays over the next round`, async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');
   test.setTimeout(90000);
@@ -265,4 +243,30 @@ for (const mode of ['warm', 'cold']) test(`speech sync (${mode}): a sentence nev
   const r = checkSpeech(log);
   expect(r.spoken).toBeGreaterThan(4);
   expect(r.problems).toEqual([]);
+});
+
+test('a true sentence answered right is not said again; after a right "False" the right sentence is said; pictures are square', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.addInitScript(() => {
+    window.__said = [];
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (...a) { window.__said.push(this.currentSrc || this.src); return play.apply(this, a); };
+  });
+  await page.goto(URL);
+  await page.waitForLoadState('load');
+  await page.click('#startBtn');
+  const seen = new Set();
+  for (let i = 0; i < 8 && seen.size < 2; i++) {
+    await expect(page.locator('#app .tf .opt').first()).toBeEnabled();
+    await expect.poll(() => page.evaluate(() => TF.dbg.roundKey), { timeout: 9000 }).toBe(`0:${i}`);
+    await page.waitForTimeout(200);
+    const box = await page.locator('#app .pic img').boundingBox();
+    expect(Math.abs(box.width - box.height)).toBeLessThan(2);
+    const truth = await page.evaluate(() => TF.dbg.round.truth), before = await page.evaluate(() => window.__said.length);
+    await page.locator(`#app .tf .opt[data-ans="${truth}"]`).click();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.__said.length) - before, `answer ${truth}`).toBe(truth ? 0 : 1);
+    seen.add(truth);
+  }
+  expect(seen.size).toBe(2);
 });

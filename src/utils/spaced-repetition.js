@@ -1,5 +1,3 @@
-import { treatFor } from './visitorArm';
-
 /** Interval ladder in days: 1 → 3 → 7 → 14 → 30, then doubles up to 60 */
 const SR_INTERVALS = [1, 3, 7, 14, 30];
 const DAY = 86400000;
@@ -30,19 +28,16 @@ export const localDay = (t = Date.now()) => {
 };
 
 /**
- * Known split by device (utils/visitorArm.js, salt 'known', 11-27): everything below marked `v2` is the TREATMENT (arm 1).
- * The CONTROL (arm 0 / uncounted) keeps today's rule exactly: every right answer steps the interval, "mastered" =
- * interval >= 14, no new card fields, no wpV, no migration. The arm is sticky per device, so a device's cards are only
- * ever written by one rule. Every function takes `v2` (default: the device's arm) so tests inject it.
- *
- * Word state (learning map, owner 11-27): a word is KNOWN once it was right on the FIRST try on
+ * Word state: a word is KNOWN once it was right on the FIRST try on
  * two DIFFERENT local days, in any mode. Same-day repeats count once. Known never decays (kit rule:
  * a slip never removes a star); a later miss only resets the review interval.
  * Card fields added by wordProgress v2 (stats.wpV = 2):
  *   rd    the last 2 distinct local days with a first-try right answer, oldest first
  *   known true once rd held two distinct days (or migrated: the card was at interval >= 14)
+ *   star  true for a word that was ● on the topic map before v2 (one first-try right was enough then): the map keeps
+ *         its ● (mastery.js), and it becomes known like any other word
  *   ud    the local day of the last interval step-up (the interval moves up at most once a day)
- *   li    LEGACY interval: the pre-11-27 rule (every right answer steps up, no day check), kept
+ *   li    LEGACY interval: the v1 rule (every right answer steps up, no day check), kept
  *         only so the old "mastered = interval >= 14" series stays comparable (legacyMasteredCount)
  */
 export const WP_V = 2;
@@ -66,14 +61,14 @@ export const noteRightDay = (card, day) => {
 
 /** True when a card counts as known: two first-try-right days, or migrated from interval >= 14.
  *  A card without li was written before v2 and not migrated yet: the migration rule applies to it as is. */
-export const isKnownCard = (card, v2 = treatFor('known')) => (!v2 ? !!(card && card.interval >= 14) : !!(card && (card.known
+export const isKnownCard = (card) => !!(card && (card.known
   || (card.rd && new Set(card.rd).size >= KNOWN_DAYS)
-  || (card.li === undefined && card.interval >= 14))));
+  || (card.li === undefined && card.interval >= 14)));
 
 /** Known words in a wordProgress map. */
-export const knownCount = (wordProgress, v2 = treatFor('known')) => Object.values(wordProgress || {}).filter((c) => isKnownCard(c, v2)).length;
+export const knownCount = (wordProgress) => Object.values(wordProgress || {}).filter(isKnownCard).length;
 
-/** The pre-11-27 "mastered" count (interval >= 14 under the old step-every-right rule), for comparability only. */
+/** The v1 "mastered" count (interval >= 14 under the old step-every-right rule), for comparability only. */
 export const legacyMasteredCount = (wordProgress) =>
   Object.values(wordProgress || {}).filter((c) => c && (c.li ?? c.interval) >= 14).length;
 
@@ -89,9 +84,8 @@ export const legacyMasteredCount = (wordProgress) =>
  *   interval but does not count toward known.
  * @returns {Object} New wordProgress object (immutable update)
  */
-export const updateWordSR = (wordProgress, wordId, correct, { now = Date.now(), firstTry = true, v2 = treatFor('known') } = {}) => {
+export const updateWordSR = (wordProgress, wordId, correct, { now = Date.now(), firstTry = true } = {}) => {
   const card = wordProgress[wordId] || { lastSeen: 0, interval: 1, correct: 0, wrong: 0 };
-  if (!v2) return updateWordSRv1(wordProgress, wordId, correct, card, now);
   const day = localDay(now);
   const li = card.li ?? card.interval;
 
@@ -124,34 +118,23 @@ export const updateWordSR = (wordProgress, wordId, correct, { now = Date.now(), 
   };
 };
 
-// The CONTROL rule (main's updateWordSR, unchanged, same fields in the same order): every right answer steps up, a miss
-// resets to 1 day. src/__tests__/knownControlParity.test.js pins it against a copy of main's function.
-function updateWordSRv1(wordProgress, wordId, correct, card, now) {
-  if (correct) {
-    return {
-      ...wordProgress,
-      [wordId]: { ...card, lastSeen: now, interval: nextInterval(card.interval), correct: card.correct + 1, wrong: card.wrong },
-    };
-  }
-  return {
-    ...wordProgress,
-    [wordId]: { ...card, lastSeen: now, interval: 1, wrong: card.wrong + 1, correct: card.correct },
-  };
-}
-
 /**
- * One-time migration of a stats blob's wordProgress to v2 (stats.wpV). Keeps every old completion:
- * a card already at interval >= 14 (the old "mastered") becomes known; li records the old interval.
+ * One-time migration of a stats blob to word progress v2 (stats.wpV). Nothing a child reached is taken back:
+ *  - a card at interval >= 14 (v1's "mastered", what completed a lesson) is known; li records the old interval;
+ *  - a card above 1 day had a right answer last (a miss resets to 1), so that day counts as its first right day and one
+ *    more day makes it known;
+ *  - a word that was ● on the topic map (stats.wordMap) keeps its ● there (star).
  * Idempotent; returns the same object when nothing changes.
  */
-export const migrateWordProgress = (stats, v2 = treatFor('known')) => {
-  if (!v2) return stats; // control: main's v1 cards, never migrated
+export const migrateWordProgress = (stats) => {
   if (!stats || typeof stats !== 'object' || (stats.wpV || 1) >= WP_V) return stats;
   const wp = {};
   for (const [id, c] of Object.entries(stats.wordProgress || {})) {
     if (!c || typeof c !== 'object') { wp[id] = c; continue; }
     const card = { ...c, li: c.li ?? c.interval };
     if (c.interval >= 14) card.known = true;
+    if (c.interval > 1 && c.lastSeen > 0 && !card.rd) card.rd = [localDay(c.lastSeen)];
+    if (stats.wordMap?.[id]?.s === 2) card.star = true;
     wp[id] = card;
   }
   return { ...stats, wordProgress: wp, wpV: WP_V };
@@ -214,15 +197,12 @@ export const selectQuizWords = (words, wordProgress, count = 10) => {
 };
 
 /**
- * Check if a word is known (two first-try-right days; see isKnownCard). Was "interval >= 14" until 11-27.
+ * Check if a word is known (two first-try-right days; see isKnownCard).
  * @param {Object} wordProgress
  * @param {string} wordId
  * @returns {boolean}
  */
-export const isWordMastered = (wordProgress, wordId, v2 = treatFor('known')) => {
-  if (!v2) { const card = wordProgress[wordId]; return card && card.interval >= 14; } // control: main's rule
-  return isKnownCard(wordProgress[wordId], true);
-};
+export const isWordMastered = (wordProgress, wordId) => isKnownCard(wordProgress[wordId]);
 
 /**
  * Get all words that are due for review based on spaced repetition intervals.
