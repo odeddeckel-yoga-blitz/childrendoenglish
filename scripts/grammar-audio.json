@@ -13,8 +13,7 @@
   },
   "where-is-it/the-cat-is-on-the-table": {
    "speed": 1.1,
-   "way": 2,
-   "sha1": "1e608e71aa966a9027afa16d96d1ec41698acf3e",
+   "sha1": "73cafe5557aadf1a8da210854196f99b7cb2034f",
    "heard": true
   },
   "where-is-it/the-cat-is-under-the-table": {
@@ -79,13 +78,9 @@
   },
   "where-is-it/the-ball-is-in-the-box": {
    "speed": 1.1,
-   "sha1": "f5efe2a3e6f9ae048ebc48f69a70c4126b9d6416",
-   "heard": [
-    "Ball is in the box.",
-    "Ball is in the box",
-    "Ball is in the box.",
-    "Yes, ball is in the box."
-   ]
+   "way": 1,
+   "sha1": "fd39f02ce8f02d31a4d43437b11b77d3951cc533",
+   "heard": true
   },
   "where-is-it/the-ball-is-next-to-the-box": {
    "speed": 1.0,
@@ -99,23 +94,14 @@
   },
   "where-is-it/the-ball-is-under-the-table": {
    "speed": 1.1,
-   "sha1": "cab6baddb26098e800c02ca6a464c895306bd8ca",
-   "heard": [
-    "Wall is under the table",
-    "Ball is under the table.",
-    "Wall is under the table.",
-    "Yes, ball is under the table."
-   ]
+   "way": 1,
+   "sha1": "d9f5c839f8f05a70e63c736d760f137ca16f351d",
+   "heard": true
   },
   "where-is-it/the-ball-is-next-to-the-table": {
    "speed": 1.1,
-   "sha1": "8a19b9e97a67a89fb2f7b0327e7719e78b5c6443",
-   "heard": [
-    "Ball is next to the table",
-    "Ball is next to the table.",
-    "Ball is next to the table.",
-    "Yes, ball is next to the table."
-   ]
+   "sha1": "6a7bb4cfc4e86482b0d0663824a5bea510583532",
+   "heard": true
   },
   "where-is-it/the-ball-is-on-the-chair": {
    "speed": 1.15,
@@ -124,8 +110,7 @@
   },
   "where-is-it/the-ball-is-under-the-chair": {
    "speed": 1.1,
-   "way": 2,
-   "sha1": "0a2c677a6bd89031ffc9179b860d8b30e3828a0f",
+   "sha1": "a013c2a74810e9ad6fd44be025b6900789622f03",
    "heard": true
   },
   "where-is-it/the-ball-is-next-to-the-chair": {
@@ -145,13 +130,9 @@
   },
   "where-is-it/the-ball-is-next-to-the-bed": {
    "speed": 1.1,
-   "sha1": "c7269af28c17de1b71ec087b011f692477391747",
-   "heard": [
-    "Ball is next to the bed.",
-    "Ball is next to the bat.",
-    "Ball is next to the bed.",
-    "Yes, ball is next to the bed."
-   ]
+   "way": 1,
+   "sha1": "ae24e995da5374b8dad1d0c7ebdc73d0945c35eb",
+   "heard": true
   },
   "where-is-it/the-ball-is-on-the-sofa": {
    "speed": 1.1,
@@ -625,23 +606,15 @@
   },
   "pronoun-swap/the-teacher-helps-the-boys": {
    "speed": 1.1,
-   "sha1": "92ad9a4352ac5dba1b43d88e80ce9f8d89242d9d",
-   "heard": [
-    "Teacher helps the boys.",
-    "Teacher helps the boys.",
-    "Teacher helps the boys.",
-    "Teacher helps the boys"
-   ]
+   "way": 1,
+   "sha1": "7f733747836c50261e3a0506981293a3ac5d1156",
+   "heard": true
   },
   "pronoun-swap/the-teacher-helps-them": {
    "speed": 1.1,
-   "sha1": "0d769dfdd2301d6dddb819d04c8e3d828531e016",
-   "heard": [
-    "Teacher helps them.",
-    "Teacher helps them.",
-    "Teacher helps them.",
-    "Yes, teacher helps them."
-   ]
+   "way": 1,
+   "sha1": "60175836d1456751a691adafa4b727af3c1b5f70",
+   "heard": true
   },
   "pronoun-swap/tom-calls-the-girls": {
    "speed": 1.1,
@@ -690,13 +663,9 @@
   },
   "pronoun-swap/the-teacher-sees-us": {
    "speed": 1.1,
-   "sha1": "d8ddc44fe5d89abf1fdeacf980f4444a88dbb6f7",
-   "heard": [
-    "Teacher sees us.",
-    "Teacher sees us.",
-    "Teacher sees us.",
-    "Teacher sees us."
-   ]
+   "way": 1,
+   "sha1": "56c9e69b5dcfa0e5464801faaf6661347c95cabe",
+   "heard": true
   },
   "pronoun-swap/grandma-visits-my-brother-and-me": {
    "speed": 1.1,
@@ -839,9 +808,9 @@
    "heard": true
   },
   "pronoun-swap/the-boys-see-her-with-the-kite": {
-   "speed": 1.0,
-   "way": 2,
-   "sha1": "7b72196a50de9fb2144281619c96daccc9305d10",
+   "speed": 1.1,
+   "way": 1,
+   "sha1": "e4fca06b8f077e4c76f0ff0df388184f075c1f18",
    "heard": true
   },
   "pronoun-swap/the-boys-see-lily-with-it": {
@@ -1145,9 +1114,8 @@
    "heard": true
   },
   "yesterday-i/the-cat-is-hungry-now": {
-   "speed": 1.15,
-   "way": 2,
-   "sha1": "9108fb343aec9a43faa4b468c5a65d684888e9b4",
+   "speed": 1.3,
+   "sha1": "eb861ad0aa030328325ac65018c893b140b36f6c",
    "heard": true
   },
   "yesterday-i/my-sister-is-at-home-now": {
@@ -1167,13 +1135,9 @@
   },
   "yesterday-i/the-books-are-on-the-table-now": {
    "speed": 1.1,
-   "sha1": "9b56588289339b9db9bc818c9ca6f1857653cc7c",
-   "heard": [
-    "Books are on the table now.",
-    "Books are on the table now.",
-    "Books are on the table now.",
-    "Yes, books are on the table now."
-   ]
+   "way": 1,
+   "sha1": "d2ba26406c11370f9181d8469df09967198b2507",
+   "heard": true
   },
   "yesterday-i/now-they-are-at-school": {
    "speed": 1.1,
@@ -1201,9 +1165,8 @@
    "heard": true
   },
   "yesterday-i/the-cat-was-hungry-last-night": {
-   "speed": 1.15,
-   "way": 2,
-   "sha1": "fb7b071c8e8f2cf0a0c8fb825509cf3505d0ff1f",
+   "speed": 1.1,
+   "sha1": "7458848faa0ef55e3410128f0712855e74c51745",
    "heard": true
   },
   "yesterday-i/yesterday-i-was-at-home": {
@@ -1223,13 +1186,9 @@
   },
   "yesterday-i/the-books-were-on-the-table-yesterday": {
    "speed": 1.1,
-   "sha1": "56497c77bb41c8afb7a927fa8c0898f549190d6f",
-   "heard": [
-    "Books were on the table yesterday.",
-    "Books were on the table yesterday.",
-    "Books were on the table yesterday.",
-    "Yes, books were on the table yesterday."
-   ]
+   "way": 1,
+   "sha1": "d4b5e0f1617ef4a6ce4b5419e8704b6b8a234a06",
+   "heard": true
   },
   "yesterday-i/yesterday-they-were-at-school": {
    "speed": 1.1,

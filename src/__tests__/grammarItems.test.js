@@ -112,6 +112,12 @@ describe('the game pages', () => {
     const topic = GRAMMAR_TOPICS.find((t) => t.game === g); expect(doc.querySelector(`.about a[href="${grammarPath(topic, 'en')}"]`)).toBeTruthy();
     expect(topic.gameName).toBe(ld[0].name);
   });
+  it.each(GRAMMAR_GAMES)('%s: the first line below the first screen leads to the rule and the worksheet, each language to its own page', (g) => {
+    const doc = new DOMParser().parseFromString(read(`${g}/index.html`), 'text/html'), box = doc.querySelector('#menu > p.about.sheet[data-l10n="sheet"]'), S = strings(g), t = GRAMMAR_TOPICS.find((x) => x.game === g);
+    expect(box.nextElementSibling.matches('section.about')).toBe(true); expect(box.innerHTML).toBe(S.en.sheet);
+    for (const l of ['en', 'he', 'es']) expect(S[l].sheet, l).toContain(`<a href="${grammarPath(t, l)}">`);
+    expect(S.en.title).toBe(doc.title); for (const l of ['he', 'es']) expect(S[l].title, l).toMatch(new RegExp(` \\| ${t.gameName.replace('?', '\\?')}$`));
+  });
   it.each(GRAMMAR_GAMES)('%s: every interface text in three languages, none left in English, no {slot}', (g) => {
     const S = strings(g), keys = Object.keys(S.en).sort(), used = [...(read('grammar-engine.js') + read(`${g}/index.html`)).matchAll(/T\('([a-zA-Z_]+)'\)|T\(\w+(?:\.\w+)*\s*(?:===?\s*'[a-z]+')?\?'([a-zA-Z]+)':'([a-zA-Z]+)'\)|data-l10n="(\w+)"/g)].flatMap((m) => m.slice(1)).filter(Boolean);
     for (const L of loadBank(g).levels) used.push(`ask_${L.id}`);
@@ -121,7 +127,7 @@ describe('the game pages', () => {
       expect(Object.keys(S[l]).sort(), l).toEqual(keys);
       for (const k of keys) { expect(S[l][k], `${l} ${k}`).toBeTruthy(); expect(S[l][k], `${l} ${k}`).not.toBe(S.en[k]); }
     }
-    for (const k of keys) expect(S.he[k].replace(/<bdi dir="ltr">[\s\S]*?<\/bdi>/g, '').replace(/<[^>]+>/g, ''), `he ${k}: English outside <bdi>`).not.toMatch(/[A-Za-z]{2,}/);
+    for (const k of keys.filter((x) => x !== 'title')) expect(S.he[k].replace(/<bdi dir="ltr">[\s\S]*?<\/bdi>/g, '').replace(/<[^>]+>/g, ''), `he ${k}: English outside <bdi>`).not.toMatch(/[A-Za-z]{2,}/);
   });
 });
 

@@ -36,22 +36,11 @@ model = WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=
 SAME = {'one': '1', 'two': '2', 'three': '3', 'ten': '10', 'lilly': 'lily', 'grandmother': 'grandma', 'mum': 'mom'}
 norm = lambda s: ''.join(SAME.get(w, w) for w in re.sub(r'[^a-z0-9 ]', '', s.lower().replace('-', ' ').replace("'", '')).split())   # "book shelf" = "bookshelf"
 
-def after_first(wav):
-    # keeps what comes after the first pause: "Yes. The ball is ..." -> "The ball is ..."
-    with wave.open(wav) as f: par, pcm = f.getparams(), np.frombuffer(f.readframes(f.getnframes()), np.int16)
-    step = par.framerate // 200                                    # 5 ms
-    loud = np.array([np.abs(pcm[i:i + step].astype(np.int32)).max() for i in range(0, len(pcm) - step, step)]) > 500
-    first = int(np.argmax(loud)); quiet = next((i for i in range(first + 10, len(loud) - 24) if not loud[i:i + 24].any()), None)
-    if quiet is None: return False
-    start = next((i for i in range(quiet, len(loud)) if loud[i]), quiet)
-    with wave.open(wav, 'wb') as f: f.setparams(par); f.writeframes(pcm[max(0, start - 6) * step:].tobytes())
-    return True
 def render(text, mp3, speed, way=0):
-    # way 1: said after a short word that is cut off again (alone, Jenny swallows the first "The"); way 2: a comma after the subject
-    said = 'Yes. ' + text if way == 1 else re.sub(r'^((?:The|My|Now the|Yesterday the) \w+) ', r'\1, ', text) if way == 2 else text
+    # way 1: the first "The" as a stressed sound (Jenny swallows it in front of b and t: "Ball is in the box"); way 2: a comma after the subject
+    said = re.sub(r'^The ', '[[\u00f0\u02c8\u0259]] ', text) if way == 1 else re.sub(r'^((?:The|My|Now the|Yesterday the) \\w+) ', r'\\1, ', text) if way == 2 else text
     wav = mp3 + '.tmp.wav'
     with wave.open(wav, 'wb') as f: voice.synthesize_wav(said, f, syn_config=SynthesisConfig(length_scale=speed))
-    if way == 1: after_first(wav)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', site_voice.PAD_FILTER, '-ac', '1', '-ar', '22050', '-q:a', '7', mp3], check=True)
     os.remove(wav)
 def hear(mp3):
