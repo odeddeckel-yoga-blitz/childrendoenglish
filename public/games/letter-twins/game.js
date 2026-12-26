@@ -55,7 +55,7 @@ function beacon(ev,item){
 }
 beacon('g_open','letter-twins');
 
-var CLIP_V={socks:2,panda:2}; // recorded again: a new address, as in src/data/clipVersions.js
+var CLIP_V={socks:2,panda:2,pizza:2}; // recorded again: a new address, as in src/data/clipVersions.js
 var clip=null;
 function play(word){
   try{
