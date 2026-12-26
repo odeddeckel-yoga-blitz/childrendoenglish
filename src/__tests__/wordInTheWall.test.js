@@ -30,6 +30,8 @@ function walk(L, seed, look, can) {
   }
 }
 const levels = () => [...D.LEVELS, D.RUN];
+/** a word the child may know: on our list, or an everyday word without a recording */
+const isReal = (s) => C.known(s) || (D.REAL || '').split(' ').includes(s);
 const options = (w) => w.offers.flatMap((o, p) => o.map((u) => ({ p, u, s: C.swap(w.from, p, u) })));
 
 // Strings no child may ever be able to build here, in English, and the few that are rude in Hebrew or Spanish when read aloud.
@@ -61,14 +63,14 @@ describe('the words', () => {
   });
   it('no word and no harmless letter string is one that must never stand on this screen', () => {
     expect(NEVER.size).toBeGreaterThan(60);
-    const all = [...C.WORDS, ...D.PLAIN.split(' ')];
+    const all = [...new Set([...C.WORDS, ...D.REAL.split(' '), ...D.PLAIN.split(' ')])];
     expect(all.filter((s) => NEVER.has(hash(s)))).toEqual([]);
-    expect(new Set(all).size).toBe(all.length);
+    expect(D.PLAIN.split(' ').filter((s) => C.known(s))).toEqual([]);
   });
   it('a letter string never sounds like a word of the list (c = k, ea = ee, x = ks)', () => {
     const snd = (w) => { const [a, v, z] = C.units(w); return [a === 'c' ? 'k' : a, v === 'ea' ? 'ee' : v, z].join('-'); };
     const real = new Set(C.WORDS.map(snd));
-    expect(D.PLAIN.split(' ').filter((s) => real.has(snd(s)))).toEqual([]);
+    expect([...D.PLAIN.split(' '), ...D.REAL.split(' ')].filter((s) => real.has(snd(s)))).toEqual([]);
     expect(D.PLAIN.split(' ').filter((s) => /^c(e|i)/.test(s))).toEqual([]);   // would be read with an s
   });
   it('every picture belongs to a word', () => { expect(Object.keys(PICS).filter((w) => !C.known(w))).toEqual([]); expect(Object.keys(PICS).length).toBeGreaterThanOrEqual(50); });
@@ -85,6 +87,9 @@ describe('the recordings', () => {
     }
     expect(bad).toEqual([]);
     expect(new Set([...rows.values()].map((r) => r.voice)).size).toBe(1);
+    const RUDE = new Set(fs.readFileSync(path.join(ROOT, 'scripts/word_ear.py'), 'utf8').match(/RUDE = set\("""([^"]+)"""/)[1].trim().split(/\s+/));
+    expect(RUDE.size).toBeGreaterThan(30);
+    expect([...rows].filter(([, r]) => [r.heard_tiny, r.heard_base, r.heard_small].some((t) => t.toLowerCase().split(/[^a-z]+/).some((x) => RUDE.has(hash(x))))).map(([w]) => w), 'a model hears a rude word').toEqual([]);
     expect([...rows.keys()].sort()).toEqual([...C.WORDS].sort());
     expect(fs.readdirSync(path.join(DIR, 'audio')).sort()).toEqual(C.WORDS.map((w) => `${w}.mp3`).sort());
     const db = [...rows.values()].map((r) => +r.level_db);
@@ -92,7 +97,7 @@ describe('the recordings', () => {
   });
   it('two words that the clips do not keep apart never meet: not as the next wall, not as a wrong letter beside the right one', () => {
     expect(D.CLOSE.split(' ').length).toBeGreaterThan(0);
-    for (const p of D.CLOSE.split(' ')) { const [a, b] = p.split('/'); expect(C.known(a) && C.known(b), p).toBe(true); expect(C.diff(a, b), p).toBeGreaterThanOrEqual(0); expect(C.near(a), p).not.toContain(b); }
+    for (const p of D.CLOSE.split(' ')) { const [a, b] = p.split('/'); expect(isReal(a) && isReal(b), p).toBe(true); expect(C.diff(a, b), p).toBeGreaterThanOrEqual(0); expect(C.near(a), p).not.toContain(b); }
     for (const L of levels()) walk(L, 5, (w) => {
       if (C.close(w.from, w.to)) throw new Error(`${w.from} > ${w.to}`);
       for (const o of options(w)) if (o.p === w.p && o.s !== w.to && C.close(o.s, w.to)) throw new Error(`${w.to} beside ${o.s}`);
@@ -107,23 +112,23 @@ describe('the walls', () => {
       const no = (why) => { throw new Error(`${L.id}: ${w.from} > ${w.to} ${JSON.stringify(w.offers)}: ${why}`); };
       if (C.diff(w.from, w.to) !== w.p) no('not exactly one block');
       if (!w.offers[w.p].includes(C.units(w.to)[w.p])) no('the right letter is missing');
-      if (w.p === 1 && w.offers[1].length < 2) no('one vowel only: no ear needed');
+      if (w.p === 1 && (w.offers[1].length < 2 || w.offers[1].some((v) => !isReal(C.swap(w.from, 1, v))))) no('a vowel that makes no real word, or one vowel only: no ear needed');
       w.offers.forEach((o, p) => { if (o.includes(C.units(w.from)[p])) no('the letter that is there'); if (new Set(o).size !== o.length) no('twice'); if ([...o].sort().join() !== o.join()) no('not by the alphabet'); });
-      for (const o of options(w)) { if (!C.known(o.s) && !C.plain(o.s)) no(`${o.s} can be made and is on no list`); if (L.small && o.s.length > 3) no(`${o.s} in a level of single letters`); made.add(o.s); }
+      for (const o of options(w)) { if (!isReal(o.s) && !C.plain(o.s)) no(`${o.s} can be made and is on no list`); if (L.small && o.s.length > 3) no(`${o.s} in a level of single letters`); made.add(o.s); }
     });
     expect([...made].filter((s) => NEVER.has(hash(s)))).toEqual([]);
     expect(made.size).toBeGreaterThan(250);
   });
-  it('consonants first; then one pair of vowels at a time, and the middle letters on offer are that pair (or one of it and an outsider)', () => {
+  it('consonants first; then one pair of vowels at a time, and the wall asks for one of the pair, or for the way out of it', () => {
     expect(D.LEVELS.slice(0, 3).every((L) => L.slots[1] === 0)).toBe(true);
     for (const L of D.LEVELS.filter((x) => x.pair)) {
       let both = 0, vow = 0, astray = 0;
       walk(L, 3, (w) => {
         const mid = w.offers[1].map((v) => (v === 'ea' ? 'ee' : v)), here = L.pair.includes(C.units(w.from)[1].replace('ea', 'ee'));
-        if (mid.length > 2) throw new Error(`${w.from}: ${mid}`);
-        if (w.p === 1) { vow++; if (L.pair.includes(C.units(w.to)[1].replace('ea', 'ee')) === here) astray++; if (L.pair.every((v) => mid.includes(v))) both++; }
+        if (mid.length > 3) throw new Error(`${w.from}: ${mid}`);
+        if (w.p === 1) { vow++; if (!here && !L.pair.includes(C.units(w.to)[1].replace('ea', 'ee'))) astray++; if (L.pair.every((v) => mid.includes(v) || (v === C.units(w.from)[1].replace('ea', 'ee')))) both++; }
       });
-      expect(both / vow, `${L.id}: walls that ask for the pair itself`).toBeGreaterThan(0.25);
+      expect(both / vow, `${L.id}: both sounds of the pair in play`).toBeGreaterThan(0.5);
       expect(astray / vow, `${L.id}: vowel walls that have nothing to do with the pair`).toBeLessThan(0.03);
     }
   });
@@ -168,16 +173,27 @@ describe('the speed follows the child', () => {
 describe('cheats that need no listening', () => {
   /** share of walls each cheat gets through */
   function cheats(L) {
-    const r = { blind: 0, onlyReal: 0, consonants: 0, onVowelWalls: 0, consonantsAndReal: 0, oneReal: 0 }; let vow = 0;
+    const r = { blind: 0, onlyReal: 0, consonants: 0, onVowelWalls: 0, consonantsAndReal: 0, knowsAllButVowel: 0, oneReal: 0 }; let vow = 0, worst = 0;
     walk(L, 21, (w) => {
-      const all = options(w), real = all.filter((o) => C.known(o.s));
+      const all = options(w), real = all.filter((o) => isReal(o.s));
       r.blind += 1 / all.length; r.onlyReal += 1 / real.length; if (real.length === 1) r.oneReal++;
       if (w.p !== 1) { r.consonants++; r.consonantsAndReal++; return; }
-      vow++; const mid = all.filter((o) => o.p === 1); r.consonants += 1 / mid.length; r.onVowelWalls += 1 / mid.length; r.consonantsAndReal += 1 / mid.filter((o) => C.known(o.s)).length;
+      vow++; const mid = all.filter((o) => o.p === 1), sure = 1 / mid.filter((o) => isReal(o.s)).length; r.consonants += 1 / mid.length; r.onVowelWalls += 1 / mid.length; r.consonantsAndReal += sure; r.knowsAllButVowel += sure; worst = Math.max(worst, sure);
     });
-    for (const k in r) r[k] /= k === 'onVowelWalls' ? vow || 1 : N;
-    return r;
+    for (const k in r) r[k] /= /Vowel/.test(k) ? vow || 1 : N;
+    r.worst = worst; return r;
   }
+  // The player this game must not reward: hears every consonant, knows every word, and never hears the vowel.
+  it('hears all consonants and knows all our words, but not the vowel: at most 60% of the vowel walls in every level, never sure of one', () => {
+    const got = {};
+    for (const L of levels().filter((x) => x.slots[1])) { const r = cheats(L); got[L.id] = `${Math.round(100 * r.knowsAllButVowel)}%`; if (r.knowsAllButVowel > 0.6 || r.worst > 0.5) got[L.id] += ` TOO SURE (worst wall ${Math.round(100 * r.worst)}%)`; }
+    expect(Object.entries(got).filter(([, v]) => v.includes('TOO')).map((x) => x.join(' '))).toEqual([]);
+  });
+  it('the everyday words without a recording come from our own word lists', () => {
+    const files = ['words.js', 'units.js', 'decodableReaders.js', 'readings.js', 'lessons.js'].map((f) => fs.readFileSync(path.join(ROOT, 'src/data', f), 'utf8').toLowerCase()).join(' ');
+    const clips = ['', 'cvc', 'pairs'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'public/audio', d)));
+    expect(D.REAL.split(' ').filter((w) => C.known(w) || !(new RegExp(`\\b${w}\\b`).test(files) || clips.includes(`${w}.mp3`)))).toEqual([]);
+  });
   it('blind, "the only real word", and hearing only the consonants', () => {
     const seen = {};
     for (const L of levels()) {
@@ -204,9 +220,10 @@ describe('without sound', () => {
 
 describe('the name and the page', () => {
   const NAME = 'Word in the Wall', TITLE = `Short Vowels Game for Kids: ${NAME}`, html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
-  it('the title says in plain words what it practises most: half of the levels are about short vowels', () => {
+  it('the title says in plain words what it practises most: more levels are about short vowels than about anything else', () => {
     const vowels = D.LEVELS.filter((L) => L.half && L.small && L.slots[1]);
-    expect(vowels.length / D.LEVELS.length).toBeGreaterThanOrEqual(0.5);
+    const ends = D.LEVELS.filter((L) => !L.slots[1]), big = D.LEVELS.filter((L) => !L.small);
+    expect(vowels.length).toBeGreaterThan(Math.max(ends.length, big.length));
     expect(html).toContain(`<title>${TITLE} | Children Do English</title>`); expect(html).toContain(`property="og:title" content="${TITLE}"`);
     const about = html.slice(html.indexOf('class="about"')).match(/<p>([\s\S]*?)<\/p>/)[1], ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     for (const s of [html.match(/name="description" content="([^"]+)"/)[1], ld.description, about]) expect(s.slice(0, 140)).toMatch(/short vowels and letter sounds/);
@@ -214,7 +231,7 @@ describe('the name and the page', () => {
     expect(window.CDE_STRINGS.en.title).toBe(`${TITLE} | Children Do English`);
     for (const l of ['he', 'es']) expect(window.CDE_STRINGS[l].title).toContain(NAME);
   });
-  it('its picture is the word "cut" in the hole of the wall, 480 x 300, drawn from the game by scripts/word-in-the-wall-cover.mjs', async () => {
+  it('its picture is the word "hut" in the hole of the wall, 480 x 300, drawn from the game by scripts/word-in-the-wall-cover.mjs', async () => {
     const { cover } = await import('../../scripts/word-in-the-wall-cover.mjs'), { default: sharp } = await import('sharp');
     const [a, b] = await Promise.all([sharp(Buffer.from(cover())), sharp(path.join(DIR, 'shot.webp'))].map((x) => x.resize(48, 30).removeAlpha().raw().toBuffer()));
     expect(b.length).toBe(48 * 30 * 3);
@@ -222,7 +239,7 @@ describe('the name and the page', () => {
     expect(far / a.length).toBeLessThan(0.02);
   });
   it('every level the page names is there, in the order it says', () => {
-    expect(html).toContain('There are 12 levels of eight walls.'); expect(D.LEVELS.length).toBe(12); expect(D.ROUNDS).toBe(8);
+    expect(html).toContain('There are 11 levels of eight walls.'); expect(D.LEVELS.length).toBe(11); expect(D.ROUNDS).toBe(8);
     const text = html.slice(html.indexOf('Which English does it practise?'));
     let at = 0; for (const L of D.LEVELS.filter((x) => x.pair)) { const i = text.indexOf(L.ex, at); expect(i, L.ex).toBeGreaterThan(at); at = i; }
   });

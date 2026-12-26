@@ -35,8 +35,8 @@ talk:p('M16 14 H84 Q96 14 96 26 V62 Q96 74 84 74 H50 L28 94 V74 H16 Q4 74 4 62 V
   sound: p('M12 38 H30 L54 18 V82 L30 62 H12Z', '#18203a') + l('M66 36 Q76 50 66 64 M78 26 Q94 50 78 74', '#18203a', 7),
 };
 
-// The word "cut", one block each: the picture of the game Word in the Wall.
-[['C', 'c', '#ffe27a'], ['U', 'u', '#ffc794'], ['T', 't', '#a9dcff']].forEach(([k, letter, f]) => { ART[`block${k}`] = r(6, 6, 88, 88, 20, f) + tx(letter, 50, 72, 66, K); });
+// The word "hut", one block each: the picture of the game Word in the Wall.
+[['H', 'h', '#ffe27a'], ['U', 'u', '#ffc794'], ['T', 't', '#a9dcff']].forEach(([k, letter, f]) => { ART[`block${k}`] = r(6, 6, 88, 88, 20, f) + tx(letter, 50, 72, 66, K); });
 
 // Three of these are the picture of the game Three Blue Cats.
 ART.blueCat = ART.cat.replaceAll('#ff9533', '#3f9bea').replaceAll('#d9701c', '#2a63b5').replaceAll('#9a5f38', '#2a63b5');

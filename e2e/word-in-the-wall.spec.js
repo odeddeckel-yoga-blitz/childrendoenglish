@@ -4,6 +4,7 @@
 import { test, expect } from '@playwright/test';
 import process from 'node:process';
 import { fitProblems, wideFont, leak, contrastProblems } from './lib/game-checks.mjs';
+import { standsIn } from './lib/whole-word.mjs';
 import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 
 const URL = '/games/word-in-the-wall/index.html';
@@ -52,6 +53,12 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
     await expect(page.locator('#card .card')).toBeVisible();
     expect(await fitProblems(page, ['#nextLevelBtn', '#runBtn', '#card .cde-nx a', '#card a.txt'])).toEqual([]);
     expect(await leak(page)).toEqual([]);
+    // the longest name and the longest line any next game can have in this language
+    await page.evaluate((l) => {
+      const all = Object.values(window.CDE_WAY.GAMES), long = (f) => all.map(f).sort((a, b) => b.length - a.length)[0], c = document.querySelector('#card .cde-nx');
+      c.querySelector('.cde-name').textContent = long((g) => g.n); c.querySelector('.cde-why').textContent = long((g) => g[l]);
+    }, lang);
+    expect(await fitProblems(page, ['#nextLevelBtn', '#runBtn', '#card .cde-nx a', '#card a.txt'])).toEqual([]);
     await page.click('#nextLevelBtn');
     expect(await page.evaluate(() => WITW.S.lvl)).toBe(1);
     expect(seen).toEqual({ errs: [], land: [] });
@@ -64,8 +71,8 @@ for (const [w, h, font] of [[320, 568, ''], [320, 568, 'wide'], [390, 844, ''], 
     await page.setViewportSize({ width: w, height: h });
     if (font) await wideFont(page);
     await open(page, 'he', { calm: true });
-    for (let l = 0; l < 13; l++) {
-      await page.evaluate((i) => WITW.play(Math.min(i, 11), i === 12), l);
+    for (let l = 0; l < 12; l++) {
+      await page.evaluate((i) => WITW.play(Math.min(i, 10), i === 11), l);
       const r = await page.evaluate(() => {
         const bad = [], box = (s) => document.querySelector(s).getBoundingClientRect(), wide = innerWidth > innerHeight && innerHeight <= 480;
         if (document.documentElement.scrollWidth > innerWidth) bad.push('sideways scroll');
@@ -132,6 +139,11 @@ test('a wrong letter: both words are written and said, then another wall comes',
   await expect(page.locator('#board .said')).toHaveCount(2);
   await expect(page.locator('#board .said0 .big')).toHaveText(to);
   expect(await fitProblems(page, ['#board .said', '#goOn'])).toEqual([]);
+  const go = await page.evaluate(() => {   // words and arrow in one centred line, right to left in Hebrew
+    const q = (s) => document.querySelector(s).getBoundingClientRect(), b = q('#goOn'), t = q('#goOn span'), a = q('#goOn svg'), mid = (r) => r.top + r.height / 2;
+    return { line: Math.abs(mid(t) - mid(a)), middle: Math.abs((Math.min(t.left, a.left) + Math.max(t.right, a.right)) / 2 - (b.left + b.width / 2)), arrowLeft: a.right <= t.left };
+  });
+  expect(go.line).toBeLessThan(3); expect(go.middle).toBeLessThan(3); expect(go.arrowLeft).toBe(true);
   await page.waitForFunction(() => window.__plays.length >= 2);
   await page.click('#goOn');
   await expect(page.locator('#board .tile').first()).toBeVisible();
@@ -147,7 +159,7 @@ for (const [lang, sound] of [['en', 'broken'], ['he', 'broken'], ['es', 'off']])
     await expect(page.locator('#hear')).toBeHidden();
     const w = await page.evaluate(() => ({ to: WITW.wall.to, g: WITW.D.WORDS[WITW.wall.to] }));
     if (lang === 'en') await expect(page.locator('#see svg')).toBeVisible(); else await expect(page.locator('#seeWord')).toHaveText(w.g[lang === 'he' ? 0 : 1]);
-    if (w.g[1] !== w.to) await expect(page.locator('#see')).not.toContainText(w.to);
+    if (!w.g.some((g) => standsIn(w.to, g))) expect(standsIn(w.to, await page.locator('#see').innerText()), `"${w.to}" stands there`).toBe(false);   // "rat" is not in "rata"
     expect(await fitProblems(page, ['#see', '#board .tile'])).toEqual([]);
   });
 }
@@ -160,18 +172,18 @@ test('keyboard: a letter with Enter, Escape closes the level list and gives the 
   expect(await page.evaluate(() => WITW.phase === 'out' || document.querySelector('#board').className === 'shut')).toBe(true);
   await page.locator('#lvl').focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#card [data-lvl]')).toHaveCount(12);
+  await expect(page.locator('#card [data-lvl]')).toHaveCount(11);
   await page.keyboard.press('Escape');
   await expect(page.locator('#card')).toBeHidden();
   expect(await page.evaluate(() => document.activeElement.id)).toBe('lvl');
   await page.click('#lvl');
-  await page.click('#card [data-lvl="9"]');
-  expect(await page.evaluate(() => WITW.S.lvl)).toBe(9);
+  await page.click('#card [data-lvl="8"]');
+  expect(await page.evaluate(() => WITW.S.lvl)).toBe(8);
 });
 
 test('reduced motion: nothing moves, no wall arrives by itself', async ({ page }) => {
   await open(page, 'en', { calm: true });
-  await page.evaluate(() => WITW.play(8));
+  await page.evaluate(() => WITW.play(7));
   await ready(page);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   const key = await page.evaluate(() => WITW.roundKey), at = await page.locator('#wall').boundingBox();
@@ -184,7 +196,7 @@ test('reduced motion: nothing moves, no wall arrives by itself', async ({ page }
 test('the last wall of the last level opens the shared end card: the walls go on, and one next game', async ({ page }) => {
   test.setTimeout(90000);
   await open(page, 'en', { calm: true });
-  await page.evaluate(() => WITW.play(11));
+  await page.evaluate(() => WITW.play(10));
   for (let i = 0; i < 8; i++) await pass(page);
   await expect(page.locator('#card .cde-end')).toBeVisible();
   await expect(page.locator('#card [data-kdm-primary]')).toHaveAttribute('id', 'runBtn');

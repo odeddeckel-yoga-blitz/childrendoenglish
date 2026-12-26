@@ -1,5 +1,5 @@
-/* Word in the Wall (/games/word-in-the-wall/). The child is a word of three blocks on legs: c-a-t. A wall rolls in and SAYS the
-   next word, "cut". One block has to change before the wall arrives. Right: through the hole with a pop, and you are that word now.
+/* Word in the Wall (/games/word-in-the-wall/). The child is a word of three blocks on legs: h-a-t. A wall rolls in and SAYS the
+   next word, "hut". One block has to change before the wall arrives. Right: through the hole with a pop, and you are that word now.
    Wrong: flat like a pancake for a moment, both words are said slowly, and the next wall is slower. It never ends.
    Rules kept here: the wall never shows the English word. When nothing can be heard it shows a picture or the word in the child's
    language, never the English (copying letters would need no English at all). One recorded voice for all words, never the device's
@@ -16,6 +16,7 @@ var T = function(k, o){ var s = window.CDE_T ? window.CDE_T(k) : k; Object.keys(
 var IC = window.CDE_IC || function(){ return ''; };
 var $ = function(id){ return document.getElementById(id); };
 var RM = false; try{ RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+var STAND = .25;   // where a waiting wall stands
 var CLIPS = '/games/' + GAME + '/audio/';
 
 // ---- saved on the device: level, finished levels, every word the child has been, the best run, sound, waiting walls ----
@@ -96,8 +97,15 @@ function bubble(w){
 }
 // ---- the wall: x = 0 far away … 1 here … more = already past ----
 function place(){
-  var s = .3 + .7 * Math.pow(x, 1.7), y = Math.pow(1 - Math.min(1, x), 1.3) * -.42 * $('world').clientHeight;   // from the end of the road, above the word's head
-  $('wall').style.transform = 'translate(-50%,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+  var s = .3 + .7 * Math.pow(x, 1.7), y = far * Math.min(1, Math.pow((1 - Math.min(1, x)) / (1 - STAND), 1.3));
+  $('wall').style.transform = 'translate(-50%,' + (-y).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+}
+// Far away the wall stands at the end of the road (back() in art.js draws it 160 of 300 down), but always with its sign above the
+// head of the word and its top below the buttons, on a low screen too.
+var far = 0;
+function measure(){
+  var h = $('world').clientHeight, w = $('world').clientWidth, b = $('me').offsetWidth / 3.2, foot = h * .07;
+  far = Math.max(2.2 * b, Math.min(140 * Math.max(w / 400, h / 300) - foot, h - foot - 1.25 * b - 62)); place();
 }
 var last = 0, looping = false;
 function clock(){ return window.CDE_NOW ? window.CDE_NOW() : performance.now(); }
@@ -143,7 +151,7 @@ function rest(){   // a child who does nothing hears the word again, twice at mo
   clearTimeout(idle); var my = roundId;
   if(started && !dumb() && askedAgain < 2) idle = setTimeout(function(){ if(my !== roundId || phase === 'out' || !$('card').hidden || document.visibilityState === 'hidden') return; if(waits()){ askedAgain++; ask(); } }, WAIT);
 }
-var WAIT = 14000, STAND = .25;   // where a waiting wall stands: its sign is above the word's head
+var WAIT = 14000;
 
 // ---- the bar: hear it again, or (nothing to hear) the picture and the home word ----
 function bar(){
@@ -215,7 +223,7 @@ function both(w, two){
   });
   function light(i){ cards.forEach(function(c, j){ c.classList.toggle('now', i === j); }); }
   function on(){ if(my === roundId) nextWall(true); }
-  var next = el('button', 'on', IC(LANG === 'he' ? 'arrow-left' : 'arrow-right') + ' '); next.type = 'button'; next.id = 'goOn'; next.appendChild(document.createTextNode(T('go'))); next.addEventListener('click', function(){ hush(); clearTimeout(wait); on(); }); h.appendChild(next);
+  var next = el('button', 'on', '<span></span>' + IC(LANG === 'he' ? 'arrow-left' : 'arrow-right')); next.type = 'button'; next.id = 'goOn'; next.firstChild.textContent = T('go'); next.dir = LANG === 'he' ? 'rtl' : 'ltr'; next.addEventListener('click', function(){ hush(); clearTimeout(wait); on(); }); h.appendChild(next);
   $('tip').textContent = ''; say(T('said') + ': ' + two[0] + ', ' + T('not') + ' ' + two[1]);
   light(0);
   voice(two[0], function(){ if(my !== roundId) return; light(1); wait = setTimeout(function(){ voice(two[1], function(){ if(my !== roundId) return; light(-1); wait = setTimeout(on, 700); }, { slow: true }); }, 250); }, { slow: true });
@@ -303,6 +311,7 @@ document.addEventListener('visibilitychange', function(){ if(document.visibility
 window.CDE_PLAYING = function(){ return $('card').hidden; };   // when the pause button shows (next-game.js)
 if(window.CDE_WAY) window.CDE_WAY.sync();
 $('back').innerHTML = A.back(); $('legs').innerHTML = A.legs(); $('paperArt').innerHTML = A.paper(); $('hearIcon').innerHTML = A.ui('on'); soundIcon();
+measure(); if(window.ResizeObserver) new ResizeObserver(measure).observe($('world')); else window.addEventListener('resize', measure);
 play(S.lvl, S.run);   // speaks at once where the browser allows it; otherwise the large button calls
 
 // test / debug contract (choose() is what a tap does)

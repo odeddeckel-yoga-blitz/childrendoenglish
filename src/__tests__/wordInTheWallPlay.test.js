@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
+import { standsIn } from '../../e2e/lib/whole-word.mjs';
 
 vi.setConfig({ testTimeout: 30000 });
 const G = join(process.cwd(), 'public', 'games'), DIR = join(G, 'word-in-the-wall');
@@ -51,11 +52,11 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('Word in the Wall', () => {
-  it.each(['en', 'he', 'es'])('%s: all 12 levels to their cards, the end card, and the walls without end; the wall never shows its word', (lang) => {
+  it.each(['en', 'he', 'es'])('%s: all 11 levels to their cards, the end card, and the walls without end; the wall never shows its word', (lang) => {
     load(lang);
-    expect(W().D.LEVELS.length).toBe(12);
+    expect(W().D.LEVELS.length).toBe(11);
     let seen = 0;
-    for (let l = 0; l < 12; l++) {
+    for (let l = 0; l < 11; l++) {
       expect(W().S.lvl).toBe(l);
       for (let r = 0; r < W().D.ROUNDS; r++) {
         tick(800);
@@ -70,9 +71,9 @@ describe('Word in the Wall', () => {
       }
       expect($('#card').hidden, `card after level ${l + 1}`).toBe(false);
       expect($$('#card .cde-nx a').length).toBe(1);
-      if (l < 11) $('#nextLevelBtn').click();
+      if (l < 10) $('#nextLevelBtn').click();
     }
-    expect(seen).toBe(96); expect(W().S.done.length).toBe(12);
+    expect(seen).toBe(88); expect(W().S.done.length).toBe(11);
     expect($('#card [data-kdm-primary]').id).toBe('runBtn');
     $('#runBtn').click();
     for (let i = 0; i < 30; i++) { tick(800); pass(); nextUp(); }
@@ -91,6 +92,7 @@ describe('Word in the Wall', () => {
       expect(two[0]).toBe(to); expect(W().C.diff(...two)).toBeGreaterThanOrEqual(0);
       expect($$('#board .said b').length).toBe(2);   // the block that differs is marked in both
       expect($('#word').textContent).toBe(from);
+      const go = $('#goOn'); expect(go.dir).toBe('rtl'); expect([...go.children].map((n) => n.tagName.toLowerCase())).toEqual(['span', 'svg']); expect(go.querySelector('use').getAttribute('href')).toMatch(/arrow-left$/);
       tick(1700); expect(plays).toEqual(two); expect(rates.every((r) => r < 1)).toBe(true); expect(playing).toBeLessThanOrEqual(1);
       nextUp();
       expect(W().wall.to).not.toBe(to); expect(W().wall.from).toBe(from); expect(W().st.pace).toBeGreaterThan(pace - 0.001);
@@ -107,11 +109,11 @@ describe('Word in the Wall', () => {
     expect(W().count).toBe(0);
   });
   it('"The walls wait for me": no wall ever arrives by itself', () => {
-    load('en'); $('#lvl').click(); $('#still').click(); $('#card [data-lvl="8"]').click();
+    load('en'); $('#lvl').click(); $('#still').click(); $('#card [data-lvl="7"]').click();
     const k = W().roundKey; tick(120000); expect(W().roundKey).toBe(k); tick(100); pass();
   });
   it('reduced motion: the same', () => {
-    load('en', { calm: true }); W().play(8); const q = W().roundKey; tick(120000); expect(W().roundKey).toBe(q); pass();
+    load('en', { calm: true }); W().play(7); const q = W().roundKey; tick(120000); expect(W().roundKey).toBe(q); pass();
   });
   it('the wall does not start to roll before its word was heard', () => {
     broken = 'NotAllowedError'; load('en'); W().play(2);
@@ -125,17 +127,21 @@ describe('Word in the Wall', () => {
 
   it.each(['en', 'he', 'es'])('%s, sound off: the picture or the home word, never the English; the game can still be won', (lang) => {
     load(lang); $('#snd').click(); plays = [];
-    for (const l of [0, 2, 5, 9, 10]) {
+    for (const l of [0, 2, 5, 8, 9]) {
       W().play(l);
       for (let i = 0; i < 6; i++) {
         tick(700); const to = W().wall.to, [he, es] = W().D.WORDS[to], see = $('#see');
         expect(see.hidden).toBe(false); expect($('#hear').hidden).toBe(true);
         if (lang === 'en') expect(see.querySelector('svg'), to).toBeTruthy(); else expect($('#seeWord').textContent).toBe(lang === 'he' ? he : es);
-        expect(shown().includes(` ${to} `) && ![he, es].some((g) => ` ${g} `.includes(` ${to} `)), `${to} stands on the screen`).toBe(false);
+        expect(![he, es].some((g) => standsIn(to, g)) && (standsIn(to, see.textContent) || shown().includes(` ${to} `)), `${to} stands on the screen`).toBe(false);
         pass(); nextUp();
       }
     }
     expect(plays).toEqual([]);
+  });
+  it('that check takes whole words only: "rat" is not in "rata", but it is seen where the English word itself stands', () => {
+    for (const [w, t] of [['rat', 'rata¿Qué palabra es?'], ['red', 'pared'], ['pin', 'pino'], ['jar', 'jarrón'], ['cap', 'capó'], ['can', 'canción']]) expect(standsIn(w, t), `${w} in ${t}`).toBe(false);
+    for (const [w, t] of [['rat', 'rat'], ['rat', 'rata, rat'], ['rat', 'Rat¿Qué palabra es?'], ['kit', 'un kit'], ['cat', 'חתול cat']]) expect(standsIn(w, t), `${w} in ${t}`).toBe(true);
   });
   it('a recording that does not come: the same help, and never the English word', async () => {
     broken = 'NotSupportedError'; load('en');

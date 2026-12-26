@@ -50,9 +50,11 @@ window.WITW_DATA = {
     'veep veet ven vib vim vip vit vix vob vog vot vun wab wam wan wat wath wax wed weem weep wem wen wep wex wib wid wit wix wob wod wot wug wum wup yab yag yam yan yap yat ' +
     'yeam yeep yem yen yep yet yib yig yim yit yix yop yot yub yug yum yun yup yut zab zag zam zan zap zat zeam zed zeed zeep zem zen zep zet zib zid zig zim zix zop zot zum ' +
     'zun',
-  CLOSE: 'sat/set',
+  // REAL: everyday words from our own word lists that have no recording here. On a wall that changes the vowel every vowel on offer
+  // makes a word of WORDS or REAL, so knowing the words is not enough.
+  REAL: 'bet bud ham lit nut pan pot pug than wit',
+  CLOSE: 'sat/set pan/pen',
   VOWELS: ['a', 'e', 'i', 'o', 'u', 'ee', 'ea'],
-  VKIN: [['a', 'e'], ['a', 'u'], ['a', 'o'], ['o', 'u'], ['e', 'i'], ['i', 'ee', 'ea']],
   CONS: [['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'y', 'z', 'sh', 'ch', 'th'], [], ['b', 'd', 'g', 'm', 'n', 'p', 's', 't', 'x', 'sh', 'ch', 'th']],
   ROUNDS: 8,
   // slots = how many letters stand under each block (0 = the block rests) · small = single letters only · pair = the two vowels to
@@ -62,14 +64,13 @@ window.WITW_DATA = {
     { id: 'first', from: 'cat pen bug hot pig', slots: [3, 0, 0], small: 1, wait: 1 },
     { id: 'ends', from: 'cat pen pin bug hot', slots: [3, 0, 3], small: 1, wait: 1 },
     { id: 'roll', from: 'cat pen pin bug hot', slots: [4, 0, 4], small: 1 },
-    { id: 'ai', ex: 'hat, hit', from: 'hot hut not', slots: [3, 2, 3], small: 1, half: 1, pair: ['a', 'i'], mem: 5 },
-    { id: 'au', ex: 'cat, cut', from: 'hit big pin', slots: [3, 2, 3], small: 1, half: 1, pair: ['a', 'u'], mem: 5 },
-    { id: 'ei', ex: 'pen, pin', from: 'not hot pat', slots: [3, 2, 3], small: 1, half: 1, pair: ['e', 'i'], mem: 5 },
-    { id: 'ou', ex: 'hot, hut', from: 'hit net hat', slots: [3, 2, 3], small: 1, half: 1, pair: ['o', 'u'], mem: 5 },
-    { id: 'ae', ex: 'bad, bed', from: 'pin hot bit', slots: [3, 2, 3], small: 1, half: 1, pair: ['a', 'e'], mem: 5 },
+    { id: 'ai', ex: 'hat, hit', from: 'hot hut not', slots: [3, 3, 3], small: 1, half: 1, pair: ['a', 'i'], mem: 5 },
+    { id: 'au', ex: 'hat, hut', from: 'hit big pin', slots: [3, 3, 3], small: 1, half: 1, pair: ['a', 'u'], mem: 5 },
+    { id: 'ei', ex: 'pen, pin', from: 'not hot pat', slots: [3, 3, 3], small: 1, half: 1, pair: ['e', 'i'], mem: 5 },
+    { id: 'ae', ex: 'bad, bed', from: 'pin hot bit', slots: [3, 3, 3], small: 1, half: 1, pair: ['a', 'e'], mem: 5 },
     { id: 'all', from: 'cat dog pen', slots: [4, 3, 4], small: 1, half: 1 },
-    { id: 'sh', ex: 'ship, chip', from: 'ship chop fish', slots: [4, 3, 4], half: 1, mem: 3, like: /sh|ch|th/, often: .75, v: ['a', 'e', 'i', 'o', 'u'] },
-    { id: 'ee', ex: 'chip, cheap', from: 'shop chop hat', slots: [3, 2, 3], half: 1, pair: ['i', 'ee'], mem: 4, like: /ee|ea|sh|ch|th/, often: .4 },
+    { id: 'sh', ex: 'ship, chip', from: 'ship chop fish', slots: [4, 3, 4], half: 1, mem: 3, like: /sh|ch|th/, often: .5, v: ['a', 'e', 'i', 'o', 'u'] },
+    { id: 'ee', ex: 'chip, cheap', from: 'shop chop hat', slots: [3, 3, 3], half: 1, pair: ['i', 'ee'], mem: 4, like: /ee|ea|sh|ch|th/, often: .4 },
     { id: 'mix', from: 'chip ship cat', slots: [4, 3, 4], half: 1, mem: 4, like: /ee|ea|sh|ch|th/, often: .4 }
   ],
   RUN: { id: 'run', from: 'cat dog pen ship chip', slots: [4, 3, 4], half: 1 }

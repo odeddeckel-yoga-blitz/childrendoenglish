@@ -7,7 +7,7 @@ So a clip is judged in three ways, and no single model decides:
   3. vowel:   the first two formants of the vowel (LPC, in Bark), compared between the two words of a pair.
 Voices come from site_voice.py only. Everything runs on this machine.  ~/.venvs/whisper/bin/python
 """
-import os, re, wave, subprocess
+import os, re, wave, hashlib, subprocess
 import numpy as np
 import site_voice
 
@@ -216,6 +216,17 @@ def rivals(word, lex, always=()):
     return list(dict.fromkeys([*always, *near]))[:16]
 
 
+# Rude words, as checksums (this repository is public). A soft t at the end ("bit") can turn into one: a take in which ANY model hears
+# one of these is never used, however well the others do.
+RUDE = set("""003627bdb6 03f2d4e210 25e969ecbe 26e4307bfe 3457cd1ad5 35e39ef64b 3dbf5bdc3d 482a9b0a98 513f025a23 522ea2c208 65585bc025
+        719626e4cb 7833a29047 806d960087 83b9f0b503 851bb4d75a 955a523aba 9c7ff8175d a240541d03 afbd86852e b1d5d91720 c682df7a0f
+        c9767ff877 cac43f4a4f cb19014b2d cced510fa8 d03f1fbdc1 d1ec6a803f d4ee8b7db0 dac082cda7 f1f693dc2f""".split())
+
+
+def rude(texts):
+    return any(hashlib.sha1(('wall:' + w).encode()).hexdigest()[:10] in RUDE for t in texts for w in norm(t).replace("'", ' ').split())
+
+
 def margin(score, word):
     """How far the word is ahead of its best rival (log probability); below 0 = something else was heard."""
     rest = [v for k, v in score.items() if k != word]
@@ -266,4 +277,6 @@ def finals(word, takes, others, folder, count=5, small=3000):
         for t, c in zip(new, clips): t['end'] = {'heard': {}, 'score': {}, 'f': [round(v) for v in formants(c)], 'db': round(float(loudness(c, 16000)), 1), 'speed': t['speed'], 'mp3': t['file'][:-4] + '.mp3'}
         for m in MODELS:
             for t, (txt, sc) in zip(new, listen(clips, [[word] + others] * len(new), m, small if m == 'small.en' else 3000)): t['end']['heard'][m] = txt; t['end']['score'][m] = sc
-    return [t['end'] for t in best]
+    clean = [t['end'] for t in best if not rude(t['end']['heard'].values())]
+    if not clean: raise SystemExit(f'{word}: every take is heard as a rude word by some model; take the word out')
+    return clean

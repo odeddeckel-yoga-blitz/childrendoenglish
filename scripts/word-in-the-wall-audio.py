@@ -6,6 +6,7 @@ the clips do not keep apart are printed for CLOSE in data.js (those two never me
 itself, or has too few links left, is printed too: take it out of data.js.
 
   ~/.venvs/whisper/bin/python scripts/word-in-the-wall-audio.py --pool=<dir> [--voice=kristin] [--takes=8] [--write]
+  ... --beside   listen to the words that can be asked for beside an everyday word without a recording (REAL in data.js)
   ... --check    listen to the clips that are in the game now, with the full window
 """
 import os, re, sys, csv, json, shutil, hashlib, subprocess
@@ -24,6 +25,8 @@ WORDS = list(D['WORDS'])
 blocks = lambda w: re.findall('sh|ch|th|ee|ea|.', w)
 NEAR = {w: [x for x in WORDS if x != w and len(blocks(x)) == 3 and sum(p != q for p, q in zip(blocks(w), blocks(x))) == 1] for w in WORDS}
 LEX = {w: W.phonemes(w) for w in WORDS}
+# everyday words without a recording that can stand on offer beside the right one (data.js REAL): "pan" beside "pen"
+BESIDE = {w: [x for x in D['REAL'].split() if sum(p != q for p, q in zip(blocks(w), blocks(x))) == 1] for w in WORDS}
 VOWEL = lambda a, b: blocks(a)[1] != blocks(b)[1]
 
 
@@ -60,15 +63,22 @@ def verdicts(takes):
     return close
 
 
-def judge_files():
-    clips = [W.load(os.path.join(OUT, w + '.mp3')) for w in WORDS]
-    out = {w: {'heard': {}, 'score': {}, 'f': [round(v) for v in W.formants(c)], 'db': round(float(W.loudness(c, 16000)), 1)} for w, c in zip(WORDS, clips)}
+def judge_files(words=WORDS):
+    clips = [W.load(os.path.join(OUT, w + '.mp3')) for w in words]
+    out = {w: {'heard': {}, 'score': {}, 'f': [round(v) for v in W.formants(c)], 'db': round(float(W.loudness(c, 16000)), 1)} for w, c in zip(words, clips)}
     for m in ('base.en', 'small.en', 'tiny.en'):
-        for w, (txt, sc) in zip(WORDS, W.listen(clips, [[w] + NEAR[w] for w in WORDS], m)): out[w]['heard'][m] = txt; out[w]['score'][m] = sc
+        for w, (txt, sc) in zip(words, W.listen(clips, [[w] + NEAR[w] + BESIDE[w] for w in words], m)): out[w]['heard'][m] = txt; out[w]['score'][m] = sc
     return out
 
 
 if __name__ == '__main__':
+    if 'beside' in opt:   # only the clips that can be asked for beside a word without a recording
+        some = [w for w in WORDS if BESIDE[w]]; now = judge_files(some)
+        for w in some:
+            for x in BESIDE[w]:
+                ahead = [round(now[w]['score'][m][w] - now[w]['score'][m][x], 1) for m in W.MODELS]
+                print('FAIL' if sum(a > 0 for a in ahead) < 2 or min(ahead) < -2 else 'ok  ', f'{w}/{x}', ahead, list(now[w]['heard'].values()), flush=True)
+        sys.exit()
     if 'check' in opt: verdicts(judge_files()); sys.exit()
     full, d, n = {}, os.path.join(opt['pool'], VOICE), int(opt.get('takes', 8))
     score = lambda w, t: sum(min(5, W.margin(t['score'][m], w)) for m in t['score']) + 2 * sum(W.same_sound(w, t['heard'][m]) for m in t['heard'])
@@ -76,7 +86,7 @@ if __name__ == '__main__':
     def judge(words, takes, count):   # the finished files, heard again (word_ear.finals)
         got = W.audition(words, NEAR, LEX, VOICE, [SPEED], takes, opt['pool'], quick=True)
         for w in words:
-            full[w] = W.finals(w, got[w], NEAR[w], d, count, 1000); json.dump(got[w], open(os.path.join(d, w + '.json'), 'w'))
+            full[w] = W.finals(w, got[w], NEAR[w] + BESIDE[w], d, count, 1000); json.dump(got[w], open(os.path.join(d, w + '.json'), 'w'))
 
     def choose():
         pick = {w: max(full[w], key=lambda t: score(w, t)) for w in WORDS}

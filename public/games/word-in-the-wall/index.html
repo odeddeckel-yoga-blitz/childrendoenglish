@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Short Vowels Game for Kids: Word in the Wall | Children Do English</title>
-<meta name="description" content="A free game for kids to practise short vowels and letter sounds in English: a wall says the next word, change one letter and run through it. cat, cut, cup, without end.">
+<meta name="description" content="A free game for kids to practise short vowels and letter sounds in English: a wall says the next word, change one letter and run through it. hat, hut, hot, without end.">
 <link rel="canonical" href="https://childrendoenglish.com/games/word-in-the-wall/">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Children Do English">
 <meta property="og:title" content="Short Vowels Game for Kids: Word in the Wall">
-<meta property="og:description" content="You are the word cat. The wall says cut. Change one letter before it arrives. Free, no sign-up.">
+<meta property="og:description" content="You are the word hat. The wall says hut. Change one letter before it arrives. Free, no sign-up.">
 <meta property="og:url" content="https://childrendoenglish.com/games/word-in-the-wall/">
 <meta property="og:image" content="https://childrendoenglish.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -72,7 +72,7 @@
   #board.both{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr auto;}
   .said{background:var(--paper);border-radius:18px;padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:118px;box-shadow:0 3px 0 rgba(24,32,58,.2);} .said.now{background:var(--sun);}
   .cap{font-size:16px;font-weight:500;} .big{font-size:42px;font-weight:600;line-height:1.05;} .big b{font-weight:600;color:#b3261e;border-bottom:5px solid currentColor;} .now .big b{color:#7a1710;} .mean{font-size:17px;font-weight:500;}
-  #goOn{grid-column:1/3;min-height:48px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:19px;}
+  #goOn{grid-column:1/3;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:19px;}
 
   #card{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:rgba(24,32,58,.6);display:flex;padding:14px;overflow-y:auto;}
   .card{position:relative;margin:auto;background:var(--paper);border-radius:26px;padding:20px 18px;width:100%;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;}
@@ -90,12 +90,15 @@
 
   @supports not (width:min(1px,2px)){#app{--b:48px;}}
   @media(max-width:380px){.pill{padding:0 9px;font-size:14px;} .top{gap:6px;} #hear{font-size:18px;} .lv .ghost{padding:4px 7px;font-size:15px;}}
+  /* a low screen: the card after a level shows its stars, both ways on and the next game without scrolling */
+  @media(max-height:640px){#card{padding:8px;} .card{padding:12px 14px;gap:6px;} .end h2{font-size:22px;} .end .stars svg{width:30px;} .end .been{display:none;} .end .primary,.end .ghost{min-height:44px;padding:6px 14px;font-size:17px;}
+    .end .cde-nx{padding:8px;grid-template-columns:56px minmax(0,1fr);gap:1px 10px;} .end .cde-nx img{width:52px;height:52px;border-width:3px;} .end .cde-nx .cde-name{font-size:19px;} .end .cde-nx .cde-why{font-size:15px;line-height:1.2;} .end .cde-nx .cde-btn{min-height:44px;font-size:17px;margin-top:3px;}}
   @media(max-height:600px){#tip{margin-bottom:3px;font-size:16px;} #board{min-height:200px;} .col{gap:5px;} .tile{min-height:45px;}}
   @media(min-width:760px) and (min-height:700px){#hear{min-height:64px;font-size:24px;} .tile{min-height:54px;font-size:34px;} #board{min-height:236px;} #tip{font-size:20px;} .big{font-size:54px;} .pill{font-size:17px;} #bubble{font-size:26px;top:70px;} #bubble svg{width:66px;}}
   @media(max-height:480px) and (orientation:landscape){#app{--b:min(8vw,15vh);min-height:330px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);} #world{grid-row:1/3;border-radius:0 0 18px 0;} #bar{margin:8px 66px 0 8px;} #play{overflow-y:auto;}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;} #me.flat{transform:translateX(-50%) scale(1.3,.16);} #paper.torn,#wall.past{opacity:0;}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Word in the Wall?", "acceptedAnswer": {"@type": "Answer", "text": "You are a word of three letters on legs. Each wall says the next word aloud, and exactly one letter has to change. Tap the new letter under the old one before the wall arrives, and you run through."}}, {"@type": "Question", "name": "Which English does it practise?", "acceptedAnswer": {"@type": "Answer", "text": "Hearing and spelling short words. First only the first letter changes, then the first or the last. Then come the short vowels, one pair at a time: a or i (hat, hit), a or u (cat, cut), e or i (pen, pin), o or u (hot, hut) and a or e (bad, bed). After that come sh, ch and th, and i or ee (chip, cheap). There are 12 levels of eight walls."}}, {"@type": "Question", "name": "Why does the wall not show the word?", "acceptedAnswer": {"@type": "Answer", "text": "So that a child listens instead of copying letters. With the sound off, the wall shows a picture or the word in Hebrew or Spanish instead, never the English word."}}, {"@type": "Question", "name": "Is there a timer?", "acceptedAnswer": {"@type": "Answer", "text": "The first two levels wait for the child. Later walls roll closer, faster after right answers and slower after wrong ones. Nothing is lost by a wrong answer, and \"The walls wait for me\" in the level list makes every wall wait."}}, {"@type": "Question", "name": "Whose voice is it?", "acceptedAnswer": {"@type": "Answer", "text": "The voice is computer-generated. All words are spoken by the same voice, so a child can only go by the sound of the word."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Word in the Wall?", "acceptedAnswer": {"@type": "Answer", "text": "You are a word of three letters on legs. Each wall says the next word aloud, and exactly one letter has to change. Tap the new letter under the old one before the wall arrives, and you run through."}}, {"@type": "Question", "name": "Which English does it practise?", "acceptedAnswer": {"@type": "Answer", "text": "Hearing and spelling short words. First only the first letter changes, then the first or the last. Then come the short vowels, one pair at a time: a or i (hat, hit), a or u (hat, hut), e or i (pen, pin) and a or e (bad, bed). After that come sh, ch and th, and i or ee (chip, cheap). There are 11 levels of eight walls."}}, {"@type": "Question", "name": "Why does the wall not show the word?", "acceptedAnswer": {"@type": "Answer", "text": "So that a child listens instead of copying letters. With the sound off, the wall shows a picture or the word in Hebrew or Spanish instead, never the English word."}}, {"@type": "Question", "name": "Is there a timer?", "acceptedAnswer": {"@type": "Answer", "text": "The first two levels wait for the child. Later walls roll closer, faster after right answers and slower after wrong ones. Nothing is lost by a wrong answer, and \"The walls wait for me\" in the level list makes every wall wait."}}, {"@type": "Question", "name": "Whose voice is it?", "acceptedAnswer": {"@type": "Answer", "text": "The voice is computer-generated. All words are spoken by the same voice, so a child can only go by the sound of the word."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
 </head>
 <body>
 <main>
@@ -122,7 +125,7 @@
   <div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle" hidden></div>
   <section class="about">
     <h2>Word in the Wall: hear one sound, change one letter</h2>
-    <p>Word in the Wall is a free game for kids to practise short vowels and letter sounds in English. You are a short word on legs, for example <b>cat</b>. A wall comes down the road and says the next word: <b>cut</b>. Change the one letter that is different, and you run through the wall and are <b>cut</b> now. The next wall says <b>cup</b>, and so on without end.</p>
+    <p>Word in the Wall is a free game for kids to practise short vowels and letter sounds in English. You are a short word on legs, for example <b>hat</b>. A wall comes down the road and says the next word: <b>hut</b>. Change the one letter that is different, and you run through the wall and are <b>hut</b> now. The next wall says <b>hot</b>, and so on without end.</p>
     <h2>How to play</h2>
     <ol>
       <li>Listen to the wall. Tap the yellow button to hear the word again.</li>
@@ -134,7 +137,7 @@
     <h3>How do you play Word in the Wall?</h3>
     <p>You are a word of three letters on legs. Each wall says the next word aloud, and exactly one letter has to change. Tap the new letter under the old one before the wall arrives, and you run through.</p>
     <h3>Which English does it practise?</h3>
-    <p>Hearing and spelling short words. First only the first letter changes, then the first or the last. Then come the short vowels, one pair at a time: a or i (hat, hit), a or u (cat, cut), e or i (pen, pin), o or u (hot, hut) and a or e (bad, bed). After that come sh, ch and th, and i or ee (chip, cheap). There are 12 levels of eight walls.</p>
+    <p>Hearing and spelling short words. First only the first letter changes, then the first or the last. Then come the short vowels, one pair at a time: a or i (hat, hit), a or u (hat, hut), e or i (pen, pin) and a or e (bad, bed). After that come sh, ch and th, and i or ee (chip, cheap). There are 11 levels of eight walls.</p>
     <h3>Why does the wall not show the word?</h3>
     <p>So that a child listens instead of copying letters. With the sound off, the wall shows a picture or the word in Hebrew or Spanish instead, never the English word.</p>
     <h3>Is there a timer?</h3>
