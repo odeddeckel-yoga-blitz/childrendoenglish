@@ -38,6 +38,15 @@ describe('the facts on the game pages', () => {
     for (const id of ['word-memory', 'word-zapper', 'spelling-forge', 'category-conveyor']) for (const n of counts(page(id).all, 'topics')) expect(n, `${id}: ${n} topics`).toBe(GAME_TOPICS[id].length);
     expect(page('picture-bingo').body).toMatch(/Words come from twelve topics/); expect(GAME_TOPICS['picture-bingo']).toHaveLength(12);
   });
+  it('Word Zapper: four sentences on what it practises, its topics, for whom, and how a run ends, as the game plays', () => {
+    const { d } = page('word-zapper'), text = flat(d.querySelector('#menu > section.about p').textContent), code = read('word-zapper', 'game.js');
+    expect(text.match(/[.!?](?= |$)/g)).toHaveLength(4);
+    expect(text).toMatch(/practises listening/); expect(counts(text, 'topics')).toEqual([13]);
+    expect(text).toContain(`ages ${GAME_CARDS.find((c) => c.id === 'word-zapper').who.match(/\d+-\d+/)[0].replace('-', ' to ')}`);
+    expect(text).toContain('all three shields'); expect(code).toMatch(/shields:3, tier:1/);
+    expect(text).toContain('from level 2, after three wrong taps'); expect(code).toContain('if(S.tier>=2&&S.wrongTaps>=3){ loseShield(); return; }');
+    expect(d.querySelector('#startBtn').compareDocumentPosition(d.querySelector('section.about')) & 4).toBe(4);
+  });
   it('Category Conveyor names every bin it can show', () => {
     const { body } = page('category-conveyor'), bins = [...read('category-conveyor', 'game.js').matchAll(/^ {2}\w+: *\{ name:'(\w+)'/gm)].map((m) => m[1]);
     expect(bins).toHaveLength(12);
