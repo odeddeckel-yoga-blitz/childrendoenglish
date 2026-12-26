@@ -44,6 +44,7 @@ export const GAME_HUB = {
   'letter-drop': { skill: 'spelling', grades: [2, 5], color: C.blue, pics: ['cat', 'star', 'fish'], en: 'Catch the letters in order', he: 'תופסים את האותיות לפי הסדר' },
   'shopping-list': { skill: 'listening', grades: [1, 5], color: C.green, pics: ['milk', 'bread', 'cheese'], en: 'Hear the list, fill the basket', he: 'שומעים רשימה וממלאים את הסל' },
   'three-blue-cats': { since: '2026-12-26', skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@blueCat', '@blueCat', '@blueCat'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
+  'robot-chef': { since: '2026-12-28', skill: 'sentences', grades: [2, 6], color: C.orange, pics: ['@robot', 'cake', 'tomato'], en: 'Tell the robot what to cook', he: 'אומרים לרובוט מה לבשל' },
 };
 
 export const fitsGrades = (id, grades) => {

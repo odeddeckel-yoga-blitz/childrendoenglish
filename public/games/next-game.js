@@ -47,6 +47,7 @@
     'true-or-false':{p:'/images/lion',n:'True or False',s:'sentences',e:4,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
     'shopping-list':{p:'/images/bread',n:'Shopping List',s:'listen',e:4,en:'Hear the list and find everything.',he:'שומעים את הרשימה ומוצאים הכול.',es:'Escucha la lista y encuentra todo.'},
     'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'Three Blue Cats',s:'sentences',e:3,en:'Tap English words and the world does what they say.',he:'לוחצים על מילים באנגלית והעולם עושה מה שאמרתם.',es:'Toca palabras en inglés y el mundo hace lo que dicen.'},
+    'robot-chef':{p:'/games/robot-chef/shot',n:'Robot Chef',s:'sentences',e:4,en:'Tell the robot what to cook, in English.',he:'אומרים לרובוט באנגלית מה לבשל.',es:'Dile al robot en inglés qué cocinar.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
   var TOPIC={
@@ -254,7 +255,7 @@
   function $(i){ return document.getElementById(i); }
   function playing(){
     var m=$('menu'), o=$('over')||$('win');
-    if(!m) return !!window.CDE_PLAYING&&window.CDE_PLAYING();     // Three Blue Cats: no start screen
+    if(!m) return !!window.CDE_PLAYING&&window.CDE_PLAYING();     // Three Blue Cats, Robot Chef: no start screen
     if(o) return !m.classList.contains('show')&&!o.classList.contains('show');
     var a=$('app'); return !!m.hidden&&!!a&&!!a.firstChild&&!a.querySelector('.card');
   }
