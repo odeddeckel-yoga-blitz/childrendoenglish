@@ -15,7 +15,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const PROV = path.join(ROOT, 'briefs/voice-provenance');
 const sha1 = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex');
 const baseline = parseCsv(fs.readFileSync(path.join(PROV, 'baseline-2026-11-22.csv'), 'utf8'));
-const ships = fs.readdirSync(PROV).filter((f) => /^ship-\d+\.csv$/.test(f));
+const ships = fs.readdirSync(PROV).filter((f) => /^ship-\d+\.csv$/.test(f)).sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));   // ship-10 after ship-9
 const shipRows = ships.flatMap((s) => parseCsv(fs.readFileSync(path.join(PROV, s), 'utf8')).map((r) => ({ ...r, ship: s })));
 const OK_VOICE = /^(en_GB-jenny_dioco-medium|en_US-kristin-medium|en_US-ljspeech-high)\b/;
 
@@ -35,7 +35,8 @@ describe('voice ship batches', () => {
       if (last.get(r.file) === r.ship && sha1(r.file) !== r.sha1) bad.push(`${r.file}: bytes differ from ${r.ship}`);
       if (!OK_VOICE.test(r.voice) || /amy|lessac|hfc|ryan/i.test(family(r.voice))) bad.push(`${r.file}: voice ${r.voice}`);
       if (!r.licence) bad.push(`${r.file}: no licence`);
-      if (!base.has(r.file)) bad.push(`${r.file}: not in the baseline`);
+      if (r.old_voice === 'new clip') { if (base.has(r.file) || r.old_sha1) bad.push(`${r.file}: called new, but there was a clip`); }
+      else if (!base.has(r.file)) bad.push(`${r.file}: not in the baseline`);
       else if (base.get(r.file).sha1 !== r.old_sha1 && !(shas.get(r.file) || new Set()).has(r.old_sha1)) bad.push(`${r.file}: old_sha1 is neither the baseline file nor an earlier batch's clip`);
       if (r.sha1 === r.old_sha1) bad.push(`${r.file}: not re-rendered`);
     }
