@@ -1,31 +1,20 @@
-// Grammar pilot topic pages (plan briefs/grammar-learners-pilot-2026-11-17.md; owner build go 11-18, ships after 11-28):
-// one page per topic and language = a short rule (3–5 lines with examples, in the page language), the game, and a
-// printable worksheet with an answer key (scripts/build-worksheets.mjs grammarWorksheetHtml, from the game's own
-// gated item bank).
-//   es  /es/gramatica/<tema>/            (Spanish-speaking kids, "primaria")
-//   he  /he/english-grammar/<topic>/     (like /he/english-words/<topic>/; grade label כיתות ד׳–ו׳)
-//   en  /grammar/<topic>/                (lean: rule, game, worksheet; kill rule in the plan)
-// Self canonical + hreflang en / he / es / x-default on every page.
-//
-// Wave 1 (prepositions, pronouns, past simple) ships with GRAMMAR_HOLD = false (owner OK 11-21); wave 2 (is-are-can,
-// what-are-they-doing) stays on hold/grammar-pilot-1118. While GRAMMAR_HOLD is true the pages and games are
-// HELD: built with noindex (generate-sitemap.js skips noindex pages) and linked from NO other page —
-// only the topic pages link to each other and to their games, which are noindex too (public/games/<game>/index.html,
-// "GRAMMAR_HOLD" comment) and in no registry (src/data/arcadeGames.js), so /games/ and the home spotlight don't change.
-// src/__tests__/grammarItems.test.js holds all of that. To ship: set GRAMMAR_HOLD = false, drop the games' noindex
-// line, add the games to arcadeGames.js + the /games/ hub cards, and link the topic pages from /he/, /es/ and /games/.
+// The grammar topic pages: a short rule in the language of the page (3 to 5 lines with examples), the game, and a worksheet to
+// print with its answers (scripts/build-worksheets.mjs grammarWorksheetHtml, from the game's own sentences).
+//   en  /grammar/<topic>/     he  /he/english-grammar/<topic>/     es  /es/gramatica/<tema>/
+// Look and head of the hub (scripts/hub/shell.mjs); printed, only the rule and the sheet are left. Every page names the other two
+// (hreflang) and itself. The game pages say what the game is, these pages say the rule: different searches, linked both ways.
+// src/__tests__/grammarItems.test.js holds the texts, the links and the answers.
 import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { grammarWorksheetHtml, GR_SHEET_CSS } from './build-worksheets.mjs';
-
-export const GRAMMAR_HOLD = false;
+import { hubPage, crumbs, breadcrumbLd, say } from './hub/shell.mjs';
 
 const B = (s) => `<bdi dir="ltr" lang="en">${s}</bdi>`;   // English inside Hebrew
 const I = (s) => `<i lang="en">${s}</i>`;                 // English inside Spanish / English
 
 export const GRAMMAR_TOPICS = [
   {
-    id: 'prepositions', game: 'where-is-it', gameName: 'Where Is It?',
+    id: 'prepositions', game: 'where-is-it', color: '#bfe0ff', pics: ['cat-in-box', 'ball-under-table', 'book-on-chair'], gameName: 'Where Is It?',
     slug: { en: 'prepositions', he: 'prepositions', es: 'preposiciones' },
     en: {
       name: 'Prepositions of place', h1: 'Prepositions of Place for Kids',
@@ -62,7 +51,7 @@ export const GRAMMAR_TOPICS = [
     },
   },
   {
-    id: 'pronouns', game: 'pronoun-swap', gameName: 'Pronoun Swap',
+    id: 'pronouns', game: 'pronoun-swap', color: '#b9ecdf', pics: ['tom', 'anna', 'kite'], gameName: 'Pronoun Swap',
     slug: { en: 'pronouns', he: 'pronouns', es: 'pronombres' },
     en: {
       name: 'Pronouns', h1: 'Subject and Object Pronouns for Kids',
@@ -100,7 +89,7 @@ export const GRAMMAR_TOPICS = [
     },
   },
   {
-    id: 'past-simple', game: 'yesterday-i', gameName: 'Yesterday I…',
+    id: 'past-simple', game: 'yesterday-i', color: '#ffb8a6', pics: ['play', 'paint', 'plant'], gameName: 'Yesterday I',
     slug: { en: 'past-simple', he: 'past-simple', es: 'pasado-simple' },
     en: {
       name: 'Past simple', h1: 'Past Simple for Kids: -ed, was and were',
@@ -138,7 +127,7 @@ export const GRAMMAR_TOPICS = [
   },
 ];
 
-// page chrome per language
+// the words of the page itself, per language
 export const UI = {
   en: {
     dir: 'ltr', grade: 'Ages 8–12', ruleH: 'The rule', playH: 'Play the game', play: 'Play', playNote: 'Free, no sign-up. The sentences are read by a computer voice (text-to-speech).',
@@ -166,98 +155,51 @@ export const UI = {
   },
 };
 export const grammarPath = (t, lang) => (lang === 'en' ? `/grammar/${t.slug.en}/` : lang === 'es' ? `/es/gramatica/${t.slug.es}/` : `/he/english-grammar/${t.slug.he}/`);
-// The doors into the pilot from other pages (/he/, /es/, /es/primaria/, /games/): [{href, name (plain text), game, gameName}]
-export const grammarLinks = (lang) => GRAMMAR_TOPICS.map((t) => ({ href: grammarPath(t, lang), name: t[lang].name.replace(/<[^>]+>/g, ''), game: t.game, gameName: t.gameName }));
-export const grammarPaths = () => GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l)));
+const LANGS = ['en', 'he', 'es'], bare = (s) => s.replace(/<[^>]+>/g, '');
+/** The links to these pages from the other pages: [{ href, name (plain text), game, gameName }] */
+export const grammarLinks = (lang) => GRAMMAR_TOPICS.map((t) => ({ href: grammarPath(t, lang), name: bare(t[lang].name), game: t.game, gameName: t.gameName }));
 
 const CSS = `
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #eff6ff; color: #1e293b; line-height: 1.6; }
-    .hero { background: #1d4ed8; color: #fff; padding: 1.6rem 1rem 1.4rem; text-align: center; }
-    .hero h1 { font-size: 1.6rem; line-height: 1.3; margin: 0.3rem 0; }
-    .hero .grade { display: inline-block; background: #fff; color: #1e40af; font-weight: 800; font-size: 0.85rem; border-radius: 999px; padding: 0.1rem 0.75rem; }
-    .breadcrumb { padding: 0.4rem 1rem; font-size: 0.85rem; color: #4b5a6e; max-width: 860px; margin: 0 auto; }
-    .breadcrumb a { color: #1d4ed8; text-decoration: underline; }
-    .container { max-width: 860px; margin: 0 auto; padding: 0 1rem 2rem; }
-    .box { background: #fff; border-radius: 0.75rem; padding: 1.1rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1.1rem; }
-    .box h2 { font-size: 1.2rem; margin-bottom: 0.4rem; color: #1e3a8a; }
-    .rule ul { padding-inline-start: 1.25rem; } .rule li { margin-bottom: 0.35rem; }
-    .rule i, .rule bdi { font-style: normal; color: #0f4c81; }
-    .gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.4rem; margin-top: 0.6rem; }
-    .gloss div { display: flex; gap: 0.5rem; align-items: baseline; background: #eff6ff; border-radius: 0.5rem; padding: 0.3rem 0.6rem; }
-    .gloss dt { font-weight: 800; color: #0f4c81; } .gloss dd { color: #334155; }
-    .play-btn { display: inline-flex; align-items: center; gap: 0.4rem; background: #0f766e; color: #fff; font-weight: 800; font-size: 1.1rem; text-decoration: none; padding: 0.7rem 1.4rem; border-radius: 999px; min-height: 44px; }
-    .note { font-size: 0.85rem; color: #475569; margin-top: 0.5rem; }
-    .print-btn { display: inline-block; background: #2563eb; color: #fff; padding: 0.7rem 1.5rem; border-radius: 0.5rem; font-weight: 700; font-size: 1rem; cursor: pointer; border: 0; min-height: 44px; margin: 0.4rem 0; }
-    .topics a { color: #1d4ed8; font-weight: 600; margin-inline-end: 1rem; }
-    footer { text-align: center; font-size: 0.85rem; color: #5b6779; padding: 1.5rem 1rem; }
-    footer a { color: #5b6779; }
-    [dir="rtl"] .rule ul { padding-inline-start: 1.25rem; }
-    @media print {
-      body { background: #fff; }
-      .hero, .breadcrumb, .play, .ws-intro, .topics-box, footer, .crawl-mesh, .no-print { display: none !important; }
-      .container { max-width: none; padding: 0; }
-      .rule { box-shadow: none; padding: 0 0 0.6rem; border-bottom: 1px solid #cbd5e1; margin-bottom: 0.8rem; }
-      .rule h2 { font-size: 1rem; }
-    }
+.gtop{background:var(--c);border-radius:26px;padding:18px 20px;margin:14px 0 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}.gtop h2{margin:0 0 10px}.gtop p{margin:12px 0 0;font-size:16px}
+.gbox{background:var(--card);border-radius:24px;padding:18px 20px;margin:14px 0 0}.gbox h2{margin:0 0 6px}.gbox ul{margin:0;padding-inline-start:22px}.gbox li{margin:0 0 8px}.gbox li b{font-weight:600}.gbox :is(i,bdi){font-style:normal;color:#2f2370}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0 0}.gloss div{display:flex;gap:8px;align-items:baseline;background:var(--bg);border-radius:12px;padding:5px 12px}.gloss dt{font:600 18px Fredoka,"Fredoka F","Trebuchet MS",sans-serif}.gloss dd{margin:0;color:var(--soft)}
+.langs{margin:0}.gtop .btn svg{margin-inline-end:8px}
+@media(max-width:620px){.gtop{grid-template-columns:minmax(0,1fr);padding:16px}.gtop .stk{order:-1;max-width:280px;margin:auto}.gbox{padding:16px 14px}}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}.crumb,.lead,.langs,.gtop,.gprint,.more,h1,.mesh-legal,.skip{display:none!important}.gbox{padding:0 0 8px;margin:0;border-radius:0;border-bottom:1px solid #b9b2a0}.gbox h2{font-size:18px}.gbox li{margin-bottom:3px;font-size:14px}.gloss{display:none}}
 ${GR_SHEET_CSS}`;
+const PLAY = '<svg aria-hidden="true" focusable="false" width="22" height="22"><use href="/icons.svg#i-play"/></svg>';
 
-function pageHtml({ SITE, t, lang, publicDir, escapeHtml }) {
-  const L = t[lang], U = UI[lang], path = grammarPath(t, lang), url = SITE + path;
-  const gameHref = `/games/${t.game}/${lang === 'en' ? '' : `?lang=${lang}`}`;
+function page({ t, lang, publicDir, escapeHtml }) {
+  const L = t[lang], U = UI[lang], path = grammarPath(t, lang), he = lang === 'he';
+  const idx = { en: '/games/', he: '/he/english-games/', es: '/es/primaria/#games-h' }[lang];
   const T = { ...U.sheet, grade: U.grade, sheet: `${U.sheet.sheet}: ${L.name}`, taskB: U.taskB[t.game] || U.taskB[t.game === 'where-is-it' ? 'prep' : 'swap'] };
   if (t.game === 'pronoun-swap') T.taskA = U.taskASwap;
-  const ws = grammarWorksheetHtml({ publicDir, game: t.game, T, esc: escapeHtml, lang });
-  const alt = ['en', 'he', 'es'].map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${grammarPath(t, l)}">`).join('\n  ');
-  const crumbs = [[U.home[0], SITE + U.home[1]], [L.name.replace(/<[^>]+>/g, ''), url]];
-  const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
-  const others = GRAMMAR_TOPICS.filter((x) => x !== t).map((x) => `<a href="${grammarPath(x, lang)}">${x[lang].name}</a>`).join(' ');
-  const plainTitle = L.title, desc = L.description;
-  return `<!DOCTYPE html>
-<html lang="${lang}" dir="${U.dir}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(plainTitle)}</title>
-  <meta name="description" content="${escapeHtml(desc)}">
-${GRAMMAR_HOLD ? '  <meta name="robots" content="noindex">\n' : ''}  <link rel="canonical" href="${url}">
-  ${alt}
-  <link rel="alternate" hreflang="x-default" href="${SITE}${grammarPath(t, 'en')}">
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <meta property="og:title" content="${escapeHtml(plainTitle.replace(/ \| Children Do English$/, ''))}">
-  <meta property="og:description" content="${escapeHtml(desc)}">
-  <meta property="og:url" content="${url}"><meta property="og:type" content="article">
-  <meta property="og:image" content="${SITE}/og-image.png">
-  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-  <style>${CSS}</style>
-</head>
-<body>
-  <header class="hero"><span class="grade">${U.grade}</span><h1>${L.h1}</h1></header>
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="${U.home[1]}">${U.home[0]}</a> › ${L.name}</nav>
-  <main class="container">
-    <section class="box rule" id="rule"><h2>${U.ruleH}</h2><ul>${L.rule.map((r) => `<li>${r}</li>`).join('')}</ul>${L.gloss ? `
-      <dl class="gloss">${L.gloss.map(([en, tr]) => `<div><dt dir="ltr" lang="en">${en}</dt><dd>${tr}</dd></div>`).join('')}</dl>` : ''}</section>
-    <section class="box play"><h2>${U.playH}</h2><a class="play-btn" href="${gameHref}"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> ${U.play}: <bdi dir="ltr" lang="en">${t.gameName}</bdi></a><p class="note">${U.playNote}</p></section>
-    <section class="box ws-intro"><h2>${U.wsH}</h2><p>${U.wsNote}</p><button class="print-btn" type="button" data-print>${U.print}</button></section>
-    ${ws.html}
-    <section class="box topics-box"><h2>${U.more}</h2><p class="topics">${others}</p></section>
-  </main>
-  <footer><a href="${U.home[1]}">Children Do English</a> &middot; <a href="/privacy">Privacy</a></footer>
-  <script defer src="/print-btn.js"></script>
-</body>
-</html>
-`;
+  const ws = grammarWorksheetHtml({ publicDir, game: t.game, T, esc: escapeHtml });
+  const tile = (x) => `<a class="t" href="${grammarPath(x, lang)}"><span class="p" style="padding:0;overflow:hidden"><img src="/games/${x.game}/img/${x.pics[0]}.webp" alt="" width="54" height="54" loading="lazy" decoding="async"></span><span><b>${x[lang].name}</b></span></a>`;
+  const names = { en: 'English', he: 'עברית', es: 'Español' };
+  return hubPage({
+    lang, path, title: L.title, description: L.description, altPath: grammarPath(t, he ? 'en' : lang === 'es' ? 'en' : 'he'), css: CSS,
+    alternates: [...LANGS.map((l) => [l, grammarPath(t, l)]), ['x-default', grammarPath(t, 'en')]],
+    schemas: [breadcrumbLd([[U.home[0], U.home[1]], [say(lang, 'navGames'), idx.replace(/#.*/, '')], [bare(L.name), path]])],
+    body: `${crumbs(lang, [[idx, say(lang, 'navGames')], [null, L.name]])}
+<h1>${L.h1}</h1>
+<p class="lead">${U.grade}</p>
+<nav class="mini langs" aria-label="${LANGS.map((l) => names[l]).join(', ')}">${LANGS.filter((l) => l !== lang).map((l) => `<a href="${grammarPath(t, l)}" lang="${l}" hreflang="${l}">${names[l]}</a>`).join('')}</nav>
+<section class="gbox rule" id="rule"><h2>${U.ruleH}</h2><ul>${L.rule.map((r) => `<li>${r}</li>`).join('')}</ul>${L.gloss ? `
+<dl class="gloss">${L.gloss.map(([en, tr]) => `<div><dt dir="ltr" lang="en">${en}</dt><dd>${tr}</dd></div>`).join('')}</dl>` : ''}</section>
+<section class="gtop play" style="--c:${t.color}"><div><h2>${U.playH}</h2><a class="btn" href="/games/${t.game}/${lang === 'en' ? '' : `?lang=${lang}`}">${PLAY}<span>${U.play}: <bdi dir="ltr" lang="en">${t.gameName}</bdi></span></a><p>${U.playNote}</p></div><div class="stk" aria-hidden="true">${t.pics.map((p) => `<img src="/games/${t.game}/img/${p}.webp" alt="" width="150" height="150" decoding="async">`).join('')}</div></section>
+<div class="gprint" id="worksheet"><h2>${U.wsH}</h2><p>${U.wsNote}</p><button class="btn" type="button" data-print>${U.print}</button></div>
+${ws.html}
+<section class="more"><h2>${U.more}</h2><div class="topics" style="margin-top:12px">${GRAMMAR_TOPICS.filter((x) => x !== t).map(tile).join('')}</div></section>
+<script defer src="/print-btn.js"></script>`,
+  });
 }
 
-export function buildGrammarPages({ SITE, distDir, publicDir, writePage, escapeHtml }) {
-  let n = 0;
-  for (const t of GRAMMAR_TOPICS) {
-    for (const lang of ['en', 'he', 'es']) {
-      const dir = join(distDir, grammarPath(t, lang));
-      mkdirSync(dir, { recursive: true });
-      writePage(join(dir, 'index.html'), pageHtml({ SITE, t, lang, publicDir, escapeHtml }));
-      n++;
-    }
+export function buildGrammarPages({ distDir, publicDir, writePage, escapeHtml }) {
+  for (const t of GRAMMAR_TOPICS) for (const lang of LANGS) {
+    const dir = join(distDir, grammarPath(t, lang));
+    mkdirSync(dir, { recursive: true });
+    writePage(join(dir, 'index.html'), page({ t, lang, publicDir, escapeHtml }));
   }
-  return n;
+  return GRAMMAR_TOPICS.length * LANGS.length;
 }

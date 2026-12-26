@@ -12,5 +12,5 @@ export const FACES = [
   stand('Rubik', PLAIN, LATIN, 103.8, 0.935, 0.25), stand('Rubik', PLAIN, HEBREW, 103.2, 0.935, 0.25),
 ].join('\n');
 /** What the first screen shows: a Hebrew page has Hebrew text, and the site's and the games' names in Latin Fredoka. */
-export const PRELOAD = { en: ['fredoka-latin', 'rubik-latin'], he: ['fredoka-hebrew', 'rubik-hebrew', 'fredoka-latin'] };
+export const PRELOAD = { en: ['fredoka-latin', 'rubik-latin'], es: ['fredoka-latin', 'rubik-latin'], he: ['fredoka-hebrew', 'rubik-hebrew', 'fredoka-latin'] };
 export const preloads = (lang) => PRELOAD[lang].map((f) => `  <link rel="preload" as="font" type="font/woff2" href="/fonts/${f}.woff2" crossorigin />`).join('\n');
