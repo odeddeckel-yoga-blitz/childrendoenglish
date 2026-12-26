@@ -52,6 +52,6 @@ export function closeGame() {
   document.body.innerHTML = ''; document.head.querySelectorAll('style,script').forEach((s) => s.remove());
   document.documentElement.className = '';
   for (const k of ['CDE_WAY', 'CDE_NOW', 'CDE_LEVEL', 'CDE_END', 'CDE_STRINGS', 'CDE_LANG', 'CDE_GAME_TOPICS', 'CDE_BANK', 'CDE_WORDMEM', 'CDE_WORD', 'cdeSay', 'cdeSayDone', 'cdeHush', 'cdePreload', 'CDE_DRAWN',
-    'WZ', 'SF', 'CC', 'OO', 'WM', 'OPP', 'TF', 'FE', 'SB', 'BS', 'SS', 'LD', 'SL', 'ML', 'PB', 'S']) delete window[k];
+    'WZ', 'SF', 'CC', 'OO', 'WM', 'OPP', 'TF', 'FE', 'SB', 'BS', 'SS', 'LD', 'SL', 'ML', 'PB', 'S', 'GR', 'GR_BANK', 'CDE_GRAMMAR', 'WI_SCENE']) delete window[k];
 }
 export const tick = async (ms = 0) => { await vi.advanceTimersByTimeAsync(ms); };

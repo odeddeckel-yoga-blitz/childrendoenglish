@@ -1,0 +1,1385 @@
+{
+ "voice": "en_GB-jenny_dioco-medium",
+ "clips": {
+  "where-is-it/the-cat-is-in-the-box": {
+   "speed": 1.1,
+   "sha1": "d8175149e7a7f9ffda2b490acbe45422d8bb8a18",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-next-to-the-box": {
+   "speed": 0.95,
+   "sha1": "bc7e2ebd3e56f68795f57f14dfb531c740eed2c9",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-on-the-table": {
+   "speed": 1.1,
+   "way": 2,
+   "sha1": "1e608e71aa966a9027afa16d96d1ec41698acf3e",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-under-the-table": {
+   "speed": 1.3,
+   "sha1": "1835e5eabd240b73d027d8eb1e8cd88d388c5c04",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-next-to-the-table": {
+   "speed": 0.95,
+   "sha1": "83e239059ab299db72bda958da87413ee79f1608",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-on-the-chair": {
+   "speed": 1.1,
+   "sha1": "78a0808fd03dc97d9fea3c75365464c7be7bee98",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-under-the-chair": {
+   "speed": 1.1,
+   "sha1": "7e050c2fa4041d8989dbc0998fce8f0360e3cd1c",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-next-to-the-chair": {
+   "speed": 1.15,
+   "sha1": "753dbefeea93b6f0988751a765de998b8ffa8917",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-on-the-bed": {
+   "speed": 0.95,
+   "sha1": "92011d8c1ad1142853da1459e826a2e4efefa18e",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-under-the-bed": {
+   "speed": 1.0,
+   "sha1": "6ad59ee8d315451eb8bde863e29a3014bb06fc96",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-next-to-the-bed": {
+   "speed": 1.2,
+   "sha1": "5f6d17c78acf1a41e90e4100f73ca54282e9fb4a",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-on-the-sofa": {
+   "speed": 1.2,
+   "sha1": "28608d3d943901512344d9f280959ccfe55176af",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-behind-the-sofa": {
+   "speed": 0.95,
+   "sha1": "2bfd12464677e941628b6448b0939fe24c7e898f",
+   "heard": true
+  },
+  "where-is-it/the-cat-is-next-to-the-sofa": {
+   "speed": 1.1,
+   "sha1": "6a1ae53156792ce0156e50cc5d7945a2c0961d07",
+   "heard": true
+  },
+  "where-is-it/where-is-the-cat": {
+   "speed": 1.15,
+   "sha1": "88d7e456eb390064a1e7d29f5fc839cc254f3dba",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-in-the-box": {
+   "speed": 1.1,
+   "sha1": "f5efe2a3e6f9ae048ebc48f69a70c4126b9d6416",
+   "heard": [
+    "Ball is in the box.",
+    "Ball is in the box",
+    "Ball is in the box.",
+    "Yes, ball is in the box."
+   ]
+  },
+  "where-is-it/the-ball-is-next-to-the-box": {
+   "speed": 1.0,
+   "sha1": "8713150cab8d100836df6e70e22bc9f59beec7a9",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-on-the-table": {
+   "speed": 1.2,
+   "sha1": "6c5679cde9978e30f01834c1410c24f78d589d58",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-under-the-table": {
+   "speed": 1.1,
+   "sha1": "cab6baddb26098e800c02ca6a464c895306bd8ca",
+   "heard": [
+    "Wall is under the table",
+    "Ball is under the table.",
+    "Wall is under the table.",
+    "Yes, ball is under the table."
+   ]
+  },
+  "where-is-it/the-ball-is-next-to-the-table": {
+   "speed": 1.1,
+   "sha1": "8a19b9e97a67a89fb2f7b0327e7719e78b5c6443",
+   "heard": [
+    "Ball is next to the table",
+    "Ball is next to the table.",
+    "Ball is next to the table.",
+    "Yes, ball is next to the table."
+   ]
+  },
+  "where-is-it/the-ball-is-on-the-chair": {
+   "speed": 1.15,
+   "sha1": "c436f294a33b76141c7b3ab9deba929d2305b1e0",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-under-the-chair": {
+   "speed": 1.1,
+   "way": 2,
+   "sha1": "0a2c677a6bd89031ffc9179b860d8b30e3828a0f",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-next-to-the-chair": {
+   "speed": 1.15,
+   "sha1": "a1f7f04055c5382bab05ca74179a43029a5d5ef2",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-on-the-bed": {
+   "speed": 1.1,
+   "sha1": "b093a8f0f5af5d9589ea4c185cbc39dfb00b04f2",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-under-the-bed": {
+   "speed": 1.15,
+   "sha1": "46af34b106869d4953a83feaa9b4d22b3dff6f7b",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-next-to-the-bed": {
+   "speed": 1.1,
+   "sha1": "c7269af28c17de1b71ec087b011f692477391747",
+   "heard": [
+    "Ball is next to the bed.",
+    "Ball is next to the bat.",
+    "Ball is next to the bed.",
+    "Yes, ball is next to the bed."
+   ]
+  },
+  "where-is-it/the-ball-is-on-the-sofa": {
+   "speed": 1.1,
+   "sha1": "5ff4faf7cb8f5cab5d163b1bb1ec37f7b4fcf4aa",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-behind-the-sofa": {
+   "speed": 1.15,
+   "sha1": "2add9f2c792db720025f6f8ccb99aeb19a7eaf4e",
+   "heard": true
+  },
+  "where-is-it/the-ball-is-next-to-the-sofa": {
+   "speed": 1.3,
+   "sha1": "1b454d7f46abb0d2441270e18a1cdc836ea0c4d9",
+   "heard": true
+  },
+  "where-is-it/where-is-the-ball": {
+   "speed": 1.0,
+   "sha1": "bab9d8f2520b0ff4d2419a6f89e37d6a45b51df0",
+   "heard": true
+  },
+  "where-is-it/the-book-is-in-the-box": {
+   "speed": 1.1,
+   "sha1": "8b1a6f4be97593dc855cfa70dc3fa0ab37f9f545",
+   "heard": true
+  },
+  "where-is-it/the-book-is-next-to-the-box": {
+   "speed": 1.1,
+   "sha1": "c2d6f80b1ab4642b9826fef44334c3c6b98d9b1c",
+   "heard": true
+  },
+  "where-is-it/the-book-is-on-the-table": {
+   "speed": 0.95,
+   "sha1": "91177a10c362f96663b781eb031f51ae4d062a37",
+   "heard": true
+  },
+  "where-is-it/the-book-is-under-the-table": {
+   "speed": 1.1,
+   "sha1": "8ed9dc9dbfcf23cf8fe62172b67eba54779e90d6",
+   "heard": true
+  },
+  "where-is-it/the-book-is-next-to-the-table": {
+   "speed": 1.1,
+   "sha1": "caad8a0088809e4f3a7175ef5390b1d383e244fc",
+   "heard": true
+  },
+  "where-is-it/the-book-is-on-the-chair": {
+   "speed": 1.1,
+   "sha1": "f5da796066676b6835cbf18371ac8a811b80b734",
+   "heard": true
+  },
+  "where-is-it/the-book-is-under-the-chair": {
+   "speed": 1.1,
+   "sha1": "968e708a34ff96a68c465524663b035e8d59854a",
+   "heard": true
+  },
+  "where-is-it/the-book-is-next-to-the-chair": {
+   "speed": 1.1,
+   "sha1": "7cf40dff17569184945782472f1fd1c133f9dcfa",
+   "heard": true
+  },
+  "where-is-it/the-book-is-on-the-bed": {
+   "speed": 1.1,
+   "sha1": "04251702972dc42c1e218f3ece448e7c42dd47db",
+   "heard": true
+  },
+  "where-is-it/the-book-is-under-the-bed": {
+   "speed": 1.1,
+   "sha1": "c2138c0daa4cbc0bb6c687d7d90c6dbce58cb22b",
+   "heard": true
+  },
+  "where-is-it/the-book-is-next-to-the-bed": {
+   "speed": 1.1,
+   "sha1": "884395a6b74eb264df01d586110d8c210aa0f7bc",
+   "heard": true
+  },
+  "where-is-it/the-book-is-on-the-sofa": {
+   "speed": 1.1,
+   "sha1": "499f8a75e58b8fbac042e2d334b647af7e35e358",
+   "heard": true
+  },
+  "where-is-it/the-book-is-next-to-the-sofa": {
+   "speed": 1.1,
+   "sha1": "94b256c2af2333ac20df4040c340c6bd7f2ce6c7",
+   "heard": true
+  },
+  "where-is-it/where-is-the-book": {
+   "speed": 1.1,
+   "sha1": "e86d512bc2bc4d17bfd548d77e7e0b6bfc4b82c9",
+   "heard": true
+  },
+  "where-is-it/it-is-between-the-chair-and-the-table": {
+   "speed": 1.1,
+   "sha1": "99dc632f8c7d67174399c2cbee5804cfbbc5c70e",
+   "heard": true
+  },
+  "where-is-it/it-is-on-the-chair": {
+   "speed": 1.1,
+   "sha1": "9e14f03db2d71126c26281455cc061d125762290",
+   "heard": true
+  },
+  "where-is-it/it-is-under-the-chair": {
+   "speed": 1.1,
+   "sha1": "ba140f9614317887120a2e84f08c439c1eb5ccab",
+   "heard": true
+  },
+  "where-is-it/it-is-on-the-table": {
+   "speed": 1.1,
+   "sha1": "b55ac64d008dd7ea2189c515545e66fa0ba34579",
+   "heard": true
+  },
+  "where-is-it/it-is-under-the-table": {
+   "speed": 1.1,
+   "sha1": "4927279e5fc3923d0c5f2a0ae465ddf7e5a24bbc",
+   "heard": true
+  },
+  "where-is-it/it-is-between-the-table-and-the-chair": {
+   "speed": 1.1,
+   "sha1": "3746da15583b462f383a55aeb5c6f3280ab84873",
+   "heard": true
+  },
+  "where-is-it/it-is-between-the-bed-and-the-chair": {
+   "speed": 1.1,
+   "sha1": "b611ebc36b36e3a08b9a6e3dc7ac1b21b833e7b1",
+   "heard": true
+  },
+  "where-is-it/it-is-on-the-bed": {
+   "speed": 1.1,
+   "sha1": "3ea88c2a23f1a46fad93f1aa05fc39e40c5bdb04",
+   "heard": true
+  },
+  "where-is-it/it-is-under-the-bed": {
+   "speed": 1.1,
+   "sha1": "caa193fd14fc221ad14ff53693512b8f431ca35e",
+   "heard": true
+  },
+  "where-is-it/it-is-between-the-table-and-the-bed": {
+   "speed": 1.1,
+   "sha1": "616f9a49495ca7920d76022c4c92372fdc7e8bf9",
+   "heard": true
+  },
+  "pronoun-swap/tom-is-tall": {
+   "speed": 1.15,
+   "sha1": "75a8bb7ec36f457e335db5689559c3e05fee7c59",
+   "heard": true
+  },
+  "pronoun-swap/he-is-tall": {
+   "speed": 1.15,
+   "sha1": "e0ca13bf26ff2530da76def8d764358791fb3c8f",
+   "heard": true
+  },
+  "pronoun-swap/my-dad-cooks-dinner": {
+   "speed": 1.1,
+   "sha1": "7856d7cb689c8f7b949df0c3a9a27d5271839a51",
+   "heard": true
+  },
+  "pronoun-swap/he-cooks-dinner": {
+   "speed": 1.1,
+   "sha1": "57f3a2b2c5a0808ce275da2cced29a2b0e203b10",
+   "heard": true
+  },
+  "pronoun-swap/my-grandpa-sings-every-day": {
+   "speed": 1.1,
+   "sha1": "f2f28779e832e07d85f2b97c53a937454da949e7",
+   "heard": true
+  },
+  "pronoun-swap/he-sings-every-day": {
+   "speed": 1.1,
+   "sha1": "f1990bd3c76a440cb7cae474fe38deb0cb53c4c9",
+   "heard": true
+  },
+  "pronoun-swap/dan-has-a-red-bike": {
+   "speed": 1.1,
+   "sha1": "757226c473c09a9f7eac8c0a071e1f4f6ba67c05",
+   "heard": true
+  },
+  "pronoun-swap/he-has-a-red-bike": {
+   "speed": 1.1,
+   "sha1": "a797608082c6b4551e9a993ad40cc4d1589b86b4",
+   "heard": true
+  },
+  "pronoun-swap/anna-likes-apples": {
+   "speed": 1.1,
+   "sha1": "6032a077878f22d4d8be2e2d499e8ab81260d042",
+   "heard": true
+  },
+  "pronoun-swap/she-likes-apples": {
+   "speed": 1.1,
+   "sha1": "bdd3d9a63992474cdb1011e8b9c91ef33eedf3de",
+   "heard": true
+  },
+  "pronoun-swap/my-mom-reads-a-lot": {
+   "speed": 1.1,
+   "sha1": "c98ee14e05618099dd5304a6a57b04d8ed79077d",
+   "heard": true
+  },
+  "pronoun-swap/she-reads-a-lot": {
+   "speed": 1.1,
+   "sha1": "fffe1914a4fc98a937ab3656e280a662179be13d",
+   "heard": true
+  },
+  "pronoun-swap/my-grandma-has-a-garden": {
+   "speed": 1.1,
+   "sha1": "22a12f9b3538ba3695a9f91b5ca36b2aa0f5237b",
+   "heard": true
+  },
+  "pronoun-swap/she-has-a-garden": {
+   "speed": 1.1,
+   "sha1": "010429d85481954cd543b506f12f20635cf5974a",
+   "heard": true
+  },
+  "pronoun-swap/lily-is-my-best-friend": {
+   "speed": 1.15,
+   "sha1": "c9cd629837cae42a4c39fee149afefbcae1328c9",
+   "heard": true
+  },
+  "pronoun-swap/she-is-my-best-friend": {
+   "speed": 1.1,
+   "sha1": "1cb56d286918fb3032832823d5cb84284df3c4d5",
+   "heard": true
+  },
+  "pronoun-swap/the-ball-is-red": {
+   "speed": 1.1,
+   "sha1": "effcd1977c0c830b98eba7f14aa6d9c7c95166b8",
+   "heard": true
+  },
+  "pronoun-swap/it-is-red": {
+   "speed": 1.1,
+   "sha1": "d575daf761914e1f04191a540ed0bfbd13affee8",
+   "heard": true
+  },
+  "pronoun-swap/the-book-is-new": {
+   "speed": 1.1,
+   "sha1": "4b01dafeae61809cf4cf7b44ae6ea7b6b744e093",
+   "heard": true
+  },
+  "pronoun-swap/it-is-new": {
+   "speed": 1.1,
+   "sha1": "d4c2387587b6f791da1189e60be2c0298904eced",
+   "heard": true
+  },
+  "pronoun-swap/the-kite-is-very-high": {
+   "speed": 1.1,
+   "sha1": "c926f78a860535bceea763d76c345f3060265a97",
+   "heard": true
+  },
+  "pronoun-swap/it-is-very-high": {
+   "speed": 1.1,
+   "sha1": "48c9d5c0d174eebdbc920da0e58964909a546a2e",
+   "heard": true
+  },
+  "pronoun-swap/the-cake-is-big": {
+   "speed": 1.1,
+   "sha1": "7a6eb27f7634be38d7194c6cea3eae887e72edf7",
+   "heard": true
+  },
+  "pronoun-swap/it-is-big": {
+   "speed": 1.1,
+   "sha1": "92248560095e5f17e0f4a09bad585414c55728d6",
+   "heard": true
+  },
+  "pronoun-swap/tom-and-anna-are-friends": {
+   "speed": 1.1,
+   "sha1": "06e7dd9e332e171c0857d2a86f1c4fce3528fa69",
+   "heard": true
+  },
+  "pronoun-swap/they-are-friends": {
+   "speed": 1.1,
+   "sha1": "7ac75f9a1ff9bfb371a1249d2bae4f5aece1650e",
+   "heard": true
+  },
+  "pronoun-swap/the-girls-play-football": {
+   "speed": 1.1,
+   "sha1": "d2ee607b22b0d7ddaa037275d1b4452137d4a1ea",
+   "heard": true
+  },
+  "pronoun-swap/they-play-football": {
+   "speed": 1.1,
+   "sha1": "5cc956c35f50143baa69e1272dd5575bcd5ef098",
+   "heard": true
+  },
+  "pronoun-swap/the-boys-run-fast": {
+   "speed": 1.1,
+   "sha1": "7e8cf435d987193efd1599ab2496238c1c1f9145",
+   "heard": true
+  },
+  "pronoun-swap/they-run-fast": {
+   "speed": 1.1,
+   "sha1": "5054920e2e4e9a240215caa3d13fa92a43106004",
+   "heard": true
+  },
+  "pronoun-swap/my-parents-are-at-home": {
+   "speed": 1.1,
+   "sha1": "cefaa33a2431e24f63d629bafb48e0d007f8ebc3",
+   "heard": true
+  },
+  "pronoun-swap/they-are-at-home": {
+   "speed": 1.1,
+   "sha1": "84f1cf76efb512d4ac0c57c082d60a6a41742c0e",
+   "heard": true
+  },
+  "pronoun-swap/anna-and-i-are-in-the-park": {
+   "speed": 1.1,
+   "sha1": "553078ab5c5e5a730db0c1f235fab09d94950187",
+   "heard": true
+  },
+  "pronoun-swap/we-are-in-the-park": {
+   "speed": 1.1,
+   "sha1": "88daabd963e0a46a2468ca10b5ace1b0758e387d",
+   "heard": true
+  },
+  "pronoun-swap/my-brother-and-i-play-chess": {
+   "speed": 1.1,
+   "sha1": "454abfa490ab25b37b51953f0c0d3cb928e3ac45",
+   "heard": true
+  },
+  "pronoun-swap/we-play-chess": {
+   "speed": 1.1,
+   "sha1": "d6c640cdfb626940f73f0048e8a9be07eda24c01",
+   "heard": true
+  },
+  "pronoun-swap/tom-and-i-like-pizza": {
+   "speed": 1.1,
+   "sha1": "97fc6450f770d4273bb9273f062e470c50850c1b",
+   "heard": true
+  },
+  "pronoun-swap/we-like-pizza": {
+   "speed": 1.1,
+   "sha1": "a904b1c41e0353fbafccd7fe32377464bbf45e0f",
+   "heard": true
+  },
+  "pronoun-swap/lily-and-i-sing-every-day": {
+   "speed": 1.1,
+   "sha1": "d6e6973b54da1ef3cacf2794ee439d55a6897388",
+   "heard": true
+  },
+  "pronoun-swap/we-sing-every-day": {
+   "speed": 1.1,
+   "sha1": "3c85ffed4f04c4be9d8a81a427d4c46f11716f8b",
+   "heard": true
+  },
+  "pronoun-swap/i-see-tom": {
+   "speed": 1.1,
+   "sha1": "3ba7687cc555e26ff97e9c8b056256126846bdf2",
+   "heard": true
+  },
+  "pronoun-swap/i-see-him": {
+   "speed": 1.1,
+   "sha1": "011d767fce67671fe380f595f099d5b7eb4eb184",
+   "heard": true
+  },
+  "pronoun-swap/i-play-with-dan": {
+   "speed": 1.1,
+   "sha1": "c2ad1ecaf0d6153a94ff0145fbb5a6b40c7e70ca",
+   "heard": true
+  },
+  "pronoun-swap/i-play-with-him": {
+   "speed": 1.1,
+   "sha1": "88e0d6f18ee650d8a6711e79bcf0f7c9e9ad7c64",
+   "heard": true
+  },
+  "pronoun-swap/we-visit-my-grandpa": {
+   "speed": 1.1,
+   "sha1": "9f66598553ea4ef8d78bd72fd3bcdbe4a505ccc1",
+   "heard": true
+  },
+  "pronoun-swap/we-visit-him": {
+   "speed": 1.1,
+   "sha1": "f350a86a5b8c7132278a611cf4678eef227aba8d",
+   "heard": true
+  },
+  "pronoun-swap/i-hug-my-dad": {
+   "speed": 0.95,
+   "sha1": "dce424e9920b7d197bbc963edb04358ed34a6547",
+   "heard": true
+  },
+  "pronoun-swap/i-hug-him": {
+   "speed": 1.1,
+   "sha1": "eb8fc5ed42d1f3331e50cdb297bb831b7f318de0",
+   "heard": true
+  },
+  "pronoun-swap/i-like-anna": {
+   "speed": 1.1,
+   "sha1": "871d6d4c579a8bd1d94f4ca628d7bf9a032065a0",
+   "heard": true
+  },
+  "pronoun-swap/i-like-her": {
+   "speed": 1.1,
+   "sha1": "19ccfc6d62441b300aa7161b3a0b53bcc169809b",
+   "heard": true
+  },
+  "pronoun-swap/i-love-my-grandma": {
+   "speed": 1.1,
+   "sha1": "3a8fdcce95cc0cb615aee69e8829312633235a64",
+   "heard": true
+  },
+  "pronoun-swap/i-love-her": {
+   "speed": 1.1,
+   "sha1": "9c6925aed49d890c776712524e79b8676e59eeda",
+   "heard": true
+  },
+  "pronoun-swap/the-kids-like-lily": {
+   "speed": 1.1,
+   "sha1": "d7e07afcb3c3972f3d4f639bb273508e8a8a45bb",
+   "heard": true
+  },
+  "pronoun-swap/the-kids-like-her": {
+   "speed": 1.1,
+   "sha1": "0085b83bc71dbce0cf414fc5b13d0d3da08d8aae",
+   "heard": true
+  },
+  "pronoun-swap/we-help-my-mom": {
+   "speed": 1.0,
+   "sha1": "ab2fe1540294a0c50cab1c68ebb0231115a97206",
+   "heard": true
+  },
+  "pronoun-swap/we-help-her": {
+   "speed": 1.1,
+   "sha1": "4b91a916bb4d47b55882bac972ec30c7821c8765",
+   "heard": true
+  },
+  "pronoun-swap/dan-kicks-the-ball": {
+   "speed": 1.1,
+   "sha1": "98082802a23539ec4bd01b256209360510f5030b",
+   "heard": true
+  },
+  "pronoun-swap/dan-kicks-it": {
+   "speed": 1.1,
+   "sha1": "6f9d6a4777480a1a9d07a3376a51fea0e33e1548",
+   "heard": true
+  },
+  "pronoun-swap/tom-reads-the-book": {
+   "speed": 1.1,
+   "sha1": "be9fbf1be327528997f53d006eb4871d6bcceba7",
+   "heard": true
+  },
+  "pronoun-swap/tom-reads-it": {
+   "speed": 1.15,
+   "sha1": "0d8c38d2b6845c329c5a4eb54c8949c2fa0a9891",
+   "heard": true
+  },
+  "pronoun-swap/we-eat-the-cake": {
+   "speed": 1.1,
+   "sha1": "3b69d6660ff1753b80d6ee7cdb93433af8addb25",
+   "heard": true
+  },
+  "pronoun-swap/we-eat-it": {
+   "speed": 1.1,
+   "sha1": "4fc4166695e17bbff4d8d81d2dcf80f5f55f6ec8",
+   "heard": true
+  },
+  "pronoun-swap/anna-flies-the-kite": {
+   "speed": 1.1,
+   "sha1": "8bb5eea4f33809c49442f72cf05d538adaf4a590",
+   "heard": true
+  },
+  "pronoun-swap/anna-flies-it": {
+   "speed": 1.1,
+   "sha1": "54cbe39978842e14896b1849c2bda2a735f753e8",
+   "heard": true
+  },
+  "pronoun-swap/we-help-tom-and-anna": {
+   "speed": 1.1,
+   "sha1": "b12b391aba2609a52404647536cd8eda0400a4d2",
+   "heard": true
+  },
+  "pronoun-swap/we-help-them": {
+   "speed": 1.15,
+   "sha1": "3bb46a7816bad78cf46d7974cfcd2b77c009ab21",
+   "heard": true
+  },
+  "pronoun-swap/the-teacher-helps-the-boys": {
+   "speed": 1.1,
+   "sha1": "92ad9a4352ac5dba1b43d88e80ce9f8d89242d9d",
+   "heard": [
+    "Teacher helps the boys.",
+    "Teacher helps the boys.",
+    "Teacher helps the boys.",
+    "Teacher helps the boys"
+   ]
+  },
+  "pronoun-swap/the-teacher-helps-them": {
+   "speed": 1.1,
+   "sha1": "0d769dfdd2301d6dddb819d04c8e3d828531e016",
+   "heard": [
+    "Teacher helps them.",
+    "Teacher helps them.",
+    "Teacher helps them.",
+    "Yes, teacher helps them."
+   ]
+  },
+  "pronoun-swap/tom-calls-the-girls": {
+   "speed": 1.1,
+   "sha1": "b968c7df91b6db1e2bff4e3d913bcc61fbe23b4b",
+   "heard": true
+  },
+  "pronoun-swap/tom-calls-them": {
+   "speed": 1.2,
+   "sha1": "f9e42cd56903d36b6b4a9c195f541db1afd18398",
+   "heard": true
+  },
+  "pronoun-swap/i-love-my-parents": {
+   "speed": 1.1,
+   "sha1": "a8594559c2be2dff13a2e5bbd90dce6a09fdac15",
+   "heard": true
+  },
+  "pronoun-swap/i-love-them": {
+   "speed": 1.1,
+   "sha1": "40912e6721e110fd645701d267d09a87e871b62c",
+   "heard": true
+  },
+  "pronoun-swap/mom-calls-anna-and-me": {
+   "speed": 1.1,
+   "sha1": "a23b3b1c61d4052a6d9e37a10e91aab4224c100a",
+   "heard": true
+  },
+  "pronoun-swap/mom-calls-us": {
+   "speed": 1.1,
+   "sha1": "5d5032a46c0cadb4e2aeaf7f1a98d28c54862ec0",
+   "heard": true
+  },
+  "pronoun-swap/dad-helps-tom-and-me": {
+   "speed": 1.1,
+   "sha1": "d9253c2604593b5feb6017f1bdb47dd7814b2eb4",
+   "heard": true
+  },
+  "pronoun-swap/dad-helps-us": {
+   "speed": 1.2,
+   "sha1": "ea216eaeb22696339526c4435dfe71312dbb4e3e",
+   "heard": true
+  },
+  "pronoun-swap/the-teacher-sees-lily-and-me": {
+   "speed": 1.1,
+   "sha1": "3c0704c3dc7fa235fb75487a016bab638d705a9e",
+   "heard": true
+  },
+  "pronoun-swap/the-teacher-sees-us": {
+   "speed": 1.1,
+   "sha1": "d8ddc44fe5d89abf1fdeacf980f4444a88dbb6f7",
+   "heard": [
+    "Teacher sees us.",
+    "Teacher sees us.",
+    "Teacher sees us.",
+    "Teacher sees us."
+   ]
+  },
+  "pronoun-swap/grandma-visits-my-brother-and-me": {
+   "speed": 1.1,
+   "sha1": "c7ec5757f0c401afedfd1332eade7f7a5337945f",
+   "heard": true
+  },
+  "pronoun-swap/grandma-visits-us": {
+   "speed": 1.1,
+   "sha1": "290239e3db5411b529e3f112470adc93f3a81f2c",
+   "heard": true
+  },
+  "pronoun-swap/tom-gives-the-ball-to-anna": {
+   "speed": 1.1,
+   "sha1": "0647af97eeed5de1e7a0435e63d1763ca4238b8b",
+   "heard": true
+  },
+  "pronoun-swap/he-gives-the-ball-to-anna": {
+   "speed": 1.15,
+   "sha1": "07afb1c17f49970692c809e9562a899f4e4b6df1",
+   "heard": true
+  },
+  "pronoun-swap/tom-gives-it-to-anna": {
+   "speed": 1.1,
+   "sha1": "11ef68a658d06e044de4ec93d130da9de57d594e",
+   "heard": true
+  },
+  "pronoun-swap/tom-gives-the-ball-to-her": {
+   "speed": 1.0,
+   "sha1": "c6a5536024783c1aa33c4384f123b1faf7e052e1",
+   "heard": true
+  },
+  "pronoun-swap/lily-reads-the-book-to-the-boys": {
+   "speed": 1.1,
+   "sha1": "22e0fe51e30b0a5b869e1cc6b5fc7fc8213e0420",
+   "heard": true
+  },
+  "pronoun-swap/she-reads-the-book-to-the-boys": {
+   "speed": 1.1,
+   "sha1": "39e7a2f11219d7da903b7e747c338762553163cf",
+   "heard": true
+  },
+  "pronoun-swap/lily-reads-it-to-the-boys": {
+   "speed": 1.1,
+   "sha1": "b2941567e437a470ce33153550619c3319a746a5",
+   "heard": true
+  },
+  "pronoun-swap/lily-reads-the-book-to-them": {
+   "speed": 1.1,
+   "sha1": "2e4f397a6ef4d484875a45e871fb0aa6fb72522f",
+   "heard": true
+  },
+  "pronoun-swap/my-dad-makes-the-cake-for-my-grandma": {
+   "speed": 1.1,
+   "sha1": "c85abb6d5414a80d75f9ec70d6c528a518eaba99",
+   "heard": true
+  },
+  "pronoun-swap/he-makes-the-cake-for-my-grandma": {
+   "speed": 1.1,
+   "sha1": "976373576cef7b6be959a3f1035117ef95bf0660",
+   "heard": true
+  },
+  "pronoun-swap/my-dad-makes-it-for-my-grandma": {
+   "speed": 1.1,
+   "sha1": "26f77e6da9bb7946e20be1d9cb82f3bfb013e534",
+   "heard": true
+  },
+  "pronoun-swap/my-dad-makes-the-cake-for-her": {
+   "speed": 1.1,
+   "sha1": "18cab1edad9f45640b0444e5fa2f3746a3a889a2",
+   "heard": true
+  },
+  "pronoun-swap/the-girls-show-the-kite-to-dan": {
+   "speed": 1.1,
+   "sha1": "1f94f8c02548c8f72c2ef47309b325c7a83e78bd",
+   "heard": true
+  },
+  "pronoun-swap/they-show-the-kite-to-dan": {
+   "speed": 1.1,
+   "sha1": "2b1af1a5c228e2ba0a3c86c2a18fe6c0f4da076d",
+   "heard": true
+  },
+  "pronoun-swap/the-girls-show-it-to-dan": {
+   "speed": 1.1,
+   "sha1": "85e1589e79c620b8af51db6aa6497387f2dc271c",
+   "heard": true
+  },
+  "pronoun-swap/the-girls-show-the-kite-to-him": {
+   "speed": 1.1,
+   "sha1": "05ec21df0d210eac1e3af72970eca36faa2b3fb6",
+   "heard": true
+  },
+  "pronoun-swap/anna-and-i-visit-my-grandpa-with-my-parents": {
+   "speed": 1.1,
+   "sha1": "deca59e0790f46837e753af591d8f8a8ceb5b46d",
+   "heard": true
+  },
+  "pronoun-swap/we-visit-my-grandpa-with-my-parents": {
+   "speed": 1.1,
+   "sha1": "a2bdc5cdde8aca9d83b1d4b26be498d62cfe3823",
+   "heard": true
+  },
+  "pronoun-swap/anna-and-i-visit-him-with-my-parents": {
+   "speed": 1.1,
+   "sha1": "c723c45a4104dfb3c5b09d3645331c688d05cb86",
+   "heard": true
+  },
+  "pronoun-swap/anna-and-i-visit-my-grandpa-with-them": {
+   "speed": 1.1,
+   "sha1": "211ba10c7143f1eeb3b06dce879eb29df8baff2e",
+   "heard": true
+  },
+  "pronoun-swap/my-mom-helps-tom-and-me-with-the-cake": {
+   "speed": 1.1,
+   "sha1": "07d4c27ade3a0f3bf4b9fb249457a89d3055a47f",
+   "heard": true
+  },
+  "pronoun-swap/she-helps-tom-and-me-with-the-cake": {
+   "speed": 1.1,
+   "sha1": "9463d6e11f11ff57846cd76dfed01eb903ec1e8c",
+   "heard": true
+  },
+  "pronoun-swap/my-mom-helps-us-with-the-cake": {
+   "speed": 1.1,
+   "sha1": "f9b406095ee019726030476965494b5cc4207d74",
+   "heard": true
+  },
+  "pronoun-swap/my-mom-helps-tom-and-me-with-it": {
+   "speed": 1.1,
+   "sha1": "205a86f46e693db15e5ba219b2dd8c7cb6f65146",
+   "heard": true
+  },
+  "pronoun-swap/the-boys-see-lily-with-the-kite": {
+   "speed": 1.1,
+   "sha1": "4c9ef436f1717beb07fce2d10781abf8e295622d",
+   "heard": true
+  },
+  "pronoun-swap/they-see-lily-with-the-kite": {
+   "speed": 1.1,
+   "sha1": "fadf9fc3723500f982c892a51e960112cb2f8c23",
+   "heard": true
+  },
+  "pronoun-swap/the-boys-see-her-with-the-kite": {
+   "speed": 1.0,
+   "way": 2,
+   "sha1": "7b72196a50de9fb2144281619c96daccc9305d10",
+   "heard": true
+  },
+  "pronoun-swap/the-boys-see-lily-with-it": {
+   "speed": 1.1,
+   "sha1": "a5bc18187f9ddf79992435677181b45cf14993f2",
+   "heard": true
+  },
+  "pronoun-swap/my-grandpa-throws-the-ball-to-tom-and-me": {
+   "speed": 1.1,
+   "sha1": "67b15926fb3f155d409b01228d993fa2effdde9d",
+   "heard": true
+  },
+  "pronoun-swap/he-throws-the-ball-to-tom-and-me": {
+   "speed": 1.1,
+   "sha1": "cc55ac133681081483beb991f640eb06272d9d5b",
+   "heard": true
+  },
+  "pronoun-swap/my-grandpa-throws-it-to-tom-and-me": {
+   "speed": 1.1,
+   "sha1": "420b7fbabad34803cb9f5ad8d3e002b1b88e4766",
+   "heard": true
+  },
+  "pronoun-swap/my-grandpa-throws-the-ball-to-us": {
+   "speed": 1.1,
+   "sha1": "5436f1d7d3261385778cc80b441c1676b7d86b89",
+   "heard": true
+  },
+  "pronoun-swap/my-parents-read-the-book-to-lily-and-me": {
+   "speed": 1.1,
+   "sha1": "5439e9ecff1e37f0f1d54500ec2ff170422f3360",
+   "heard": true
+  },
+  "pronoun-swap/they-read-the-book-to-lily-and-me": {
+   "speed": 1.1,
+   "sha1": "0cbe30ff241b370cd2b59d9e81f05b6797875ffc",
+   "heard": true
+  },
+  "pronoun-swap/my-parents-read-it-to-lily-and-me": {
+   "speed": 1.1,
+   "sha1": "e0cf5271e0bd4e11feb27c7af94304e80dc971c0",
+   "heard": true
+  },
+  "pronoun-swap/my-parents-read-the-book-to-us": {
+   "speed": 1.1,
+   "sha1": "70c6b212d7ad05b5e6d2187d14724d1dfbc85d06",
+   "heard": true
+  },
+  "pronoun-swap/anna-sees-my-dad-with-the-cake": {
+   "speed": 1.1,
+   "sha1": "f61dcba6edde099ee6c996a9e1a13902e531e0c5",
+   "heard": true
+  },
+  "pronoun-swap/she-sees-my-dad-with-the-cake": {
+   "speed": 1.1,
+   "sha1": "5ebdbc3fd36f401e4680aec58761c0729d9a0761",
+   "heard": true
+  },
+  "pronoun-swap/anna-sees-him-with-the-cake": {
+   "speed": 1.2,
+   "sha1": "a31ab8bd8bb93ab832f463bd18712f9ccaaaeb92",
+   "heard": true
+  },
+  "pronoun-swap/anna-sees-my-dad-with-it": {
+   "speed": 1.1,
+   "sha1": "7b2cbf2d4f37daf1f7db135121752f1794b136a2",
+   "heard": true
+  },
+  "pronoun-swap/tom-and-i-eat-the-cake-with-anna": {
+   "speed": 1.1,
+   "sha1": "17c159a7ecf01aeb063d200d52f2bd286a87c528",
+   "heard": true
+  },
+  "pronoun-swap/we-eat-the-cake-with-anna": {
+   "speed": 1.15,
+   "sha1": "5e7af244a4e728b298d8cb757e9f727aedc442af",
+   "heard": true
+  },
+  "pronoun-swap/tom-and-i-eat-it-with-anna": {
+   "speed": 1.1,
+   "sha1": "20719a9dde60c5d8506b5b2e2b1896191857756d",
+   "heard": true
+  },
+  "pronoun-swap/tom-and-i-eat-the-cake-with-her": {
+   "speed": 1.1,
+   "sha1": "353712e4726fd908fbd914b0a63315cea649bf15",
+   "heard": true
+  },
+  "pronoun-swap/my-grandma-gives-the-book-to-tom-and-anna": {
+   "speed": 1.1,
+   "sha1": "1c29a29d1fc36cea574f85140e5c54c43d38ba40",
+   "heard": true
+  },
+  "pronoun-swap/she-gives-the-book-to-tom-and-anna": {
+   "speed": 1.1,
+   "sha1": "f477791bb7af8d949ede5d091c2fef3b96522672",
+   "heard": true
+  },
+  "pronoun-swap/my-grandma-gives-it-to-tom-and-anna": {
+   "speed": 1.1,
+   "sha1": "5076044676589e457ca27a80d0738ee9a8f742aa",
+   "heard": true
+  },
+  "pronoun-swap/my-grandma-gives-the-book-to-them": {
+   "speed": 1.1,
+   "sha1": "56a6940b37f049ed8fc7b35715ee3f1ee187446c",
+   "heard": true
+  },
+  "yesterday-i/yesterday-i-played-football": {
+   "speed": 1.1,
+   "sha1": "4e51e3f717a6af05a0ac1dd3978dcd5d4e02e99c",
+   "heard": true
+  },
+  "yesterday-i/we-play-football-every-day-now": {
+   "speed": 1.1,
+   "sha1": "8deaa10ddb79530f7b33e48982ab5404802cb2ea",
+   "heard": true
+  },
+  "yesterday-i/now-dan-plays-football-every-sunday": {
+   "speed": 1.15,
+   "sha1": "1acb32da565976918c726ddfb27aff23de72f77c",
+   "heard": true
+  },
+  "yesterday-i/last-night-we-watched-a-film": {
+   "speed": 1.1,
+   "sha1": "3301b7c4f52d3985add5e558b13b47be770cf4a0",
+   "heard": true
+  },
+  "yesterday-i/now-we-watch-a-film-every-sunday": {
+   "speed": 1.1,
+   "sha1": "d7a895c8d82222040cc486c6d3e9a6538fec94cc",
+   "heard": true
+  },
+  "yesterday-i/now-my-grandpa-watches-a-film-every-evening": {
+   "speed": 1.1,
+   "sha1": "aab32c458e5ee5506638e2163872342053e0d30f",
+   "heard": true
+  },
+  "yesterday-i/yesterday-tom-walked-to-school": {
+   "speed": 1.1,
+   "sha1": "05d0522b2ce35a7adcfb00e50abd5eeb09cbb143",
+   "heard": true
+  },
+  "yesterday-i/now-i-walk-to-school-every-day": {
+   "speed": 1.1,
+   "sha1": "c938581cf43615fb59d8c6610e3549913dbf21e1",
+   "heard": true
+  },
+  "yesterday-i/now-lily-walks-to-school-every-morning": {
+   "speed": 1.1,
+   "sha1": "e637a4d999a9309dfeb9fdd2e658100f06c25498",
+   "heard": true
+  },
+  "yesterday-i/last-sunday-my-mom-cooked-pasta": {
+   "speed": 1.1,
+   "sha1": "306cdfcb31a385f5753fbd856e9b31f95b46be02",
+   "heard": true
+  },
+  "yesterday-i/now-i-cook-pasta-every-week": {
+   "speed": 1.1,
+   "sha1": "cb082e5c3762e2462b561575c8ec701fc36ef4d7",
+   "heard": true
+  },
+  "yesterday-i/now-my-mom-cooks-pasta-every-sunday": {
+   "speed": 1.1,
+   "sha1": "fde6a446132537afe44e47d1173b51396c1e50c0",
+   "heard": true
+  },
+  "yesterday-i/yesterday-anna-painted-a-picture": {
+   "speed": 1.1,
+   "sha1": "40d24c3eed8c811972af91405d3a3d078e92d58b",
+   "heard": true
+  },
+  "yesterday-i/now-the-kids-paint-a-picture-every-week": {
+   "speed": 1.1,
+   "sha1": "128265ae129c6702143ba577c16dc3a9eacdd718",
+   "heard": true
+  },
+  "yesterday-i/now-my-sister-paints-a-picture-every-day": {
+   "speed": 1.1,
+   "sha1": "03689af1094eda22efea6c98cab76e3748428827",
+   "heard": true
+  },
+  "yesterday-i/last-week-we-visited-my-grandma": {
+   "speed": 1.1,
+   "sha1": "e3f1c3b98deea80e6ea7fef7e1a6aca909cee7a6",
+   "heard": true
+  },
+  "yesterday-i/now-we-visit-my-grandma-every-sunday": {
+   "speed": 1.1,
+   "sha1": "3df08ec1117e61e04a5c0548e52cb132bbe2105a",
+   "heard": true
+  },
+  "yesterday-i/now-tom-visits-my-grandma-every-week": {
+   "speed": 1.1,
+   "sha1": "4ec7b95e2db0e5617c5a9724b045d093c25e11fd",
+   "heard": true
+  },
+  "yesterday-i/yesterday-i-helped-my-dad-in-the-garden": {
+   "speed": 1.1,
+   "sha1": "dec6fccf235071eb0544fa7c93b0c9a1e481c9f2",
+   "heard": true
+  },
+  "yesterday-i/now-i-help-my-dad-in-the-garden-every-sunday": {
+   "speed": 1.1,
+   "sha1": "b70ca6cf68e0577b9427a623e7870037c825e501",
+   "heard": true
+  },
+  "yesterday-i/now-anna-helps-my-dad-in-the-garden-every-week": {
+   "speed": 1.1,
+   "sha1": "250773500a161b81fb3b3e3c4de6a34b79216712",
+   "heard": true
+  },
+  "yesterday-i/last-night-they-listened-to-music": {
+   "speed": 1.1,
+   "sha1": "daf44a614ac5b6f615776cdcc5432a6b0f0d5fad",
+   "heard": true
+  },
+  "yesterday-i/now-they-listen-to-music-every-day": {
+   "speed": 1.1,
+   "sha1": "7af983284c04681979a34266c05052444976d580",
+   "heard": true
+  },
+  "yesterday-i/now-anna-listens-to-music-every-evening": {
+   "speed": 1.1,
+   "sha1": "a406ff9cb5bbddbdfd2ad265bb84b9da017c851b",
+   "heard": true
+  },
+  "yesterday-i/two-days-ago-dan-cleaned-his-room": {
+   "speed": 1.2,
+   "sha1": "06bde0b3ae52a36209d637a1bb736275d502d820",
+   "heard": true
+  },
+  "yesterday-i/now-i-clean-my-room-every-week": {
+   "speed": 1.1,
+   "sha1": "8b03b0c03beca9cfdd11e9d0ea4ab7381b1f5d4d",
+   "heard": true
+  },
+  "yesterday-i/now-dan-cleans-his-room-every-sunday": {
+   "speed": 1.1,
+   "sha1": "c946cd42292b19f7b7808a989589003edb6f28ab",
+   "heard": true
+  },
+  "yesterday-i/last-summer-we-climbed-a-big-hill": {
+   "speed": 1.1,
+   "sha1": "863a10aa2c7ecf9f3af16e1223b003b04619d561",
+   "heard": true
+  },
+  "yesterday-i/now-we-climb-the-hill-every-week": {
+   "speed": 1.1,
+   "sha1": "d838d843e3c67e679908045d9d1cdd8cfd72f178",
+   "heard": true
+  },
+  "yesterday-i/now-my-dad-climbs-the-hill-every-sunday": {
+   "speed": 1.1,
+   "sha1": "77acb5d86371971d01582bc245872bbc2ebb9cab",
+   "heard": true
+  },
+  "yesterday-i/yesterday-lily-opened-the-window": {
+   "speed": 1.1,
+   "sha1": "13f64345f072312cc635d59545bcb886431504ed",
+   "heard": true
+  },
+  "yesterday-i/now-i-open-the-window-every-morning": {
+   "speed": 1.1,
+   "sha1": "720b4a8662a7055eb80c88c48df2e1c332919aa4",
+   "heard": true
+  },
+  "yesterday-i/now-tom-opens-the-window-every-morning": {
+   "speed": 1.1,
+   "sha1": "efdb42d65ed6b781a29ac4d934422776db66589c",
+   "heard": true
+  },
+  "yesterday-i/last-weekend-my-dad-planted-a-tree": {
+   "speed": 1.1,
+   "sha1": "a2c7072269d9fdb8e466d564a292bd7b328842a0",
+   "heard": true
+  },
+  "yesterday-i/now-we-plant-a-tree-every-year": {
+   "speed": 1.1,
+   "sha1": "e2538deb8f2f396c500334a6eab81e323ac31275",
+   "heard": true
+  },
+  "yesterday-i/now-my-grandma-plants-a-tree-every-year": {
+   "speed": 1.1,
+   "sha1": "ab808502a9962ed09ae7aa47377b19ec33a4abfd",
+   "heard": true
+  },
+  "yesterday-i/tom-is-happy-now": {
+   "speed": 1.1,
+   "sha1": "279c780e40104fb8aefc0e1fc9c1f93a7186141e",
+   "heard": true
+  },
+  "yesterday-i/my-mom-is-at-work-now": {
+   "speed": 1.1,
+   "sha1": "ef98fea2b339c2265fd3d36c2be7931d9933123f",
+   "heard": true
+  },
+  "yesterday-i/now-it-is-very-hot": {
+   "speed": 1.1,
+   "sha1": "f4ac164d4c20a6f6e1a0f2428739e2c89d3cba64",
+   "heard": true
+  },
+  "yesterday-i/the-cat-is-hungry-now": {
+   "speed": 1.15,
+   "way": 2,
+   "sha1": "9108fb343aec9a43faa4b468c5a65d684888e9b4",
+   "heard": true
+  },
+  "yesterday-i/my-sister-is-at-home-now": {
+   "speed": 1.1,
+   "sha1": "8f7be5071003bb934f948b7b3230a09d84cda624",
+   "heard": true
+  },
+  "yesterday-i/now-we-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "79ae97749382cf10c3e062be6999da39dee05791",
+   "heard": true
+  },
+  "yesterday-i/the-cats-are-hungry-now": {
+   "speed": 1.1,
+   "sha1": "f3e2628de1e34bcd803ea2fb25c4a42cae94c005",
+   "heard": true
+  },
+  "yesterday-i/the-books-are-on-the-table-now": {
+   "speed": 1.1,
+   "sha1": "9b56588289339b9db9bc818c9ca6f1857653cc7c",
+   "heard": [
+    "Books are on the table now.",
+    "Books are on the table now.",
+    "Books are on the table now.",
+    "Yes, books are on the table now."
+   ]
+  },
+  "yesterday-i/now-they-are-at-school": {
+   "speed": 1.1,
+   "sha1": "01aa79ef2ff27ee19e2fef179bf0694579a5e229",
+   "heard": true
+  },
+  "yesterday-i/my-parents-are-at-the-zoo-now": {
+   "speed": 1.1,
+   "sha1": "6b5752e8215935aa2deef8aaaa4007ed5480f112",
+   "heard": true
+  },
+  "yesterday-i/tom-was-happy-yesterday": {
+   "speed": 1.1,
+   "sha1": "566d3544c0fa5c441c8a29da46237df566ebcac9",
+   "heard": true
+  },
+  "yesterday-i/my-mom-was-at-work-yesterday": {
+   "speed": 1.1,
+   "sha1": "7d8493e732f39566399241f7ed2f1bcc15184686",
+   "heard": true
+  },
+  "yesterday-i/last-sunday-it-was-very-hot": {
+   "speed": 1.1,
+   "sha1": "7fbb5f51a3f3e810a1622e24fed7b4eafd7f2123",
+   "heard": true
+  },
+  "yesterday-i/the-cat-was-hungry-last-night": {
+   "speed": 1.15,
+   "way": 2,
+   "sha1": "fb7b071c8e8f2cf0a0c8fb825509cf3505d0ff1f",
+   "heard": true
+  },
+  "yesterday-i/yesterday-i-was-at-home": {
+   "speed": 1.1,
+   "sha1": "b4802d73d53ceb68b051d2fc99d700b150a0849a",
+   "heard": true
+  },
+  "yesterday-i/last-week-we-were-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "03ca50a6b2819cf34a60bdce9296eac1ca7de90e",
+   "heard": true
+  },
+  "yesterday-i/the-cats-were-hungry-last-night": {
+   "speed": 1.1,
+   "sha1": "7617f8bc7a4d48c8f36e3af82a3d64fd16fddff6",
+   "heard": true
+  },
+  "yesterday-i/the-books-were-on-the-table-yesterday": {
+   "speed": 1.1,
+   "sha1": "56497c77bb41c8afb7a927fa8c0898f549190d6f",
+   "heard": [
+    "Books were on the table yesterday.",
+    "Books were on the table yesterday.",
+    "Books were on the table yesterday.",
+    "Yes, books were on the table yesterday."
+   ]
+  },
+  "yesterday-i/yesterday-they-were-at-school": {
+   "speed": 1.1,
+   "sha1": "d4c21136af3a6acb6352218797dca57b59b4dbaf",
+   "heard": true
+  },
+  "yesterday-i/my-parents-were-at-the-zoo-last-weekend": {
+   "speed": 1.1,
+   "sha1": "105550b76637092e0de8a172dd587b160f8037bc",
+   "heard": true
+  },
+  "yesterday-i/yesterday-dan-carried-a-heavy-box": {
+   "speed": 1.1,
+   "sha1": "62ffd2fd7e497821f754c0cbe58d03c1aaa12ef4",
+   "heard": true
+  },
+  "yesterday-i/now-dan-carries-a-heavy-box-every-day": {
+   "speed": 1.15,
+   "sha1": "6e789231637fa207c42be5cfb15bc96ad5fd505d",
+   "heard": true
+  },
+  "yesterday-i/last-night-my-little-sister-cried": {
+   "speed": 1.1,
+   "sha1": "a8ac7609f0727cfe76679218473f3147d83005fc",
+   "heard": true
+  },
+  "yesterday-i/now-my-little-sister-cries-every-night": {
+   "speed": 1.1,
+   "sha1": "c3dcaf84192af36ffa3ebc83c05347394dde58a2",
+   "heard": true
+  },
+  "yesterday-i/the-bus-stopped-at-the-park-yesterday": {
+   "speed": 1.1,
+   "sha1": "c6a70578432eb099a6e349e2cce6782828afb4fa",
+   "heard": true
+  },
+  "yesterday-i/now-the-bus-stops-at-the-park-every-day": {
+   "speed": 1.1,
+   "sha1": "3b3cb276e5b028d335d9d9dcc531e0c6fc9b70f5",
+   "heard": true
+  },
+  "yesterday-i/yesterday-the-frog-hopped-into-the-water": {
+   "speed": 1.1,
+   "sha1": "18cda3bf780f98e2583cb07dfabd1243636dfba8",
+   "heard": true
+  },
+  "yesterday-i/now-the-frog-hops-into-the-water-every-day": {
+   "speed": 1.1,
+   "sha1": "00b9543e1f371bef4706a2bdf65a14d93447019b",
+   "heard": true
+  },
+  "yesterday-i/last-week-tom-studied-for-the-test": {
+   "speed": 1.1,
+   "sha1": "0262776f279b071b3534ce5bb17727ac6de43021",
+   "heard": true
+  },
+  "yesterday-i/now-tom-studies-for-a-test-every-week": {
+   "speed": 1.15,
+   "sha1": "203326ed142ff5b939d6865aa74b579457066b04",
+   "heard": true
+  },
+  "yesterday-i/yesterday-dan-dropped-his-pencil": {
+   "speed": 1.1,
+   "sha1": "00f9054e6db87ce53568a3060f65110f8a2f4d11",
+   "heard": true
+  },
+  "yesterday-i/now-dan-drops-his-pencil-every-day": {
+   "speed": 1.1,
+   "sha1": "5a1ce66d1a1e290040d23764755d37c0048b0713",
+   "heard": true
+  },
+  "yesterday-i/yesterday-i-tidied-my-room": {
+   "speed": 1.1,
+   "sha1": "f11de85dfd418fdf612d719bac5cff8bda6c45de",
+   "heard": true
+  },
+  "yesterday-i/now-i-tidy-my-room-every-sunday": {
+   "speed": 1.1,
+   "sha1": "6bdbe91e508a948ac0a4fdf62fa449520baea809",
+   "heard": true
+  },
+  "yesterday-i/last-night-we-danced-to-the-music": {
+   "speed": 1.1,
+   "sha1": "34426474e714ced568539c4fe3fb982984557537",
+   "heard": true
+  },
+  "yesterday-i/now-we-dance-to-the-music-every-evening": {
+   "speed": 1.1,
+   "sha1": "e775909e5b76233e7be15f1594fb131b5b7559b0",
+   "heard": true
+  },
+  "yesterday-i/yesterday-anna-baked-a-cake": {
+   "speed": 1.1,
+   "sha1": "d6f240ac6a2805620e601d4c60382636c62a6489",
+   "heard": true
+  },
+  "yesterday-i/now-anna-bakes-a-cake-every-sunday": {
+   "speed": 1.1,
+   "sha1": "2c622e212815dcbd6635fe078270b5fd619e3d9a",
+   "heard": true
+  },
+  "yesterday-i/yesterday-tom-closed-the-door": {
+   "speed": 1.1,
+   "sha1": "a3231037f8c126413a46e6174cda78632a01cf4d",
+   "heard": true
+  },
+  "yesterday-i/now-tom-closes-the-door-every-night": {
+   "speed": 1.1,
+   "sha1": "d442eeea0083b6283a6d82e66effda7245966fcf",
+   "heard": true
+  },
+  "yesterday-i/last-night-my-dad-smiled-at-my-joke": {
+   "speed": 1.1,
+   "sha1": "bf6fdfe38d3162a7bf275fe64e11332793c0383b",
+   "heard": true
+  },
+  "yesterday-i/now-my-dad-smiles-at-my-jokes-every-day": {
+   "speed": 1.1,
+   "sha1": "40a9d002f5796dbca41f9f5dc7f57e19ab26408c",
+   "heard": true
+  },
+  "yesterday-i/two-days-ago-lily-liked-the-new-song": {
+   "speed": 1.1,
+   "sha1": "0d800f85f424b5197bcd9b0e2416e972eca55323",
+   "heard": true
+  },
+  "yesterday-i/now-lily-likes-a-new-song-every-week": {
+   "speed": 1.1,
+   "sha1": "1aa19f8b810d4f78c6a2907b81f605023840c9c8",
+   "heard": true
+  },
+  "yesterday-i/last-week-we-hurried-to-the-bus-stop": {
+   "speed": 1.1,
+   "sha1": "722abdf4bb57851ccc0d97f1b42d90f6ad8d40bf",
+   "heard": true
+  },
+  "yesterday-i/now-we-hurry-to-the-bus-stop-every-morning": {
+   "speed": 1.1,
+   "sha1": "167415981a6fbf81ba68b3f793a31a26f3085bd4",
+   "heard": true
+  },
+  "yesterday-i/last-sunday-i-tried-a-new-game": {
+   "speed": 1.1,
+   "sha1": "2abe2958eeb02eb93b75e6f1e671ab30654a3659",
+   "heard": true
+  },
+  "yesterday-i/now-i-try-a-new-game-every-week": {
+   "speed": 1.1,
+   "sha1": "36a0c2f2051519fc98ccc5b52b7ce91b2029aec4",
+   "heard": true
+  }
+ }
+}

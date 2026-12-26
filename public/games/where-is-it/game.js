@@ -1,3 +1,2 @@
-/* Where Is It? (/games/where-is-it/, grammar pilot, held until ship): the shared engine ../grammar-engine.js over
-   ./items.js with the scenes of ./scene.js. Beacons: g_* @ where-is-it, gr @ wi_l<level>_<ok|no>. */
-window.CDE_GRAMMAR({game:'where-is-it', code:'wi', scene:window.WI_SCENE});
+/* Where Is It? (/games/where-is-it/): the rounds of ./items.js, drawn by ./scene.js, played by ../grammar-engine.js. */
+window.CDE_GRAMMAR({game:'where-is-it',key:'cde_wi_best',scene:window.WI_SCENE});

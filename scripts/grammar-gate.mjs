@@ -1,16 +1,15 @@
-// Ambiguity gate for the grammar pilot games (public/games/<slug>/items.js; plan briefs/grammar-learners-pilot-2026-11-17.md,
-// kit gap "no item has two right answers"). Run by src/__tests__/grammarItems.test.js over EVERY item bank.
+// One right answer in every round of the grammar games (public/games/<slug>/items.js) and in every item of their worksheets.
+// Run by src/__tests__/grammarItems.test.js over thousands of dealt rounds.
 //
-// The banks are hand-written. This gate does not trust their answers: it re-derives the right answer of every item from
-// its OWN lexicons below (subjects with person / number / gender, verb forms, preposition rules per scene, animal facts)
-// and fails when
-//   · the bank's answer is not the derived one, or a decoy is ALSO right under any reading (a dog can be "he" or "it",
-//     "next to" is also true of "between", "on/at the corner", a bed is "in" or "on");
+// The sentences are hand-written. This gate does not trust their answers: it works out the right answer of every round from
+// its OWN lexicons below (subjects with person / number / gender, verb forms, what our drawings show) and fails when
+//   · the answer is not the one worked out, or another one on the screen is ALSO right in some reading (a dog can be "he" or
+//     "it", "next to" is also true of "between", "in bed" and "on the bed", "sit in a chair");
 //   · a present-simple habit ("every day") has no "now": "Every day I walked to school" is a past habit, right too;
-//   · two options are near-synonyms (next to / beside, under / below, on / at);
-//   · the form gives it away (a capital on one option only, the answer word already in the sentence);
-//   · a level always has the same answer, or one answer is most of the level (kit PATTERNS §2).
-// A subject, verb or fact missing from the lexicons is a FAIL, never a pass: add it here on purpose, with its forms.
+//   · two answers are near-synonyms (next to / beside, under / below, on / at);
+//   · the form gives it away (a capital on one answer only, the answer already in the sentence);
+//   · the sentence shown after a wrong tap (why) is itself wrong, or does not have the tapped word.
+// A subject, verb or piece of furniture missing from the lexicons is a FAIL, never a pass: add it here on purpose.
 
 // ---------- lexicons ----------
 // Noun phrases: p = person, n = sg | pl, g = m | f | n (thing) | amb (an animal or a job: "he", "she" or "it" all heard).
@@ -40,7 +39,8 @@ const NP = {
   'tom and anna': { p: 3, n: 'pl' }, 'anna and lily': { p: 3, n: 'pl' }, 'tom and dan': { p: 3, n: 'pl' },
   'my mom and dad': { p: 3, n: 'pl' }, 'the cat and the dog': { p: 3, n: 'pl' },
   'tom and i': { p: 1, n: 'pl' }, 'anna and i': { p: 1, n: 'pl' }, 'my brother and i': { p: 1, n: 'pl' },
-  'anna and me': { p: 1, n: 'pl' }, 'tom and me': { p: 1, n: 'pl' },
+  'anna and me': { p: 1, n: 'pl' }, 'tom and me': { p: 1, n: 'pl' }, 'lily and me': { p: 1, n: 'pl' }, 'my brother and me': { p: 1, n: 'pl' },
+  'lily and i': { p: 1, n: 'pl' }, 'my little sister': { p: 3, n: 'sg', g: 'f' },
 };
 // Subject / object pronoun for a noun phrase; null when the phrase has more than one (amb) or none.
 export function pronounFor(np, role) {
@@ -81,20 +81,11 @@ export const VERBS = Object.fromEntries([
 // past simple only "-ed" regulars count as the pilot's level-1/3 target (swam / ran are wave 2's irregulars)
 const IRREGULAR_PAST = new Set(['swim', 'run', 'write', 'sleep', 'ride', 'sit', 'stand', 'read', 'eat', 'drink', 'sing', 'draw', 'shut', 'fly']);
 
-// Can / can't: only facts nobody argues with ("a bird can fly" — not a penguin; "a dog can swim" — most, so left out).
-export const FACTS = {
-  'fish:swim': true, 'fish:walk': false, 'eagle:fly': true, 'cat:fly': false, 'horse:run': true, 'snake:walk': false,
-  'dog:read': false, 'frog:jump': true, 'penguin:fly': false, 'penguin:swim': true, 'elephant:fly': false,
-  'monkey:climb': true, 'turtle:fly': false, 'duck:swim': true, 'giraffe:fly': false, 'cow:talk': false,
-  'bird:fly': true, 'kangaroo:jump': true, 'rabbit:jump': true, 'dolphin:swim': true, 'pig:fly': false, 'cow:read': false,
-  'horse:fly': false, 'monkey:climb-tree': true, 'shark:walk': false, 'sheep:fly': false, 'duck:fly': true,
-};
-// argued about / depends on the animal: never an item
-export const DISPUTED = new Set(['dog:swim', 'cat:swim', 'parrot:talk', 'bird:swim', 'chicken:fly', 'penguin:walk', 'snake:swim']);
-
 // Prepositions of place, per scene reference: only the ones a child reads ONE way from our drawing.
 // bed / chair / sofa: no "in" ("in bed", "sit in a chair" are fine English too); box: no "on" or "behind" (an open box:
 // behind its rim looks like in it); table: no "in"; sofa: no "under" (too low to draw). "between" needs two references.
+// NOT_WITH: words that are fine English for the drawn scene although the drawing is about another one: never beside it.
+export const NOT_WITH = { bed: ['in'], chair: ['in'], sofa: ['in'], table: [], box: ['behind'] };
 export const REF_OK = {
   box: ['in', 'next to'],
   table: ['on', 'under', 'next to'],
@@ -111,8 +102,7 @@ export const CONFUSABLE = [
   ['on', 'at', 'onto', 'on top of'], ['behind', 'in back of'], ['between', 'among'], ['can', 'could', 'may'],
 ];
 const PAST_MARKER = /\b(yesterday|last (night|week|sunday|monday|summer|year|weekend|month|saturday)|\w+ (days|weeks|years) ago)\b/i;
-const PRESENT_MARKER = /\b(every (day|sunday|monday|morning|evening|week|night)|usually|often)\b/i;
-const NOW_MARKER = /\b(look!|now|right now|listen!|shh!)\b/i;
+const PRESENT_MARKER = /\b(every (day|sunday|monday|morning|evening|week|night|year)|usually|often)\b/i;
 // a present-simple habit needs "now" too: "Every day I walked to school" (a past habit) is right English as well
 const PRESENT_ANCHOR = /\b(now|these days)\b/i;
 
@@ -121,7 +111,7 @@ const low = (s) => String(s).toLowerCase();
 const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const isCap = (w) => /^[A-Z]/.test(w);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const has = (s, w) => new RegExp(`(^|[^a-z'])${esc(low(w))}([^a-z']|$)`).test(low(s));
+export const has = (s, w) => new RegExp(`(^|[^a-z'])${esc(low(w))}([^a-z']|$)`).test(low(s));
 // text before the gap without a leading time marker / interjection: "Yesterday Tom ___" → "tom"
 function subjectBefore(s) {
   return low(s.split('___')[0]).replace(PAST_MARKER, '').replace(PRESENT_MARKER, '').replace(/^\s*(now|these days)\b\s*/, '').replace(/^\s*(look|listen|shh|oh)!\s*/, '').replace(/[,!.]/g, '').trim();
@@ -129,64 +119,52 @@ function subjectBefore(s) {
 export function fullSentence(it, mode) {
   if (mode === 'gap') return it.s.replace('___', it.a);
   if (mode === 'swap') return it.s.replace(it.t, it.a);
-  if (mode === 'find') {
-    const chunks = parseChunks(it.s);
-    const at = chunks.findIndex((c) => c.text === it.a);
-    const out = chunks.map((c, i) => (i === at ? (i === 0 ? capFirst(it.p) : it.p) : c.text)).join(' ');
-    return out + chunks.tail;
-  }
+  if (mode === 'find') { let k = 0; return it.s.replace(/\[([^\]]+)\]/g, (m, w) => { const first = k++ === 0; return w === it.a ? (first ? capFirst(it.p) : it.p) : w; }); }
+  if (mode === 'say') return it.a;
   return it.s;
 }
-// "[Tom] [kicks] [the ball]." → chunks + tail punctuation
+// "[Tom] gives [the ball] to [Anna]." → its three parts
 export function parseChunks(s) {
-  const chunks = [...s.matchAll(/\[([^\]]+)\]/g)].map((m) => ({ text: m[1] }));
-  chunks.tail = (s.match(/\]([.!?])\s*$/) || [null, '.'])[1];
-  return chunks;
+  return [...s.matchAll(/\[([^\]]+)\]/g)].map((m) => ({ text: m[1] }));
 }
 
 // ---------- the gate ----------
-export function gateBank(bank) {
-  const out = [];
-  const where = (lv, i, it) => `${bank.game} L${lv + 1} #${i + 1} "${it.s}"`;
-  bank.levels.forEach((L, lv) => {
-    const seen = new Set();
-    const answers = [];
-    if (!L.items || L.items.length < 8) out.push(`${bank.game} L${lv + 1}: only ${L.items?.length || 0} items (≥ 8)`);
-    L.items.forEach((it, i) => {
-      const w = where(lv, i, it);
-      const bad = (m) => out.push(`${w}: ${m}`);
-      const opts = L.mode === 'find' ? parseChunks(it.s).map((c) => c.text) : it.o;
-      const key = `${it.s}|${it.a}|${it.p || ''}`;
-      if (seen.has(key)) bad('duplicate item'); seen.add(key);
-      answers.push(low(it.a));
-      if (!Array.isArray(opts) || opts.length < 2 || opts.length > 4) { bad(`needs 2-4 options, has ${opts?.length}`); return; }
-      if (!opts.includes(it.a)) bad(`answer "${it.a}" is not an option`);
-      if (new Set(opts.map(low)).size !== opts.length) bad('two options are the same word');
-      for (const g of CONFUSABLE) { const hit = opts.filter((o) => g.includes(low(o))); if (hit.length > 1) bad(`near-synonyms offered together: ${hit.join(' / ')}`); }
-      for (const a of it.also || []) if (opts.map(low).includes(low(a))) bad(`"${a}" is also right and is offered`);
-      const full = fullSentence(it, L.mode);
-      if (!/^[A-Z]/.test(full) || !/[.!?]$/.test(full)) bad(`full sentence "${full}" needs a capital and an end mark`);
-      if (L.mode === 'gap') {
-        if (it.s.split('___').length !== 2) bad('needs exactly one ___');
-        const atStart = it.s.startsWith('___');
-        const caps = opts.filter((o) => low(o) !== 'i').map(isCap);
-        if (atStart && caps.some((c) => !c)) bad('gap starts the sentence: every option needs a capital');
-        if (!atStart && caps.some((c) => c)) bad('gap is mid-sentence: no option may have a capital (a capital marks the answer)');
-        if (has(it.s.replace('___', ' '), it.a) || (it.pre && has(it.pre, it.a))) bad(`the answer "${it.a}" is already in the sentence`);
-      }
-      if (L.mode === 'swap') {
-        if (!it.s.includes(it.t)) bad(`target "${it.t}" not in the sentence`);
-        const caps = opts.filter((o) => low(o) !== 'i').map(isCap);
-        if (new Set(caps).size > 1) bad('options mix capitals and lowercase');
-      }
-      check(L.kind, it, opts, bad, full);
-    });
-    const counts = {}; answers.forEach((a) => { counts[a] = (counts[a] || 0) + 1; });
-    const distinct = Object.keys(counts).length;
-    if (L.mode !== 'find' && distinct < 2) out.push(`${bank.game} L${lv + 1}: every item has the same answer`);
-    const top = Math.max(...Object.values(counts));
-    if (distinct > 1 && top / answers.length > 0.7) out.push(`${bank.game} L${lv + 1}: one answer is ${Math.round(100 * top / answers.length)}% of the level`);
-  });
+/** Problems of one worksheet item or one dealt round, as text. it: {s, a, o, t, p, v, scene}. */
+export function itemProblems(kind, mode, it) {
+  const out = [], bad = (m) => out.push(`"${it.s}" (${it.a}): ${m}`);
+  const opts = mode === 'find' ? parseChunks(it.s).map((c) => c.text) : it.o;
+  if (!Array.isArray(opts) || opts.length < 2 || opts.length > 5) { bad(`needs 2-5 answers, has ${opts?.length}`); return out; }
+  if (!opts.includes(it.a)) bad(`answer "${it.a}" is not offered`);
+  if (new Set(opts.map(low)).size !== opts.length) bad('two answers are the same word');
+  for (const g of CONFUSABLE) { const hit = opts.filter((o) => g.includes(low(o))); if (hit.length > 1) bad(`near-synonyms offered together: ${hit.join(' / ')}`); }
+  const full = mode === 'swap' && it.s.startsWith(it.t) ? capFirst(fullSentence(it, mode)) : fullSentence(it, mode);
+  if (!/^[A-Z]/.test(full) || !/[.!?]$/.test(full)) bad(`full sentence "${full}" needs a capital and an end mark`);
+  if (it.full && it.full !== full) bad(`says "${it.full}", expected "${full}"`);
+  if (mode === 'gap') {
+    if (it.s.split('___').length !== 2) bad('needs exactly one ___');
+    if (it.s.startsWith('___')) bad('a gap at the start: a capital would mark the answer');
+    if (opts.some((o) => low(o) !== 'i' && isCap(o))) bad('gap is mid-sentence: no answer may have a capital (it marks the answer)');
+    if (has(it.s.replace('___', ' '), it.a)) bad(`the answer "${it.a}" is already in the sentence`);
+  }
+  if (mode === 'swap') {
+    if (!it.s.includes(it.t)) bad(`target "${it.t}" not in the sentence`);
+    if (new Set(opts.filter((o) => low(o) !== 'i').map(isCap)).size > 1) bad('answers mix capitals and small letters');
+  }
+  check(kind, it, opts, bad, full);
+  return out;
+}
+/** Problems of a dealt round (items.js deal()): the question itself, and the sentence shown after each wrong tap. */
+export function roundProblems(r) {
+  const out = itemProblems(r.kind, r.mode, { ...r, o: r.opts });
+  for (const o of r.opts) {
+    if (o === r.a) { if (r.why[o] && r.mode !== 'pick') out.push(`"${r.s}": a hint for the right answer`); continue; }
+    const w = r.why[o], hint = (m) => out.push(`"${r.s}" → ${o}: ${m}`);
+    if (!w?.say) { hint('no sentence after this wrong tap'); continue; }
+    if (!/^[A-Z].*[.!?]$/.test(w.say)) hint(`"${w.say}" is not a sentence`);
+    if (!has(w.say, w.hl)) hint(`"${w.say}" does not have "${w.hl}"`);
+    if (['gap', 'swap'].includes(r.mode) && !w.say.toLowerCase().includes(low(w.hl))) hint(`"${w.say}" shows another word`);
+    if (w.say === r.full) hint('gives the right sentence away');
+  }
   return out;
 }
 
@@ -194,16 +172,16 @@ function check(kind, it, opts, bad, full) {
   const O = opts.map(low);
   switch (kind) {
     case 'prep': {
-      const sc = it.scene || {};
-      // between: a decoy must be drawable (and false) for BOTH references, and never "next to" (also true)
-      const ok = sc.rel === 'between'
-        ? ['between', ...(REF_OK[sc.ref] || []).filter((r) => r !== 'next to' && (REF_OK[sc.ref2] || []).includes(r))]
-        : REF_OK[sc.ref];
+      const sc = it.scene || {}, ok = REF_OK[sc.ref];
       if (!ok || (sc.rel === 'between' && !REF_OK[sc.ref2])) return bad(`no reference "${sc.ref}"/"${sc.ref2}"`);
       if (sc.rel !== 'between' && !ok.includes(sc.rel)) bad(`"${sc.rel}" is not drawn unambiguously for a ${sc.ref}`);
+      if (opts.some((o) => /^The /.test(o))) {   // level 1: every picture shows its own sentence, and no two the same place
+        for (const o of opts) { const c = it.scenes[o]; if (!REF_OK[c.ref]?.includes(c.rel) || !OBJ_OK[c.obj].includes(c.rel)) bad(`a picture we do not draw: ${o}`); if (o !== `The ${c.obj} is ${c.rel} the ${c.ref}.`) bad(`the picture is not "${o}"`); }
+        return;
+      }
       if (!(OBJ_OK[sc.obj] || []).includes(sc.rel)) bad(`a ${sc.obj} is not drawn "${sc.rel}"`);
       if (low(it.a) !== sc.rel) bad(`answer "${it.a}" but the scene shows "${sc.rel}"`);
-      for (const o of O) if (!ok.includes(o) && o !== sc.rel) bad(`"${o}" is not a relation we draw for a ${sc.ref}`);
+      for (const o of O) if (o !== sc.rel && NOT_WITH[sc.ref].includes(o) && (sc.rel === 'on' || sc.rel === 'in')) bad(`"${o} the ${sc.ref}" can be said of this picture too`);
       if (sc.rel === 'between') {
         if (!has(full, `the ${sc.ref} and the ${sc.ref2}`)) bad(`sentence must name "the ${sc.ref} and the ${sc.ref2}"`);
       } else if (!has(full, `${sc.rel} the ${sc.ref}`)) bad(`sentence must say "${sc.rel} the ${sc.ref}"`);
@@ -211,12 +189,21 @@ function check(kind, it, opts, bad, full) {
       if (!has(full, `the ${sc.obj}`)) bad(`sentence must name the ${sc.obj}`);
       return;
     }
+    case 'place': {   // level 3: whole sentences about a room with two pieces; only one of them is true
+      const sc = it.scene, at = sc[sc.at];
+      if (!REF_OK[sc.ref] || !REF_OK[sc.ref2] || sc.ref === sc.ref2) return bad('two different pieces we draw');
+      const truth = sc.rel === 'between' ? `It is between the ${sc.ref} and the ${sc.ref2}.` : `It is ${sc.rel} the ${at}.`;
+      if (it.a !== truth) bad(`the picture shows "${truth}"`);
+      if (it.s !== `Where is the ${sc.obj}?`) bad('asks about another thing');
+      for (const o of opts) if (!/^It is (between the \w+ and the \w+|(on|under) the \w+)\.$/.test(o)) bad(`"${o}" is not one of the five places`);
+      return;
+    }
     case 'pron-subj': case 'pron-obj': {
       const role = kind === 'pron-subj' ? 'subj' : 'obj';
       if ((role === 'subj') !== it.s.startsWith(it.t)) bad(`${role === 'subj' ? 'subject' : 'object'} target must ${role === 'subj' ? '' : 'not '}start the sentence`);
       const want = pronounFor(it.t, role);
       if (!want) return bad(`"${it.t}" has no single ${role} pronoun (unknown, or he/she/it all fit)`);
-      const exp = role === 'subj' && want !== 'I' ? capFirst(want) : want;
+      const exp = opts.some((o) => low(o) !== 'i' && isCap(o)) ? capFirst(want) : want;
       if (it.a !== exp) bad(`answer "${it.a}", expected "${exp}"`);
       for (const o of O) if (!ALL_PRONOUNS.includes(o)) bad(`option "${o}" is not a pronoun`);
       return;
@@ -254,6 +241,20 @@ function check(kind, it, opts, bad, full) {
       for (const o of O) if (![v.past, v.base, v.s3].includes(o)) bad(`option "${o}" is not a form of ${it.v}`);
       return;
     }
+    case 'two-verbs': {   // level 3: two verbs, each now and then
+      const v = VERBS[it.v], f = NP[subjectBefore(it.s)];
+      if (!v) return bad(`verb "${it.v}" not in the lexicon`);
+      if (!f) return bad(`subject "${subjectBefore(it.s)}" not in the lexicon`);
+      const past = PAST_MARKER.test(it.s), pres = PRESENT_MARKER.test(it.s), third = f.p === 3 && f.n === 'sg';
+      if (past === pres) return bad('needs exactly one kind of time word');
+      if (pres && !PRESENT_ANCHOR.test(it.s)) bad('"every day" alone: the past is right too; add "now"');
+      if (v.past === v.base + 'ed') bad(`"${v.past}" has no change of spelling`);
+      const exp = past ? v.past : third ? v.s3 : v.base;
+      if (low(it.a) !== exp) bad(`answer "${it.a}", expected "${exp}"`);
+      const verbs = Object.values(VERBS).filter((x) => O.includes(x.past));
+      if (verbs.length !== 2 || O.length !== 4 || !verbs.every((x) => O.includes(third ? x.s3 : x.base))) bad(`answers must be two verbs, each now and then: ${O.join(' / ')}`);
+      return;
+    }
     case 'past-ed': case 'past-spell': {
       const v = VERBS[it.v];
       if (!v) return bad(`verb "${it.v}" not in the lexicon`);
@@ -268,66 +269,11 @@ function check(kind, it, opts, bad, full) {
     case 'was-were': {
       const sub = subjectBefore(it.s), f = NP[sub];
       if (!f) return bad(`subject "${sub}" not in the lexicon`);
-      if (!PAST_MARKER.test(it.s)) bad('no past-time word: is / are would be right too');
-      if (low(it.a) !== wasFor(f)) bad(`answer "${it.a}", expected "${wasFor(f)}"`);
-      for (const o of O) if (!['was', 'were', 'is', 'are', 'am'].includes(o)) bad(`option "${o}"`);
-      return;
-    }
-    case 'be': case 'prog-be': {
-      const sub = subjectBefore(it.s), f = NP[sub];
-      if (!f) return bad(`subject "${sub}" not in the lexicon`);
-      if (PAST_MARKER.test(it.s)) bad('a past-time word makes was / were right');
-      if (low(it.a) !== beFor(f)) bad(`answer "${it.a}", expected "${beFor(f)}"`);
-      for (const o of O) if (!['am', 'is', 'are'].includes(o)) bad(`option "${o}"`);
-      if (kind === 'prog-be') {
-        const after = low(it.s.split('___')[1]).trim().split(/\s+/)[0].replace(/[.!?]/g, '');
-        if (!/ing$/.test(after)) bad('present progressive needs the -ing verb after the gap');
-      }
-      return;
-    }
-    case 'there': {
-      if (!/^There ___ /.test(it.s)) return bad('must start "There ___ "');
-      if (/\band\b/i.test(it.s)) bad('a list after there is / are: both are heard (keep one noun phrase)');
-      const np = low(it.s.split('___')[1]).replace(/[.!?]/g, '').trim().split(/\s+/);
-      const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
-      const n = NUM[np[0]];
-      if (!n) return bad(`count word "${np[0]}" not understood`);
-      if (it.n !== n) bad(`picture shows ${it.n}, sentence says ${n}`);
-      const plural = /s$/.test(np[1]);
-      if ((n > 1) !== plural) bad(`"${np[1]}" does not agree with ${np[0]}`);
-      if (low(it.a) !== (n > 1 ? 'are' : 'is')) bad(`answer "${it.a}"`);
-      for (const o of O) if (!['is', 'are'].includes(o)) bad(`option "${o}"`);
-      return;
-    }
-    case 'can': {
-      if (DISPUTED.has(it.fact)) return bad(`"${it.fact}" is argued about`);
-      if (!(it.fact in FACTS)) return bad(`fact "${it.fact}" not in the lexicon`);
-      const [animal, verb] = it.fact.split(':');
-      if (!has(it.s, animal) || !has(it.s, verb.split('-')[0])) bad(`sentence must name ${animal} and ${verb}`);
-      const exp = FACTS[it.fact] ? 'can' : "can't";
+      const past = PAST_MARKER.test(it.s), now = PRESENT_ANCHOR.test(it.s);
+      if (past === now) return bad('needs exactly one time word: yesterday / last… / …ago, or now (without one both are right)');
+      const exp = past ? wasFor(f) : beFor(f);
       if (low(it.a) !== exp) bad(`answer "${it.a}", expected "${exp}"`);
-      if (O.join() !== ['can', "can't"].join() && O.join() !== ["can't", 'can'].join()) bad("options must be can / can't");
-      return;
-    }
-    case 'imper': {
-      const v = VERBS[it.v];
-      if (!v) return bad(`verb "${it.v}" not in the lexicon`);
-      if (!/!$/.test(it.s)) bad('an instruction ends with !');
-      const sub = subjectBefore(it.s).replace(/^(don't|please)\s*/, '');
-      if (sub) bad(`"${sub}" before the verb: not an instruction`);
-      const exp = it.s.startsWith('___') ? capFirst(v.base) : v.base;
-      if (it.a !== exp) bad(`answer "${it.a}", expected "${exp}"`);
-      for (const o of O) if (![v.base, v.s3, v.ing, v.past].includes(o)) bad(`option "${o}" is not a form of ${it.v}`);
-      return;
-    }
-    case 'ing': {
-      const v = VERBS[it.v];
-      if (!v) return bad(`verb "${it.v}" not in the lexicon`);
-      const before = low(it.s.split('___')[0]).trim().split(/\s+/).pop();
-      if (!['am', 'is', 'are'].includes(before)) bad('the -ing form follows am / is / are');
-      if (low(it.a) !== v.ing) bad(`answer "${it.a}", expected "${v.ing}"`);
-      for (const o of O) if (![v.base, v.s3, v.ing, v.past].includes(o)) bad(`option "${o}" is not a form of ${it.v}`);
-      if (!NOW_MARKER.test(it.s) && !/\b(am|is|are)\b/i.test(it.s)) bad('no now-word');
+      for (const o of O) if (!['was', 'were', 'is', 'are', 'am'].includes(o)) bad(`option "${o}"`);
       return;
     }
     default: bad(`unknown kind "${kind}"`);
