@@ -15,4 +15,5 @@ export const GAME_TOPICS = {
   'true-or-false': ['animals', 'food', 'home', 'transport', 'clothing', 'school'],
   'sentence-builder': ['animals', 'food', 'transport'],
   'feelings': ['feelings'],
+  'robot-chef': ['food'],
 };
