@@ -26,5 +26,8 @@ In `pairs/` (the game Sound Pairs) the two words of a pair are always the same v
 listens to the sound and not to the speaker: mostly Jenny, some whole pairs Kristin
 (`scripts/pairs-audio.py`, `ship-10.csv`).
 
+The game Word in the Wall (`/games/word-in-the-wall/audio/`) uses one voice for all its words: Kristin
+(`scripts/word-in-the-wall-audio.py`, `briefs/voice-provenance/word-in-the-wall.csv`).
+
 MODEL_CARD files: `licences/en_GB-jenny_dioco-medium.MODEL_CARD`, `licences/en_US-kristin-medium.MODEL_CARD`,
 `licences/en_US-ljspeech-high.MODEL_CARD` (fetched 2026-11-22 from rhasspy/piper-voices on huggingface.co).

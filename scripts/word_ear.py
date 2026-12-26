@@ -218,7 +218,8 @@ def rivals(word, lex, always=()):
 
 def margin(score, word):
     """How far the word is ahead of its best rival (log probability); below 0 = something else was heard."""
-    return score[word] - max(v for k, v in score.items() if k != word)
+    rest = [v for k, v in score.items() if k != word]
+    return score[word] - max(rest) if rest else 5.0
 
 
 def audition(words, always, lex, model, speeds, takes, pool, log=print, quick=False):
@@ -253,9 +254,9 @@ def audition(words, always, lex, model, speeds, takes, pool, log=print, quick=Fa
     return out
 
 
-def finals(word, takes, others, folder, count=5):
+def finals(word, takes, others, folder, count=5, small=3000):
     """The best `count` takes as the finished mp3, heard once more by all three models with the full window: a take that was the
-    luckiest of many in the quick round has to be good again. Judged only once (kept in the take as 'end')."""
+    luckiest of many in the quick round has to be good again. Judged only once (kept in the take as 'end'). small: window of the slowest model."""
     quick = lambda t: sum(min(5, margin(t['score'][m], word)) for m in ('tiny.en', 'base.en') if m in t['score']) + (min(5, margin(t['score']['small.en'], word)) if 'small.en' in t['score'] else 0)
     best = sorted(takes, key=lambda t: -quick(t))[:count]
     new = [t for t in best if 'end' not in t]
@@ -264,5 +265,5 @@ def finals(word, takes, others, folder, count=5):
         clips = [load(os.path.join(folder, t['file'][:-4] + '.mp3')) for t in new]
         for t, c in zip(new, clips): t['end'] = {'heard': {}, 'score': {}, 'f': [round(v) for v in formants(c)], 'db': round(float(loudness(c, 16000)), 1), 'speed': t['speed'], 'mp3': t['file'][:-4] + '.mp3'}
         for m in MODELS:
-            for t, (txt, sc) in zip(new, listen(clips, [[word] + others] * len(new), m)): t['end']['heard'][m] = txt; t['end']['score'][m] = sc
+            for t, (txt, sc) in zip(new, listen(clips, [[word] + others] * len(new), m, small if m == 'small.en' else 3000)): t['end']['heard'][m] = txt; t['end']['score'][m] = sc
     return [t['end'] for t in best]
