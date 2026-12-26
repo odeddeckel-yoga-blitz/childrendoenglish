@@ -35,6 +35,7 @@ main{max-width:560px;margin:0 auto;padding:64px 16px 28px;text-align:center;}
 .sent.chunks{align-items:center;row-gap:8px;}
 .sent.chunks .opt{font-size:inherit;padding:2px 12px;}
 .chunks .tail{padding:0 1px;}
+.chunks .end{display:inline-flex;align-items:center;flex:none;max-width:100%;}
 .feedback{min-height:26px;margin:10px 0 0;}
 .feedback p{margin:0;}
 .why{display:flex;align-items:center;justify-content:center;gap:12px;text-align:start;}
@@ -58,5 +59,7 @@ main{max-width:560px;margin:0 auto;padding:64px 16px 28px;text-align:center;}
 @media(max-height:620px){.hud-level{line-height:1.1;}.pic{margin-bottom:5px;}.pic svg{height:76px;}.pic img{width:78px;height:78px;}.sent-row{margin:0 0 5px;}.find-ask{margin:0 0 6px;}}
 @media(max-width:360px){.opt{padding-left:10px;padding-right:10px;}}
 [data-cde-lang="he"] main{direction:rtl;}
+/* English inside a Hebrew line stays one piece: it moves to the next line as a whole, and wraps left to right only when it is wider than the line */
+[data-cde-lang="he"] bdi{display:inline-block;max-width:100%;vertical-align:top;}
 [data-cde-lang="he"] .about{text-align:right;}
 @media(prefers-reduced-motion:reduce){.opt{transition:none;}}

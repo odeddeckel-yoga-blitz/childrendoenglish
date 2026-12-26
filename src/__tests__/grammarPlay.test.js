@@ -1,7 +1,7 @@
 // The grammar games as a child plays them, in their real pages: what is said and when, a wrong tap, a level that is not done by
 // tapping, the cards, the endless rounds, what is saved, three languages. Sizes and looks: e2e/grammar-games.spec.js.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { openGame, closeGame, tick } from './helpers/gamePage.js';
+import { openGame, closeGame, read, tick } from './helpers/gamePage.js';
 import { GRAMMAR_GAMES, seeded } from '../../scripts/grammar-sentences.mjs';
 
 vi.setConfig({ testTimeout: 60000 });   // minutes of play on a fake clock
@@ -129,6 +129,27 @@ describe('a level', () => {
   it('keyboard: the next round starts on its first button for a child who plays with the keys, and nowhere else', async () => {
     open('yesterday-i'); btn(GR().r.a).focus(); await right(); expect(document.activeElement).toBe($('#app .opt'));
     document.activeElement.blur(); await right(); expect(document.activeElement).toBe(document.body);
+  });
+});
+
+describe('lines that break', () => {
+  it('Pronoun Swap level 3: the full stop is tied to the last part, in every sentence', () => {
+    open('pronoun-swap', '', 2); const seen = new Set(), rnd = seeded(8);
+    for (let i = 0; i < 200; i++) {
+      GR().dbg.show(GR().LEVELS[2].deal(rnd)); seen.add(GR().r.s); const dot = $$('.chunks .tail').at(-1), end = dot.parentElement;
+      expect(dot.textContent).toBe('.'); expect(end.className).toBe('end'); expect(end.firstChild).toBe($$('#app .opt').at(-1)); expect(end.childNodes).toHaveLength(2);
+      expect($('.chunks').textContent.replace(/\s/g, '')).toBe(GR().r.s.replace(/[[\]\s]/g, ''));
+    }
+    expect(seen.size).toBe(12); expect(read('grammar.css')).toMatch(/\.chunks \.end\{display:inline-flex;/);
+  });
+  it.each(GRAMMAR_GAMES)('%s in Hebrew: a piece of English is one box, so no line can break inside it; no example with an arrow in the running text', (game) => {
+    const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');   // as in a browser: the scripts first, then the page is translated
+    openGame(game, '?lang=he'); state.mockRestore(); document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect($('.sub').textContent).toMatch(/[א-ת]/);
+    const css = document.head.appendChild(document.createElement('style')); css.textContent = read('grammar.css'); let n = 0;
+    const look = () => { for (const b of $$('main [data-l10n] bdi, #app .hud-label bdi, #app .tip bdi')) if (/\s/.test(b.textContent.trim())) { n++; expect(getComputedStyle(b).display, b.textContent).toBe('inline-block'); } };
+    look(); expect($('.sub').textContent).not.toContain('→'); $('#startBtn').click(); look();
+    if (game !== 'pronoun-swap') expect(n).toBeGreaterThan(0);
   });
 });
 

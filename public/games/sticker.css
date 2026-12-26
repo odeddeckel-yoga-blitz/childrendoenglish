@@ -168,6 +168,7 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 .cde-topics button{min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid #18203a;background:#fff;color:#18203a;font:600 16px/1.1 Fredoka,"Fredoka F","Trebuchet MS",Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:0;width:auto;}
 .cde-topics button[aria-pressed="true"]{background:#18203a;color:#fff;}
 
+.cde-why bdi{display:inline-block;} /* he, she, it in a Hebrew line: one piece */
 /* the way on: end card, pause card, quiet offer (next-game.js, end-card.js). One dark button per card: the main step. */
 .cde-end{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;width:100%;}
 .cde-nx{box-sizing:border-box;width:100%;max-width:440px;margin:0 auto;background:#fff8e8;color:#18203a;border-radius:22px;padding:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:3px 14px;align-items:center;text-align:start;font:400 16px/1.35 Rubik,"Rubik F","Segoe UI",Arial,sans-serif;}

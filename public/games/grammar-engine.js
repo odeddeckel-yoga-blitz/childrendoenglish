@@ -96,7 +96,12 @@ window.CDE_GRAMMAR=function(cfg){
       line.appendChild(document.createTextNode(r.s.slice(0,at))); line.appendChild(target); line.appendChild(document.createTextNode(r.s.slice(at+r.t.length)));
     } else if(r.mode==='find'){
       line.className='sent opts chunks';
-      r.s.split(/(\[[^\]]+\])/).forEach(function(p){ if(!p) return; if(p.charAt(0)==='['){ var o=p.slice(1,-1), b=opt(o); b.textContent=o; line.appendChild(b); } else line.appendChild(el('span','tail',p.trim())); });
+      r.s.split(/(\[[^\]]+\])/).forEach(function(p){ if(!p) return; if(p.charAt(0)==='['){ var o=p.slice(1,-1), b=opt(o); b.textContent=o; line.appendChild(b); } else {
+          // the full stop never leaves the last part
+          var end=el('span','tail',p.trim()), last=line.lastChild;
+          if(/^[.!?]$/.test(end.textContent)&&last){ var keep=el('span','end'); line.replaceChild(keep,last); keep.appendChild(last); keep.appendChild(end); } else line.appendChild(end);
+        }
+      });
     } else line.textContent=r.s;
     row.appendChild(line); row.appendChild(sp); app.appendChild(row);
     if(r.mode!=='find'){

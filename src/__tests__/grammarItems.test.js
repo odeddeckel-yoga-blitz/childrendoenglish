@@ -210,6 +210,16 @@ describe('grammar topic pages', () => {
   it('link names are plain text ("undefinedto be" once a name carries markup)', () => {
     for (const l of ['en', 'he', 'es']) for (const g of grammarLinks(l)) expect(g.name, g.href).not.toMatch(/undefined|</);
   });
+  it('Hebrew pages: a piece of English is one box, so no line can break inside it and turn its order round', () => {
+    for (const t of GRAMMAR_TOPICS) {
+      const html = pages.get(grammarPath(t, 'he')), doc = document, box = doc.createElement('div'), css = doc.createElement('style'); let n = 0;
+      css.textContent = html.match(/<style>([\s\S]*?)<\/style>/)[1].split('\n').filter((l) => /main bdi\{/.test(l)).join('\n');
+      doc.documentElement.dir = 'rtl'; box.innerHTML = html.slice(html.indexOf('<main'), html.indexOf('</main>') + 7); doc.head.appendChild(css); doc.body.replaceChildren(box);
+      for (const b of box.querySelectorAll('main bdi')) if (/\s/.test(b.textContent.trim())) { n++; expect(getComputedStyle(b).display, b.textContent).toBe('inline-block'); }
+      doc.head.removeChild(css); doc.body.replaceChildren(); doc.documentElement.dir = '';
+      expect(n, t.id).toBeGreaterThan(3);
+    }
+  });
   it('Hebrew pages: every English word in the rule and the instructions sits in <bdi dir="ltr">', () => {
     for (const t of GRAMMAR_TOPICS) {
       const html = pages.get(grammarPath(t, 'he'));

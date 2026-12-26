@@ -35,6 +35,8 @@ async function still(page) {
     look();
   }));
 }
+/** Pieces of English of more than one word that a right-to-left line breaks in the middle. */
+const broken = (page) => page.evaluate(() => [...document.querySelectorAll('main bdi')].filter((b) => /\s/.test(b.textContent.trim()) && getComputedStyle(b.parentElement).direction === 'rtl' && b.getClientRects().length > 1).map((b) => b.textContent));
 // the tallest round of a level: the longest sentence, the longest explanation after a wrong tap
 const TALL = (lv) => {
   const L = GR.LEVELS[lv], size = (r) => { const w = r.opts.filter((o) => o !== r.a).map((o) => r.why[o].say.length); return r.s.length * 2 + r.opts.join('  ').length + Math.max(...w); };
@@ -46,7 +48,7 @@ const TALL = (lv) => {
 const SIZES = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1366, height: 768 }];
 for (const game of GRAMMAR_GAMES) {
   test.describe(game, () => {
-    for (const [vp, how] of [...SIZES.map((v) => [v, '']), [SIZES[0], 'he'], [{ width: 360, height: 640 }, 'wide font']]) {
+    for (const [vp, how] of [...SIZES.map((v) => [v, '']), [SIZES[0], 'he'], [SIZES[1], 'he'], [SIZES[2], 'he'], [{ width: 360, height: 640 }, 'wide font']]) {
       test(`fits ${vp.width}x${vp.height} ${how}: Play, the round, a wrong tap and the way on, all on the screen`, async ({ page }) => {
         await page.setViewportSize(vp);
         if (how === 'wide font') await wideFont(page);
@@ -54,10 +56,12 @@ for (const game of GRAMMAR_GAMES) {
         await still(page);
         expect(await fitProblems(page, ['#startBtn', '#homePill'])).toEqual([]);
         expect(await page.evaluate(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top; return t('#startBtn') < t('#levels') && t('#levels') < t('.sub'); }), 'Play first, then the levels, then the text').toBe(true);
+        expect(await broken(page)).toEqual([]);
         await page.click('#startBtn');
         for (let lv = 0; lv < 3; lv++) {
           await page.evaluate(TALL, lv);
           await still(page);
+          expect(await page.evaluate(() => { const e = document.querySelector('.chunks .end'); if (!e) return true; const [a, b] = [...e.children].map((x) => x.getBoundingClientRect()); return b.top < a.bottom && b.bottom > a.top && b.left - a.right < 6; }), 'the full stop right after the last part').toBe(true);
           const all = ['#homePill', '#cdePause', '#app .opt'];
           expect(await fitProblems(page, ['#app .hud-label', '#app .sent', ...all], all), `level ${lv + 1}`).toEqual([]);
           await page.evaluate(() => GR.dbg.missForTest()); await still(page);
@@ -174,6 +178,7 @@ test.describe('topic pages', () => {
       await page.evaluate(() => { document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); return Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))); });
       expect(await page.evaluate(() => [...document.querySelectorAll('main img')].filter((i) => !i.naturalWidth).map((i) => i.src))).toEqual([]);
       expect(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      expect(await broken(page)).toEqual([]);
       expect(await page.evaluate(() => [...document.querySelectorAll('.hh a, main a, main button')].map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, b]) => b.width && (b.height < 43.5 || b.width < 43.5)).map(([t, b]) => `${t} ${Math.round(b.width)}x${Math.round(b.height)}`))).toEqual([]);
       expect(await contrastProblems(page, 'main h1, main h2, main p, main li, main dt, main dd, main .btn, main .en, main .ch, .hh a')).toEqual([]);
     });

@@ -163,6 +163,7 @@ const CSS = `
 .gtop{background:var(--c);border-radius:26px;padding:18px 20px;margin:14px 0 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}.gtop h2{margin:0 0 10px}.gtop p{margin:12px 0 0;font-size:16px}
 .gbox{background:var(--card);border-radius:24px;padding:18px 20px;margin:14px 0 0}.gbox h2{margin:0 0 6px}.gbox ul{margin:0;padding-inline-start:22px}.gbox li{margin:0 0 8px}.gbox li b{font-weight:600}.gbox :is(i,bdi){font-style:normal;color:#2f2370}
 .gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0 0}.gloss div{display:flex;gap:8px;align-items:baseline;background:var(--bg);border-radius:12px;padding:5px 12px}.gloss dt{font:600 18px Fredoka,"Fredoka F","Trebuchet MS",sans-serif}.gloss dd{margin:0;color:var(--soft)}
+[dir=rtl] main bdi{display:inline-block;max-width:100%;vertical-align:top}
 .langs{margin:0}.gtop .btn svg{margin-inline-end:8px}
 @media(max-width:620px){.gtop{grid-template-columns:minmax(0,1fr);padding:16px}.gtop .stk{order:-1;max-width:280px;margin:auto}.gbox{padding:16px 14px}}
 @media print{body{background:#fff}.wrap{max-width:none;padding:0}.crumb,.lead,.langs,.gtop,.gprint,.more,h1,.mesh-legal,.skip{display:none!important}.gbox{padding:0 0 8px;margin:0;border-radius:0;border-bottom:1px solid #b9b2a0}.gbox h2{font-size:18px}.gbox li{margin-bottom:3px;font-size:14px}.gloss{display:none}}
