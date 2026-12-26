@@ -47,6 +47,9 @@
     'true-or-false':{p:'/images/lion',n:'True or False',s:'sentences',e:4,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
     'shopping-list':{p:'/images/bread',n:'Shopping List',s:'listen',e:4,en:'Hear the list and find everything.',he:'שומעים את הרשימה ומוצאים הכול.',es:'Escucha la lista y encuentra todo.'},
     'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'Three Blue Cats',s:'sentences',e:3,en:'Tap English words and the world does what they say.',he:'לוחצים על מילים באנגלית והעולם עושה מה שאמרתם.',es:'Toca palabras en inglés y el mundo hace lo que dicen.'},
+    'where-is-it':{p:'/games/where-is-it/shot',n:'Where Is It?',s:'sentences',e:3,en:'In, on or under? Find where the cat is.',he:'in, on או under? מוצאים איפה החתול.',es:'¿In, on o under? Encuentra dónde está el gato.'},
+    'pronoun-swap':{p:'/games/pronoun-swap/shot',n:'Pronoun Swap',s:'sentences',e:4,en:'Swap the names for he, she, it or they.',he:'מחליפים את השמות ב-he, she, it או they.',es:'Cambia los nombres por he, she, it o they.'},
+    'yesterday-i':{p:'/games/yesterday-i/shot',n:'Yesterday I',s:'sentences',e:5,en:'Yesterday or now? Pick the right verb.',he:'אתמול או עכשיו? בוחרים את הפועל הנכון.',es:'¿Ayer o ahora? Elige el verbo correcto.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
   var TOPIC={

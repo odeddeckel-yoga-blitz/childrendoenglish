@@ -23,6 +23,9 @@ export const SKILLS = [
 
 const C = { blue: '#bfe0ff', yellow: '#ffd968', orange: '#ffcf9e', pink: '#ffc1d6', violet: '#e0ccff', coral: '#ffb8a6', green: '#c9efb8', mint: '#b9ecdf' };
 
+/** The day the three grammar games go live, for example '2027-01-15': the one place for it. Until then they do not wear "New". */
+export const GRAMMAR_SINCE = null;
+
 export const GAME_HUB = {
   'word-zapper': { skill: 'listening', grades: [1, 6], color: C.blue, pics: ['rocket', 'cow', 'apple'], en: 'Hear it, zap it!', he: 'שומעים מילה ותופסים את התמונה' },
   'category-conveyor': { skill: 'meaning', grades: [1, 6], color: C.orange, pics: ['penguin', 'pizza', 'hat'], en: 'Sort it before it slides away', he: 'ממיינים לפני שזה נוסע' },
@@ -44,6 +47,9 @@ export const GAME_HUB = {
   'letter-drop': { skill: 'spelling', grades: [2, 5], color: C.blue, pics: ['cat', 'star', 'fish'], en: 'Catch the letters in order', he: 'תופסים את האותיות לפי הסדר' },
   'shopping-list': { skill: 'listening', grades: [1, 5], color: C.green, pics: ['milk', 'bread', 'cheese'], en: 'Hear the list, fill the basket', he: 'שומעים רשימה וממלאים את הסל' },
   'three-blue-cats': { since: '2026-12-26', skill: 'sentences', grades: [2, 6], color: C.green, pics: ['@blueCat', '@blueCat', '@blueCat'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
+  'where-is-it': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [2, 5], color: C.blue, pics: ['@catBox', '@ballTable', '@bookChair'], en: 'In, on, under: find the cat', he: 'איפה החתול? in, on או under' },
+  'pronoun-swap': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [3, 6], color: C.mint, pics: ['boy', 'girl', '@swap'], en: 'He, she, it or they?', he: 'he, she, it או they?' },
+  'yesterday-i': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [4, 6], color: C.coral, pics: ['@calBack', 'soccer', '@calNow'], en: 'Yesterday or now? Pick the verb', he: 'אתמול או עכשיו? בוחרים את הפועל' },
 };
 
 export const fitsGrades = (id, grades) => {

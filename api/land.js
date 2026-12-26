@@ -55,9 +55,6 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // Games wave 3 (11-12), item shapes pinned in EV_ITEM: ld = Letter Drop l<1-3>_<word|miss|over>, sl = Shopping List
   // n<2-4>_<ok|no>, bi = Blend It <cvc word>_<ok|no>.
   'ld', 'sl', 'bi',
-  // Grammar pilot (held until it ships, public/games/grammar-engine.js): gr = an answer, <game code>_l<1-3>_<ok|no>
-  // (wi Where Is It?, ps Pronoun Swap, yi Yesterday I...) pinned in EV_ITEM.
-  'gr',
   // Standing optimizer sections (kit 1.59 §5.55, owner 11-04): movement between activities, page class → game,
   // returning-day start surface, script errors, phone load-speed buckets. Item shapes are pinned in EV_ITEM below.
   'g2', 'g3', 'hop', 'vp', 'rets', 'jserr', 'cwv',
@@ -153,7 +150,7 @@ const HOW = /^(ladder|menu|hub|game|app|page|ext|direct)$/;
 // Every game with an end card, and what is counted there (owner OK 12-25 for the pause .. classroom items: daily totals only).
 export const GE_GAMES = ['word-zapper', 'category-conveyor', 'word-memory', 'picture-bingo', 'odd-one-out', 'spelling-forge', 'beginning-sounds',
   'missing-letter', 'letter-drop', 'simon-says', 'opposites', 'feelings', 'rhyme-time', 'letter-twins', 'sound-pairs', 'read-it', 'true-or-false',
-  'shopping-list', 'three-blue-cats', 'sentence-builder'];
+  'shopping-list', 'three-blue-cats', 'sentence-builder', 'where-is-it', 'pronoun-swap', 'yesterday-i'];
 export const GE_ITEMS = ['view-good', 'view-low', 'next', 'again', 'menu', 'ladder', // the end card
   'pause', 'pause-on', 'pause-other', 'pause-day', 'offer-view', 'offer-tap', 'easier-view', 'easier-tap', 'more', 'classroom'];
 const EV_ITEM = {
@@ -174,7 +171,6 @@ const EV_ITEM = {
   sl: /^n[2-4]_(ok|no)$/,
   bi: /^[a-z]{3}_(ok|no)$/,
   hub: /^(grade|start|topic|skill|learn|book|battle|back|fresh)$/,
-  gr: /^(wi|ps|yi)_l[1-3]_(ok|no)$/,
   rvw: /^((view|open)_(app|batch|game|unit|read|word)|start|done)$/,
   hn: /^(see|next)_(mreq|path|game)$/,
   mreq_notme: /^tap$/,

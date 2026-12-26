@@ -7,7 +7,7 @@ import { printQrBlock, PRINT_QR_CSS } from './qr-svg.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { withArticle, isPhoto, pictureClaim, truthfulPictureText, countWord } from './page-copy.mjs';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../src/data/arcadeGames.js';
-import { grammarLinks, GRAMMAR_HOLD as GR_HOLD } from './build-grammar-pages.mjs';
+import { buildGrammarPages, grammarLinks } from './build-grammar-pages.mjs';
 import { WORD_COUNT } from '../src/data/wordCount.js';
 import { gameForCategory, gameFirstCard, GAME_FIRST_CSS } from './game-first.mjs';
 import { DRAWN, pictureStyle } from '../src/data/imageStyle.js';
@@ -182,10 +182,7 @@ const fillPics = (text, words) => text.replace(/\{PICS\}/g, pics(words, 'many', 
 // every number computed from the data (no hand-typed counts).
 const { UNITS: FACT_UNITS } = await import(join(ROOT, 'src', 'data', 'units.js'));
 const { BAND1_BY_ID: FACT_BAND1 } = await import(join(ROOT, 'src', 'data', 'band1.js'));
-// the vocabulary arcade only: the grammar pilot games (scripts/grammar-sentences.mjs) are grammar practice, not "arcade
-// games", and counting them would rewrite this fact on pages under an open read (/he/english-games/, he-headterms)
-const { GRAMMAR_GAMES: FACT_GRAMMAR } = await import(join(ROOT, 'scripts', 'grammar-sentences.mjs'));
-const FACT_GAMES = (await import('fs')).readdirSync(join(ROOT, 'public', 'games'), { withFileTypes: true }).filter((d) => d.isDirectory() && !FACT_GRAMMAR.includes(d.name)).length;
+const FACT_GAMES = SPOTLIGHT_GAMES.length + HUB_ONLY_GAMES.length; // the listed games (a game's folder may be there before it is listed)
 const FACT_UNITS_N = FACT_UNITS.filter((u) => !u.test).length;
 const FACT_BAND1_N = Object.keys(FACT_BAND1).length;
 const FACT_ES_N = WORDS.filter((w) => ES_GLOSSES[w.id]).length;
@@ -1892,8 +1889,8 @@ function buildSpanishLandingPage() {
       </div>
       <p style="text-align:center;margin-top:1.25rem;font-size:0.9rem"><a href="/printable-flashcards/spanish/">Tarjetas imprimibles de vocabulario en inglés y español &rarr;</a></p>
       <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem"><a href="/es/primaria/">Inglés para niños de primaria: fichas, juegos y lecturas &rarr;</a></p>
-${GR_HOLD ? '' : `      <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem">Gramática en inglés para primaria: ${grammarLinks('es').map((g) => `<a href="${g.href}">${g.name.toLowerCase()}</a>`).join(' &middot; ')}</p>
-`}      <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem"><a href="/es/lecturas/">${READING_UI.es.landingLink} &rarr;</a></p>
+      <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem">Gramática en inglés para primaria: ${grammarLinks('es').map((g) => `<a href="${g.href}">${g.name.toLowerCase()}</a>`).join(' &middot; ')}</p>
+      <p style="text-align:center;margin-top:0.5rem;font-size:0.9rem"><a href="/es/lecturas/">${READING_UI.es.landingLink} &rarr;</a></p>
     </div>
   </div>
 
@@ -2033,6 +2030,9 @@ const HE_ARCADE_GAMES = [
   { slug: 'spelling-forge', name: 'Spelling Forge', desc: 'שומעים מילה ובונים אותה אות אחרי אות, בזהירות מאותיות מטעות.' },
   { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לסל הנכון: חיות, אוכל, תחבורה ועוד.' },
   { slug: 'three-blue-cats', name: 'Three Blue Cats', desc: 'לוחצים על מילים באנגלית, והעולם המצויר עושה מה שאמרתם: צבעים, מספרים, פעולות ומילים כמו on ו-under. 48 בקשות ומשחק חופשי.' },
+  { slug: 'where-is-it', name: 'Where Is It?', desc: 'איפה החתול? שומעים או קוראים משפט באנגלית ומוצאים את התמונה, ואחר כך בוחרים את מילת היחס: in, on, under, next to, behind או between.' },
+  { slug: 'pronoun-swap', name: 'Pronoun Swap', desc: 'מחליפים שמות בכינויי גוף באנגלית: he, she, it, we ו-they, ואחר כך him, her, us ו-them. כל משפט נקרא בקול.' },
+  { slug: 'yesterday-i', name: 'Yesterday I', desc: 'אתמול או עכשיו? מוצאים את מילת הזמן ובוחרים את הפועל הנכון: played או plays, was או is, stopped או stops.' },
 ];
 
 const HE_GAMES_AGES = [
@@ -3499,11 +3499,8 @@ const { buildWorksheets, WORKSHEETS_HOLD } = await import(join(ROOT, 'scripts', 
 const worksheetsGenerated = buildWorksheets({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml });
 console.log(`  \u2713 /printable-worksheets/ (${worksheetsGenerated} pages${WORKSHEETS_HOLD ? ', held: noindex + unlinked' : ''})`);
 
-// --- Grammar pilot topic pages (scripts/build-grammar-pages.mjs): rule + game + worksheet, en / he / es — HELD (noindex,
-// linked only from each other) until the pilot ships after 11-28 ---
-const { buildGrammarPages, GRAMMAR_HOLD } = await import(join(ROOT, 'scripts', 'build-grammar-pages.mjs'));
-const grammarGenerated = buildGrammarPages({ SITE, distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml });
-console.log(`  \u2713 grammar pilot pages (${grammarGenerated} pages${GRAMMAR_HOLD ? ', held: noindex + unlinked' : ''})`);
+// --- Grammar topic pages (scripts/build-grammar-pages.mjs): the rule, the game and a worksheet, en / he / es ---
+console.log(`  \u2713 grammar pages (${buildGrammarPages({ distDir, publicDir: join(ROOT, 'public'), writePage, escapeHtml })})`);
 
 // Printable flashcards index page
 const fcIndexUrl = `${SITE}/printable-flashcards/`;
@@ -4983,6 +4980,9 @@ console.log('llms.txt: built from the data (scripts/build-llms.mjs)');
     more: `<h2>Want step-by-step practice too?</h2>
     <p>The free <a href="/app">practice app</a> takes each group of words up a ladder: flashcards first, then listening and reading quizzes and games. Spelling and sentences are optional extras. It remembers which words your child still mixes up and brings them back. Teachers can run a live <a href="/battle/">Class Battle</a> where kids join with a room code.</p>
     ${WORKSHEETS_HOLD ? '' : '<p>To practise on paper, print a <a href="/printable-worksheets/">worksheet from the games</a>: one page each, with the answer key on the second page.</p>'}
+    <h2>English grammar games</h2>
+    <p>Short sentences, one rule at a time. Each of these comes with the rule and a worksheet to print:</p>
+    <ul>${grammarLinks('en').map((g) => `<li><a href="/games/${g.game}/">${g.gameName}</a> (${g.name.toLowerCase()}): <a href="${g.href}">rule and worksheet</a></li>`).join('')}</ul>
     <p><a href="/vocabulary/">Browse all ${WORDS_N} words</a></p>`,
   });
   writePage(join(gamesDir, 'index.html'), html);

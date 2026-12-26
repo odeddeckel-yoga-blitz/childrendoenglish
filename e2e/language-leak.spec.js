@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 //    untranslated button or toast. Game CONTENT (the English words being learned) is English by design.
 
 const GAMES = ['letter-twins', 'read-it', 'sound-pairs', 'spelling-forge', 'word-zapper', 'category-conveyor', 'rhyme-time', 'odd-one-out', 'word-memory', 'missing-letter', 'picture-bingo', 'opposites', 'true-or-false', 'feelings', 'sentence-builder', 'beginning-sounds', 'simon-says', 'letter-drop', 'shopping-list',
-  // grammar pilot (held until it ships; e2e/grammar-games.spec.js has the per-level checks)
+  // the grammar games (e2e/grammar-games.spec.js has the checks per level)
   'where-is-it', 'pronoun-swap', 'yesterday-i'];
 const HEB = /[֐-׿]/;
 
