@@ -54,6 +54,11 @@ function loadBeacon(path, bodyHtml) {
 const items = (sent) => sent.flatMap((b) => b.batch || []);
 
 describe('unit-page share block carries the beacon channel', () => {
+  it('the Google Classroom link is also at the top of a unit page, before the word table (12-25)', () => {
+    const html = unitHtml();
+    const top = html.slice(html.indexOf('<header class="hero">'), html.indexOf('</header>'));
+    expect(top).toMatch(/data-share="gc" href="https:\/\/classroom\.google\.com\/share\?url=https%3A%2F%2Fchildrendoenglish\.com%2Funits%2Fjet-2%2Funit-3%2F"/);
+  });
   it('each of the four share buttons is tagged with its channel', () => {
     const sec = shareSection(unitHtml());
     for (const ch of CHANNELS) expect(sec).toMatch(new RegExp(`class="share-btn" data-share="${ch}"`));

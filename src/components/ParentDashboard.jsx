@@ -5,6 +5,7 @@ import { WORDS } from '../data/words';
 import { filterByKnownLetters, letterCounts } from '../utils/letterFilter';
 import { t } from '../utils/i18n';
 import { knownCount } from '../utils/spaced-repetition';
+import Avatar from './Avatar';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -44,7 +45,7 @@ export default function ParentDashboard({ players = [], lang = 'en', onUpdatePla
             <div key={player.id} className="glass rounded-2xl p-5 space-y-4">
               {/* Player header */}
               <div className="flex items-center gap-3">
-                <span className="text-3xl">{player.avatar}</span>
+                <Avatar of={player.avatar} className="w-11 h-11" />
                 <p className="font-bold text-slate-800 dark:text-slate-100">{player.name}</p>
               </div>
 

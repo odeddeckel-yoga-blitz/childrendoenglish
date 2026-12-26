@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="sky" data-game="word-zapper">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,75 +19,58 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Word Zapper","url":"https://childrendoenglish.com/games/word-zapper/","description":"Hear the English word, zap the matching picture before it reaches the ground. Free vocabulary arcade game for kids 6-12.","inLanguage":"en","genre":"Educational","gamePlatform":"Web Browser","playMode":"SinglePlayer","applicationCategory":"EducationalApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires JavaScript and HTML5 canvas","isFamilyFriendly":true,"isAccessibleForFree":true,"typicalAgeRange":"6-12","learningResourceType":"Game","educationalUse":"Practice","keywords":"english vocabulary, esl kids, listening, word game","author":{"@type":"Organization","name":"ChildrenDoEnglish","url":"https://childrendoenglish.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"}}</script>
 <script defer src="/land-beacon.js"></script>
 <style>
-  /* gradient-text headings use color:transparent — their drawn icon needs its own colour */
-  h1 .ic{color:#6366f1;}
-  :root{
-    --indigo:#4f46e5; --indigo2:#6366f1; --blue:#3b82f6; --sky:#eef2ff; --sky2:#dbeafe;
-    --ink:#1e1b4b; --dim:#6b7280; --gold:#f59e0b; --grn:#10b981; --red:#ef4444;
-    --card:#ffffff; --line:rgba(79,70,229,.25);
-  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
-  html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);
-    font-family:'Segoe UI','Arial Hebrew','Noto Sans Hebrew',system-ui,-apple-system,sans-serif;
+  html,body{margin:0;height:100%;overflow:hidden;
     color:var(--ink);user-select:none;-webkit-user-select:none;}
   #stage{position:fixed;inset:0;}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
-  button{font-family:inherit;cursor:pointer;border:none;color:var(--ink);}
-  .overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;z-index:20;}
+  button{cursor:pointer;}
+  .overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:20;}
   .overlay.show{display:flex;}
-  .glass{background:rgba(255,255,255,.88);border:2px solid var(--line);border-radius:24px;backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(79,70,229,.18);}
-  .btn{min-height:64px;padding:14px 34px;border-radius:20px;font-size:22px;font-weight:800;letter-spacing:.5px;
-    background:linear-gradient(180deg,var(--indigo2),var(--indigo));color:#fff;
-    box-shadow:0 6px 0 #3730a3,0 10px 24px rgba(79,70,229,.35);transition:transform .08s,filter .12s;}
-  .btn:hover{filter:brightness(1.08);}
-  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #3730a3;}
-  #homePill{position:fixed;left:12px;top:12px;z-index:60;direction:ltr;font:700 13px/1 inherit;color:var(--indigo);
-    text-decoration:none;background:rgba(255,255,255,.92);border:1.5px solid var(--line);border-radius:999px;
-    padding:9px 14px;box-shadow:0 2px 10px rgba(79,70,229,.14);}
-  #homePill{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;}
-  #homePill:hover{background:#fff;}
-  #homePill.leave{background:#dc2626;color:#fff;border-color:#b91c1c;}
+  .btn{transition:transform .08s,filter .12s;}
+  .btn:active{transform:translateY(3px);}
+  #homePill{position:fixed;left:12px;z-index:60;direction:ltr;
+    text-decoration:none;}
+  #homePill{box-sizing:border-box;display:inline-flex;align-items:center;}
   /* ---- play HUD ---- */
   #topbar{position:absolute;left:0;right:0;top:0;z-index:30;display:none;flex-direction:column;align-items:center;
     gap:6px;padding:10px 12px 12px;pointer-events:none;}
   #topbar.show{display:flex;}
-  @media(max-width:600px){ #topbar{padding-top:52px;} }   /* HUD pills clear the top-left home pill on phones */
   .hudrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
   .variants{display:flex;flex-direction:column;gap:8px;align-items:center;margin:4px 0 6px;max-width:560px;}
   .vrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
-  .vchip{min-height:40px;padding:7px 12px;border-radius:999px;border:2px solid rgba(99,102,241,.45);background:rgba(255,255,255,.92);color:#312e81;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;}
-  .vchip.on{background:#4f46e5;border-color:#4f46e5;color:#fff;}
-  .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.92);
-    border:1.5px solid var(--line);font-size:14px;font-weight:800;color:var(--ink);box-shadow:0 2px 8px rgba(79,70,229,.12);}
+  .vchip{cursor:pointer;}
+  .pill{display:inline-flex;align-items:center;gap:6px;}
   #mutePill{pointer-events:auto;cursor:pointer;min-width:48px;min-height:38px;justify-content:center;}
-  #targetRow{display:flex;align-items:center;gap:12px;pointer-events:none;background:rgba(255,255,255,.94);
-    border:2.5px solid var(--indigo2);border-radius:26px;padding:8px 20px 10px;box-shadow:0 8px 26px rgba(79,70,229,.22);max-width:94vw;}
-  #sayBtn{pointer-events:auto;width:64px;height:64px;min-width:64px;border-radius:50%;font-size:28px;
-    background:linear-gradient(180deg,var(--blue),#2563eb);color:#fff;box-shadow:0 4px 0 #1d4ed8;flex:0 0 auto;}
-  #sayBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #1d4ed8;}
-  #targetEn{font-size:clamp(30px,7.5vw,52px);font-weight:900;line-height:1.05;color:var(--indigo);letter-spacing:.5px;}
-  #targetHe{font-size:clamp(14px,3.4vw,19px);font-weight:600;color:var(--dim);direction:rtl;}
-  #combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);color:var(--gold);font-size:clamp(22px,5vw,34px);
-    font-weight:900;letter-spacing:1px;text-shadow:0 2px 12px rgba(245,158,11,.45);opacity:0;transition:opacity .25s;
+  #targetRow{display:flex;gap:12px;pointer-events:none;padding:8px 20px 10px;max-width:94vw;}
+  #sayBtn{pointer-events:auto;width:64px;height:64px;min-width:64px;font-size:28px;flex:0 0 auto;}
+  #sayBtn:active{transform:translateY(2px);}
+  #targetEn{font-size:clamp(30px,7.5vw,52px);line-height:1.05;}
+  #targetHe{font-weight:600;direction:rtl;transition:opacity .4s;}
+  #combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,34px);letter-spacing:1px;opacity:0;transition:opacity .25s;
     pointer-events:none;z-index:25;white-space:nowrap;}
   #flash{position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none;z-index:15;transition:opacity .35s;}
   /* ---- menu / game over ---- */
   /* the fixed home pill sits at top:12px and is 44px tall: keep the title below it on a short phone (12-12 sweep: it covered 'WORD') */
   /* content taller than a short phone overflowed a centred column equally at both ends, so padding alone did not help: start at the top, auto margins keep it centred when there is room, and scroll when there is not */
   #menu{padding-top:68px;justify-content:flex-start;overflow-y:auto;}
+  #over{padding-top:68px;justify-content:flex-start;overflow-y:auto;}   /* the end card is taller than a short phone */
+  #over>:first-child{margin-top:auto;}
+  #over>:last-child{margin-bottom:auto;}
   #menu>:first-child{margin-top:auto;}
   #menu>:last-child{margin-bottom:auto;}
-  #menu h1{font-size:clamp(38px,9vw,76px);margin:0;letter-spacing:2px;font-weight:900;
-    background:linear-gradient(90deg,var(--blue),var(--indigo),#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  #menu h1{margin:0;-webkit-background-clip:text;}
   #menu .sub{font-size:clamp(16px,3.6vw,22px);font-weight:700;color:var(--ink);max-width:620px;line-height:1.5;}
   #menu .tag{font-size:13px;color:var(--dim);max-width:560px;line-height:1.5;}
   .crewrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-  #over h2{font-size:clamp(30px,7vw,54px);margin:0;color:var(--indigo);font-weight:900;}
+  #over h2{margin:0;}
   #over .card{padding:22px 30px;max-width:520px;font-size:18px;line-height:1.7;}
-  #over .card b{color:var(--indigo);}
-  .newbest{color:var(--gold);font-weight:900;}
+  .newbest{font-weight:900;}
   @media(prefers-reduced-motion:reduce){ #combo,#flash{transition:none;} }
 </style>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../sticker.css">
 </head>
 <body>
 <div id="stage">
@@ -113,11 +96,17 @@
   <div id="combo"></div>
 
   <div id="menu" class="overlay show">
-    <h1>WORD ZAPPER <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-zap"/></svg></h1>
+    <div class="stk" aria-hidden="true"><img src="/images/rocket.webp" alt="" width="104" height="104"><img src="/images/cow.webp" alt="" width="104" height="104"><img src="/images/apple.webp" alt="" width="104" height="104"></div>
+    <h1>Word Zapper</h1>
+    <button class="btn" id="startBtn" data-l10n="start"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> START</button>
+    <!--topics--><div class="cde-topics" role="group" aria-label="Pick a topic"><button type="button" data-topic="mixed" aria-pressed="true">All topics</button><button type="button" data-topic="animals" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-paw-print"/></svg>Animals</button><button type="button" data-topic="food" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-apple"/></svg>Food</button><button type="button" data-topic="home" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-house"/></svg>Home</button><button type="button" data-topic="transport" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-car"/></svg>Transport</button><button type="button" data-topic="nature" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-trees"/></svg>Nature</button><button type="button" data-topic="colors" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-palette"/></svg>Colors</button><button type="button" data-topic="numbers" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-hash"/></svg>Numbers</button><button type="button" data-topic="clothing" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-shirt"/></svg>Clothing</button><button type="button" data-topic="school" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-backpack"/></svg>School</button><button type="button" data-topic="sports" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-volleyball"/></svg>Sports</button><button type="button" data-topic="feelings" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-smile"/></svg>Feelings</button><button type="button" data-topic="everyday" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-package"/></svg>Everyday things</button><button type="button" data-topic="toys" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-puzzle"/></svg>Toys</button></div><!--/topics-->
     <div class="sub" data-l10n="sub">Hear the word — <b>zap the matching picture</b> before it reaches the ground!</div>
     <div class="crewrow"><span class="pill" data-l10n="pillSpoken"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-volume-2"/></svg> Spoken words</span><span class="pill" data-l10n="pillShields"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-shield"/></svg> 3 shields</span><span class="pill" data-l10n="pillBest"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-trophy"/></svg> Best-score chase</span></div>
-    <button class="btn" id="startBtn" data-l10n="start">▶ START</button>
     <div class="tag" data-l10n="tag">Endless survival: fast correct zaps speed things up and bring trickier words — a miss slows them back down. If the picture you were asked for touches the ground, you lose a shield. Lose all 3 and the run is over!</div>
+    <section class="about">
+      <h2>Word Zapper: a listening game</h2>
+      <p>Word Zapper practises listening: a child hears an English word, sees it written, and taps its picture before the picture lands. The words come from thirteen topics, such as animals, food, colors and school, one topic at a time or all of them mixed. It is made for ages 6 to 12, and a child who cannot read yet can play, because every word is spoken by a computer voice. A run ends when all three shields are gone: one goes each time the asked picture touches the ground and, from level 2, after three wrong taps on the same word.</p>
+    </section>
   </div>
 
   <div id="over" class="overlay">
@@ -129,10 +118,14 @@
 </div>
 
 <script src="../cde-l10n.js" defer></script>
+<script src="../game-topics.js" defer></script>
+<script src="../next-game.js" defer></script>
 <script src="../end-card.js" defer></script>
 <script src="./l10n.js" defer></script>
 <script src="../image-style.js" defer></script>
 <script src="../word-audio.js" defer></script>
+<script src="../word-bank.js" defer></script>
+<script src="../topic-words.js" defer></script>
 <script src="./game.js" defer></script>
 </body>
 </html>

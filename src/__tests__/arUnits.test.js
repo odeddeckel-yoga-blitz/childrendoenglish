@@ -31,6 +31,18 @@ describe('Arabic unit pages', () => {
     }
   });
 
+  it('title and description name the grade and practice for the exam, never the exam itself; the heading stays as it was', () => {
+    for (const k of ['title', 'description']) {
+      expect(AR[k], k).toContain('{unit}'); expect(AR[k], k).toContain('{grade}');
+      expect(AR[k], k).toContain('تدريب لامتحان');                                                     // practice for an exam
+      for (const m of AR[k].matchAll(/(\S+ )?\S*امتحان/g)) expect(m[0], k).toMatch(/^(و?تدريب لامتحان|ليس امتحان)$/);   // "practice for" or "not"
+      expect(AR[k], k).not.toMatch(/رسمي|وزارة/);                                                        // official, ministry
+    }
+    expect(AR.description).toContain('ليس امتحان المدرسة');
+    expect(AR.heading).toBe('{unit} – كلمات بالإنجليزية مع اللفظ والمعنى بالعربية');
+    expect(readFileSync('scripts/build-ar-units.mjs', 'utf8')).toContain("<h1>${H('heading')}</h1>");
+  });
+
   const file = (u) => `dist${arUnitPath(...u)}index.html`;
   describe.runIf(existsSync(file(AR_UNITS[0])))('the built pages', () => {
     it('are Arabic and right to left, say the meanings are machine-translated, and are in the sitemap and the units index', () => {

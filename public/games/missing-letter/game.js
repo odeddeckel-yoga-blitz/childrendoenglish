@@ -49,6 +49,12 @@ var BLOCK={};
 LEVELS.forEach(function(l){ l.items.forEach(function(it){ BLOCK[it[0]]=1; }); });
 'cop hun fag wap pee poo pus pox sow mum lamb ribbit spader penda pinda canel'.split(' ').forEach(function(w){ BLOCK[w]=1; });
 var ROUNDS=8;
+// With a topic: gaps in the topic's own words (items.js: no wrong letter makes an English word), three buttons on every level.
+// The vowel-checked /audio/cvc/ clips exist only for the words above, so a topic run plays the word's normal clip; that is fair
+// because no wrong vowel makes a word (as in level 3): the child never has to tell cat from cut by ear.
+GROUPS.B=GROUPS.BDP; GROUPS.M=GROUPS.MN; GROUPS.C=GROUPS.CK;
+var CT=window.CDE_TOPICS, TOPIC=CT.asked(ID);
+function levelOf(i){ return TOPIC?{id:LEVELS[i].id,opts:3,items:CT.gaps(TOPIC)[i]}:LEVELS[i]; }
 
 function beacon(ev,item){
   try{
@@ -65,7 +71,7 @@ function tts(w){
   try{ if(!window.speechSynthesis) return; var u=new SpeechSynthesisUtterance(w); u.lang='en-US'; u.rate=0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
 }
 // src: level 1 plays /audio/cvc/<word>.mp3 (vowel-checked); other levels the app clip /audio/<word>.mp3
-function say(w){ var src=LEVELS[S.lvl]&&LEVELS[S.lvl].cvc?'/audio/cvc/'+w+'.mp3':undefined; if(window.cdeSay) window.cdeSay(w,function(){ tts(w); },src); else tts(w); }
+function say(w){ var src=levelOf(S.lvl).cvc?'/audio/cvc/'+w+'.mp3':undefined; if(window.cdeSay) window.cdeSay(w,function(){ tts(w); },src); else tts(w); }
 function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
 function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
 // own static strings only (they carry drawn-icon markup) — never words or scores
@@ -74,6 +80,7 @@ var IC=window.CDE_IC||function(){ return ''; };
 
 // the letters that may stand in the gap besides the answer
 function decoys(it){
+  if(it[3]) return it[3].split('');   // checked when items.js was made
   var w=it[0], i=it[1], c=w[i];
   return GROUPS[it[2]].split('').filter(function(l){ return l!==c && !BLOCK[w.slice(0,i)+l+w.slice(i+1)]; });
 }
@@ -86,7 +93,7 @@ function deal(lv,it){
 }
 // 8 rounds, no word twice; level 2 takes turns between its letter groups, level 3 between vowel and consonant gaps
 function plan(li){
-  var lv=LEVELS[li], key=function(it){ return li===2?(it[2]==='V'?'V':'C'):it[2]; };
+  var lv=levelOf(li), key=function(it){ return li===2?(it[2]==='V'?'V':'C'):it[2]; };
   var by={}, order=[];
   shuffle(lv.items).forEach(function(it){ var k=key(it); if(!by[k]){ by[k]=[]; order.push(k); } by[k].push(it); });
   order=shuffle(order);
@@ -104,7 +111,7 @@ var S={lvl:0,round:0,score:0,total:0,rounds:[],missed:false,done:false,started:f
 window.S=S; // game-clicks.js reads S.lvl (0-based)
 var roundId=0, cur=null;
 
-function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(i); render(); }
+function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(i); S.rounds.forEach(function(r){ new Image().src='/images/'+r.word+'.webp'; }); render(); }
 
 function render(){
   var r=S.rounds[S.round], my=++roundId;
@@ -146,7 +153,12 @@ function render(){
       }
       // wrong: show the right letter in the gap, say the word again, and wait for the child to tap it
       S.missed=true;
-      b.classList.add('no'); b.disabled=true; b.setAttribute('aria-disabled','true');
+      b.classList.add('no');
+      // what to do next is on the buttons, not only in the line under them: one letter is left to tap, and it is ringed
+      [].forEach.call(opts.children,function(o){
+        if(o.getAttribute('data-letter')===r.answer) o.classList.add('hint');
+        else { o.disabled=true; o.setAttribute('aria-disabled','true'); if(o!==b) o.classList.add('off'); }
+      });
       blank.textContent=r.answer; blank.className='blank shown';
       var parts=T('nowTap').split('{L}');
       fb.textContent='';
@@ -178,12 +190,13 @@ function next(){
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',ID); return renderEnd(); }
   var box=el('div','card');
   box.appendChild(stars(S.score));
-  box.appendChild(el('h2',null,T('levelDone')));
-  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc);
+  box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
+  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc); CDE_SCORE(sc);
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.id='nextLevelBtn'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:ID,level:S.lvl,stars:S.score>=ROUNDS-2?2:1,at:box});
 }
 
 function renderEnd(){
@@ -199,6 +212,8 @@ function renderEnd(){
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
+CDE_WAY.topic(TOPIC);
+CT.chips(ID,{after:document.getElementById('startBtn'),now:TOPIC,pick:function(t){ TOPIC=t; CDE_WAY.topic(t); }});
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',ID); }
   document.getElementById('menu').hidden=true;

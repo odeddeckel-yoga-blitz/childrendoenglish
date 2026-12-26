@@ -8,8 +8,7 @@
 // Retention (never shown to the child): a word mastered on an EARLIER day, asked again first-try →
 //   right = mm_keep, wrong = mm_slip. The state stays ● either way.
 // Event names match the kit (mm_*), so reads compare across sites.
-// Since 11-27 (learning map, known = two days) wordMap is the LEGACY series: it keeps driving the
-// mm_mast / mm_keep / mm_slip / mm_tmast events exactly as before, so they stay comparable, but the
+// wordMap only drives the mm_mast / mm_keep / mm_slip / mm_tmast events (one first-try right = ●); the
 // map's ● counts come from wordProgress "known" (knownTopicCounts below, spaced-repetition.js).
 import { isKnownCard } from './spaced-repetition';
 
@@ -54,18 +53,18 @@ export function topicCounts(map, words, category) {
   return { total: list.length, mastered, learning, unseen: list.length - mastered - learning };
 }
 
-/** The map's counts (11-27): ● = known (two first-try-right days), ◐ = met but not known yet, ○ = new. */
+/** The map's counts: ● = known (two first-try-right days), or a ● the child had before that rule (star), ◐ = met but not known yet, ○ = new. */
 export function knownTopicCounts(wordProgress, map, words, category) {
   const list = words.filter((w) => w.category === category);
   let mastered = 0, learning = 0;
   for (const w of list) {
-    if (isKnownCard(wordProgress?.[w.id])) mastered++;
+    if (isKnownCard(wordProgress?.[w.id]) || wordProgress?.[w.id]?.star) mastered++;
     else if (wordProgress?.[w.id] || map?.[w.id]) learning++;
   }
   return { total: list.length, mastered, learning, unseen: list.length - mastered - learning };
 }
 
-/** Categories whose every word became ● between two maps (mm_tmast; legacy wordMap rule). */
+/** Categories whose every word became ● between two maps (mm_tmast; the wordMap rule). */
 export function topicsJustMastered(before, after, words) {
   const cats = [...new Set(words.map((w) => w.category))];
   return cats.filter((c) => {

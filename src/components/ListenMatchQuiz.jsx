@@ -4,6 +4,7 @@ import useQuizState from '../hooks/useQuizState';
 import QuizHeader from './QuizHeader';
 import QuitModal from './QuitModal';
 import MissHelp from './MissHelp';
+import { PracticeQuestion, usePracticeLook } from './PracticeLook';
 import QuizOptionGrid from './QuizOptionGrid';
 import { speakWord, isTTSAvailable } from '../utils/sound';
 import { t } from '../utils/i18n';
@@ -13,6 +14,7 @@ export default function ListenMatchQuiz({ words, lang = 'en', wordProgress, soun
 
   const ttsOk = isTTSAvailable();
 
+  const look = usePracticeLook();
   const quiz = useQuizState({
     words,
     mode: 'listen',
@@ -41,6 +43,16 @@ export default function ListenMatchQuiz({ words, lang = 'en', wordProgress, soun
   }, [quiz.currentIndex, quiz.currentWord, ttsOk]);
 
   if (!quiz.currentWord) return null;
+
+  if (look) {
+    return (
+      <PracticeQuestion
+        quiz={quiz} lang={lang} ttsOk={ttsOk} soundEnabled={soundEnabled} onToggleSound={onToggleSound}
+        onHear={() => speakWord(quiz.currentWord.word)} word={quiz.currentWord.word}
+        loadedImages={loadedImages} onImageLoad={(id) => setLoadedImages((prev) => new Set(prev).add(id))}
+      />
+    );
+  }
 
   return (
     <div className="animate-fade-in space-y-4">

@@ -109,6 +109,7 @@ describe('loadStats', () => {
       badges: [],
       unlockedLevels: ['beginner'],
       wordProgress: {},
+      wpV: 2,
       dailyGoal: { date: null, wordsReviewed: 0 },
       currentStreak: 0,
       longestStreak: 0,
@@ -149,9 +150,10 @@ describe('saveStats + loadStats roundtrip', () => {
     saveStats(stats, id);
     const loaded = loadStats(id);
 
-    // Saved fields round-trip exactly; new arcade-layer defaults are merged in
+    // Saved fields round-trip exactly; the word-progress version and new arcade-layer defaults are merged in
     expect(loaded).toEqual({
       ...stats,
+      wpV: 2,
       arcade: {
         bestByMode: {},
         lightningBest: {},

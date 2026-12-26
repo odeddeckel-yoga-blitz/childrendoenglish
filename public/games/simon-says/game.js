@@ -1,5 +1,5 @@
 /* Simon Says (/games/simon-says/, wave 2 11-08). An instruction is said and shown ("Simon says, clap your hands!");
-   the child taps the action's picture (Microsoft Fluent 3D, MIT; data.js).
+   the child taps the action's picture (our own drawing; data.js).
    Level 1 = always "Simon says", three pictures.
    Level 2 = 3 of 8 rounds are traps without "Simon says" ("Clap your hands!"): the right answer is Stay still.
    Level 3 = two actions in order ("Simon says, run and wave!"): tap both, in order, from four pictures; 2 of 8 are
@@ -168,12 +168,13 @@ function next(){
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
   var box=el('div','card');
   box.appendChild(stars(st));
-  box.appendChild(el('h2',null,T('levelDone')));
-  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc);
+  box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
+  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc); CDE_SCORE(sc);
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.id='nextLevelBtn'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){

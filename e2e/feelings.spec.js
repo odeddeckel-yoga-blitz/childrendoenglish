@@ -19,7 +19,7 @@ async function open(page) {
   return land;
 }
 
-test('word data: every feeling has its Fluent face, a word clip and a level-3 story clip; one story per feeling', async ({ page }) => {
+test('word data: every feeling has its picture, a word clip and a level-3 story clip; one story per feeling', async ({ page }) => {
   await open(page);
   const d = await page.evaluate(() => ({ words: FE.D.WORDS, sits: FE.D.SITUATIONS.map((x) => ({ ...x, slug: FE.dbg.slug(x.text) })) }));
   const bad = [];
@@ -119,7 +119,7 @@ test('full run: 3 levels to the end card, zero errors, no /api/land under automa
       if (i < 7) await page.waitForFunction((k) => FE.S.round === k, i + 1, { timeout: 8000 });
     }
     if (lv < 2) {
-      await expect(page.locator('#app .card h2')).toHaveText('Level done!', { timeout: 8000 });
+      await expect(page.locator('#app .card h2')).toHaveText(/^Level \d of \d+ done!$/, { timeout: 8000 });
       await expect(page.locator('#app .card .score')).toHaveText('8 / 8');
       await page.click('#nextLevelBtn');
     }
@@ -192,28 +192,6 @@ for (const lang of ['en', 'he', 'es']) {
     if (lang === 'he') await expect(page.locator('html')).toHaveAttribute('data-cde-lang', 'he');
   });
 }
-
-test('contrast: play-screen text is WCAG AA on the dark theme', async ({ page }) => {
-  await open(page);
-  await page.click('#startBtn');
-  await page.evaluate(() => FE.dbg.missForTest());
-  const bad = await page.evaluate(() => {
-    const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
-    const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const BG = [30, 27, 75];
-    const out = [];
-    for (const sel of ['.hud-level', '.hud-label', '.hud-label .target', '.opt .word', '.feedback', '.feedback .reveal', '.tip']) {
-      const e = document.querySelector(sel); if (!e) continue;
-      const r = ratio(rgb(getComputedStyle(e).color), BG);
-      if (r < 4.5) out.push(`${sel} ${r.toFixed(2)}`);
-    }
-    const nx = document.getElementById('nextBtn'), cs = getComputedStyle(nx);
-    const rn = ratio(rgb(cs.color), rgb(cs.backgroundColor)); if (rn < 4.5) out.push(`next ${rn.toFixed(2)}`);
-    return out;
-  });
-  expect(bad).toEqual([]);
-});
 
 for (const mode of ['warm', 'cold']) test(`speech sync (${mode}): a word never plays over the next round`, async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');

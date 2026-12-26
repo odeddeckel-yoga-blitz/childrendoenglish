@@ -69,15 +69,19 @@ function makeRound(lv,w,truth){
   return {word:w,truth:truth,said:other,sentence:isSentence(other),right:isSentence(w)};
 }
 function plan(lv){
-  var pool=lv===1
+  var kinds=lv===1&&(!TOPIC||CT.sentences(TOPIC,W.KINDS).length>=ROUNDS);   // "a sofa is a …" has no kind word: that topic plays level 1's sentences
+  var asLv=lv===1&&!kinds?0:lv;
+  var pool=kinds
     ? W.KINDS.reduce(function(a,k){ return a.concat(W.GROUPS[k]); },[])
     : Object.keys(W.GROUPS).reduce(function(a,g){ return a.concat(W.GROUPS[g]); },[]);
+  if(TOPIC) pool=pool.filter(function(w){ return CT.get(w).t===TOPIC; });
   // level 3 needs a same-group word that isn't a look-alike
   if(lv===2) pool=pool.filter(function(w){ return W.GROUPS[groupOf(w)].some(function(x){ return x!==w&&!similar(w,x); }); });
   var words=shuffle(pool).slice(0,ROUNDS), truths=shuffle([true,true,true,true,false,false,false,false]);
-  return words.map(function(w,i){ return makeRound(lv,w,truths[i]); });
+  return words.map(function(w,i){ return makeRound(asLv,w,truths[i]); });
 }
 
+var CT=window.CDE_TOPICS, TOPIC=CT.asked(GAME);
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,rounds:[],misses:0,started:false,answered:false};
 var roundId=0;
@@ -129,10 +133,11 @@ function renderRound(){
       var rev=el('bdi','reveal',r.right); rev.setAttribute('lang','en'); rev.setAttribute('dir','ltr'); fb.appendChild(rev);
       line.classList.add('struck');
     }
-    say(r.right);
+    // a true sentence answered right was heard a moment ago: not again (owner 12-27). After "False" the right sentence is a new one.
+    if(!ok||!r.truth) say(r.right);
     if(ok){
       S.score++;
-      setTimeout(function(){ if(live()) sayDone(function(){ if(live()) next(); }); }, 1600);
+      setTimeout(function(){ if(live()) sayDone(function(){ if(live()) next(); }); }, r.truth?1000:1600);
     } else {
       S.misses++;
       b.classList.add('no');
@@ -160,12 +165,13 @@ function next(){
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
   var box=el('div','card');
   box.appendChild(stars(st));
-  box.appendChild(el('h2',null,T('levelDone')));
-  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc);
+  box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
+  var sc=el('p','score',S.score+' / '+ROUNDS); sc.setAttribute('dir','ltr'); box.appendChild(sc); CDE_SCORE(sc);
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.id='nextLevelBtn'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){
@@ -180,6 +186,8 @@ function renderEnd(){
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
+CDE_WAY.topic(TOPIC);
+CT.chips(GAME,{after:document.getElementById('startBtn'),now:TOPIC,pick:function(t){ TOPIC=t; CDE_WAY.topic(t); }});
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;

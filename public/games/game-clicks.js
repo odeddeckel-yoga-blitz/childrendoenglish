@@ -6,7 +6,8 @@
  * the element id or its first class (never an index: choices shuffle). Per page view: imp = 1 if the control was on
  * screen, clk = taps (capped 20). One beacon per screen when the page hides.
  * Privacy: no cookie, no identifier, no text, no values; tallies only. Not sent from automated browsers or the owner's
- * ?internal=1 browser. Inspect: window.__cdeGameClicks() → current tallies. */
+ * ?internal=1 browser. Not counted either: [data-cde-quiet] (the pause card and offers of next-game.js, until the owner OKs
+ * new names). Inspect: window.__cdeGameClicks() → current tallies. */
 (function () {
   try {
     var id = (location.pathname.match(/^\/games\/([a-z0-9-]+)/) || [])[1]; if (!id) return;
@@ -30,13 +31,14 @@
         if (window.LD) return LD.S.lvl + 1;   // letter-drop / shopping-list / blend-it (wave 3)
         if (window.SL) return SL.S.lvl + 1;
         if (window.BI) return BI.S.lvl + 1;
+        if (window.TBC) return TBC.S.free ? 12 : TBC.S.lvl + 1;   // three-blue-cats: 12 = free play
         if (window.S && typeof S.lvl === 'number') return S.lvl + 1;   // letter-twins / read-it / sound-pairs (0-based)  (+ rhyme-time, missing-letter, picture-bingo)
       } catch (e) { /* game not up yet */ }
       return 1;
     }
     function screen () {
       if (shown($('#menu'))) return 'game-menu';
-      if (shown($('#over')) || shown($('#win')) || shown($('#app .card'))) return 'game-result';
+      if (shown($('#over')) || shown($('#win')) || shown($('#app .card')) || shown($('#card .end'))) return 'game-result';
       return 'game-l' + Math.max(1, Math.min(12, +level() || 1));
     }
     function comp (el) {
@@ -47,7 +49,7 @@
     function row (b, c) { var t = (tally[b] = tally[b] || {}); return (t[c] = t[c] || [0, 0]); }
     document.addEventListener('click', function (e) {
       try {
-        var el = e.target && e.target.closest && e.target.closest(CAND); if (!el || el.closest('[aria-hidden=true]')) return;
+        var el = e.target && e.target.closest && e.target.closest(CAND); if (!el || el.closest('[aria-hidden=true], [data-cde-quiet]')) return;
         var c = comp(el); if (!c) return; var r = row(screen(), c); r[0] = 1; if (r[1] < 20) r[1]++;
       } catch (x) { /* never break the game */ }
     }, true);
@@ -57,7 +59,7 @@
         var b = screen(), els = document.querySelectorAll(CAND);
         for (var i = 0; i < els.length && i < 120; i++) {
           var el = els[i];
-          if (el.disabled || el.closest('[aria-hidden=true]') || !shown(el)) continue;
+          if (el.disabled || el.closest('[aria-hidden=true], [data-cde-quiet]') || !shown(el)) continue;
           var r0 = el.getBoundingClientRect(); if (r0.bottom < 0 || r0.top > innerHeight || !r0.width) continue;
           var c = comp(el); if (c) row(b, c)[0] = 1;
         }

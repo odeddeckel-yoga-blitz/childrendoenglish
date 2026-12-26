@@ -19,7 +19,6 @@
  *  - ids that aren't app words are dropped (page-only unit words have no picture modes).
  */
 import { updateWordSR, noteRightDay, localDay } from './spaced-repetition';
-import { treatFor } from './visitorArm';
 import { formatLocalDate } from './storage';
 
 const DAY = 86400000;
@@ -51,7 +50,7 @@ export function applyInboxEntries(wordProgress, entries, { knownIds = null, now 
       // older than what the card already knows (e.g. an in-app quiz since): tally only; an all-right
       // day still counts as a first-try-right day toward "known" (two different days)
       const tallied = { ...card, correct: (card.correct || 0) + (miss ? 0 : 1), wrong: (card.wrong || 0) + (miss ? 1 : 0) };
-      wp[g.w] = miss || !treatFor('known') ? tallied : noteRightDay(tallied, localDay(g.t)); // known-day: treatment only
+      wp[g.w] = miss ? tallied : noteRightDay(tallied, localDay(g.t));
       continue;
     }
     if (miss) {
