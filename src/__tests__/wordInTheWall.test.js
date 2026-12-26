@@ -190,7 +190,7 @@ describe('cheats that need no listening', () => {
     expect(Object.entries(got).filter(([, v]) => v.includes('TOO')).map((x) => x.join(' '))).toEqual([]);
   });
   it('the everyday words without a recording come from our own word lists', () => {
-    const files = ['words.js', 'units.js', 'decodableReaders.js', 'readings.js', 'lessons.js'].map((f) => fs.readFileSync(path.join(ROOT, 'src/data', f), 'utf8').toLowerCase()).join(' ');
+    const files = ['words.js', 'units.js', 'readings.js', 'lessons.js'].map((f) => fs.readFileSync(path.join(ROOT, 'src/data', f), 'utf8').toLowerCase()).join(' ');
     const clips = ['', 'cvc', 'pairs'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'public/audio', d)));
     expect(D.REAL.split(' ').filter((w) => C.known(w) || !(new RegExp(`\\b${w}\\b`).test(files) || clips.includes(`${w}.mp3`)))).toEqual([]);
   });
