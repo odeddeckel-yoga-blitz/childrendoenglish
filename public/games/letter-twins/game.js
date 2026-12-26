@@ -55,11 +55,12 @@ function beacon(ev,item){
 }
 beacon('g_open','letter-twins');
 
+var CLIP_V={socks:2}; // recorded again: a new address, as in src/data/clipVersions.js
 var clip=null;
 function play(word){
   try{
     if(clip){ clip.pause(); }
-    clip=new Audio('/audio/'+word+'.mp3');
+    clip=new Audio('/audio/'+word+'.mp3'+(CLIP_V[word]?'?v='+CLIP_V[word]:''));
     try{ if(localStorage.getItem('cde_slow')==='1'){ clip.playbackRate=0.75; clip.preservesPitch=true; } }catch(e){}
     var p=clip.play(); if(p&&p.catch) p.catch(function(){});
   }catch(e){}
@@ -145,13 +146,14 @@ function next(){
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp','letter-twins'); return renderEnd(); }
   var box=el('div','card');
-  box.appendChild(el('div','stars','⭐'.repeat(stars)+'☆'.repeat(3-stars)));
+  var st=elh('div','stars',IC('star').repeat(stars)+'<span style="opacity:.25">'+IC('star').repeat(3-stars)+'</span>'); st.setAttribute('role','img'); st.setAttribute('aria-label',stars+' / 3'); box.appendChild(st);
   box.appendChild(el('h2',null,T('levelDone')));
   var sc=el('p','score',S.score+' / '+S.items.length); sc.setAttribute('dir','ltr'); box.appendChild(sc);
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:'letter-twins',level:S.lvl,stars:stars,at:box});
 }
 
 function renderEnd(){

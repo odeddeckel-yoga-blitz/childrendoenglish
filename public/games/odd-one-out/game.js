@@ -7,8 +7,8 @@
    groups (farm vs sea animals, fruit vs vegetables, colours vs numbers, land / water /
    air vehicles). 8 rounds per level.
    Oracle guards (kit "no giveaway"), all asserted in e2e/odd-one-out.spec.js:
-   · picture style: the CDE pictures are mostly photos, some are drawn. A round's styles are
-     4-0 or 2-2, never 3-1, so no card is the only drawing / only photo (the odd one never is).
+   · picture style: every round is one style (owner 12-24): photos, and drawings only for colours and
+     numbers, so no card stands out and no question looks patched together.
    · ambiguity: words that fit two groups of any pair (orange = colour + fruit, drone = toy +
      vehicle, hen = animal + food, tomato = fruit + vegetable, …) are left out of every
      group (AMBIGUOUS below, with the reason), and each pair's two groups share no word.
@@ -23,27 +23,9 @@ var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var LANG=window.CDE_LANG||'en';
 var GAME='odd-one-out';
 
-// Group words: ids of src/data/words.js (picture /images/<id>.webp, audio /audio/<id>.mp3).
-var GROUPS={
-  animals:['cat','dog','horse','cow','elephant','giraffe','lion','monkey','zebra','rabbit','bear','sheep','penguin','frog','owl','fox','camel','kangaroo','koala','gorilla','tiger','pig','hippo','panda','hedgehog','peacock','parrot','eagle','wolf','deer','goat','donkey','snake','crocodile','butterfly','ladybug'],
-  food:['apple','banana','bread','egg','rice','pizza','sandwich','watermelon','carrot','cheese','cookie','cake','pear','strawberry','pineapple','cherry','mango','kiwi','grapes','potato','broccoli','onion','donut','muffin','pancake','pretzel','spaghetti','soup','popcorn','burger','sausage','pie','ketchup'],
-  transport:['car','bus','bicycle','airplane','train','boat','helicopter','motorcycle','submarine','ambulance','tractor','van','truck','ship','taxi','sailboat','firetruck','jet','jeep','kayak','canoe','rocket','unicycle'],
-  clothing:['hat','shirt','shoes','dress','jacket','gloves','scarf','sweater','sunglasses','belt','socks','tie','hoodie','raincoat','vest','mittens','sandals','boot','shorts','pants','cap','jeans'],
-  home:['bed','chair','table','lamp','sofa','armchair','bathtub','pillow','mirror','clock','bookshelf','fireplace','curtain','vase','kettle','toaster','fridge','iron','hanger','fan','door','window','oven','box'],
-  school:['book','pen','ruler','pencil','eraser','notebook','scissors','calculator','globe','microscope','stapler','paintbrush','crayons','folder'],
-  toys:['doll','robot','puzzle','kite','dollhouse','dice','board-game'],   // balloon left out: the only drawn toy, so it could never be dealt without standing out
-  sports:['soccer','tennis','swimming','volleyball','gymnastics','hockey','skiing','bowling','archery','surfing','running','climbing','table-tennis','skateboarding'],
-  farm:['cow','pig','sheep','horse','goat','donkey','rooster'],
-  sea:['dolphin','whale','shark','octopus','jellyfish'],
-  fruit:['apple','banana','pear','watermelon','strawberry','pineapple','cherry','mango','kiwi','grapes','lemon','fig'],
-  veg:['carrot','potato','broccoli','onion','pea','bean'],
-  colors:['red','blue','green','yellow','black','white','purple','pink','brown','gray'],
-  numbers:['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','twenty'],
-  land:['car','bus','train','truck','taxi','van','tractor','jeep','motorcycle','bicycle','ambulance','firetruck','unicycle'],
-  water:['boat','ship','submarine','kayak','canoe','sailboat'],
-  air:['airplane','helicopter','jet','rocket']
-};
-// (penguin is in animals but kept out of farm / sea: it fits neither cleanly.)
+// Group words: the words of each topic of the full word list that fit no other group (../topic-words.js sort), minus the ones
+// below; the near groups (farm, sea, fruit, …) are the list's `small` groups. Filled in after AMBIGUOUS.
+var CT=window.CDE_TOPICS, GROUPS={};
 // Left out on purpose: each fits two groups (or no clear group), so a round could have two defensible answers.
 var AMBIGUOUS={
   orange:'colour and fruit', peach:'colour and fruit', lime:'colour and fruit', olive:'colour and food', cream:'colour and food',
@@ -63,6 +45,12 @@ var AMBIGUOUS={
   unicorn:'not a toy (a creature)', dragon:'not a toy (a creature)', drum:'toy and instrument', ukulele:'toy and instrument',
   mask:'toy and costume', bubbles:'not clearly a toy', slide:'playground, not a toy', seesaw:'playground, not a toy', sandbox:'playground, not a toy'
 };
+['animals','food','transport','clothing','home','school','toys','sports','colors','numbers','nature'].forEach(function(t){
+  var drawn=t==='colors'||t==='numbers';   // photos only (owner 12-24); colours and numbers only meet each other
+  GROUPS[t]=CT.sort(t).filter(function(w){ return w.drawn===drawn; }).map(function(w){ return w.id; }).filter(function(w){ return !AMBIGUOUS[w]; });
+});
+GROUPS.colors=GROUPS.colors.filter(function(w){ return CT.get(w).lv<3; });   // shades (maroon, magenta) are for the games that teach them
+Object.keys(CT.small).forEach(function(t){ Object.keys(CT.small[t]).forEach(function(k){ GROUPS[k]=CT.small[t][k]; }); });
 // Drawn pictures (own illustrations / Twemoji, plus Commons files that are drawings, not photos — checked by eye
 // 11-07: table, pencil, microscope, folder). Every other picture used here is a photo.
 // The site-wide style map (public/games/image-style.js, generated from IMAGE_SOURCES) wins; the list below is the
@@ -74,15 +62,15 @@ function style(id){ return DRAWN.indexOf(id)>=0?'D':'P'; }
 
 // Group names in the interface language: [singular, plural]
 var NAMES={
-  en:{animals:['animal','animals'],food:['food','foods'],transport:['vehicle','vehicles'],clothing:['thing to wear','things to wear'],
+  en:{nature:['thing in nature','things in nature'],animals:['animal','animals'],food:['food','foods'],transport:['vehicle','vehicles'],clothing:['thing to wear','things to wear'],
       home:['home thing','home things'],school:['school thing','school things'],toys:['toy','toys'],sports:['sport','sports'],
       farm:['farm animal','farm animals'],sea:['sea animal','sea animals'],fruit:['fruit','fruits'],veg:['vegetable','vegetables'],
       colors:['color','colors'],numbers:['number','numbers'],land:['land vehicle','land vehicles'],water:['water vehicle','water vehicles'],air:['flying vehicle','flying vehicles']},
-  he:{animals:['חיה','חיות'],food:['מאכל','מאכלים'],transport:['כלי תחבורה','כלי תחבורה'],clothing:['בגד','בגדים'],
+  he:{nature:['דבר מהטבע','דברים מהטבע'],animals:['חיה','חיות'],food:['מאכל','מאכלים'],transport:['כלי תחבורה','כלי תחבורה'],clothing:['בגד','בגדים'],
       home:['חפץ בבית','חפצים בבית'],school:['חפץ לבית הספר','חפצים לבית הספר'],toys:['צעצוע','צעצועים'],sports:['ענף ספורט','ענפי ספורט'],
       farm:['חיית משק','חיות משק'],sea:['חיית ים','חיות ים'],fruit:['פרי','פירות'],veg:['ירק','ירקות'],
       colors:['צבע','צבעים'],numbers:['מספר','מספרים'],land:['כלי רכב יבשתי','כלי רכב יבשתיים'],water:['כלי שיט','כלי שיט'],air:['כלי טיס','כלי טיס']},
-  es:{animals:['animal','animales'],food:['comida','comidas'],transport:['vehículo','vehículos'],clothing:['prenda de ropa','prendas de ropa'],
+  es:{nature:['cosa de la naturaleza','cosas de la naturaleza'],animals:['animal','animales'],food:['comida','comidas'],transport:['vehículo','vehículos'],clothing:['prenda de ropa','prendas de ropa'],
       home:['cosa de casa','cosas de casa'],school:['cosa del colegio','cosas del colegio'],toys:['juguete','juguetes'],sports:['deporte','deportes'],
       farm:['animal de granja','animales de granja'],sea:['animal marino','animales marinos'],fruit:['fruta','frutas'],veg:['verdura','verduras'],
       colors:['color','colores'],numbers:['número','números'],land:['vehículo terrestre','vehículos terrestres'],water:['vehículo acuático','vehículos acuáticos'],air:['vehículo aéreo','vehículos aéreos']}
@@ -95,6 +83,15 @@ var LEVELS=[
   {id:'near', pairs:[['farm','sea'],['fruit','veg'],['colors','numbers'],['land','water'],['land','air']]}
 ];
 var ROUNDS=8;
+/* a topic run: the topic in every round, sometimes as the three and sometimes as the odd one. 1 = far topics, 2 = all it is
+   clearly told apart from, 3 = near groups inside the topic when it has them. Topics with photos only. */
+var TOPIC=CT.asked(GAME);
+var NEAR={animals:[['farm','sea']],food:[['fruit','veg']],transport:[['land','water'],['land','air']]};
+function levelOf(i){
+  if(!TOPIC) return LEVELS[i];
+  var ps=CT.partners(TOPIC).filter(function(p){ return GROUPS[p]&&GROUPS[p].length>=8&&p!=='colors'&&p!=='numbers'; }).map(function(p){ return [TOPIC,p]; });
+  return {id:LEVELS[i].id,pairs:i===0?ps.slice(0,3):i===2&&NEAR[TOPIC]?NEAR[TOPIC]:ps};
+}
 
 function beacon(ev,item){
   try{
@@ -107,7 +104,7 @@ function beacon(ev,item){
 }
 beacon('g_open',GAME);
 
-function say(word){ if(window.cdeSay) window.cdeSay(word, function(){ tts(word); }); else tts(word); }
+function say(id){ var word=CT.get(id).en; if(window.cdeSay) window.cdeSay(word, function(){ tts(word); }); else tts(word); }
 function tts(word){
   try{ if(!window.speechSynthesis) return; var u=new SpeechSynthesisUtterance(word); u.lang='en-US'; u.rate=0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
 }
@@ -119,13 +116,10 @@ function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.classNam
 function elh(tag,cls,html){ var n=document.createElement(tag); if(cls) n.className=cls; n.innerHTML=html; return n; }
 var IC=window.CDE_IC||function(){ return ''; };
 
-// A round: 3 words of group g + 1 of group o, styles 4-0 or 2-2, shuffled. `used` = words already dealt this level
+// A round: 3 words of group g + 1 of group o, all one style, shuffled. `used` = words already dealt this level
 // (avoided while possible). Returns {g,o,odd,cards:[ids]}.
 function dealRound(pair, used){
-  // Built, not sampled (11-07): pick a style structure the pair can fill, then the cards for it.
-  //   all photos · all drawings · 2+2 with a drawn odd one · 2+2 with a photo odd one
-  // A 2+2 round is only dealt when BOTH 2+2 kinds are possible, and then each half the time, so the style mix never
-  // points at the odd one; a lone drawing or lone photo never happens.
+  // Built, not sampled (11-07): all photos or all drawings, never mixed (owner 12-24), so the style never points at the odd one.
   var flip=Math.random()<0.5, g=flip?pair[1]:pair[0], o=flip?pair[0]:pair[1];
   for(var pass=0;pass<2;pass++){
     var fresh=pass===0;
@@ -136,13 +130,10 @@ function dealRound(pair, used){
     var modes=[];
     if(Gp.length>=3&&Op.length) modes.push('P');
     if(Gd.length>=3&&Od.length) modes.push('D');
-    if(Od.length&&Gd.length>=1&&Gp.length>=2&&Op.length&&Gd.length>=2&&Gp.length>=1) modes.push('mD','mP');
     if(!modes.length) continue;
     var m=pick(modes), three, odd;
     if(m==='P'){ three=shuffle(Gp).slice(0,3); odd=pick(Op); }
-    else if(m==='D'){ three=shuffle(Gd).slice(0,3); odd=pick(Od); }
-    else if(m==='mD'){ three=shuffle(Gd).slice(0,1).concat(shuffle(Gp).slice(0,2)); odd=pick(Od); }
-    else { three=shuffle(Gd).slice(0,2).concat(shuffle(Gp).slice(0,1)); odd=pick(Op); }
+    else { three=shuffle(Gd).slice(0,3); odd=pick(Od); }
     return {g:g,o:o,odd:odd,pair:pair[0]+'-'+pair[1],cards:shuffle(three.concat([odd]))};
   }
   return null;
@@ -174,7 +165,7 @@ function header(){
   return h;
 }
 
-function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(LEVELS[i]); renderRound(); }
+function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(levelOf(i)); renderRound(); }
 
 function renderRound(){
   var r=S.rounds[S.round], my=++roundId;
@@ -186,12 +177,12 @@ function renderRound(){
   var fb, row;
   r.cards.forEach(function(w){
     var card=el('div','oo-card'); card.setAttribute('data-word',w);
-    var b=el('button','opt'); b.type='button'; b.setAttribute('data-word',w); b.setAttribute('aria-label',w);
+    var b=el('button','opt'); b.type='button'; b.setAttribute('data-word',w); b.setAttribute('aria-label',CT.get(w).en);
     var im=el('img'); im.src='/images/'+w+'.webp'; im.alt=''; im.width=200; im.height=150; im.decoding='async';
     b.appendChild(im);
-    var wd=el('span','word',w); wd.setAttribute('lang','en'); wd.setAttribute('dir','ltr'); b.appendChild(wd);
+    var wd=el('span','word',CT.get(w).en); wd.setAttribute('lang','en'); wd.setAttribute('dir','ltr'); b.appendChild(wd);
     var tag=el('span','tag'); b.appendChild(tag);
-    var sp=elh('button','say',IC('volume-2')); sp.type='button'; sp.setAttribute('aria-label',T('hear')+': '+w);
+    var sp=elh('button','say',IC('volume-2')); sp.type='button'; sp.setAttribute('aria-label',T('hear')+': '+CT.get(w).en);
     sp.addEventListener('click',function(e){ e.stopPropagation(); say(w); });
     b.addEventListener('click',function(){ if(S.answered){ if(cont) cont(); return; } answer(w,b); });
     card.appendChild(b); card.appendChild(sp);
@@ -261,6 +252,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){
@@ -276,6 +268,8 @@ function renderEnd(){
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
+CDE_WAY.topic(TOPIC);
+CT.chips(GAME,{after:document.getElementById('startBtn'),now:TOPIC,pick:function(t){ TOPIC=t; CDE_WAY.topic(t); }});
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;
@@ -290,7 +284,7 @@ window.OO={
     get round(){ return S.rounds[S.round]||null; },
     get roundKey(){ var r=S.rounds[S.round]; return (r&&document.getElementById('menu').hidden)?S.lvl+':'+S.round:''; },
     style:style,
-    plan:function(lvl){ return plan(LEVELS[lvl]); },
+    plan:function(lvl){ return plan(levelOf(lvl)); },
     solveForTest:function(){ var r=S.rounds[S.round]; if(!r||S.answered) return false; var b=app.querySelector('.opt[data-word="'+r.odd+'"]'); if(b) b.click(); return !!b; },
     missForTest:function(){ var r=S.rounds[S.round]; if(!r||S.answered) return false; var w=r.cards.filter(function(c){ return c!==r.odd; })[0]; app.querySelector('.opt[data-word="'+w+'"]').click(); return true; }
   }

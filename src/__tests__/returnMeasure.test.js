@@ -1,17 +1,15 @@
 // B1 return measurement (12-12): return counted without identifiers.
 //   B1b: vis @ h1 = a browser's first trusted play tap on its first-seen day; vis @ fr1 | fr2-7 | fr8-30 = its first return.
-//   B1a: nsd @ ret1~a | ret7~a = a no-setup landing device's first return on the next local day | on day 2-7.
-// One flag key (cde_ret: n | h | l0 | l1, no date, no id), dropped at the browser's next new day.
+// One flag key (cde_ret: n | h, no date, no id), dropped at the browser's next new day.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { NOSETUP_ARM_ON, noteNoSetupLanding, watchLandingReturn, RET_KEY } from '../utils/noSetupGame';
 
 const SRC = fs.readFileSync(path.resolve(import.meta.dirname, '../../public/land-beacon.js'), 'utf8');
+const RET_KEY = 'cde_ret';
 const pad = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
-const TODAY = () => ymd(new Date());
 
 const LISTENERS = [];
 let sent = [];
@@ -93,92 +91,55 @@ describe('B1b: h1 and first-return buckets (public/land-beacon.js)', () => {
     expect(localStorage.getItem(RET_KEY)).toBe('n');
   });
 
+  it.each(['/es/', '/es/juegos/', '/games/word-zapper/?lang=es'])('a Spanish page (%s) sets no flag, counts no first tap and no first return, and drops a flag it finds', (url) => {
+    const tap = load(url);
+    tap();
+    expect(items('vis')).toEqual(['vis@new']);
+    expect(localStorage.getItem(RET_KEY)).toBeNull();
+    localStorage.setItem('cde_seen', daysAgo(1));
+    localStorage.setItem(RET_KEY, 'h');
+    load(url);
+    expect(items('vis')).toEqual(['vis@r1']);
+    expect(localStorage.getItem(RET_KEY)).toBeNull();
+    load('/games/word-zapper/'); localStorage.setItem(RET_KEY, 'n'); // first seen on an English page, then a tap on a Spanish one
+    load(url)();
+    expect(b1()).toEqual([]);
+  });
+
   it('nothing but the bucket word leaves the device: no date, no flag value in any body', () => {
     localStorage.setItem('cde_seen', daysAgo(1));
-    localStorage.setItem(RET_KEY, 'h,l1');
+    localStorage.setItem(RET_KEY, 'h');
     load();
     const body = JSON.stringify(sent);
     expect(body).not.toMatch(/\d{4}-\d\d-\d\d/);
-    expect(body).not.toMatch(/cde_ret|"h,l1"/);
+    expect(body).not.toMatch(/cde_ret|"h"/);
   });
 });
 
-describe('B1a: nsd ret1 / ret7 for no-setup landing devices', () => {
+describe('the keys of ended comparisons leave the browser', () => {
   beforeEach(() => localStorage.clear());
+  const ENDED = { kit_arm_ladder: '0.25', kit_arm_known: '0.75', kit_arm_nosetup: '0.1', cde_ladder_fn: '2', cde_known_fn: 'ans,ret', cde_nosetup_fn: 'land', 'cde-wkn': '{"p":["a"],"w":["cat"]}' };
 
-  it.each([['l1', 1, 'nsd@ret1~1'], ['l0', 1, 'nsd@ret1~0'], ['l0', 2, 'nsd@ret7~0'], ['l1', 7, 'nsd@ret7~1'], ['l1', 8, null], ['l0', 40, null]])(
-    'flag %s, back after %i days → %s, once', (flag, n, want) => {
-      localStorage.setItem('cde_seen', daysAgo(n));
-      localStorage.setItem(RET_KEY, flag);
-      load();
-      expect(b1()).toEqual(want ? [want] : []);
-      expect(localStorage.getItem(RET_KEY)).toBeNull();
-      localStorage.setItem('cde_seen', daysAgo(1));
-      load();
-      expect(b1()).toEqual([]);
-    });
-
-  it('a device in both cohorts sends both, in the same once-a-day vis beacon', () => {
-    localStorage.setItem('cde_seen', daysAgo(1));
-    localStorage.setItem(RET_KEY, 'h,l0');
+  it('any page removes them and touches nothing else', () => {
+    const kept = { 'childrendoenglish-player-a': '{"totalQuizzes":3}', cde_lang: 'he', cde_internal: '1', other_fn: 'x' };
+    for (const [k, v] of Object.entries({ ...ENDED, ...kept })) localStorage.setItem(k, v);
     load();
-    expect(sent.filter((b) => b.batch?.[0]?.e === 'vis').map((b) => b.batch.map((x) => `${x.e}@${x.i}`)))
-      .toEqual([['vis@r1', 'vis@fr1', 'nsd@ret1~0']]);
+    for (const k of Object.keys(ENDED)) expect(localStorage.getItem(k), k).toBeNull();
+    for (const [k, v] of Object.entries(kept)) expect(localStorage.getItem(k), k).toBe(v);
   });
 
-  it('the beacon switch mirrors NOSETUP_ARM_ON', () => {
-    const m = /var NOSETUP_RET_ON = (true|false);/.exec(SRC);
-    expect(m).not.toBeNull();
-    expect(m[1] === 'true').toBe(NOSETUP_ARM_ON);
-  });
-});
-
-describe('B1a: the landing sets the l<arm> flag (src/utils/noSetupGame.js)', () => {
-  const now = new Date();
-  const store = () => {
-    const m = new Map();
-    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
-  };
-
-  it('first landing of a counted device, today already bucketed: flag l<arm>, once', () => {
-    for (const arm of [0, 1]) {
-      const s = store(); s.setItem('cde_seen', ymd(now));
-      const send = vi.fn();
-      expect(noteNoSetupLanding({ on: true, arm, send, store: s, now })).toEqual({ e: 'nsd', i: `land~${arm}` });
-      expect(s.getItem(RET_KEY)).toBe(`l${arm}`);
-      expect(noteNoSetupLanding({ on: true, arm, send, store: s, now })).toBeNull();
-      expect(s.getItem(RET_KEY)).toBe(`l${arm}`);
-    }
+  it('a landing flag left by one of them (l0 / l1) sends nothing and is dropped on the next new day', () => {
+    localStorage.setItem('cde_seen', daysAgo(1));
+    localStorage.setItem(RET_KEY, 'h,l1');
+    load();
+    expect(b1()).toEqual(['vis@fr1']);
+    expect(localStorage.getItem(RET_KEY)).toBeNull();
   });
 
-  it('keeps the B1b flag beside it (n,l1); no flag when the vis day is not today, the test is off or the arm is null', () => {
-    const s = store(); s.setItem('cde_seen', ymd(now)); s.setItem(RET_KEY, 'n');
-    noteNoSetupLanding({ on: true, arm: 1, send: vi.fn(), store: s, now });
-    expect(s.getItem(RET_KEY)).toBe('n,l1');
-
-    const old = store(); old.setItem('cde_seen', daysAgo(1));
-    noteNoSetupLanding({ on: true, arm: 0, send: vi.fn(), store: old, now });
-    expect(old.getItem(RET_KEY)).toBeNull();
-
-    const off = store(); off.setItem('cde_seen', ymd(now));
-    expect(noteNoSetupLanding({ on: false, arm: 1, send: vi.fn(), store: off, now })).toBeNull();
-    expect(off.getItem(RET_KEY)).toBeNull();
-    expect(watchLandingReturn(null, { store: off, now })).toBe(false);
-    expect(off.getItem(RET_KEY)).toBeNull();
-  });
-
-  it('a device that landed before the ship (funnel has land, no flag) is never flagged later', () => {
-    const s = store(); s.setItem('cde_seen', ymd(now)); s.setItem('cde_nosetup_fn', 'land');
-    expect(noteNoSetupLanding({ on: true, arm: 1, send: vi.fn(), store: s, now })).toBeNull();
-    expect(s.getItem(RET_KEY)).toBeNull();
-  });
-
-  it('Delete All Data covers the key (cde_* prefix, PlayerManage.jsx)', () => {
-    expect(/^(childrendoenglish-|cde[_-])/.test(RET_KEY)).toBe(true);
-  });
-
-  it('uses today in local time by default', () => {
-    const s = store(); s.setItem('cde_seen', TODAY());
-    expect(watchLandingReturn(1, { store: s })).toBe(true);
+  it('blocked storage: the page still loads', () => {
+    const real = globalThis.localStorage;
+    const boom = () => { throw new Error('blocked'); };
+    Object.defineProperty(globalThis, 'localStorage', { value: { getItem: boom, setItem: boom, removeItem: boom, key: boom, get length() { return boom(); } }, writable: true, configurable: true });
+    try { expect(() => load()).not.toThrow(); } finally { Object.defineProperty(globalThis, 'localStorage', { value: real, writable: true, configurable: true }); }
   });
 });

@@ -88,7 +88,7 @@ for (const id of GAMES) {
     prim[0].scrollIntoView({ block: 'center' });
     const r = prim[0].getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (!hit || !(hit === prim[0] || prim[0].contains(hit))) return { why: `P1: primary covered by ${hit ? hit.tagName + '#' + hit.id + '.' + hit.className : 'nothing'}` };
-    const home = [...document.querySelectorAll('.cde-end a')].find((a) => /\/app$|\/new-player/.test(a.getAttribute('href') || ''));
+    const home = [...document.querySelectorAll('.cde-end a')].find((a) => /\/app$|\/new-player|\/games\/$|\/english-games\/$/.test(a.getAttribute('href') || ''));
     const domain = [...document.querySelectorAll('a')].filter((a) => a.offsetParent !== null && /childrendoenglish\.com/.test(a.textContent) && a.id !== 'homePill');
     return { label: prim[0].textContent.trim(), why: !home ? 'P1: no way home on the end screen' : domain.length ? 'P1: a domain-name link is still the way out' : null };
   });

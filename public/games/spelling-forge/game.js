@@ -13,33 +13,9 @@ const ri=(a,b)=>Math.floor(rnd(a,b+1));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const RM=(()=>{ try{ return matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){ return false; } })();
 
-/* ---------- word bank: 90 words inlined from the site's vocabulary ---------- */
-const WORDS=[
-{id:'ant',en:'ant',he:'נמלה',es:'hormiga'},{id:'bat',en:'bat',he:'מחבט',es:'bate'},{id:'bed',en:'bed',he:'מיטה',es:'cama'},{id:'bus',en:'bus',he:'אוטובוס',es:'autobús'},
-{id:'car',en:'car',he:'מכונית',es:'carro'},{id:'cat',en:'cat',he:'חתול',es:'gato'},{id:'cup',en:'cup',he:'כוס',es:'taza'},{id:'dog',en:'dog',he:'כלב',es:'perro'},
-{id:'ear',en:'ear',he:'אוזן',es:'oreja'},{id:'eye',en:'eye',he:'עין',es:'ojo'},{id:'fox',en:'fox',he:'שועל',es:'zorro'},{id:'hat',en:'hat',he:'כובע',es:'sombrero'},
-{id:'key',en:'key',he:'מפתח',es:'llave'},{id:'net',en:'net',he:'רשת',es:'red'},{id:'one',en:'one',he:'אחת',es:'uno'},{id:'pen',en:'pen',he:'עט',es:'bolígrafo'},
-{id:'pig',en:'pig',he:'חזיר',es:'cerdo'},{id:'red',en:'red',he:'אדום',es:'rojo'},{id:'sad',en:'sad',he:'עצוב',es:'triste'},{id:'shy',en:'shy',he:'ביישן',es:'tímido'},
-{id:'six',en:'six',he:'שש',es:'seis'},{id:'ten',en:'ten',he:'עשר',es:'diez'},{id:'tie',en:'tie',he:'עניבה',es:'corbata'},{id:'two',en:'two',he:'שתיים',es:'dos'},
-{id:'ball',en:'ball',he:'כדור',es:'pelota'},{id:'belt',en:'belt',he:'חגורה',es:'cinturón'},{id:'blue',en:'blue',he:'כחול',es:'azul'},{id:'book',en:'book',he:'ספר',es:'libro'},
-{id:'calm',en:'calm',he:'רגוע',es:'tranquilo'},{id:'cook_verb',en:'cook',he:'לבשל',es:'cocinar'},{id:'deer',en:'deer',he:'אייל',es:'venado'},{id:'doll',en:'doll',he:'בובה',es:'muñeca'},
-{id:'drum',en:'drum',he:'תוף',es:'tambor'},{id:'fish',en:'fish',he:'דג',es:'pez'},{id:'fork',en:'fork',he:'מזלג',es:'tenedor'},{id:'frog',en:'frog',he:'צפרדע',es:'rana'},
-{id:'goat',en:'goat',he:'עז',es:'cabra'},{id:'hand',en:'hand',he:'יד',es:'mano'},{id:'lake',en:'lake',he:'אגם',es:'lago'},{id:'lion',en:'lion',he:'אריה',es:'león'},
-{id:'moon',en:'moon',he:'ירח',es:'luna'},{id:'nest',en:'nest',he:'קן',es:'nido'},{id:'pink',en:'pink',he:'ורוד',es:'rosado'},{id:'read_verb',en:'read',he:'לקרוא',es:'leer'},
-{id:'ship',en:'ship',he:'ספינה',es:'barco'},{id:'star',en:'star',he:'כוכב',es:'estrella'},{id:'tent',en:'tent',he:'אוהל',es:'carpa'},{id:'vest',en:'vest',he:'אפודה',es:'chaleco'},
-{id:'beige',en:'beige',he:'בז\'',es:'beige'},{id:'brave',en:'brave',he:'אמיץ',es:'valiente'},{id:'brown',en:'brown',he:'חום',es:'marrón'},
-{id:'cliff',en:'cliff',he:'צוק',es:'acantilado'},{id:'cream',en:'cream',he:'קרם',es:'crema'},{id:'dress',en:'dress',he:'שמלה',es:'vestido'},{id:'fence',en:'fence',he:'גדר',es:'cerca'},
-{id:'grapes',en:'grapes',he:'ענבים',es:'uvas'},{id:'happy',en:'happy',he:'שמח',es:'feliz'},{id:'horse',en:'horse',he:'סוס',es:'caballo'},{id:'kayak',en:'kayak',he:'קייאק',es:'kayak'},
-{id:'paint_verb',en:'paint',he:'לצבוע',es:'pintar'},{id:'peach',en:'peach',he:'אפרסק',es:'durazno'},{id:'pizza',en:'pizza',he:'פיצה',es:'pizza'},{id:'river',en:'river',he:'נהר',es:'río'},
-{id:'scarf',en:'scarf',he:'צעיף',es:'bufanda'},{id:'sheep',en:'sheep',he:'כבשה',es:'oveja'},{id:'sixty',en:'sixty',he:'שישים',es:'sesenta'},{id:'socks',en:'socks',he:'גרביים',es:'calcetines'},
-{id:'three',en:'three',he:'שלוש',es:'tres'},{id:'tired',en:'tired',he:'עייף',es:'cansado'},{id:'train',en:'train',he:'רכבת',es:'tren'},{id:'whale',en:'whale',he:'לוויתן',es:'ballena'},
-{id:'airplane',en:'airplane',he:'מטוס',es:'avión'},{id:'bathtub',en:'bathtub',he:'אמבטיה',es:'bañera'},{id:'calendar',en:'calendar',he:'לוח שנה',es:'calendario'},
-{id:'climbing',en:'climbing',he:'טיפוס',es:'escalada'},{id:'desert',en:'desert',he:'מדבר',es:'desierto'},{id:'feather',en:'feather',he:'נוצה',es:'pluma'},
-{id:'forest',en:'forest',he:'יער',es:'bosque'},{id:'guitar',en:'guitar',he:'גיטרה',es:'guitarra'},{id:'jacket',en:'jacket',he:'ז\'קט',es:'chaqueta'},
-{id:'meadow',en:'meadow',he:'אחו',es:'pradera'},{id:'monkey',en:'monkey',he:'קוף',es:'mono'},{id:'nervous',en:'nervous',he:'לחוץ',es:'nervioso'},
-{id:'parrot',en:'parrot',he:'תוכי',es:'loro'},{id:'pencil',en:'pencil',he:'עיפרון',es:'lápiz'},{id:'puzzle',en:'puzzle',he:'פאזל',es:'rompecabezas'},
-{id:'sandwich',en:'sandwich',he:'כריך',es:'sándwich'},{id:'window',en:'window',he:'חלון',es:'ventana'},{id:'swimming',en:'swimming',he:'שחייה',es:'natación'}
-];
+/* ---------- word bank: every one-word word of 3 to 8 letters in the full word list (../topic-words.js) ---------- */
+const CT=window.CDE_TOPICS;
+const WORDS=CT.spell('',3,8).filter((w,i,a)=>a.findIndex(x=>x.en===w.en)===i).map(w=>({id:w.id,en:w.en,he:w.he,es:w.es,t:w.t}));
 
 /* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to
    the learner's current set. Guarded: falls back to the full catalog when the
@@ -66,6 +42,13 @@ function poolFor(level){
   /* a scoped ?words= set can have no word of this length: the game crashed at the start of the level
      (buildRound TypeError, 6 hits 11-24..12-21). Take the set's words closest in length instead. */
   return fit.length?fit:WORDS.slice().sort((a,b)=>Math.abs(a.en.length-len)-Math.abs(b.en.length-len)).slice(0,4);
+}
+/* a topic run: the topic's words from short to long, spread over the 8 levels, so the ladder still climbs with few 3-letter words */
+let TOPIC=CT.asked('spelling-forge');
+function topicPool(level){
+  const ws=WORDS.filter(w=>w.t===TOPIC).sort((a,b)=>a.en.length-b.en.length), n=ws.length, k=Math.max(4,Math.ceil(n/8));
+  const from=Math.min(n-k,Math.round((level-1)*(n-k)/7));
+  return ws.slice(from,from+k);
 }
 /* visually/phonetically confusable letters for the trickier decoy tiers */
 const CONFUSE={b:'dp',d:'bq',p:'qb',q:'pg',m:'nw',n:'mu',u:'nv',v:'uw',i:'lj',l:'it',a:'eo',e:'ai',o:'au',c:'eo',
@@ -140,7 +123,7 @@ const FX=(()=>{
     ctx.clearRect(0,0,W,H);
     for(const p of parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(!p.txt)p.vy+=180*dt; p.life-=dt;
       ctx.globalAlpha=clamp(p.life/p.max,0,1);
-      if(p.txt){ ctx.fillStyle=p.color; ctx.font='bold 20px Trebuchet MS,system-ui'; ctx.textAlign='center'; ctx.fillText(p.txt,p.x,p.y); }
+      if(p.txt){ ctx.fillStyle=p.color; ctx.font="600 22px Fredoka,'Fredoka F',sans-serif"; ctx.textAlign='center'; ctx.fillText(p.txt,p.x,p.y); }
       else{ ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); } }
     ctx.globalAlpha=1;
     parts=parts.filter(p=>p.life>0);
@@ -171,7 +154,7 @@ function setStatus(msg,col,key){ S.statusKey=key||''; const e=$('statusLine'); e
 function updateHUD(){
   $('levelPill').innerHTML=CDE_IC('hammer')+' '+L10N('lv','LV ')+S.level;
   $('wordPill').innerHTML=CDE_IC('scroll')+' '+(S.wordIdx+1)+'/'+WORDS_PER_LEVEL;
-  $('scorePill').innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?' · '+L10N('lbBest','best')+' '+S.best:'');
+  $('scorePill').innerHTML=CDE_IC('star')+' '+S.score+(S.best>0?'<span class="best"> · '+L10N('lbBest','best')+' '+S.best+'</span>':'');
   $('streakPill').innerHTML=CDE_IC('flame')+' '+S.streak;
 }
 /* Hebrew sentences and counters read right to left (the page itself stays ltr) */
@@ -181,7 +164,7 @@ function toast(msg){ const e=$('combo'); e.innerHTML=msg; e.style.opacity=1; cle
 
 /* ---------- round build ---------- */
 function pickWord(){
-  const pool=poolFor(S.level);
+  const pool=TOPIC?topicPool(S.level):poolFor(S.level);
   let cands=pool.filter(w=>w.id!==S.lastWordId&&!S.usedIds.has(w.id));
   if(!cands.length) cands=pool.filter(w=>w.id!==S.lastWordId);
   if(!cands.length) cands=pool;
@@ -344,9 +327,9 @@ function forgeSuccess(){
   anvil(); FX.shake(Math.min(8+S.streak*1.5,18));
   try{
     const r=$('slots').getBoundingClientRect();
-    FX.burst(r.left+r.width/2,r.top+r.height/2,34,'#fbbf24',7,1);
-    FX.burst(r.left+r.width/2,r.top+r.height/2,20,'#60a5fa',5,0.8);
-    FX.textPop(r.left+r.width/2,r.top-8,'+'+pts,'#fbbf24');
+    FX.burst(r.left+r.width/2,r.top+r.height/2,34,'#ffd23f',7,1);
+    FX.burst(r.left+r.width/2,r.top+r.height/2,20,'#3f9bea',5,0.8);
+    FX.textPop(r.left+r.width/2,r.top-8,'+'+pts,'#18203a');
   }catch(e){}
   document.querySelectorAll('.slot').forEach(el=>{ el.classList.add('good'); el.classList.remove('next'); });
   $('forgeBtn').classList.remove('ready');
@@ -379,7 +362,8 @@ function forgeWrong(){
     popSnd();
     renderSlots(); renderPad(); refreshForge();
     /* two-stage hints */
-    if(S.wrongForges>=4){ S.hintStage=2; S.usedHint=true; updateHintGlow(); autoFill(); }
+    if(S.wrongForges>=4){ S.hintStage=2; S.usedHint=true; updateHintGlow(); autoFill();
+      if(S.wrongForges===4&&window.CDE_LEVEL) CDE_LEVEL({game:'spelling-forge',level:S.level,fail:true}); }
     else if(S.wrongForges>=2){ S.hintStage=1; S.usedHint=true; updateHintGlow();
       setStatus(L10N('hint',CDE_IC('lightbulb')+' Hint: the glowing tile goes in the next slot!'),'var(--gold)'); }
     say(S.word.en);
@@ -406,6 +390,7 @@ function nextWord(){
     if(S.level>MAXLV){ winGame(); return; }
     toast(L10N('level',CDE_IC('arrow-up')+' LEVEL ')+S.level+(S.level>=7?L10N('listenOnly',' — '+CDE_IC('headphones')+' listen-only!'):''));
     learnBeacon('g_lvl');
+    if(window.CDE_LEVEL) CDE_LEVEL({game:'spelling-forge',level:S.level-1});
     chord(659);
   }
   buildRound();
@@ -431,13 +416,15 @@ function winGame(){
   show('win');
   if(window.CDE_END) CDE_END({game:'spelling-forge',again:$('againBtn'),good:true,hide:[document.querySelector('#win a[data-l10n=home]')]});
   chord(659); setTimeout(()=>chord(784),220);
-  try{ const r=$('winTitle').getBoundingClientRect(); FX.burst(r.left+r.width/2,r.bottom,40,'#fbbf24',8,1.2); }catch(e){}
+  try{ const r=$('winTitle').getBoundingClientRect(); FX.burst(r.left+r.width/2,r.bottom,40,'#ffd23f',8,1.2); }catch(e){}
   track('game_complete',{score:S.score,perfect:S.perfect});
   learnBeacon('g_cmp');
 }
 
 /* ---------- wiring ---------- */
 $('startBtn').addEventListener('click',start);
+CDE_WAY.topic(TOPIC);
+CT.chips('spelling-forge',{after:$('startBtn'),now:TOPIC,pick(t){ TOPIC=t; CDE_WAY.topic(t); }});
 $('againBtn').addEventListener('click',start); // play again without reload
 $('forgeBtn').addEventListener('click',forge);
 $('sayBtn').addEventListener('click',()=>{ ac(); if(S.word) say(S.word.en); });

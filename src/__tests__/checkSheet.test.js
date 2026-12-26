@@ -174,7 +174,7 @@ describe('unit titles say the grade and the test (12-22)', () => {
       expect(seen.has(title)).toBe(false); seen.add(title);
     }
   }, 30000);
-  it.runIf(existsSync('dist/he/index.html'))('/he/ links all six grades above the categories', () => {
+  it.runIf(existsSync('dist/he/index.html'))('/he/ links all six grades first in the part for adults', () => {
     const h = readFileSync('dist/he/index.html', 'utf8'), row = h.indexOf('aria-label="לפי כיתה"');
     expect(row).toBeGreaterThan(0); expect(row).toBeLessThan(h.indexOf('id="teachers"'));
     for (let n = 1; n <= 6; n++) expect(h.slice(row, row + 600)).toContain(`href="/he/grade-${n}/"`);

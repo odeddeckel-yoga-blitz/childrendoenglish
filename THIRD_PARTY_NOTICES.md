@@ -14,14 +14,18 @@ picture) and are shown on https://childrendoenglish.com/image-credits/. Pictures
   `scripts/IMAGE_SOURCES.json` and on the credits page.
 - **Pixabay photos:** Pixabay Content License, https://pixabay.com/service/license-summary/ . The photographer and
   photo page of each are listed on the credits page.
-- **Twemoji:** Copyright Twitter, Inc and other contributors, CC BY 4.0, https://github.com/twitter/twemoji
-- **Fluent Emoji 3D:** Copyright Microsoft Corporation, MIT License, https://github.com/microsoft/fluentui-emoji .
-  Also used for the pictures in the Opposites, Feelings and Simon Says games (`public/games/*/img/`) and the
-  printable worksheets made from them.
-- **Own illustrations:** made for Children Do English.
+- **Own illustrations:** made for Children Do English (feelings, people, toys and the player pictures, and the pictures of the
+  Opposites, Feelings and Simon Says games and their worksheets: `scripts/art/`).
 - **Older photos with no recorded source:** some photos were added before sources were recorded. They are marked
   `"source": "unknown"` in `scripts/IMAGE_SOURCES.json`, are not listed on the credits page (which gives their
   number), and are being replaced with photos whose source and licence are recorded.
+
+## Fonts
+
+- **Fredoka** (`public/fonts/fredoka-*.woff2`): Copyright 2016 The Fredoka Project Authors, SIL Open Font License 1.1,
+  text in `public/fonts/OFL-fredoka.txt`.
+- **Rubik** (`public/fonts/rubik-*.woff2`): Copyright 2015 The Rubik Project Authors, SIL Open Font License 1.1, text in
+  `public/fonts/OFL-rubik.txt`.
 
 ## Interface icons
 
