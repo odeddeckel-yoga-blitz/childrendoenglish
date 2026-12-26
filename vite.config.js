@@ -6,12 +6,13 @@ import asyncCss from './vite-plugin-async-css.js';
 import { SW_FALLBACK_ALLOW, SW_IMAGE_RE, SW_AUDIO_RE, APP_SHELL, swCacheCaps } from './sw-routes.js';
 import { audioCacheName } from './sw-audio-cache.js';
 import { WORD_COUNT } from './src/data/wordCount.js';
+import { STEP_COUNT } from './src/data/stepCount.js';
 
-// index.html's prerendered copy and meta write the one word count as %WORD_COUNT% (persona P5:
+// index.html's prerendered copy and meta write the one word count as %WORD_COUNT% and the steps of a set as %STEP_COUNT% (persona P5:
 // the same number as the app and every generated page; it was a stale hand-typed 480).
 const wordCountHtml = () => ({
   name: 'cde-word-count',
-  transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%WORD_COUNT%', String(WORD_COUNT)) },
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%WORD_COUNT%', String(WORD_COUNT)).replaceAll('%STEP_COUNT%', String(STEP_COUNT)) },
 });
 
 // Runtime-cache caps follow the real file counts (sw-routes.js; 1.5x headroom, swCacheCaps.test.js).

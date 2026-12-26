@@ -1,6 +1,7 @@
 // /he/: the hub in Hebrew. Title, description, heading and every text below the hub part are the ones the page had before
 // 12-25 (it is found with them); the topics now open the Hebrew topic pages, and the word lists have their own row.
 import { WORD_COUNT } from '../../src/data/wordCount.js';
+import { STEP_COUNT } from '../../src/data/stepCount.js';
 import { CATEGORIES } from '../../src/data/words.js';
 import { HE_SEASONAL } from '../../src/data/heTopics.js';
 import { TNUFA6_HOLD, TNUFA_PATH, TNUFA_UI } from '../../src/data/tnufa6.js';
@@ -24,7 +25,7 @@ const HOW = [
   ['חידונים מהנים', 'חידוני תמונות, האזנה וקריאה, איות עם אותיות חסרות ומשחקי ארקייד — שהופכים את הלמידה למשחק.'],
   ['כרטיסיות לימוד', 'כרטיסיות אינטראקטיביות עם תמונה, הגייה, הגדרה ותרגום לעברית.'],
   ['חזרה מרווחת', 'מערכת חכמה שמחזירה מילים בדיוק לפני ששוכחים אותן, לשמירה בזיכרון לטווח ארוך.'],
-  ['מסלול למידה מותאם', 'כל קבוצה של 10 מילים עולה בסולם תרגול בן 11 שלבים, מכרטיסייה ראשונה ועד משחקי ארקייד, וכל ילד מתקדם בקצב שלו.'],
+  ['מסלול למידה מותאם', `כל קבוצה של 10 מילים עולה בסולם תרגול בן ${STEP_COUNT} שלבים, מכרטיסייה ראשונה ועד משחקי ארקייד, וכל ילד מתקדם בקצב שלו.`],
   ['תגים והישגים', 'הילדים אוספים תגים ועוקבים אחרי ההתקדמות, מה שמעודד אותם להמשיך ללמוד.'],
 ];
 const STEPS = [

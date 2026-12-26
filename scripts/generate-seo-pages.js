@@ -16,6 +16,7 @@ import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
 import { addLegalRow, buildTrustPages } from './build-trust-pages.mjs';
 import { llmsFacts, llmsTxt, llmsFullHead } from './build-llms.mjs';
 import { GAME_CARDS } from './hub/game-cards.mjs';
+import { STEP_COUNT } from '../src/data/stepCount.js';
 import { thumbSet } from './build-thumbs.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
 import { HE_SEASONAL } from '../src/data/heTopics.js';
@@ -193,8 +194,8 @@ const FACTS_EN = [
   `Children Do English has ${FACT_WORDS} English words in ${CATEGORIES.length} topics, each with ${pics(WORDS, 'one')}, audio, a kid-friendly definition and an example sentence.`,
   FACT_ES_N === WORDS.length ? 'Every word has a Hebrew and a Spanish translation.' : `Every word has a Hebrew translation, and ${FACT_ES_N} have a Spanish one.`,
   `Every word's audio uses one computer voice (Piper text-to-speech), the same on every device.`,
-  `Each group of 10 words climbs an 11-step practice ladder: flashcards, listening and reading quizzes, spelling, a sentence step and arcade games.`, // persona-ok: the group size, not a catalogue count
-  `There are ${FACT_GAMES} free arcade games and a live Class Battle for classrooms.`,
+  `Each group of 10 words climbs a ${STEP_COUNT}-step practice ladder: flashcards, listening and reading quizzes and games. Spelling and sentences are optional extras.`, // persona-ok: the group size, not a catalogue count
+  `There are ${FACT_GAMES} free games and a live Class Battle for classrooms.`,
   `${FACT_BAND1_N} of the words are mapped to Israel's Band I vocabulary levels, and ${FACT_UNITS_N} textbook units have their own word pages.`,
   'It is free, has no ads, needs no account or sign-up, and keeps progress on the device.',
 ];
@@ -202,8 +203,8 @@ const FACTS_HE = [
   `ב-Children Do English יש ${FACT_WORDS} מילים באנגלית ב-${CATEGORIES.length} נושאים, לכל מילה תמונה, השמעה, הגדרה ומשפט לדוגמה.`,
   'לכל המילים יש תרגום לעברית.',
   'ההשמעה של כל המילים היא באותו קול ממוחשב (TTS), זהה בכל מכשיר.',
-  'כל קבוצה של 10 מילים עוברת סולם תרגול בן 11 שלבים: כרטיסיות, חידוני האזנה וקריאה, איות, משפט ומשחקים.',
-  `יש ${FACT_GAMES} משחקי ארקייד בחינם וקרב כיתתי חי לכיתה.`,
+  `כל קבוצה של 10 מילים עוברת סולם תרגול בן ${STEP_COUNT} שלבים: כרטיסיות, חידוני האזנה וקריאה ומשחקים. תרגול האיות והמשפטים הוא לבחירה.`,
+  `יש ${FACT_GAMES} משחקים בחינם וקרב כיתתי חי לכיתה.`,
   `${FACT_BAND1_N} מהמילים ממופות לרמות של Band I, ול-${FACT_UNITS_N} יחידות מספרי הלימוד יש עמוד מילים משלהן.`,
   'האתר חינמי, בלי פרסומות, בלי חשבון ובלי הרשמה, וההתקדמות נשמרת במכשיר.',
 ];
@@ -2201,7 +2202,7 @@ function heGamesWordCard(w) {
 function buildHebrewGamesHubPage() {
   const path = '/he/english-games/';
   let title = 'משחקים ללימוד אנגלית לילדים — חינם, בלי פרסומות ובלי הרשמה | Children Do English';
-  let description = `משחקים ללימוד אנגלית לילדים בחינם: יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה וסולם תרגול בן 11 שלבים. בלי פרסומות ובלי הרשמה — פשוט משחקים ולומדים.`;
+  let description = `משחקים ללימוד אנגלית לילדים בחינם: יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה וסולם תרגול בן ${STEP_COUNT} שלבים. בלי פרסומות ובלי הרשמה — פשוט משחקים ולומדים.`;
   ({ title, description } = heHeadterm(path, title, description, { n: HE_GAMES_WORDS_ROUNDED, words: WORDS }));
 
   const faq = [
@@ -2211,7 +2212,7 @@ function buildHebrewGamesHubPage() {
     },
     {
       q: 'איך המשחקים עובדים?',
-      a: `כל קבוצה של 10 מילים עולה בסולם תרגול בן 11 שלבים: כרטיסיות, חידוני האזנה וקריאה, משחקי איות עם אותיות חסרות, תרגול משפטים ומשחקי ארקייד. מערכת חזרה מרווחת מחזירה כל מילה בדיוק לפני ששוכחים אותה, עד שליטה מלאה ביותר מ-${HE_GAMES_WORDS_ROUNDED} מילים.`,
+      a: `כל קבוצה של 10 מילים עולה בסולם תרגול בן ${STEP_COUNT} שלבים: כרטיסיות, חידוני האזנה וקריאה ומשחקים. תרגול האיות והמשפטים הוא לבחירה. מערכת חזרה מרווחת מחזירה כל מילה בדיוק לפני ששוכחים אותה, עד שליטה מלאה ביותר מ-${HE_GAMES_WORDS_ROUNDED} מילים.`,
     },
     {
       q: 'לאיזה גיל המשחקים מתאימים?',
@@ -2278,7 +2279,7 @@ function buildHebrewGamesHubPage() {
     path, title, description, below, faq, breadcrumbSchema, faqSchema,
     h1: 'משחקים ללימוד אנגלית לילדים',
     lead: `חינם, בלי פרסומות ובלי הרשמה: הילדים לומדים אנגלית דרך משחק — עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה וממשק בעברית.`,
-    cite: `Children Do English מציע משחקים חינמיים ללימוד אנגלית לילדים בגילאי 6-12: יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים באנגלית עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה, סולם תרגול בן 11 שלבים ותרגום לעברית — בלי פרסומות ובלי הרשמה.`,
+    cite: `Children Do English מציע משחקים חינמיים ללימוד אנגלית לילדים בגילאי 6-12: יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים באנגלית עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה, סולם תרגול בן ${STEP_COUNT} שלבים ותרגום לעברית — בלי פרסומות ובלי הרשמה.`,
   });
 }
 
@@ -2346,7 +2347,7 @@ function buildHebrewGamesAgePage(age) {
     <div class="container prose">
       <p>${fillPics(age.pitch, levelWords)}</p>
       <p>מחפשים משחקים לגיל אחר או לפי נושא? כל המשחקים נמצאים בעמוד <a href="/he/english-games/">משחקים ללימוד אנגלית לילדים</a>.</p>
-      <p>ברמה הזו מחכות <span style="direction:ltr;display:inline-block">${levelWords.length}</span> מילים, וכל אחת עוברת דרך סולם תרגול בן 11 שלבים — מכרטיסייה ראשונה ועד משחקי ארקייד — עם חזרה מרווחת עד שליטה מלאה. הכול בחינם, בלי פרסומות ובלי הרשמה.</p>
+      <p>ברמה הזו מחכות <span style="direction:ltr;display:inline-block">${levelWords.length}</span> מילים, וכל אחת עוברת דרך סולם תרגול בן ${STEP_COUNT} שלבים — מכרטיסייה ראשונה ועד משחקי ארקייד — עם חזרה מרווחת עד שליטה מלאה. הכול בחינם, בלי פרסומות ובלי הרשמה.</p>
     </div>
   </div>
 
@@ -2686,7 +2687,7 @@ function buildFlashcardMakerPage() {
 
   <div class="panel no-print">
     ${faq.map(([q, a]) => `<h2 style="font-size:1.05rem">${escapeHtml(q)}</h2><p style="color:#475569;font-size:.95rem">${escapeHtml(a)}</p>`).join('\n    ')}
-    <p style="color:#475569;font-size:.95rem">Prefer ready-made sets? <a href="/printable-flashcards/">Browse printable packs by category</a> · <a href="/">Practice the same words free in the app</a>.</p>
+    <p style="color:#475569;font-size:.95rem">Prefer ready-made sets? <a href="/printable-flashcards/">Browse printable packs by category</a> · <a href="/app">Practice the same words free in the app</a>.</p>
   </div>
 </div>
 <footer>Made by <a href="/">Children Do English</a> — free English vocabulary for kids · info@childrendoenglish.com</footer>
@@ -2935,7 +2936,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
   const cats = CATEGORIES.map((c) => ({ c, name: CATEGORY_NAMES[c] || c, n: WORDS.filter((w) => w.category === c).length })).sort((a, b) => b.n - a.n);
   const cta = (where) => `/app?utm_source=seo&utm_medium=cta&utm_content=no_signup_${where}`;
   const faq = [
-    { q: 'Can I practise English online for free without signing up?', a: `Yes. Children Do English needs no account, no email and no password. Open the page, type a nickname (it stays on your device) and the first 10-word picture quiz starts. All ${WORDS_N} words, ${CATEGORIES.length} topics and the games are free, with no ads.` },
+    { q: 'Can I practise English online for free without signing up?', a: `Yes. Children Do English needs no account, no email and no password. Open the page, type a nickname or skip it (it stays on your device), and the first 10-word picture quiz starts. All ${WORDS_N} words, ${CATEGORIES.length} topics and the games are free, with no ads.` },
     { q: 'Do I need to download an app?', a: 'No. Everything runs in the web browser on a phone, tablet or computer. If you want, you can add it to your home screen, but that is optional.' },
     { q: 'How is progress saved without an account?', a: 'Progress is saved in the browser on your device, never on our servers. Several kids can share one device with their own nicknames. Clearing the browser data erases the progress.' },
     { q: 'Who is it for?', a: `Kids aged 6-12 and other beginners. There are three levels: beginner (${byLevel[0].n} words), intermediate (${byLevel[1].n}) and advanced (${byLevel[2].n}). Translations and menus are available in Hebrew and Spanish.` },
@@ -2997,7 +2998,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
   <div class="breadcrumb"><a href="/">Home</a> &rsaquo; Free English practice</div>
   <div class="container">
     <div class="section">
-      <p class="answer">You can practise English vocabulary here right now, with no sign-up: open the practice, type a nickname, and a 10-word picture quiz starts. ${WORDS_N} words in ${CATEGORIES.length} topics, each with ${pics(WORDS, 'one')} and audio. It is free, has no ads, and progress stays on your device.</p>
+      <p class="answer">You can practise English vocabulary here right now, with no sign-up: open the practice, type a nickname or skip it, and a 10-word picture quiz starts. ${WORDS_N} words in ${CATEGORIES.length} topics, each with ${pics(WORDS, 'one')} and audio. It is free, has no ads, and progress stays on your device.</p>
       <div class="cta"><a href="${cta('top')}">Start practising — no sign-up &rarr;</a></div>
     </div>
 
@@ -3010,7 +3011,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
           <tr><td style="${td}">Give an email or phone number</td><td style="${td}">Not needed</td></tr>
           <tr><td style="${td}">Download an app</td><td style="${td}">Not needed (runs in the browser)</td></tr>
           <tr><td style="${td}">Pay or start a trial</td><td style="${td}">Not needed — everything is free</td></tr>
-          <tr><td style="${td}">Type a nickname</td><td style="${td}">Yes — saved only on this device</td></tr>
+          <tr><td style="${td}">Type a nickname</td><td style="${td}">Optional — saved only on this device</td></tr>
         </tbody>
       </table>
     </div>
@@ -3974,7 +3975,7 @@ const GUIDES = [
         h2: 'Daily Vocabulary Routines',
         content: `<p>The most effective approach combines multiple activities into a short daily routine:</p>
 <ol>
-  <li><strong>Review (2 min):</strong> Go through daily review words in <a href="/">the app</a></li>
+  <li><strong>Review (2 min):</strong> Go through daily review words in <a href="/app">the app</a></li>
   <li><strong>Learn (3 min):</strong> <a href="/vocabulary/">Explore a new category</a> and learn 3-5 new words</li>
   <li><strong>Practice (5 min):</strong> Take a quick quiz to test what you learned</li>
 </ol>
@@ -4034,7 +4035,7 @@ const GUIDES = [
       {
         h2: 'Picture Quizzes: From Passive to Active Learning',
         content: `<p>Looking at picture flashcards is passive learning. To move vocabulary into long-term memory, kids need to <strong>actively retrieve</strong> the word. That's where picture quizzes come in.</p>
-<p><a href="/">Children Do English</a> practices every word through a guided 11-step ladder with pictures at every step:</p>
+<p>The <a href="/app">Children Do English app</a> practices every word through a guided ${STEP_COUNT}-step ladder with pictures at every step. Its picture practice:</p>
 <ul>
   <li><strong>Image Quiz</strong> &mdash; See a picture, pick the correct English word from four options</li>
   <li><strong>Word Quiz</strong> &mdash; See an English word, pick the matching picture</li>
@@ -4060,7 +4061,7 @@ const GUIDES = [
         h2: 'Free Picture Vocabulary Resources',
         content: `<p>Ready to get started with picture-based vocabulary learning? Here are free resources:</p>
 <ul>
-  <li><strong><a href="/">Children Do English App</a></strong> &mdash; ${WORDS_N} words with pictures, audio, definitions, and quizzes. Free, no ads, nothing to download.</li>
+  <li><strong><a href="/app">Children Do English App</a></strong> &mdash; ${WORDS_N} words with pictures, audio, definitions, and quizzes. Free, no ads, nothing to download.</li>
   <li><strong><a href="/vocabulary/">Browse All Categories</a></strong> &mdash; Explore ${CATEGORIES.length} vocabulary categories with pictures and pronunciation</li>
   <li><strong><a href="/printable-flashcards/">Printable Flashcards</a></strong> &mdash; Download and print picture flashcards for offline practice</li>
 </ul>
@@ -4145,7 +4146,7 @@ const GUIDES = [
         h2: 'Daily Practice Routine for Bilingual Families',
         content: `<p>A structured 10-minute daily routine makes a huge difference for bilingual vocabulary development:</p>
 <ol>
-  <li><strong>Review (2 min):</strong> Open <a href="/">the app</a> and complete the daily review. Words due for spaced repetition appear automatically.</li>
+  <li><strong>Review (2 min):</strong> Open <a href="/app">the app</a> and complete the daily review. Words due for spaced repetition appear automatically.</li>
   <li><strong>New words (3 min):</strong> Explore one category and learn 3-5 new words. Read the English word, listen to pronunciation, check the Hebrew translation.</li>
   <li><strong>Quiz (3 min):</strong> Take a quick image quiz or audio challenge on today's words.</li>
   <li><strong>Bilingual chat (2 min):</strong> Use one of the new words in an English sentence at dinner. Siblings can quiz each other.</li>
@@ -4226,7 +4227,7 @@ const GUIDES = [
 <ul>
   <li><strong>Hebrew throughout</strong> &mdash; every word has a Hebrew translation, and the menus are available in Hebrew.</li>
   <li><strong>Spaced repetition built in</strong> &mdash; the app schedules word reviews so kids keep what they learn.</li>
-  <li><strong>An 11-step practice ladder</strong> &mdash; flashcards, listening and reading quizzes, missing-letter spelling games, sentence practice and arcade games take each group of words from first meeting to mastery.</li>
+  <li><strong>A ${STEP_COUNT}-step practice ladder</strong> &mdash; flashcards, listening and reading quizzes and games take each group of words from first meeting to mastery. Spelling and sentences are optional extras.</li>
   <li><strong>Free</strong> &mdash; no premium tier, no ads, no in-app purchases, no account.</li>
   <li><strong>Partly works offline</strong> &mdash; after the first visit the app opens without internet, with the words already played on that device.</li>
   <li><strong>Multiple player profiles</strong> &mdash; siblings can each track their own progress on the same device.</li>
@@ -4969,7 +4970,7 @@ console.log('llms.txt: built from the data (scripts/build-llms.mjs)');
     lead: `${countWord(GAMES.length, { capital: true })} quick games with ${pics(WORDS)} and spoken words. No ads, no sign-up, nothing to install. Tap and play in the browser on any device.`,
     cards: GAMES, faq: gamesFaq, ogImage: '/games/word-zapper/shot.webp',
     more: `<h2>Want step-by-step practice too?</h2>
-    <p>The free <a href="/app">practice app</a> takes each group of words up a ladder: flashcards first, then listening, picture quizzes, spelling and sentences. It remembers which words your child still mixes up and brings them back. Teachers can run a live <a href="/battle/">Class Battle</a> where kids join with a room code.</p>
+    <p>The free <a href="/app">practice app</a> takes each group of words up a ladder: flashcards first, then listening and reading quizzes and games. Spelling and sentences are optional extras. It remembers which words your child still mixes up and brings them back. Teachers can run a live <a href="/battle/">Class Battle</a> where kids join with a room code.</p>
     ${WORKSHEETS_HOLD ? '' : '<p>To practise on paper, print a <a href="/printable-worksheets/">worksheet from the games</a>: one page each, with the answer key on the second page.</p>'}
     <p><a href="/vocabulary/">Browse all ${WORDS_N} words</a></p>`,
   });

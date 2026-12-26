@@ -1,4 +1,5 @@
 import { WORD_COUNT } from '../data/wordCount';
+import { STEP_COUNT } from '../data/stepCount';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { BookOpen, Layers, Play, BarChart2, ChevronDown, Brain, Tag, Gamepad2, Lock, Smartphone, Users, Languages, X, Check } from 'lucide-react';
 import SpotlightCards from './SpotlightCards';
@@ -98,7 +99,7 @@ function FAQItem({ index, lang }) {
         style={{ maxHeight: open ? `${contentRef.current?.scrollHeight ?? 200}px` : '0px' }}
       >
         <div className="px-4 pb-3 text-sm text-slate-500 dark:text-slate-300">
-          {t(`faq${index + 1}A`, lang, { n: WORD_COUNT })}
+          {t(`faq${index + 1}A`, lang, { n: WORD_COUNT, steps: STEP_COUNT })}
         </div>
       </div>
     </div>
@@ -186,7 +187,7 @@ export default function LandingPage({ lang = 'en', onLanguageStart, onPrivacy, o
                          bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300
                          text-sm font-medium"
             >
-              <Icon className="w-4 h-4" aria-hidden="true" /> {t(key, lang, { n: WORD_COUNT })}
+              <Icon className="w-4 h-4" aria-hidden="true" /> {t(key, lang, { n: WORD_COUNT, steps: STEP_COUNT })}
             </span>
           ))}
         </div>
