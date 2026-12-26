@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 import sharp from 'sharp';
 import process from 'node:process';
 import { Buffer } from 'node:buffer';
@@ -258,5 +259,22 @@ describe('text', () => {
   it('every interface text the game asks for exists', () => {
     const keys = [...read('game.js').matchAll(/\bT\('([A-Za-z0-9_]+)'\)/g)].map((m) => m[1]);
     expect(keys.length).toBeGreaterThan(15); expect([...keys, ...C.LEVELS.map((l) => l.id), 'e_does', 'e_has', 'e_his', 'e_he', 'freeAsk', 'freeListen', 'freeTell', 'pick', 'marked'].filter((k) => STR.en[k] == null)).toEqual([]);
+  });
+});
+
+describe('the plain title', () => {
+  const TITLE = 'Describing People Game for Kids: Who Is It?', html = read('index.html');
+  it('says what the game practises, and the description, the first sentence and the structured data say the same', () => {
+    expect(html).toContain(`<title>${TITLE} | Children Do English</title>`); expect(html).toContain(`property="og:title" content="${TITLE}"`);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]), first = html.slice(html.indexOf('class="about"')).match(/<p>([\s\S]*?)<\/p>/)[1].split('. ')[0];
+    expect(ld.name).toBe('Who Is It?');
+    for (const s of [html.match(/name="description" content="([^"]+)"/)[1], ld.description, first]) expect(s.slice(0, 120)).toMatch(/describing people/);
+  });
+  it('in Hebrew and Spanish the tab and a saved link carry it in that language', () => {
+    for (const [l, word] of [['en', TITLE], ['he', 'מתארים אנשים'], ['es', 'describir personas']]) {
+      const w = new JSDOM(`<title>${TITLE} | Children Do English</title>`, { runScripts: 'outside-only', url: `https://x.test/?lang=${l}` }).window;
+      w.eval(read('../cde-l10n.js')); w.eval(read('l10n.js')); w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+      expect(w.document.title).toContain(word); expect(w.document.title).toContain('Who Is It?'); expect(w.document.title).toBe(w.CDE_STRINGS[l].title);
+    }
   });
 });
