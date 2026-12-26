@@ -25,7 +25,7 @@ describe('numbers of steps and games in the texts', () => {
   it('only Spanish places may still wait', () => { expect(WAITING.filter((p) => !/^es\/|^app texts es$/.test(p))).toEqual([]); });
   it('finds a wrong number of steps in English, Hebrew and Spanish', () => {
     no('Every group of 10 words climbs an 11-step practice ladder.'); no('560+ Words 13 Categories 11-Step Ladder'); no('A ladder of eleven steps.');
-    no('כל קבוצה של 10 מילים עוברת סולם תרגול בן 11 שלבים.'); no('כל מילה עוברת שישה שלבים של תרגול.'); no('סולם 11 שלבים');
+    no('כל קבוצה של 10 מילים עוברת סולם תרגול בן 11 שלבים.'); no('כל מילה עוברת שישה שלבים של תרגול.'); no('סולם 11 שלבים'); no('מה שמייחד את האתר הוא סולם התרגול בן 11 השלבים.');
     no('Una escalera de 11 pasos.'); no('Cada grupo de 10 palabras tiene once pasos.'); no(`The practice has ${DATA.bonus + 1} bonus steps.`);
   });
   it('finds a wrong number of games', () => {
