@@ -14,8 +14,10 @@ const GRADE = { 'jet-1': 'للصف الثالث', 'fantastic-five': 'للصف ا
 
 // Every Arabic sentence of the page and its script, in one place, so one check run can read them all. {x} = filled in.
 export const AR = {
-  title: '{unit} – كلمات بالإنجليزية مع اللفظ والمعنى بالعربية',
-  description: 'كلمات {unit} {grade} مع اللفظ بالإنجليزية والمعنى بالعربية، تدريب على الكلمات واختبار قصير للطباعة. مجانًا وبدون تسجيل.',
+  // The title and description name the grade and call it practice for the exam: never the exam itself, never the book's or the school's.
+  title: '{unit} {grade} – الكلمات وتدريب لامتحان الإنجليزية',
+  heading: '{unit} – كلمات بالإنجليزية مع اللفظ والمعنى بالعربية',
+  description: 'تدريب لامتحان الإنجليزية {grade}: كلمات {unit} مع اللفظ والمعنى بالعربية، واختبار قصير من إعدادنا للطباعة. ليس امتحان المدرسة. مجانًا وبدون تسجيل.',
   answer: 'كل كلمات الوحدة {grade} مع اللفظ بالإنجليزية والمعنى بالعربية. اضغطوا على زر الصوت لسماع الكلمة، ثم تدرّبوا في الأسفل.',
   units: 'وحدات الكتب', words: 'كلمات الوحدة', thPic: 'صورة', thSay: 'صوت', thAr: 'بالعربية', say: 'اسمعوا:',
   practice: 'تدريب: اسمعوا واختاروا', start: 'ابدؤوا', ask: 'ما معنى الكلمة التي سمعتموها؟', hear: 'اسمعوا مرة أخرى',
@@ -94,7 +96,7 @@ ${schema({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Ques
 </head>
 <body>
   <nav class="breadcrumb" aria-label="breadcrumb"><a href="/">${ltrRun('Children Do English')}</a> › ${ltrRun(esc(unit))}</nav>
-  <header class="hero"><h1>${H('title')}</h1><p class="answer">${H('answer')}</p>
+  <header class="hero"><h1>${H('heading')}</h1><p class="answer">${H('answer')}</p>
     <p class="jump-row"><a class="jump-btn" href="#practice-h">${icon('play')} ${H('practice')}</a></p></header>
   <main class="container">
     <section class="section" aria-labelledby="words-h"><h2 id="words-h" class="section-title">${H('words')}</h2>

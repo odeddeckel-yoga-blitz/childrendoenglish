@@ -15,6 +15,10 @@
 var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var GAME='shopping-list';
 var D=window.SL_WORDS;
+// the shelf is the whole food topic of the word list: photos whose food is clear on its own (words.js says why some are out)
+var CT=window.CDE_TOPICS, LEFT_OUT=' honey sandwich water muffin sausage pea flour ';
+CT.sort('food').forEach(function(w){ if(!w.drawn&&w.id===w.en&&D.SHELF.indexOf(w.id)<0&&LEFT_OUT.indexOf(' '+w.id+' ')<0) D.SHELF.push(w.id); });
+CDE_WAY.topic('food');
 var LEVELS=[{n:2,shelf:6},{n:3,shelf:8},{n:4,shelf:9}];
 var ROUNDS=5;
 
@@ -40,7 +44,7 @@ function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.classNam
 function elh(tag,cls,html){ var n=document.createElement(tag); if(cls) n.className=cls; n.innerHTML=html; return n; }
 var IC=window.CDE_IC||function(){ return ''; };
 
-function clash(a,b){ return D.SAME.some(function(p){ return p.indexOf(a)>=0&&p.indexOf(b)>=0; }); }
+function clash(a,b){ return CT.clash(a,b)||D.SAME.some(function(p){ return p.indexOf(a)>=0&&p.indexOf(b)>=0; }); }
 // one round: a shelf with no look-alike pair, and a list of n words from it in a random order
 function deal(li){
   var lv=LEVELS[li], shelf=[];
@@ -165,6 +169,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:S.score>=ROUNDS-1?2:1,at:box});
 }
 
 function renderEnd(){

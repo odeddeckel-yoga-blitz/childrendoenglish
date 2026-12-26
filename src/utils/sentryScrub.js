@@ -40,3 +40,15 @@ export function beforeSend(event, names = savedNames()) {
   const re = uniq.length ? new RegExp(uniq.map(esc).join('|'), 'gi') : null;
   return scrubValue(event, re);
 }
+
+/** True for a crash that a browser's page translation caused by itself: the page is translated, the crash names the places
+ *  it ran through, and none of them is a script file of ours. A crash without any place is kept: it could be ours. */
+export function fromTranslationOnly(event, translated, origin = globalThis.location?.origin || '') {
+  if (!translated) return false;
+  const files = (event?.exception?.values || []).flatMap((v) => v?.stacktrace?.frames || []).map((f) => f?.abs_path || f?.filename || '').filter(Boolean);
+  if (!files.length) return false;
+  const ours = (file) => {
+    try { const u = new URL(file, origin); return u.origin === origin && /\.m?js$/.test(u.pathname); } catch { return false; }
+  };
+  return !files.some(ours);
+}

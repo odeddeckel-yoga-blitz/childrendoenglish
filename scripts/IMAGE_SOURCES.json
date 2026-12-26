@@ -51,11 +51,8 @@
   "licence": "own work"
  },
  "angry": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "ant": {
   "source": "wikimedia-commons",
@@ -111,12 +108,8 @@
   "licence": "own work"
  },
  "astronaut": {
-  "source": "fluent-emoji",
-  "title": "Astronaut (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Astronaut",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "avocado": {
   "source": "wikimedia-commons",
@@ -378,11 +371,8 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
  },
  "bored": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "bottle": {
   "source": "pixabay",
@@ -410,12 +400,8 @@
   "licence": "own work"
  },
  "brave": {
-  "source": "twemoji",
-  "title": "superhero (1f9b8)",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/jdecked/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "bread": {
   "source": "wikimedia-commons",
@@ -542,11 +528,8 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
  },
  "calm": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "camel": {
   "source": "wikimedia-commons",
@@ -821,11 +804,8 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
  },
  "confused": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "cook_verb": {
   "source": "wikimedia-commons",
@@ -907,11 +887,8 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  "curious": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "curtain": {
   "source": "wikimedia-commons",
@@ -975,12 +952,8 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
  },
  "doctor": {
-  "source": "fluent-emoji",
-  "title": "Health worker (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Health%20worker",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "dog": {
   "source": "wikimedia-commons",
@@ -1047,12 +1020,8 @@
   "licence": "own work"
  },
  "dragon": {
-  "source": "fluent-emoji",
-  "title": "Dragon (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Dragon",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "drawer": {
   "source": "unknown",
@@ -1166,11 +1135,8 @@
   "licence": "own work"
  },
  "embarrassed": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "envelope": {
   "source": "wikimedia-commons",
@@ -1191,11 +1157,8 @@
   "match": 0.965
  },
  "excited": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "eye": {
   "source": "wikimedia-commons",
@@ -1206,12 +1169,8 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5"
  },
  "fairy": {
-  "source": "fluent-emoji",
-  "title": "Woman fairy (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Woman%20fairy",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "family": {
   "source": "own",
@@ -1234,12 +1193,8 @@
   "licenceUrl": "https://pixabay.com/service/license-summary/"
  },
  "farmer": {
-  "source": "fluent-emoji",
-  "title": "Man farmer (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Man%20farmer",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "feather": {
   "source": "wikimedia-commons",
@@ -1374,12 +1329,8 @@
   "licenceUrl": "https://pixabay.com/service/license-summary/"
  },
  "folder": {
-  "source": "wikimedia-commons",
-  "title": "File:Folder-dynamic-color.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Folder-dynamic-color.png",
-  "author": "Vijay Verma",
-  "licence": "CC0",
-  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  "source": "own",
+  "licence": "own work"
  },
  "foot": {
   "source": "wikimedia-commons",
@@ -1470,11 +1421,8 @@
   "match": 0.991
  },
  "frustrated": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "garden": {
   "source": "wikimedia-commons",
@@ -1489,12 +1437,8 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
  },
  "ghost": {
-  "source": "fluent-emoji",
-  "title": "Ghost (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Ghost",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "gift": {
   "source": "own",
@@ -1592,20 +1536,12 @@
   "match": 0.994
  },
  "grandma": {
-  "source": "fluent-emoji",
-  "title": "Old woman (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Old%20woman",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "grandpa": {
-  "source": "fluent-emoji",
-  "title": "Old man (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Old%20man",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "grapes": {
   "source": "wikimedia-commons",
@@ -1625,11 +1561,8 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  "grateful": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "gray": {
   "source": "own",
@@ -1669,12 +1602,8 @@
   "licence": "own work"
  },
  "hand": {
-  "source": "fluent-emoji",
-  "title": "Raised hand (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Raised%20hand",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "hanger": {
   "source": "wikimedia-commons",
@@ -1686,11 +1615,8 @@
   "match": 0.944
  },
  "happy": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "hat": {
   "source": "wikimedia-commons",
@@ -1804,11 +1730,8 @@
   "licence": "own work"
  },
  "hungry": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "ice": {
   "source": "wikimedia-commons",
@@ -1874,11 +1797,8 @@
   "licence": "own work"
  },
  "jealous": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "jeans": {
   "source": "own",
@@ -1979,12 +1899,8 @@
   "match": 0.996
  },
  "king": {
-  "source": "fluent-emoji",
-  "title": "Prince (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Prince",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "kitchen": {
   "source": "wikimedia-commons",
@@ -2169,11 +2085,8 @@
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
  "lonely": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "magenta": {
   "source": "own",
@@ -2219,12 +2132,8 @@
   "licence": "own work"
  },
  "mask": {
-  "source": "fluent-emoji",
-  "title": "Performing arts (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Performing%20arts",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "meadow": {
   "source": "wikimedia-commons",
@@ -2276,13 +2185,8 @@
   "licence": "own work"
  },
  "microscope": {
-  "source": "wikimedia-commons",
-  "title": "File:EB1911 - Microscope - Fig. 59.png",
-  "url": "https://commons.wikimedia.org/wiki/File:EB1911_-_Microscope_-_Fig._59.png",
-  "author": "AnonymousUnknown author",
-  "licence": "Public domain",
-  "licenceUrl": "",
-  "match": 0.996
+  "source": "own",
+  "licence": "own work"
  },
  "milk": {
   "source": "wikimedia-commons",
@@ -2400,11 +2304,8 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
  },
  "nervous": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "nest": {
   "source": "unknown",
@@ -2439,12 +2340,8 @@
   "licence": "own work"
  },
  "ninja": {
-  "source": "fluent-emoji",
-  "title": "Ninja (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Ninja",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "noodles": {
   "source": "wikimedia-commons",
@@ -2676,13 +2573,8 @@
   "match": 0.961
  },
  "pencil": {
-  "source": "wikimedia-commons",
-  "title": "File:Pencil-extradark.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Pencil-extradark.png",
-  "author": "Rajalakshmi Sridharan",
-  "licence": "CC BY-SA 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "match": 0.986
+  "source": "own",
+  "licence": "own work"
  },
  "penguin": {
   "source": "wikimedia-commons",
@@ -2819,12 +2711,8 @@
   "match": 0.956
  },
  "proud": {
-  "source": "twemoji",
-  "title": "smiling face (1f60a) with sports medal (1f3c5), combined by us",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/jdecked/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "pumpkin": {
   "source": "wikimedia-commons",
@@ -2839,12 +2727,8 @@
   "licence": "own work"
  },
  "puzzle": {
-  "source": "fluent-emoji",
-  "title": "Puzzle piece (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Puzzle%20piece",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "pyramid": {
   "source": "pixabay",
@@ -2864,12 +2748,8 @@
   "match": 0.943
  },
  "queen": {
-  "source": "fluent-emoji",
-  "title": "Princess (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Princess",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "question": {
   "source": "wikimedia-commons",
@@ -2972,12 +2852,8 @@
   "match": 0.974
  },
  "robot": {
-  "source": "fluent-emoji",
-  "title": "Robot (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Robot",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "rock": {
   "source": "pixabay",
@@ -3040,11 +2916,8 @@
   "match": 0.979
  },
  "sad": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "sailboat": {
   "source": "wikimedia-commons",
@@ -3104,11 +2977,8 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
  },
  "scared": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "scarf": {
   "source": "wikimedia-commons",
@@ -3233,11 +3103,8 @@
   "licenceUrl": "https://pixabay.com/service/license-summary/"
  },
  "shy": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "silver": {
   "source": "own",
@@ -3286,12 +3153,8 @@
   "match": 0.986
  },
  "slide": {
-  "source": "fluent-emoji",
-  "title": "Playground slide (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Playground%20slide",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "smile": {
   "source": "wikimedia-commons",
@@ -3492,11 +3355,8 @@
   "match": 0.995
  },
  "surprised": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "sweater": {
   "source": "wikimedia-commons",
@@ -3517,12 +3377,8 @@
   "match": 0.908
  },
  "table": {
-  "source": "wikimedia-commons",
-  "title": "File:Hal Blakeley, Wooden Table, c. 1953, NGA 20059.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Hal_Blakeley,_Wooden_Table,_c._1953,_NGA_20059.jpg",
-  "author": "Hal Blakeley",
-  "licence": "CC0",
-  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  "source": "own",
+  "licence": "own work"
  },
  "table-tennis": {
   "source": "wikimedia-commons",
@@ -3552,8 +3408,8 @@
   "match": 0.945
  },
  "teacher": {
-  "source": "unknown",
-  "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
+  "source": "own",
+  "licence": "own work"
  },
  "teddy": {
   "source": "wikimedia-commons",
@@ -3643,11 +3499,8 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Tiger Face (10971343685).jpg, fingerprint 0.884) but below the 0.99 credit bar, so not credited; to be replaced (owner 11-27)"
  },
  "tired": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "toaster": {
   "source": "wikimedia-commons",
@@ -3790,12 +3643,8 @@
   "licence": "own work"
  },
  "unicorn": {
-  "source": "fluent-emoji",
-  "title": "Unicorn (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Unicorn",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "unicycle": {
   "source": "own",
@@ -3980,12 +3829,8 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; 11-27 re-match found a likely source (File:Double window of the D.A. Sturdza House, from Bucharest (Romania) 1.jpg, fingerprint 0.982) but below the 0.99 credit bar, so not credited; to be replaced (owner 11-27)"
  },
  "wizard": {
-  "source": "fluent-emoji",
-  "title": "Man mage (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Man%20mage",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "wolf": {
   "source": "wikimedia-commons",
@@ -4004,11 +3849,8 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
  },
  "worried": {
-  "source": "twemoji",
-  "licence": "CC BY 4.0",
-  "author": "Twitter, Inc and other contributors",
-  "url": "https://github.com/twitter/twemoji",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  "source": "own",
+  "licence": "own work"
  },
  "write": {
   "source": "unknown",
@@ -4046,12 +3888,8 @@
   "note": "fetched from Wikimedia Commons before sources were recorded; no exact file found (11-05 backfill)"
  },
  "yawn": {
-  "source": "fluent-emoji",
-  "title": "Yawning face (Fluent Emoji, 3D)",
-  "url": "https://github.com/microsoft/fluentui-emoji/tree/main/assets/Yawning%20face",
-  "author": "Microsoft",
-  "licence": "MIT",
-  "licenceUrl": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE"
+  "source": "own",
+  "licence": "own work"
  },
  "yellow": {
   "source": "own",

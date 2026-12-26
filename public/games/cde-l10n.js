@@ -19,6 +19,7 @@
     var S=(window.CDE_STRINGS||{})[lang]; if(!S) return;
     document.documentElement.setAttribute('data-cde-lang',lang);
     document.documentElement.lang=lang;
+    if(S.title) document.title=S.title;   // the page's name in the tab and in a saved link
     // The English "about / questions parents ask" block is for English readers and
     // search; a child playing in Hebrew or Spanish doesn't get it under the game.
     var about=document.querySelectorAll('section.about');

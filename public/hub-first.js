@@ -1,0 +1,76 @@
+/* The hub's first script (/ and /he/): it runs while the page is still being read, right after the empty "Played on this
+   device" row and before the game of the day, so the row, the chosen grade and today's game are there from the first
+   paint and nothing moves afterwards. Reads this device only; sends nothing. The page is complete without it. */
+(function () {
+  'use strict';
+  var d = document, h = d.documentElement, L = window.location;
+  // Addresses the app used to answer at "/" (shared word lists and quizzes, ?lang=, a topic, a review): they open the app.
+  if (L.pathname === '/' && (/^#(quiz|words)\//.test(L.hash) || /[?&](lang|topic|review)=/.test(L.search))) {
+    L.replace('/app' + L.search + L.hash); return;
+  }
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var json = function (k) { try { return JSON.parse(get(k) || 'null'); } catch (e) { return null; } };
+  var box = d.getElementById('back'), D;
+  try { D = JSON.parse(box.getAttribute('data-hub')); } catch (e) { return; }
+
+  var dayNo = function () { var n = new Date(); return Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); };
+  var grade = function (g) {
+    var turn = D.day[g];
+    if (turn) h.setAttribute('data-grade', g); else h.removeAttribute('data-grade');
+    // a grade's game takes its turn by the date, from the cards the page brings along; without a grade the page's own pick stays
+    var id = turn && turn.length ? turn[dayNo() % turn.length] : '', at = d.getElementById('day'), all = d.getElementById('days');
+    var card = id && all && all.content.querySelector('[data-id="' + id + '"]');
+    at.textContent = '';
+    if (card) { at.appendChild(d.importNode(card, true)); h.setAttribute('data-day', id); } else h.removeAttribute('data-day');
+    var b = d.querySelectorAll('#grades .chip');
+    for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', String(b[i].getAttribute('data-g') === (turn ? g : '')));
+  };
+  var saved = get('cde_grade') || '';
+  grade(saved);
+  window.CDE_HUB = { grade: grade };
+
+  // Played on this device: cde_played = { <game>: { t: last time, n: times, c: topic } }, written by land-beacon.js on a
+  // game page. Neutral words, no names; games of the last 30 days only (a shared computer has another child by then).
+  var P = json('cde_played') || {}, now = Date.now(), byId = {}, last = [];
+  D.games.forEach(function (g) { byId[g.i] = g; });
+  Object.keys(P).forEach(function (id) {
+    var p = P[id];
+    if (byId[id] && p && p.t > 0 && now - p.t < 30 * 864e5) last.push({ g: byId[id], t: p.t, c: byId[id].t[p.c] ? p.c : '' });
+  });
+  last.sort(function (a, b) { return b.t - a.t; });
+  // a game not opened here yet: the same topic first (then another skill in it), else the same skill; most played first
+  var next = null, from = last[0];
+  if (from) {
+    var fresh = D.games.filter(function (g) { return !P[g.i] && (!D.day[saved] || g.g.indexOf(saved) >= 0); });
+    var onTopic = from.c ? fresh.filter(function (g) { return g.t[from.c]; }) : [];
+    var other = onTopic.filter(function (g) { return g.s !== from.g.s; })[0] || onTopic[0];
+    var same = fresh.filter(function (g) { return g.s === from.g.s; })[0] || fresh[0];
+    next = other ? { g: other, c: from.c } : same ? { g: same, c: '' } : null;
+  }
+  var reg = json('childrendoenglish-players'), kids = reg && reg.players && reg.players.length, words = false;
+  if (kids) reg.players.forEach(function (p) { var s = json('childrendoenglish-player-' + p.id); if (s && s.wordProgress && Object.keys(s.wordProgress).length) words = true; });
+  if (!from && !words) return;
+
+  var tile = function (small, x) {
+    var a = d.createElement('a'), g = x.g, im, sp = d.createElement('span'), s = d.createElement('small'), b = d.createElement('b');
+    a.className = 'b'; a.style.setProperty('--c', g.c);
+    a.href = x.c ? g.t[x.c] : '/games/' + g.i + '/' + (D.lang === 'he' ? '?lang=he' : '');
+    if (g.p) { im = d.createElement('img'); im.src = '/thumbs/s/' + g.p + '.webp'; im.alt = ''; im.width = 52; im.height = 52; a.appendChild(im); }
+    s.innerHTML = small; // our own text from the page
+    b.innerHTML = '<bdi lang="en" dir="ltr"></bdi>'; b.firstChild.textContent = g.n;
+    if (x.c) b.appendChild(d.createTextNode(': ' + D.topics[x.c]));
+    sp.appendChild(s); sp.appendChild(b); a.appendChild(sp);
+    return a;
+  };
+  var row = d.getElementById('back-r');
+  if (from) row.appendChild(tile(D.txt.cont, from));
+  if (next) row.appendChild(tile(D.txt.tryNext, next));
+  if (last[1] && !words) row.appendChild(tile(D.txt.again, last[1]));
+  if (words) {
+    var a = d.createElement('a'); a.className = 'b'; a.style.setProperty('--c', '#ffe9a3'); a.href = '/app' + (D.lang === 'he' ? '?lang=he' : '');
+    a.innerHTML = '<span><small>' + D.txt.myWordsP + '</small><b>' + D.txt.myWords + '</b></span>';
+    row.appendChild(a);
+  }
+  if (!from) d.getElementById('fresh').hidden = true; // nothing here to clear: the words belong to a player in the app
+  h.setAttribute('data-back', '');
+})();

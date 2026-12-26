@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { deletedByDeleteAll } from '../utils/storage';
 
-// Every key the site saves in the browser, and where /privacy/ covers it (review 12-22: three comparison numbers were stored,
+// Every key the site saves in the browser, and where /privacy/ covers it (three comparison numbers were once stored,
 // not named on the page and not removed by Delete All, and nothing noticed). A new setItem fails here until it is listed with
 // its group, and a group must have its words on the English privacy page (he / es mirror it, i18n tests).
 const GROUPS = {
@@ -12,24 +12,24 @@ const GROUPS = {
   settings: /settings \(/i,               // sound, dark mode, slow audio, language, a closed banner, a pinned unit
   visit: /last visit/i,                   // last visit and its coarse range
   tab: /tab|session/i,                    // where the visit came from, which games were opened
-  compare: /random number/i,              // which of two versions this browser sees, and that it was counted once
+  games: /grade you choose[\s\S]*games played on this device/i, // the hub: chosen grade, games with their last time
 };
 const KEYS = {
   'childrendoenglish-players': 'names', 'childrendoenglish-player-': 'progress', 'childrendoenglish-stats': 'progress',
   'childrendoenglish-word-inbox': 'progress', 'childrendoenglish-spelling-forge': 'progress', cde_arcade: 'progress',
-  cde_l1h_pending: 'progress', cde_b1review: 'progress',
+  cde_l1h_pending: 'progress', cde_played: 'games', cde_b1review: 'progress',
   cde_bs_best: 'progress', cde_fe_best: 'progress', cde_oo_best: 'progress', cde_op_best: 'progress', cde_sb_best: 'progress',
   cde_ss_best: 'progress', cde_sp_best: 'progress', cde_t6: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
+  cde_tbc: 'progress', // Three Blue Cats: level, wish and the child's own world (which things it kept); no text a child typed
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
-  cde_lang: 'settings', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
-  'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings', cde_nosetup_preview: 'settings',
+  cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
+  'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings',
   'childrendoenglish-last-active': 'visit', cde_seen: 'visit', cde_ret: 'visit', 'cde-hn-gday': 'visit',
-  cde_src: 'tab', cde_acts: 'tab', cde_last: 'tab', 'cde-m1': 'tab', 'cde-chunk-reload': 'tab', 'cde-battle-v1': 'tab',
-  'cde-hn-sent': 'tab', 'cde-hn-games': 'progress', 'cde-wkn': 'compare', cde_ladder_fn: 'compare', cde_nosetup_fn: 'compare', 'cde_*_fn': 'compare', 'kit_arm_*': 'compare',
+  cde_visit_games: 'tab', cde_pupil: 'tab', cde_src: 'tab', cde_acts: 'tab', cde_last: 'tab', 'cde-m1': 'tab', 'cde-chunk-reload': 'tab', 'cde-battle-v1': 'tab',
+  'cde-hn-sent': 'tab', 'cde-hn-games': 'progress',
 };
 // setItem calls whose key is built or passed in: file → the key(s) it writes.
 const BUILT = {
-  'public/arm-bit.js': ['kit_arm_*'], 'src/utils/visitorArm.js': ['cde_*_fn'],
   'public/component-clicks.js': ['cde_internal'],
   'public/reading.js': ['cde_slow', 'cde_t6'], // data-keep="t6" on the Tnufa pages → cde_t6
 };
@@ -71,8 +71,8 @@ describe('what the site saves in the browser', () => {
     expect(Object.entries(GROUPS).filter(([, re]) => !re.test(page)).map(([g]) => g)).toEqual([]);
   });
 
-  it('Delete All removes every key but the two the page says stay', () => {
-    expect(Object.keys(KEYS).filter((k) => !deletedByDeleteAll(k))).toEqual(['cde_internal', 'kit_arm_*']);
+  it('Delete All removes every key but the flag that keeps a device out of the counts', () => {
+    expect(Object.keys(KEYS).filter((k) => !deletedByDeleteAll(k))).toEqual(['cde_internal']);
     expect(deletedByDeleteAll('another-site-key')).toBe(false);
   });
 

@@ -3,7 +3,6 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import ES_GLOSSES from '../src/data/word-glosses-es.js';
 import { READING_UI } from '../src/data/readingUi.js';
-import { TNUFA6_HOLD, TNUFA_PATH, TNUFA_UI } from '../src/data/tnufa6.js';
 import { printQrBlock, PRINT_QR_CSS } from './qr-svg.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { withArticle, isPhoto, pictureClaim, truthfulPictureText, countWord } from './page-copy.mjs';
@@ -14,11 +13,21 @@ import { DRAWN, pictureStyle } from '../src/data/imageStyle.js';
 import { PILL_CSS, buildTeachersHtml } from './build-teachers-page.mjs';
 import { wordPageLayout } from '../src/data/wordPageVariant.js';
 import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
-import { addLegalRow, buildTrustPages, buildLlmsTxt } from './build-trust-pages.mjs';
+import { addLegalRow, buildTrustPages } from './build-trust-pages.mjs';
+import { llmsFacts, llmsTxt, llmsFullHead } from './build-llms.mjs';
+import { GAME_CARDS } from './hub/game-cards.mjs';
+import { STEP_COUNT } from '../src/data/stepCount.js';
 import { thumbSet } from './build-thumbs.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
 import { HE_SEASONAL } from '../src/data/heTopics.js';
 import { TOPIC_PACKS, topicPackPath } from './build-he-packs-wave2.mjs';
+import { hubContext } from './hub/context.mjs';
+import { TOPICS } from './hub/text.mjs';
+import { writeTopicPages, heTopicPage } from './hub/topic-pages.mjs';
+import { homePage } from './hub/home-page.mjs';
+import { gamesIndexPage, heGamesIndexPage } from './hub/index-pages.mjs';
+import { heHomePage } from './hub/he-home.mjs';
+import { topicPath } from '../src/data/topicPages.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -43,6 +52,9 @@ function writePage(path, html) {
   if (out.includes('</body>') && !out.includes('class="crawl-mesh"')) {
     out = out.replace('</body>', buildCrawlMesh(lang) + '</body>');
   }
+  // "/" is the hub since 12-25; a link that promises practice in the app goes to the app. The Spanish pages keep their
+  // /?lang=es links (public/hub-first.js sends those on), so none of their HTML changes before January.
+  if (lang !== 'es') out = out.replaceAll('href="/?utm_', 'href="/app?utm_');
   out = addLegalRow(out, lang, path); // Privacy · Terms · About in the page's language (scripts/build-trust-pages.mjs)
   if (out.includes('</body>') && !out.includes('class="site-head"')) out = out.replace(/<body([^>]*)>/, (m) => m + siteHeader(lang));
   // the page builders (build-*.mjs) all write aria-label="breadcrumb"; name it in the page's language
@@ -143,6 +155,8 @@ function buildCrawlMesh(lang = 'en') {
     row(H('heVocab'), cats.map((c) => (lang === 'he' ? [`/vocabulary/${c}/hebrew/`, CATEGORY_NAMES_HE[c] || label(c), 'he'] : [`/vocabulary/${c}/hebrew/`, `${label(c)} <span lang="he" dir="rtl">עברית</span>`]))) +
     row(H('esVocab'), cats.map((c) => (lang === 'es' ? [`/vocabulary/${c}/spanish/`, CATEGORY_NAMES_ES[c] || label(c), 'es'] : [`/vocabulary/${c}/spanish/`, `${label(c)} español`]))) +
     row(H('games'), [['/games/', ...own('All games', 'Todos los juegos')], ['/games/word-zapper/', 'Word Zapper'], ['/games/spelling-forge/', 'Spelling Forge'], ['/games/category-conveyor/', 'Category Conveyor'], ['/app', ...own('Practice app', 'App de práctica')]]) +
+    // the topic pages of the games (12-25): English pages only for now
+    (lang === 'en' ? row('Games by topic', cats.map((c) => [topicPath(c), label(c)])) : '') +
     // The teacher page is English only; the /he/ mesh stays untouched under the holdout (11-14).
     (lang === 'en' ? row('For teachers', [['/teachers/', 'For teachers: units, Band I, printables, Class Battle']]) : '') +
     row(H('topics'), [['/free-english-practice/', 'Free practice — no sign-up'], ['/vocabulary/', 'All vocabulary'], ...cats.map((c) => [`/vocabulary/${c}/`, label(c)]), ['/guides/', 'Parent guides']]) +
@@ -175,14 +189,13 @@ const FACT_ES_N = WORDS.filter((w) => ES_GLOSSES[w.id]).length;
 // language. Topic/set counts (words.length of one list) stay exact. In Hebrew HTML use
 // WORDS_N_HE so the "+" stays on the right side of the number.
 const WORDS_N = `${WORD_COUNT}+`;
-const WORDS_N_HE = `<bdi dir="ltr">${WORDS_N}</bdi>`;
 const FACT_WORDS = WORDS_N;
 const FACTS_EN = [
   `Children Do English has ${FACT_WORDS} English words in ${CATEGORIES.length} topics, each with ${pics(WORDS, 'one')}, audio, a kid-friendly definition and an example sentence.`,
   FACT_ES_N === WORDS.length ? 'Every word has a Hebrew and a Spanish translation.' : `Every word has a Hebrew translation, and ${FACT_ES_N} have a Spanish one.`,
   `Every word's audio uses one computer voice (Piper text-to-speech), the same on every device.`,
-  `Each group of 10 words climbs an 11-step practice ladder: flashcards, listening and reading quizzes, spelling, a sentence step and arcade games.`, // persona-ok: the group size, not a catalogue count
-  `There are ${FACT_GAMES} free arcade games and a live Class Battle for classrooms.`,
+  `Each group of 10 words climbs a ${STEP_COUNT}-step practice ladder: flashcards, listening and reading quizzes and games. Spelling and sentences are optional extras.`, // persona-ok: the group size, not a catalogue count
+  `There are ${FACT_GAMES} free games and a live Class Battle for classrooms.`,
   `${FACT_BAND1_N} of the words are mapped to Israel's Band I vocabulary levels, and ${FACT_UNITS_N} textbook units have their own word pages.`,
   'It is free, has no ads, needs no account or sign-up, and keeps progress on the device.',
 ];
@@ -190,8 +203,8 @@ const FACTS_HE = [
   `ב-Children Do English יש ${FACT_WORDS} מילים באנגלית ב-${CATEGORIES.length} נושאים, לכל מילה תמונה, השמעה, הגדרה ומשפט לדוגמה.`,
   'לכל המילים יש תרגום לעברית.',
   'ההשמעה של כל המילים היא באותו קול ממוחשב (TTS), זהה בכל מכשיר.',
-  'כל קבוצה של 10 מילים עוברת סולם תרגול בן 11 שלבים: כרטיסיות, חידוני האזנה וקריאה, איות, משפט ומשחקים.',
-  `יש ${FACT_GAMES} משחקי ארקייד בחינם וקרב כיתתי חי לכיתה.`,
+  `כל קבוצה של 10 מילים עוברת סולם תרגול בן ${STEP_COUNT} שלבים: כרטיסיות, חידוני האזנה וקריאה ומשחקים. תרגול האיות והמשפטים הוא לבחירה.`,
+  `יש ${FACT_GAMES} משחקים בחינם וקרב כיתתי חי לכיתה.`,
   `${FACT_BAND1_N} מהמילים ממופות לרמות של Band I, ול-${FACT_UNITS_N} יחידות מספרי הלימוד יש עמוד מילים משלהן.`,
   'האתר חינמי, בלי פרסומות, בלי חשבון ובלי הרשמה, וההתקדמות נשמרת במכשיר.',
 ];
@@ -209,7 +222,6 @@ try {
 // The title-holdout test (10-24 → 11-14) is over: its held words are on every page and the /he/ landing's word stat is
 // the live count (owner 11-14). SEO_TEST_HOLDOUT stays as an empty set so later tests can reuse the hook.
 const SEO_TEST_HOLDOUT = new Set();
-const HE_WORD_STAT = WORD_COUNT;
 // The /vocabulary/<cat>/spanish/ FAQ (and its FAQPage schema) stays English, marked lang="en",
 // while those pages' count-led titles are under test; set true after the 11-14 read to ship the
 // Spanish FAQ (bilingualFaqEs).
@@ -561,6 +573,7 @@ function buildCategoryPage(slug, displayName, words) {
     .cat-links a:hover { background: #2563eb; color: #fff; }
     .footer { text-align: center; padding: 2rem 1rem; color: #5b6779; font-size: 0.8rem; }
     .top-cta { display: block; text-align: center; background: #b45309; color: #fff; font-weight: 800; font-size: 1.1rem; padding: 0.85rem 1rem; border-radius: 999px; text-decoration: none; margin: 0 auto 1rem; max-width: 420px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .topic-link { display: flex; align-items: center; justify-content: center; min-height: 44px; color: #1d4ed8; font-weight: 700; text-underline-offset: 3px; }
     .top-link { display: block; text-align: center; color: #1d4ed8; font-weight: 600; margin: 0 auto 1.25rem; max-width: 420px; text-decoration: underline; text-underline-offset: 3px; }
     .how-to { margin: 0 0 1.5rem; color: #475569; font-size: 0.92rem; }
     ${GUIDE_QUIZ_CSS}
@@ -579,6 +592,7 @@ function buildCategoryPage(slug, displayName, words) {
 
   <div class="container">
     ${gameFirst}
+    <a class="topic-link" href="${topicPath(slug)}">All ${escapeHtml(TOPICS[slug].games.toLowerCase())} in English &rarr;</a>
     ${playTop}
     <p class="intro answer-first">${escapeHtml(answerFirst)}</p>${slug === 'feelings' ? `
     <p class="intro"><a href="${FEELINGS_PATH}">Feelings words for kids with simple meanings: what each feeling means and when you might feel it &rarr;</a></p>` : ''}
@@ -1579,438 +1593,13 @@ const ES_FOOTER = `<div class="footer">
     <span dir="ltr">&copy; ${new Date().getFullYear()} Children Do English</span> &middot; <a href="/es/about/" style="color:#5b6779">Acerca de</a> &middot; <a href="/es/privacy/" style="color:#5b6779">Privacidad</a> &middot; <a href="/image-credits/" style="color:#5b6779">Créditos de las imágenes</a>
   </div>`;
 
+// The hub's shared data (scripts/hub/): games in play order, words per topic, today's pick.
+const HUB = hubContext(ROOT);
+
 const HREFLANG_HE = ''; // Only add he hreflang on pages with Hebrew equivalents (homepage, /he/)
 
 function buildHebrewLandingPage() {
-  const url = `${SITE}/he/`;
-  const title = 'לימוד אנגלית לילדים בחינם | Children Do English - אוצר מילים, חידונים ומשחקים';
-  const description = 'אפליקציה חינמית ללימוד אנגלית לילדים בגילאי 6-12. למעלה מ-500 מילים באנגלית עם תמונות, הגייה, משפטים ותרגום לעברית. ללא פרסומות, ללא רישום.';
-
-  const breadcrumbSchema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-      { '@type': 'ListItem', position: 2, name: 'עברית', item: url },
-    ],
-  });
-
-  const webAppSchema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Children Do English',
-    url: SITE,
-    description: 'אפליקציה חינמית ללימוד אוצר מילים באנגלית לילדים בגילאי 6-12 עם חידוני תמונות, כרטיסיות ואתגרי שמע',
-    applicationCategory: 'EducationalApplication',
-    operatingSystem: 'Any',
-    inLanguage: ['en', 'he'],
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'ILS',
-    },
-    author: {
-      '@type': 'Person',
-      name: 'Oded Deckelbaum',
-      url: SITE,
-    },
-    audience: {
-      '@type': 'EducationalAudience',
-      educationalRole: 'student',
-      suggestedMinAge: 6,
-      suggestedMaxAge: 12,
-    },
-  });
-
-  const faqSchema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'האם האפליקציה באמת בחינם?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'כן! Children Do English היא אפליקציה חינמית לחלוטין, ללא פרסומות, ללא רכישות בתוך האפליקציה וללא צורך בהרשמה.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'לאיזה גיל מתאימה האפליקציה?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'האפליקציה מתאימה לילדים בגילאי 6-12. המילים מחולקות לשלוש רמות קושי (מתחילים, ביניים ומתקדמים) כך שכל ילד יכול להתקדם בקצב שלו.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'כמה מילים יש באפליקציה?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `האפליקציה כוללת למעלה מ-${WORD_COUNT} מילים באנגלית ב-13 קטגוריות שונות, כולל חיות, אוכל, צבעים, ביגוד, רגשות, טבע, ספורט ועוד.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'האם יש תמיכה בעברית?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'כן! כל מילה כוללת תרגום לעברית, וממשק האפליקציה זמין בעברית מלאה. האפליקציה נבנתה במיוחד עבור ילדים דוברי עברית שלומדים אנגלית.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'איך הלמידה עובדת?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'הילדים לומדים דרך חידוני תמונות, כרטיסיות, אתגרי שמע ומשחקי התאמה. האפליקציה משתמשת בשיטת חזרה מרווחת כדי לוודא שהמילים נשמרות בזיכרון לטווח ארוך.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'האם האפליקציה עובדת ללא אינטרנט?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'חלקית. אחרי הביקור הראשון האפליקציה נפתחת גם בלי אינטרנט, ואפשר לתרגל מילים שכבר תרגלתם במכשיר הזה. תמונות וצלילים חדשים, ורוב הדפים האחרים, צריכים חיבור.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'אפשר ללמוד אנגלית במחשב?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'כן. האתר עובד בדפדפן — במחשב, בטאבלט ובטלפון — בלי להוריד ובלי להתקין כלום. במחשב רואים את התמונות בגדול ושומעים את ההגייה ברמקולים.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'האם כמה ילדים יכולים להשתמש באותו מכשיר?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'כן! האפליקציה תומכת בפרופילים מרובים כך שכל אח או אחות יכולים לעקוב אחרי ההתקדמות שלהם בנפרד באותו מכשיר.',
-        },
-      },
-    ],
-  });
-
-  // Hebrew twins (/vocabulary/<c>/hebrew/), not the English category pages —
-  // keeps a Hebrew-speaking visitor inside the Hebrew cluster.
-  const categoryGrid = CATEGORIES.map((slug) => {
-    const hebrewName = CATEGORY_NAMES_HE[slug] || slug;
-    const words = getWordsByCategory(slug).filter((w) => !SEO_TEST_HOLDOUT.has(w.id));
-    return `
-        <a href="/vocabulary/${slug}/hebrew/" class="cat-item">
-          <span class="cat-name">${hebrewName}</span>
-          <span class="cat-count">${words.length} מילים</span>
-        </a>`;
-  }).join('\n');
-
-  return `<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)}</title>
-  <meta name="description" content="${escapeHtml(description)}" />
-  <meta name="keywords" content="לימוד אנגלית לילדים, אוצר מילים באנגלית לילדים, משחק אנגלית לילדים, אנגלית לילדים בחינם" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="${url}" />
-  <link rel="alternate" hreflang="en" href="${SITE}/" />
-  <link rel="alternate" hreflang="he" href="${url}" />
-  <link rel="alternate" hreflang="es" href="${SITE}/es/" />
-  <link rel="alternate" hreflang="x-default" href="${SITE}/" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
-
-  <!-- Open Graph -->
-  <meta property="og:locale" content="he_IL" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Children Do English" />
-  <meta property="og:url" content="${url}" />
-  <meta property="og:title" content="${escapeHtml(title)}" />
-  <meta property="og:description" content="${escapeHtml(description)}" />
-  <meta property="og:image" content="${SITE}/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${escapeHtml(title)}" />
-  <meta name="twitter:description" content="${escapeHtml(description)}" />
-  <meta name="twitter:image" content="${SITE}/og-image.png" />
-
-  <!-- Structured Data -->
-  <script type="application/ld+json">${breadcrumbSchema}</script>
-  <script type="application/ld+json">${webAppSchema}</script>
-  <script type="application/ld+json">${faqSchema}</script>
-
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #eff6ff; color: #1e293b; line-height: 1.7; direction: rtl; text-align: right; }
-    a { color: #2563eb; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    /* Hero */
-    .hero { background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%); color: #fff; padding: 3rem 1rem 2.5rem; text-align: center; }
-    .hero h1 { font-size: 1.85rem; font-weight: 900; margin-bottom: 0.5rem; line-height: 1.3; }
-    .hero .subtitle { font-size: 1.05rem; opacity: 0.92; margin-bottom: 1.5rem; max-width: 540px; margin-left: auto; margin-right: auto; }
-    .cta-btn { display: inline-block; background: #fff; color: #2563eb; padding: 0.85rem 2.25rem; border-radius: 0.6rem; font-weight: 700; font-size: 1.1rem; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
-    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); text-decoration: none; }
-    .cta-sub { margin-top: 0.75rem; font-size: 0.8rem; opacity: 0.8; }
-
-    /* Stats bar */
-    .stats-bar { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; background: #fff; padding: 1rem; border-bottom: 1px solid #e2e8f0; }
-    .stat { text-align: center; }
-    .stat-num { font-size: 1.25rem; font-weight: 800; color: #2563eb; direction: ltr; display: inline-block; }
-    .stat-label { font-size: 0.8rem; color: #4b5a6e; }
-
-    /* Sections */
-    .container { max-width: 960px; margin: 0 auto; padding: 0 1rem; }
-    .section { padding: 2.5rem 0; }
-    .section-title { font-size: 1.4rem; font-weight: 800; text-align: center; margin-bottom: 1.5rem; color: #1e293b; }
-
-    /* Feature cards */
-    .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-    .feature-card { background: #fff; border-radius: 0.75rem; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .feature-icon { font-size: 1.75rem; margin-bottom: 0.5rem; color: #2563eb; }
-    .feature-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
-    .feature-card p { font-size: 0.9rem; color: #475569; }
-
-    /* How it works */
-    .steps { display: flex; flex-direction: column; gap: 1rem; max-width: 600px; margin: 0 auto; }
-    .step { display: flex; align-items: flex-start; gap: 1rem; background: #fff; border-radius: 0.75rem; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .step-num { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; }
-    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.15rem; }
-    .step p { font-size: 0.9rem; color: #475569; }
-
-    /* Category grid */
-    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
-    .cat-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 0.6rem; padding: 0.85rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); text-decoration: none; color: inherit; transition: box-shadow 0.2s, transform 0.2s; }
-    .cat-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-1px); text-decoration: none; }
-    .cat-name { font-weight: 700; color: #1e293b; }
-    .cat-count { font-size: 0.8rem; color: #2563eb; font-weight: 600; direction: ltr; }
-
-    /* Testimonials */
-
-    /* FAQ */
-    .faq-list { max-width: 700px; margin: 0 auto; }
-    .faq-item { background: #fff; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .faq-q { font-weight: 700; font-size: 1rem; margin-bottom: 0.35rem; color: #1e293b; }
-    .faq-a { font-size: 0.9rem; color: #475569; line-height: 1.6; }
-
-    .teacher-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1rem; padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; line-height: 1.9; }
-    .teacher-row a { color: #1d4ed8; font-weight: 600; }
-    .grade-row { column-gap: 0.25rem; } @media (max-width: 480px) { .grade-row strong { flex-basis: 100%; text-align: center; } }
-    /* Final CTA */
-    .final-cta { text-align: center; padding: 2.5rem 1rem; background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%); color: #fff; }
-    .final-cta h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
-    .final-cta p { opacity: 0.9; margin-bottom: 1.25rem; }
-
-    /* Footer */
-    .footer { text-align: center; padding: 1.5rem 1rem; color: #5b6779; font-size: 0.8rem; background: #f8fafc; }
-    .footer a { color: #5b6779; }
-    .footer a:hover { color: #4b5a6e; }
-  </style>
-</head>
-<body>
-  <!-- Hero -->
-  <div class="hero">
-    <h1>לימוד אנגלית לילדים — בחינם ובכיף!</h1>
-    <p class="subtitle">אפליקציה חינמית ללימוד אוצר מילים באנגלית לילדים בגילאי 6-12. עם תמונות, הגייה, משפטים לדוגמה ותרגום לעברית.</p>
-    <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=hebrew_landing" class="cta-btn">התחילו ללמוד עכשיו &#8592;</a>
-    <p class="cta-sub">ללא פרסומות &middot; ללא רישום &middot; חינם לגמרי</p>
-  </div>
-
-  <!-- Grades right under the hero (A2575, owner 12-22): the grade pages had one link each, about 70% down the page -->
-  <nav class="teacher-row grade-row" aria-label="לפי כיתה"><strong>לפי כיתה:</strong> ${[1, 2, 3, 4, 5, 6].map((n) => `<a href="/he/grade-${n}/">${'אבגדהו'[n - 1]}׳</a>`).join(' ')}</nav>
-
-  <!-- Teacher door (UX audit CUX8, persona P3): one line right under the hero -->
-  <nav class="teacher-row" id="teachers" aria-label="למורים"><strong>למורים:</strong> <a href="/band-1/">רשימת <bdi>Band I</bdi></a> <a href="/units/">יחידות לימוד</a> <a href="/battle/">קרב כיתתי</a> <a href="/printable-flashcards/hebrew/">כרטיסיות להדפסה</a></nav>
-
-  <!-- Stats bar -->
-  <div class="stats-bar">
-    <div class="stat"><div class="stat-num">${HE_WORD_STAT}+</div><div class="stat-label">מילים</div></div>
-    <div class="stat"><div class="stat-num">${CATEGORIES.length}</div><div class="stat-label">קטגוריות</div></div>
-    <div class="stat"><div class="stat-num">11</div><div class="stat-label">שלבי תרגול</div></div>
-    <div class="stat"><div class="stat-num">3</div><div class="stat-label">רמות קושי</div></div>
-  </div>
-
-  <!-- Hebrew games hub banner -->
-  <div style="text-align:center;padding:0.9rem 1rem;background:#fffbeb;border-bottom:1px solid #fde68a;font-size:0.95rem">
-    <svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;flex:none;vertical-align:-.2em"><use href="/icons.svg#i-gamepad-2"/></svg> <a href="/he/english-games/" style="font-weight:700">משחקים ללימוד אנגלית לילדים</a> — לפי גיל ולפי נושא, חינם ובלי הרשמה
-  </div>
-
-  <!-- Features -->
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">איך הילדים שלכם ילמדו אנגלית?</h2>
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-camera"/></svg></div>
-          <h3>למידה עם תמונות</h3>
-          <p>כל מילה מלווה בתמונה צבעונית שעוזרת לילדים לזכור את המשמעות בצורה ויזואלית.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg></div>
-          <h3>חידונים מהנים</h3>
-          <p>חידוני תמונות, האזנה וקריאה, איות עם אותיות חסרות ומשחקי ארקייד — שהופכים את הלמידה למשחק.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-file-text"/></svg></div>
-          <h3>כרטיסיות לימוד</h3>
-          <p>כרטיסיות אינטראקטיביות עם תמונה, הגייה, הגדרה ותרגום לעברית.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-repeat"/></svg></div>
-          <h3>חזרה מרווחת</h3>
-          <p>מערכת חכמה שמחזירה מילים בדיוק לפני ששוכחים אותן, לשמירה בזיכרון לטווח ארוך.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-map"/></svg></div>
-          <h3>מסלול למידה מותאם</h3>
-          <p>כל קבוצה של 10 מילים עולה בסולם תרגול בן 11 שלבים, מכרטיסייה ראשונה ועד משחקי ארקייד, וכל ילד מתקדם בקצב שלו.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-trophy"/></svg></div>
-          <h3>תגים והישגים</h3>
-          <p>הילדים אוספים תגים ועוקבים אחרי ההתקדמות, מה שמעודד אותם להמשיך ללמוד.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- How it works -->
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">איך זה עובד?</h2>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <div>
-            <h3>בחרו קטגוריה</h3>
-            <p>בחרו מתוך 13 קטגוריות כמו חיות, אוכל, צבעים, ספורט ועוד.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <div>
-            <h3>למדו מילים חדשות</h3>
-            <p>כל מילה מוצגת עם תמונה, הגייה, הגדרה, משפט לדוגמה ותרגום לעברית.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <div>
-            <h3>התקדמו ואספו תגים</h3>
-            <p>תרגלו עם חידונים, עקבו אחרי ההתקדמות ואספו תגים על ההישגים.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- By age -->
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">אנגלית לילדים לפי גיל</h2>
-      <div class="cat-grid">
-        ${HE_GAMES_AGES.map((a) => `
-        <a href="/he/english-games/${a.slug}/" class="cat-item">
-          <span class="cat-name">גילאי ${a.ages}</span>
-          <span class="cat-count">כיתות ${a.grades}</span>
-        </a>`).join('\n')}
-      </div>
-    </div>
-  </div>
-
-  <!-- Computer / tablet / phone -->
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">לימוד אנגלית לילדים במחשב, בטאבלט ובטלפון</h2>
-      <p style="max-width:640px;margin:0 auto;text-align:center;line-height:1.7">האתר עובד ישר מהדפדפן — בלי להוריד אפליקציה ובלי להתקין כלום. במחשב הילדים רואים את התמונות בגדול ושומעים את ההגייה ברמקולים; בטלפון ובטאבלט נוגעים בתמונה כדי לשמוע את המילה. ההתקדמות נשמרת במכשיר.</p>
-    </div>
-  </div>
-
-  <!-- Category grid -->
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">13 קטגוריות ללמידה</h2>
-      <div class="cat-grid">
-        ${categoryGrid}
-      </div>
-    </div>
-  </div>
-
-  <!-- Class & home materials (linked from 2026-10-30, owner lifted the Nov 14 hold) -->
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">חומרים לכיתה ולבית</h2>
-      <div class="cat-grid">
-        <a href="/units/" class="cat-item"><span class="cat-name">מילים לפי ספר ויחידה</span><span class="cat-count" dir="ltr">Jet 1 · Jet 2 · Fantastic Five</span></a>
-        <a href="/band-1/" class="cat-item"><span class="cat-name">מילים לפי <span dir="ltr">Band I</span></span><span class="cat-count">לפי נושאים, עם הגייה ותרגול</span></a>
-        <a href="/printable-flashcards/hebrew/" class="cat-item"><span class="cat-name">כרטיסיות להדפסה</span><span class="cat-count">עם תמונות ותרגום לעברית</span></a>${TNUFA6_HOLD ? '' : `
-        <a href="${TNUFA_PATH}" class="cat-item"><span class="cat-name">${escapeHtml(TNUFA_UI.landingName)}</span><span class="cat-count">${escapeHtml(TNUFA_UI.homeCardSub)}</span></a>`}${HE_SEASONAL.map((t) => `
-        <a href="/he/english-words/${t.slug}/" class="cat-item"><span class="cat-name">${escapeHtml(t.query)}</span><span class="cat-count" style="direction:rtl"><bdi dir="ltr">${t.words.length}</bdi> מילים לחג, עם הגייה ותרגול</span></a>`).join('')}
-      </div>
-    </div>
-  </div>
-
-
-  <!-- FAQ -->
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">שאלות נפוצות</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <div class="faq-q">האם האפליקציה באמת בחינם?</div>
-          <div class="faq-a">כן! Children Do English היא אפליקציה חינמית לחלוטין, ללא פרסומות, ללא רכישות בתוך האפליקציה וללא צורך בהרשמה.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">לאיזה גיל מתאימה האפליקציה?</div>
-          <div class="faq-a">האפליקציה מתאימה לילדים בגילאי 6-12. המילים מחולקות לשלוש רמות קושי (מתחילים, ביניים ומתקדמים) כך שכל ילד יכול להתקדם בקצב שלו.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">כמה מילים יש באפליקציה?</div>
-          <div class="faq-a">האפליקציה כוללת למעלה מ-${WORD_COUNT} מילים באנגלית ב-13 קטגוריות שונות, כולל חיות, אוכל, צבעים, ביגוד, רגשות, טבע, ספורט ועוד.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">האם יש תמיכה בעברית?</div>
-          <div class="faq-a">כן! כל מילה כוללת תרגום לעברית, וממשק האפליקציה זמין בעברית מלאה. האפליקציה נבנתה במיוחד עבור ילדים דוברי עברית שלומדים אנגלית.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">איך הלמידה עובדת?</div>
-          <div class="faq-a">הילדים לומדים דרך חידוני תמונות, כרטיסיות, אתגרי שמע ומשחקי התאמה. האפליקציה משתמשת בשיטת חזרה מרווחת כדי לוודא שהמילים נשמרות בזיכרון לטווח ארוך.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">האם האפליקציה עובדת ללא אינטרנט?</div>
-          <div class="faq-a">חלקית. אחרי הביקור הראשון האפליקציה נפתחת גם בלי אינטרנט, ואפשר לתרגל מילים שכבר תרגלתם במכשיר הזה. תמונות וצלילים חדשים, ורוב הדפים האחרים, צריכים חיבור.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">אפשר ללמוד אנגלית במחשב?</div>
-          <div class="faq-a">כן. האתר עובד בדפדפן — במחשב, בטאבלט ובטלפון — בלי להוריד ובלי להתקין כלום. במחשב רואים את התמונות בגדול ושומעים את ההגייה ברמקולים.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">האם כמה ילדים יכולים להשתמש באותו מכשיר?</div>
-          <div class="faq-a">כן! האפליקציה תומכת בפרופילים מרובים כך שכל אח או אחות יכולים לעקוב אחרי ההתקדמות שלהם בנפרד באותו מכשיר.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Final CTA -->
-  <div class="final-cta">
-    <h2>מוכנים להתחיל?</h2>
-    <p>אפשר להתחיל עכשיו — בלי הרשמה ובלי להוריד כלום.</p>
-    <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=hebrew_landing" class="cta-btn">התחילו ללמוד בחינם &#8592;</a>
-  </div>
-
-  <!-- Footer -->
-  <div class="footer">
-    <span dir="ltr">&copy; ${new Date().getFullYear()} Children Do English</span> &middot;
-    <a href="/he/about/">אודות</a> &middot;
-    <a href="/">English</a>
-  </div>
-</body>
-</html>`;
+  return heHomePage(HUB, { ages: HE_GAMES_AGES, names: CATEGORY_NAMES_HE, site: SITE });
 }
 
 function buildSpanishLandingPage() {
@@ -2438,6 +2027,7 @@ const HE_ARCADE_GAMES = [
   { slug: 'word-zapper', name: 'Word Zapper', desc: 'שומעים מילה באנגלית ותופסים את התמונה הנכונה לפני שהיא חומקת.' },
   { slug: 'spelling-forge', name: 'Spelling Forge', desc: 'שומעים מילה ובונים אותה אות אחרי אות, בזהירות מאותיות מטעות.' },
   { slug: 'category-conveyor', name: 'Category Conveyor', desc: 'תמונות נוסעות על מסוע, ומכניסים כל אחת לסל הנכון: חיות, אוכל, תחבורה ועוד.' },
+  { slug: 'three-blue-cats', name: 'Three Blue Cats', desc: 'משחק לתרגול מספרים, צבעים ומילות מקום באנגלית, כמו on ו-under: לוחצים על מילים, והעולם המצויר עושה מה שאמרתם. 48 בקשות ומשחק חופשי.' },
 ];
 
 const HE_GAMES_AGES = [
@@ -2612,7 +2202,7 @@ function heGamesWordCard(w) {
 function buildHebrewGamesHubPage() {
   const path = '/he/english-games/';
   let title = 'משחקים ללימוד אנגלית לילדים — חינם, בלי פרסומות ובלי הרשמה | Children Do English';
-  let description = `משחקים ללימוד אנגלית לילדים בחינם: יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה וסולם תרגול בן 11 שלבים. בלי פרסומות ובלי הרשמה — פשוט משחקים ולומדים.`;
+  let description = `משחקים ללימוד אנגלית לילדים בחינם: יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה וסולם תרגול בן ${STEP_COUNT} שלבים. בלי פרסומות ובלי הרשמה — פשוט משחקים ולומדים.`;
   ({ title, description } = heHeadterm(path, title, description, { n: HE_GAMES_WORDS_ROUNDED, words: WORDS }));
 
   const faq = [
@@ -2622,7 +2212,7 @@ function buildHebrewGamesHubPage() {
     },
     {
       q: 'איך המשחקים עובדים?',
-      a: `כל קבוצה של 10 מילים עולה בסולם תרגול בן 11 שלבים: כרטיסיות, חידוני האזנה וקריאה, משחקי איות עם אותיות חסרות, תרגול משפטים ומשחקי ארקייד. מערכת חזרה מרווחת מחזירה כל מילה בדיוק לפני ששוכחים אותה, עד שליטה מלאה ביותר מ-${HE_GAMES_WORDS_ROUNDED} מילים.`,
+      a: `כל קבוצה של 10 מילים עולה בסולם תרגול בן ${STEP_COUNT} שלבים: כרטיסיות, חידוני האזנה וקריאה ומשחקים. תרגול האיות והמשפטים הוא לבחירה. מערכת חזרה מרווחת מחזירה כל מילה בדיוק לפני ששוכחים אותה, עד שליטה מלאה ביותר מ-${HE_GAMES_WORDS_ROUNDED} מילים.`,
     },
     {
       q: 'לאיזה גיל המשחקים מתאימים?',
@@ -2654,30 +2244,6 @@ function buildHebrewGamesHubPage() {
     })),
   });
 
-  const ageCards = HE_GAMES_AGES.map((a) => {
-    const count = WORDS.filter((w) => w.level === a.level).length;
-    return `
-        <a href="/he/english-games/${a.slug}/" class="cluster-card">
-          <h3>גילאי ${a.ages} (${a.grades})</h3>
-          <p>רמת ${a.levelHe} &middot; <span style="direction:ltr;display:inline-block">${count}</span> מילים</p>
-        </a>`;
-  }).join('\n');
-
-  const topicCards = HE_GAMES_TOPICS.map((t) => {
-    const words = getWordsByCategory(t);
-    return `
-        <a href="/he/english-games/${t}/" class="cluster-card">
-          <h3>${CATEGORY_NAMES_HE[t] || t}</h3>
-          <p>${CATEGORY_NAMES[t] || t} &middot; <span style="direction:ltr;display:inline-block">${words.length}</span> מילים</p>
-        </a>`;
-  }).join('\n');
-
-  const arcadeCards = HE_ARCADE_GAMES.map((g) => `
-        <a href="/games/${g.slug}/?lang=he" class="cluster-card">
-          <h3 dir="ltr" style="text-align:right">${g.name}</h3>
-          <p>${g.desc}</p>
-        </a>`).join('\n');
-
   const bilingualLinks = CATEGORIES.map(
     (c) => `<a href="/vocabulary/${c}/hebrew/">${escapeHtml(CATEGORY_NAMES_HE[c] || c)}</a>`
   ).join('\n        ');
@@ -2686,111 +2252,34 @@ function buildHebrewGamesHubPage() {
     (t) => `<a href="/printable-flashcards/${t}/">${escapeHtml(CATEGORY_NAMES_HE[t] || t)}</a>`
   ).join('\n        ');
 
-  const faqHtml = faq
-    .map(
-      (f) => `
-        <div class="faq-item">
-          <div class="faq-q">${f.q}</div>
-          <div class="faq-a">${f.a}</div>
-        </div>`
-    )
-    .join('\n');
-
-  const body = `
-  <div class="hero">
-    <h1>משחקים ללימוד אנגלית לילדים</h1>
-    <p class="subtitle">חינם, בלי פרסומות ובלי הרשמה: הילדים לומדים אנגלית דרך משחק — עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה וממשק בעברית.</p>
-    <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=he_games_hub" class="cta-btn">התחילו לשחק עכשיו &#8592;</a>
-    <p class="cta-sub">בלי פרסומות &middot; בלי הרשמה &middot; חינם לגמרי</p>
-    <p class="hero-cite">Children Do English מציע משחקים חינמיים ללימוד אנגלית לילדים בגילאי 6-12: יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים באנגלית עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה, סולם תרגול בן 11 שלבים ותרגום לעברית — בלי פרסומות ובלי הרשמה.</p>
-  </div>
-
-  <div class="stats-bar">
-    <div class="stat"><div class="stat-num">${WORDS_N_HE}</div><div class="stat-label">מילים</div></div>
-    <div class="stat"><div class="stat-num">${CATEGORIES.length}</div><div class="stat-label">קטגוריות</div></div>
-    <div class="stat"><div class="stat-num">11</div><div class="stat-label">שלבי תרגול</div></div>
-    <div class="stat"><div class="stat-num">3</div><div class="stat-label">רמות קושי</div></div>
-  </div>
-
-  <div class="section">
-    <div class="container prose">
-      <h2 class="section-title">מה זה Children Do English?</h2>
+  // The hub's index in Hebrew (12-25, scripts/hub/): every game with one line, by skill, then the topics. The title, the
+  // heading and all the texts under it are the page's own, as before.
+  const he = (t) => escapeHtml(t).replace(/(Children Do English|Band I|TTS)/g, '<bdi lang="en" dir="ltr">$1</bdi>').replace(/(\d+\+)/g, '<bdi dir="ltr">$1</bdi>');
+  const below = `
+  <h2>משחקים לפי גיל</h2>
+  <div class="links">${HE_GAMES_AGES.map((a) => `<a href="/he/english-games/${a.slug}/"><b>גילאי <bdi dir="ltr">${a.ages}</bdi> (${a.grades})</b><small>רמת ${a.levelHe}, <bdi dir="ltr">${WORDS.filter((w) => w.level === a.level).length}</bdi> מילים</small></a>`).join('')}</div>
+  <div class="prose">
+    <h2>מה זה Children Do English?</h2>
       <p>אתר חינמי שבו ילדים לומדים אנגלית דרך משחק. יש בו יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים באנגלית, וכל מילה מגיעה עם ${pics(WORDS, 'one', 'he')}, השמעה של ההגייה, הגדרה פשוטה, משפט לדוגמה ותרגום לעברית.</p>
       <p>העיקרון פשוט: הממשק בעברית, הלימוד באנגלית אמיתית. הילד שומע את המילים באנגלית מהרגע הראשון, וההוראות וההסברים בעברית — כך שהוא אף פעם לא הולך לאיבוד.</p>
-      <p>מה שמייחד את האתר הוא סולם התרגול בן 11 השלבים: כל קבוצה של 10 מילים עוברת דרך כרטיסיות, חידוני האזנה, חידוני קריאה, משחקי איות עם אותיות חסרות, תרגול משפטים ומשחקי ארקייד — עם חזרה מרווחת שמוודאת שהמילים נשארות בזיכרון לטווח ארוך. זה לא עוד דף תרגול: זה מסלול שלם, מהמפגש הראשון עם המילה ועד שליטה מלאה.</p>
+      <p>מה שמייחד את האתר הוא סולם התרגול בן ${STEP_COUNT} השלבים: כל קבוצה של 10 מילים עוברת דרך כרטיסיות, חידוני האזנה, חידוני קריאה ומשחקים, ואפשר להוסיף תרגול איות ומשפטים — עם חזרה מרווחת שמוודאת שהמילים נשארות בזיכרון לטווח ארוך. זה לא עוד דף תרגול: זה מסלול שלם, מהמפגש הראשון עם המילה ועד שליטה מלאה.</p>
       <p>והכי חשוב: הכול בחינם, בלי פרסומות ובלי הרשמה. נכנסים — ומשחקים.</p>
-    </div>
+    <h2>על המשחקים</h2>
+    ${HE_ARCADE_GAMES.map((g) => `<h3><a href="/games/${g.slug}/?lang=he"><bdi lang="en" dir="ltr">${g.name}</bdi></a></h3><p>${he(g.desc)}</p>`).join('')}
+    <h2>עובדות בקצרה</h2>
+    <ul>${FACTS_HE.map((t) => `<li>${he(t)}</li>`).join('')}</ul>
   </div>
-
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">משחקים לפי גיל</h2>
-      <div class="age-grid">
-        ${ageCards}
-      </div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">משחקים לפי נושא</h2>
-      <div class="topic-grid">
-        ${topicCards}
-      </div>
-      <p style="text-align:center;margin-top:1.1rem">עוד נושאים: <a href="/he/english-words/days-of-the-week/" style="text-decoration:underline">ימות השבוע</a> &middot; <a href="/he/english-words/months/" style="text-decoration:underline">חודשי השנה</a> &middot; <a href="/he/english-words/family/" style="text-decoration:underline">בני המשפחה</a> &middot; <a href="/he/english-words/numbers-1-100/" style="text-decoration:underline">מספרים עד 100</a> &middot; <a href="/he/english-words/abc/" style="text-decoration:underline">אותיות <bdi>ABC</bdi></a></p>
-    </div>
-  </div>
-
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">משחקי אנגלית קצרים</h2>
-      <p style="text-align:center;color:#475569;margin-bottom:0.9rem">משחקים של כמה דקות, כל אחד מתרגל מיומנות אחת. ההוראות בעברית, המילים באנגלית.</p>
-      <div class="topic-grid">
-        ${arcadeCards}
-      </div>
-      <p style="text-align:center;margin-top:1.1rem"><a href="/band-1/" style="text-decoration:underline">אוצר המילים של Band I לפי נושאים</a> &middot; <a href="/games/" style="text-decoration:underline">כל המשחקים</a></p>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">עובדות בקצרה</h2>
-      <ul class="facts" style="max-width:40rem;margin:0 auto 1.5rem;line-height:1.9">${FACTS_HE.map((f) => `\n        <li>${escapeHtml(f).replace(/(Children Do English|Band I|TTS)/g, '<bdi lang="en" dir="ltr">$1</bdi>').replace(/(\d+\+)/g, '<bdi dir="ltr">$1</bdi>')}</li>`).join('')}
-      </ul>
-      <h2 class="section-title">עוד חומרי לימוד בחינם</h2>
-      <p style="text-align:center;color:#475569;margin-bottom:0.9rem">רשימות מילים דו-לשוניות אנגלית-עברית, לכל קטגוריה:</p>
-      <div class="res-links">
-        ${bilingualLinks}
-      </div>
-      <p style="text-align:center;color:#475569;margin:1.4rem 0 0.9rem">כרטיסיות להדפסה (באנגלית): <a href="/printable-flashcards/" style="text-decoration:underline">כל הכרטיסיות</a></p>
-      <div class="res-links">
-        ${flashcardLinks}
-      </div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">שאלות נפוצות</h2>
-      <div class="faq-list">
-        ${faqHtml}
-      </div>
-    </div>
-  </div>
-
-  <div class="final-cta">
-    <h2>מוכנים לשחק?</h2>
-    <p>כל המשחקים פתוחים עכשיו, בחינם ובלי הרשמה.</p>
-    <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=he_games_hub" class="cta-btn">התחילו לשחק בחינם &#8592;</a>
-  </div>`;
-
-  return buildHeGamesShell({
-    path,
-    title,
-    description,
-    enUrl: `${SITE}/`,
-    schemas: [breadcrumbSchema, faqSchema],
-    body,
+  <h2>עוד חומרי לימוד בחינם</h2>
+  <p>רשימות מילים דו-לשוניות אנגלית-עברית, לכל קטגוריה:</p>
+  <div class="mini">${bilingualLinks}</div>
+  <p>כרטיסיות להדפסה (באנגלית): <a href="/printable-flashcards/">כל הכרטיסיות</a></p>
+  <div class="mini">${flashcardLinks}</div>
+  <p>עוד נושאים: <a href="/he/english-words/days-of-the-week/">ימות השבוע</a> &middot; <a href="/he/english-words/months/">חודשי השנה</a> &middot; <a href="/he/english-words/family/">בני המשפחה</a> &middot; <a href="/he/english-words/numbers-1-100/">מספרים עד 100</a> &middot; <a href="/he/english-words/abc/">אותיות <bdi>ABC</bdi></a> &middot; <a href="/band-1/">אוצר המילים של <bdi dir="ltr">Band I</bdi> לפי נושאים</a></p>`;
+  return heGamesIndexPage(HUB, {
+    path, title, description, below, faq, breadcrumbSchema, faqSchema,
+    h1: 'משחקים ללימוד אנגלית לילדים',
+    lead: `חינם, בלי פרסומות ובלי הרשמה: הילדים לומדים אנגלית דרך משחק — עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה וממשק בעברית.`,
+    cite: `Children Do English מציע משחקים חינמיים ללימוד אנגלית לילדים בגילאי 6-12: יותר מ-${HE_GAMES_WORDS_ROUNDED} מילים באנגלית עם ${pics(WORDS, 'many', 'he')}, השמעה של ההגייה, סולם תרגול בן ${STEP_COUNT} שלבים ותרגום לעברית — בלי פרסומות ובלי הרשמה.`,
   });
 }
 
@@ -2858,7 +2347,7 @@ function buildHebrewGamesAgePage(age) {
     <div class="container prose">
       <p>${fillPics(age.pitch, levelWords)}</p>
       <p>מחפשים משחקים לגיל אחר או לפי נושא? כל המשחקים נמצאים בעמוד <a href="/he/english-games/">משחקים ללימוד אנגלית לילדים</a>.</p>
-      <p>ברמה הזו מחכות <span style="direction:ltr;display:inline-block">${levelWords.length}</span> מילים, וכל אחת עוברת דרך סולם תרגול בן 11 שלבים — מכרטיסייה ראשונה ועד משחקי ארקייד — עם חזרה מרווחת עד שליטה מלאה. הכול בחינם, בלי פרסומות ובלי הרשמה.</p>
+      <p>ברמה הזו מחכות <span style="direction:ltr;display:inline-block">${levelWords.length}</span> מילים, וכל אחת עוברת דרך סולם תרגול בן ${STEP_COUNT} שלבים — מכרטיסייה ראשונה ועד משחקי ארקייד — עם חזרה מרווחת עד שליטה מלאה. הכול בחינם, בלי פרסומות ובלי הרשמה.</p>
     </div>
   </div>
 
@@ -2938,71 +2427,16 @@ function buildHebrewGamesTopicPage(slug) {
     ...heGamesCommonFaq(`/printable-flashcards/${slug}/hebrew/`, `כרטיסיות ${escapeHtml(hebrewName)} באנגלית להדפסה`),
   ], "שאלות של הורים");
 
-  const otherTopics = HE_GAMES_TOPICS.filter((t) => t !== slug)
-    .map((t) => `<a href="/he/english-games/${t}/">${escapeHtml(CATEGORY_NAMES_HE[t] || t)}</a>`)
-    .join('\n        ');
-
-  const body = `
-  <div class="hero">
-    <h1>${heading}</h1>
-    <p class="subtitle">משחקים ללימוד <span style="direction:ltr;display:inline-block">${words.length}</span> מילות ${hebrewName} באנגלית (${escapeHtml(displayName)}) — עם תמונות, שמע ותרגום לעברית.</p>
-    <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=he_games_${slug}&topic=${slug}" class="cta-btn">התחילו לשחק עכשיו &#8592;</a>
-    <p class="cta-sub">בלי פרסומות &middot; בלי הרשמה &middot; חינם לגמרי</p>
-  </div>
-
-  <div class="breadcrumb">
-    <a href="/he/">עברית</a> &lsaquo; <a href="/he/english-games/">משחקים ללימוד אנגלית לילדים</a> &lsaquo; ${hebrewName}
-  </div>
-
-  <div class="section" style="padding-top:0.5rem">
-    <div class="container prose">
-      <p>${fillPics(HE_GAMES_TOPIC_INTROS[slug] || '', words)}</p>
-    </div>
-  </div>
-
-  <div class="section" style="background:#f8fafc">
-    <div class="container">
-      <h2 class="section-title">המילים בנושא ${hebrewName}: <span style="direction:ltr;display:inline-block">${words.length}</span> מילים באנגלית</h2>
-      <div class="word-grid">
-        ${words.map(heGamesWordCard).join('\n')}
-      </div>
-      <p style="text-align:center;margin-top:1.25rem"><a href="/vocabulary/${slug}/hebrew/">לרשימה המלאה: כל <span style="direction:ltr;display:inline-block">${words.length}</span> מילות ה${hebrewName} באנגלית ובעברית</a></p>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="container">
-      <h2 class="section-title">עוד בנושא ${hebrewName}</h2>
-      <div class="res-links">
-        <a href="/vocabulary/${slug}/hebrew/">רשימת מילים אנגלית-עברית — ${hebrewName}</a>
-        <a href="/printable-flashcards/${slug}/">כרטיסיות ${hebrewName} להדפסה</a>${TOPIC_PACKS.includes(slug) ? `
-        <a href="${topicPackPath(slug)}">דפי עבודה להדפסה — ${hebrewName}</a>` : ''}
-      </div>
-      <p style="text-align:center;margin-top:1.25rem;color:#475569">נושאים נוספים:</p>
-      <div class="res-links" style="margin-top:0.5rem">
-        ${otherTopics}
-      </div>
-    </div>
-  </div>
-
-  <div class="section" style="background:#f8fafc">
-    ${faq.html}
-  </div>
-
-  <div class="final-cta">
-    <h2>מוכנים לשחק?</h2>
-    <p>כל מילות ה${hebrewName} מחכות במשחק — בחינם ובלי הרשמה.</p>
-    <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=he_games_${slug}&topic=${slug}" class="cta-btn">התחילו לשחק בחינם &#8592;</a>
-  </div>`;
-
-  return buildHeGamesShell({
-    path,
-    title,
-    description,
-    enUrl: `${SITE}/vocabulary/${slug}/`,
-    esUrl: `${SITE}/vocabulary/${slug}/spanish/`,
-    schemas: [breadcrumbSchema, faq.schema],
-    body,
+  // The hub's topic page (12-25, scripts/hub/topic.mjs): games first, then the words with sound, practice, print, class.
+  // Title, description, heading, intro, word-list heading and questions are the page's own, as before.
+  return heTopicPage(HUB, slug, {
+    title, description, breadcrumbSchema, faq,
+    h1: heading,
+    lead: `משחקים ללימוד <bdi dir="ltr">${words.length}</bdi> מילות ${hebrewName} באנגלית (<bdi lang="en" dir="ltr">${escapeHtml(displayName)}</bdi>) — עם תמונות, שמע ותרגום לעברית.`,
+    intro: fillPics(HE_GAMES_TOPIC_INTROS[slug] || '', words),
+    wordsHeading: `המילים בנושא ${hebrewName}: <bdi dir="ltr">${words.length}</bdi> מילים באנגלית`,
+    listLabel: `לרשימה המלאה: כל <bdi dir="ltr">${words.length}</bdi> מילות ה${hebrewName} באנגלית ובעברית`,
+    pack: TOPIC_PACKS.includes(slug) ? topicPackPath(slug) : null,
   });
 }
 
@@ -3253,7 +2687,7 @@ function buildFlashcardMakerPage() {
 
   <div class="panel no-print">
     ${faq.map(([q, a]) => `<h2 style="font-size:1.05rem">${escapeHtml(q)}</h2><p style="color:#475569;font-size:.95rem">${escapeHtml(a)}</p>`).join('\n    ')}
-    <p style="color:#475569;font-size:.95rem">Prefer ready-made sets? <a href="/printable-flashcards/">Browse printable packs by category</a> · <a href="/">Practice the same words free in the app</a>.</p>
+    <p style="color:#475569;font-size:.95rem">Prefer ready-made sets? <a href="/printable-flashcards/">Browse printable packs by category</a> · <a href="/app">Practice the same words free in the app</a>.</p>
   </div>
 </div>
 <footer>Made by <a href="/">Children Do English</a> — free English vocabulary for kids · info@childrendoenglish.com</footer>
@@ -3502,7 +2936,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
   const cats = CATEGORIES.map((c) => ({ c, name: CATEGORY_NAMES[c] || c, n: WORDS.filter((w) => w.category === c).length })).sort((a, b) => b.n - a.n);
   const cta = (where) => `/app?utm_source=seo&utm_medium=cta&utm_content=no_signup_${where}`;
   const faq = [
-    { q: 'Can I practise English online for free without signing up?', a: `Yes. Children Do English needs no account, no email and no password. Open the page, type a nickname (it stays on your device) and the first 10-word picture quiz starts. All ${WORDS_N} words, ${CATEGORIES.length} topics and the games are free, with no ads.` },
+    { q: 'Can I practise English online for free without signing up?', a: `Yes. Children Do English needs no account, no email and no password. Open the page, type a nickname or skip it (it stays on your device), and the first 10-word picture quiz starts. All ${WORDS_N} words, ${CATEGORIES.length} topics and the games are free, with no ads.` },
     { q: 'Do I need to download an app?', a: 'No. Everything runs in the web browser on a phone, tablet or computer. If you want, you can add it to your home screen, but that is optional.' },
     { q: 'How is progress saved without an account?', a: 'Progress is saved in the browser on your device, never on our servers. Several kids can share one device with their own nicknames. Clearing the browser data erases the progress.' },
     { q: 'Who is it for?', a: `Kids aged 6-12 and other beginners. There are three levels: beginner (${byLevel[0].n} words), intermediate (${byLevel[1].n}) and advanced (${byLevel[2].n}). Translations and menus are available in Hebrew and Spanish.` },
@@ -3564,7 +2998,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
   <div class="breadcrumb"><a href="/">Home</a> &rsaquo; Free English practice</div>
   <div class="container">
     <div class="section">
-      <p class="answer">You can practise English vocabulary here right now, with no sign-up: open the practice, type a nickname, and a 10-word picture quiz starts. ${WORDS_N} words in ${CATEGORIES.length} topics, each with ${pics(WORDS, 'one')} and audio. It is free, has no ads, and progress stays on your device.</p>
+      <p class="answer">You can practise English vocabulary here right now, with no sign-up: open the practice, type a nickname or skip it, and a 10-word picture quiz starts. ${WORDS_N} words in ${CATEGORIES.length} topics, each with ${pics(WORDS, 'one')} and audio. It is free, has no ads, and progress stays on your device.</p>
       <div class="cta"><a href="${cta('top')}">Start practising — no sign-up &rarr;</a></div>
     </div>
 
@@ -3577,7 +3011,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
           <tr><td style="${td}">Give an email or phone number</td><td style="${td}">Not needed</td></tr>
           <tr><td style="${td}">Download an app</td><td style="${td}">Not needed (runs in the browser)</td></tr>
           <tr><td style="${td}">Pay or start a trial</td><td style="${td}">Not needed — everything is free</td></tr>
-          <tr><td style="${td}">Type a nickname</td><td style="${td}">Yes — saved only on this device</td></tr>
+          <tr><td style="${td}">Type a nickname</td><td style="${td}">Optional — saved only on this device</td></tr>
         </tbody>
       </table>
     </div>
@@ -4541,7 +3975,7 @@ const GUIDES = [
         h2: 'Daily Vocabulary Routines',
         content: `<p>The most effective approach combines multiple activities into a short daily routine:</p>
 <ol>
-  <li><strong>Review (2 min):</strong> Go through daily review words in <a href="/">the app</a></li>
+  <li><strong>Review (2 min):</strong> Go through daily review words in <a href="/app">the app</a></li>
   <li><strong>Learn (3 min):</strong> <a href="/vocabulary/">Explore a new category</a> and learn 3-5 new words</li>
   <li><strong>Practice (5 min):</strong> Take a quick quiz to test what you learned</li>
 </ol>
@@ -4601,7 +4035,7 @@ const GUIDES = [
       {
         h2: 'Picture Quizzes: From Passive to Active Learning',
         content: `<p>Looking at picture flashcards is passive learning. To move vocabulary into long-term memory, kids need to <strong>actively retrieve</strong> the word. That's where picture quizzes come in.</p>
-<p><a href="/">Children Do English</a> practices every word through a guided 11-step ladder with pictures at every step:</p>
+<p>The <a href="/app">Children Do English app</a> practices every word through a guided ${STEP_COUNT}-step ladder with pictures at every step. Its picture practice:</p>
 <ul>
   <li><strong>Image Quiz</strong> &mdash; See a picture, pick the correct English word from four options</li>
   <li><strong>Word Quiz</strong> &mdash; See an English word, pick the matching picture</li>
@@ -4627,7 +4061,7 @@ const GUIDES = [
         h2: 'Free Picture Vocabulary Resources',
         content: `<p>Ready to get started with picture-based vocabulary learning? Here are free resources:</p>
 <ul>
-  <li><strong><a href="/">Children Do English App</a></strong> &mdash; ${WORDS_N} words with pictures, audio, definitions, and quizzes. Free, no ads, nothing to download.</li>
+  <li><strong><a href="/app">Children Do English App</a></strong> &mdash; ${WORDS_N} words with pictures, audio, definitions, and quizzes. Free, no ads, nothing to download.</li>
   <li><strong><a href="/vocabulary/">Browse All Categories</a></strong> &mdash; Explore ${CATEGORIES.length} vocabulary categories with pictures and pronunciation</li>
   <li><strong><a href="/printable-flashcards/">Printable Flashcards</a></strong> &mdash; Download and print picture flashcards for offline practice</li>
 </ul>
@@ -4712,7 +4146,7 @@ const GUIDES = [
         h2: 'Daily Practice Routine for Bilingual Families',
         content: `<p>A structured 10-minute daily routine makes a huge difference for bilingual vocabulary development:</p>
 <ol>
-  <li><strong>Review (2 min):</strong> Open <a href="/">the app</a> and complete the daily review. Words due for spaced repetition appear automatically.</li>
+  <li><strong>Review (2 min):</strong> Open <a href="/app">the app</a> and complete the daily review. Words due for spaced repetition appear automatically.</li>
   <li><strong>New words (3 min):</strong> Explore one category and learn 3-5 new words. Read the English word, listen to pronunciation, check the Hebrew translation.</li>
   <li><strong>Quiz (3 min):</strong> Take a quick image quiz or audio challenge on today's words.</li>
   <li><strong>Bilingual chat (2 min):</strong> Use one of the new words in an English sentence at dinner. Siblings can quiz each other.</li>
@@ -4793,7 +4227,7 @@ const GUIDES = [
 <ul>
   <li><strong>Hebrew throughout</strong> &mdash; every word has a Hebrew translation, and the menus are available in Hebrew.</li>
   <li><strong>Spaced repetition built in</strong> &mdash; the app schedules word reviews so kids keep what they learn.</li>
-  <li><strong>An 11-step practice ladder</strong> &mdash; flashcards, listening and reading quizzes, missing-letter spelling games, sentence practice and arcade games take each group of words from first meeting to mastery.</li>
+  <li><strong>A ${STEP_COUNT}-step practice ladder</strong> &mdash; flashcards, listening and reading quizzes and games take each group of words from first meeting to mastery. Spelling and sentences are optional extras.</li>
   <li><strong>Free</strong> &mdash; no premium tier, no ads, no in-app purchases, no account.</li>
   <li><strong>Partly works offline</strong> &mdash; after the first visit the app opens without internet, with the words already played on that device.</li>
   <li><strong>Multiple player profiles</strong> &mdash; siblings can each track their own progress on the same device.</li>
@@ -5470,16 +4904,8 @@ console.log(`\nGenerated ${generated} vocab pages + ${flashcardsGenerated} flash
 console.log(`Sitemap: ${totalUrls} URLs`);
 
 // ---- llms-full.txt: the complete word dataset for AI answer engines ----
-const llmsFull = [
-  '# Children Do English — Complete Word Data',
-  '',
-  '> Full vocabulary dataset of https://childrendoenglish.com — a free, ad-free English learning app for kids ages 6-12 with Hebrew translations, and spaced repetition. See /llms.txt for the app overview.',
-  '',
-  `Total words: ${WORDS.length} across ${CATEGORIES.length} categories: ${CATEGORIES.map((c) => CATEGORY_NAMES[c] || c).join(', ')}.`,
-  'Every word has a dedicated page at https://childrendoenglish.com/vocabulary/{category}/{word}/ with a picture, phonetics and its translations.',
-  'No accounts and no personal data: progress stays on the device; the site keeps only anonymous daily usage totals and error reports. Privacy policy: https://childrendoenglish.com/privacy/',
-  '',
-];
+const LLMS = llmsFacts(ROOT);
+const llmsFull = llmsFullHead(LLMS);
 for (const slug of CATEGORIES) {
   const name = CATEGORY_NAMES[slug] || slug;
   const words = getWordsByCategory(slug);
@@ -5504,8 +4930,8 @@ for (const slug of CATEGORIES) {
 }
 writeFileSync(join(distDir, 'llms-full.txt'), llmsFull.join('\n'), 'utf-8');
 console.log(`llms-full.txt: ${WORDS.length} words, ${Math.round(llmsFull.join('\n').length / 1024)}KB`);
-buildLlmsTxt({ SITE, distDir, wordsLabel: WORDS_N, cats: CATEGORIES.length, games: FACT_GAMES, band1: FACT_BAND1_N, units: FACT_UNITS_N, readings: READINGS.length, esWords: FACT_ES_N, totalWords: WORDS.length });
-console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
+writeFileSync(join(distDir, 'llms.txt'), llmsTxt(LLMS), 'utf-8');
+console.log('llms.txt: built from the data (scripts/build-llms.mjs)');
 
 // ---------------------------------------------------------------------------
 // /games/ hub — SEO landing for the standalone vocabulary arcade games
@@ -5517,27 +4943,7 @@ console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
   // Conveyor ~4, Forge ~1). Real gameplay thumbnails (public/games/<id>/shot.webp,
   // .image-work/game-shots.mjs) replaced emoji cards; the hub absorbed the
   // never-indexed /guides/english-vocabulary-games-for-kids/ (301 in vercel.json).
-  const GAMES = [
-    { id: 'word-zapper', icon: 'zap', name: 'Word Zapper', desc: 'Hear the word, zap the matching picture before it lands! An endless arcade with shields, combos and adaptive speed.', skill: 'Listening: hear a word, find its picture', who: 'Ages 6-12 · no reading needed', alt: 'Word Zapper: the word cow is spoken and a photo of a cow and an apple fall toward the ground' },
-    { id: 'category-conveyor', icon: 'package', name: 'Category Conveyor', desc: 'Photos ride the conveyor belt — sort each one into the right category bin before it slides away!', skill: 'Word meaning: sort animals, food, clothes and more', who: 'Ages 6-12 · photos carry the meaning', alt: 'Category Conveyor: photos of a bear and a zebra on a belt above Animals and Food bins' },
-    { id: 'spelling-forge', icon: 'hammer', name: 'Spelling Forge', desc: 'See the picture, hear the word, and forge its spelling letter by letter on the anvil. Watch out for tricky look-alike letters!', skill: 'Spelling: build the word letter by letter', who: 'Ages 7-12 · for kids who know their letters', alt: 'Spelling Forge: a photo of baseball bats above empty letter slots for the word bat' },
-    { id: 'sound-pairs', icon: 'ear', name: 'Sound Pairs', desc: 'Ship or sheep? Pen or pan? Hear one word and tap which of two almost-identical words it was. A wrong tap plays both so the difference is easy to hear.', skill: 'Listening: tell apart sounds that learners mix up (p/b, a/u, e/a, th/t, th/d, ee/i, v/w)', who: 'Ages 7-12 · for kids who can read short words', alt: 'Sound Pairs: a speaker button above two word cards, park and bark' },
-    { id: 'read-it', icon: 'book-open', name: 'Read It!', desc: 'Phonics for new readers in three steps: short words like cat, pig and bed, then magic e (cap → cape, kit → kite), then sh, ch, th and ck. Read a word and tap the picture, or hear a word and pick its spelling.', skill: 'Reading: short vowels, magic e and digraphs', who: 'Ages 6-10 · for kids starting to read English', alt: 'Read It!: the word cat above three photos to choose from' },
-    { id: 'letter-twins', icon: 'type', name: 'Letter Twins', desc: 'b or d? m or w? See the picture, hear the word and pick the letter it starts with, or play letter sounds: just listen and tap the letter. A tip after every mistake.', skill: 'Reading: tell apart b, d, p and q', who: 'Ages 6-9 · new readers', alt: 'Letter Twins: a photo of a dog above the word _og and the letter buttons b and d' },
-    { id: 'picture-bingo', icon: 'image', name: 'Picture Bingo', desc: 'Hear an English word and tap its picture on your bingo card. Get a line to win. Class mode makes the card big for a projector.', skill: 'Listening: hear a word, find its picture', who: 'Ages 5-10 · no reading needed', alt: 'Picture Bingo: a 3 by 3 card of photos with a big hear-it-again button' },
-    { id: 'word-memory', icon: 'layers', name: 'Word Memory', desc: 'Flip two cards and match each picture to its English word. Six topics, 6 to 12 cards, and every word is read aloud.', skill: 'Reading: match a word to its picture', who: 'Ages 6-12 · for kids who can read short words', alt: 'Word Memory: face-down cards with one picture and one word turned over' },
-    { id: 'rhyme-time', icon: 'music', name: 'Rhyme Time', desc: 'Hear a word and tap the picture that rhymes: cat and hat, moon and spoon. A wrong tap plays both words so the different ending is easy to hear.', skill: 'Listening: hear which words rhyme', who: 'Ages 5-10 · no reading needed', alt: 'Rhyme Time: a picture of a cat above three pictures to choose from' },
-    { id: 'odd-one-out', icon: 'search', name: 'Odd One Out', desc: 'Four pictures, one does not belong. Tap the odd one out, then see the English name of each group.', skill: 'Word meaning: sort words into groups', who: 'Ages 6-12 · no reading needed', alt: 'Odd One Out: four pictures, three animals and one food' },
-    { id: 'missing-letter', icon: 'pencil', name: 'Missing Letter', desc: 'See the picture, hear the word and tap the missing letter: c_t, _og, ze_ra. Three levels, from short vowels to longer words.', skill: 'Spelling: find the missing letter', who: 'Ages 6-10 · for kids learning their letters', alt: 'Missing Letter: a picture of a cat above the word c_t and four letter buttons' },
-    { id: 'opposites', icon: 'repeat', name: 'Opposites', desc: 'Hot or cold? Big or small? Pick the picture, then the word, then the opposite. Nine pairs of describing words, all spoken.', skill: 'Word meaning: opposite describing words', who: 'Ages 5-10 · no reading needed at level 1', alt: 'Opposites: the question Which one is hot? above a hot face and a cold face' },
-    { id: 'true-or-false', icon: 'circle-check', name: 'True or False', desc: 'One picture, one short sentence: is it true? From "This is a cat." to "A cat is an animal.", with every sentence read aloud.', skill: 'Reading: check a short sentence against a picture', who: 'Ages 6-10 · for kids who can read short words', alt: 'True or False: a photo of a cat above the sentence This is a cat. and True and False buttons' },
-    { id: 'feelings', icon: 'smile', name: 'Feelings', desc: 'Happy, sad, scared or excited? Match thirteen feeling words to faces, then read short stories and decide how the child feels.', skill: 'Word meaning: feelings and emotions', who: 'Ages 5-10 · no reading needed at level 1', alt: 'Feelings: the question Which face is happy? above three faces' },
-    { id: 'sentence-builder', icon: 'blocks', name: 'Sentence Builder', desc: 'Tap the word tiles in order to build a sentence about the picture: "This is a cat." Level 3 adds an extra a or an to leave out.', skill: 'Reading: put words in order to make a sentence', who: 'Ages 6-10 · for kids who can read short words', alt: 'Sentence Builder: a photo of a cat above word tiles and the slots of the sentence' },
-    { id: 'beginning-sounds', icon: 'type', name: 'Beginning Sounds', desc: 'See a letter, hear three words and tap the picture that starts with it: B for bus, M for moon. Level 3 adds sound-alike traps like b and p.', skill: 'Reading: match a letter to the first sound of a word', who: 'Ages 4-8 · for kids learning their letters', alt: 'Beginning Sounds: the question Which one starts with B? above a big letter B and three photos' },
-    { id: 'simon-says', icon: 'hand', name: 'Simon Says', desc: 'Simon says, clap your hands! Hear the instruction and tap the action, but stay still when Simon didn\'t say it. Sixteen action verbs.', skill: 'Listening: action verbs and instructions', who: 'Ages 5-10 · no reading needed', alt: 'Simon Says: the instruction Simon says, clap your hands! above three action pictures' },
-    { id: 'letter-drop', icon: 'target', name: 'Letter Drop', desc: 'Letters are falling! See the picture, hear the word and catch its letters in order: c, a, t. A wrong letter costs a heart. Three levels, from 3-letter to 5-letter words.', skill: 'Spelling: catch the letters of a word in order', who: 'Ages 6-10 · for kids who know their letters', alt: 'Letter Drop: a photo of a cat, the word slots c a t and letters falling down four lanes' },
-    { id: 'shopping-list', icon: 'clipboard-list', name: 'Shopping List', desc: 'Hear a shopping list of 2, then 3, then 4 foods and pick them off the shelf in the same order. The list is never written, so it is all listening.', skill: 'Listening: remember a list of words in order', who: 'Ages 5-10 · no reading needed', alt: 'Shopping List: a basket with numbered spaces above a shelf of food photos' },
-  ];
+  const GAMES = GAME_CARDS;
   // The hub lists exactly the registry's games (src/data/arcadeGames.js: SPOTLIGHT_GAMES + HUB_ONLY_GAMES), so the
   // count in the copy can't go stale again (it said "Five quick games" with 17 on the page, triage 11-08).
   const REGISTRY_IDS = [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES].map((g) => g.id);
@@ -5547,9 +4953,6 @@ console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
   if (missingCard.length || notInRegistry.length) {
     throw new Error(`/games/ hub out of sync with src/data/arcadeGames.js — no hub card: ${missingCard.join(', ') || '-'}; not in registry: ${notInRegistry.join(', ') || '-'}`);
   }
-  let todayId = null;
-  try { todayId = JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'spotlight.json'), 'utf-8')).game?.id || null; } catch { /* no spotlight yet */ }
-  const today = GAMES.find((g) => g.id === todayId);
   const gamesFaq = [
     { q: 'Are these English games really free?', a: `Yes. All ${GAMES.length} games are free, with no ads, no sign-up and nothing to install. They run in the browser on phones, tablets, Chromebooks and computers.` },
     { q: 'Which game should a young child start with?', a: 'Word Zapper. The word is spoken aloud and the child taps the matching photo, so it works before a child can read. Category Conveyor is next; Spelling Forge suits kids who already know their letters.' },
@@ -5558,65 +4961,19 @@ console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
   ];
   const gamesDir = join(distDir, 'games');
   mkdirSync(gamesDir, { recursive: true });
-  const cards = GAMES.map((g) => `
-    <a class="card" href="/games/${g.id}/">
-      <img class="shot" src="/games/${g.id}/shot.webp" alt="${escapeHtml(g.alt)}" width="480" height="300" loading="${g === GAMES[0] ? 'eager' : 'lazy'}">
-      <div class="body">
-        <h2>${gameIcon(g.icon)} ${g.name}${g.id === todayId ? ' <span class="today">Today’s game</span>' : ''}</h2>
-        <p class="skill">${g.skill}</p>
-        <p>${g.desc}</p>
-        <p class="who">${g.who}</p>
-        <span class="play">${gameIcon('play')} Play free</span>
-      </div>
-    </a>`).join('');
-  const html = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free English Vocabulary Games for Kids — Play Online, No Sign-Up | Children Do English</title>
-<meta name="description" content="Free English vocabulary games for kids 6-12: zap the word you hear, sort pictures into categories, forge spellings. ${GAMES.length} games with ${pics(WORDS)} and spoken words, no ads, no sign-up.">
-<link rel="canonical" href="${SITE}/games/">
-<link rel="icon" type="image/png" href="/favicon.png">
-<meta property="og:title" content="Free English Vocabulary Games for Kids — Play Online">
-<meta property="og:description" content="Word Zapper, Spelling Forge and ${GAMES.length - 2} more free English games with ${pics(WORDS)} and spoken words. No ads, no sign-up.">
-<meta property="og:url" content="${SITE}/games/"><meta property="og:type" content="website">
-<meta property="og:image" content="${SITE}/games/word-zapper/shot.webp">
-<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: 'English vocabulary games for kids', itemListElement: GAMES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${SITE}/games/${g.id}/` })) }).replace(/</g, '\\u003c')}</script>
-<script type="application/ld+json">${faqSchemaFor(gamesFaq).replace(/</g, '\\u003c')}</script>
-<style>
-  body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;background:#f0f6ff;color:#1e293b}
-  .wrap{max-width:960px;margin:0 auto;padding:1.5rem 1rem 2rem}
-  h1{font-size:1.75rem;color:#1d4ed8;margin:.2rem 0 .4rem} .sub{color:#475569;margin:0 0 1rem;line-height:1.5}
-  .today-cta{display:block;text-align:center;background:#b45309;color:#fff;font-weight:800;font-size:1.1rem;padding:.85rem 1rem;border-radius:999px;text-decoration:none;margin:0 auto 1.2rem;max-width:420px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
-  .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-  .card{display:flex;flex-direction:column;background:#fff;border-radius:1.2rem;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(30,64,175,.08);transition:transform .15s}
-  .card:hover{transform:translateY(-3px)}
-  .shot{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;background:#e0e7ff}
-  .body{padding:1rem 1.2rem 1.2rem;flex:1;display:flex;flex-direction:column} .card h2{margin:0 0 .3rem;color:#1d4ed8;font-size:1.2rem}
-  .today{display:inline-block;vertical-align:middle;background:#fef3c7;color:#92400e;font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;margin-inline-start:.3rem}
-  .skill{font-weight:700;color:#0f766e;font-size:.9rem;margin:0 0 .4rem}
-  .card p{font-size:.9rem;color:#475569;line-height:1.5;margin:0 0 .4rem} .card .who{font-size:.8rem;color:#4b5a6e}
-  .play{display:inline-block;align-self:flex-start;margin-top:auto;background:#0f766e;color:#fff;font-weight:700;padding:.45rem 1rem;border-radius:999px}
-  .more{background:#fff;border-radius:1.2rem;padding:1.2rem 1.4rem;margin-top:1.4rem;box-shadow:0 2px 10px rgba(30,64,175,.06)}
-  .more h2{font-size:1.15rem;margin:0 0 .5rem;color:#1e293b} .more p,.more li{color:#475569;line-height:1.55;font-size:.95rem}
-  .more a{color:#1d4ed8;font-weight:600}
-  .faq h3{font-size:1rem;margin:1rem 0 .2rem;color:#1e293b}
-  .back{display:inline-block;margin-top:1.4rem;color:#0f766e;text-decoration:none;font-weight:600}
-</style></head>
-<body><div class="wrap">
-  <h1>Free English Vocabulary Games for Kids</h1>
-  <p class="sub">${countWord(GAMES.length, { capital: true })} quick games with ${pics(WORDS)} and spoken words. No ads, no sign-up, nothing to install &mdash; tap and play in the browser on any device.</p>
-  ${today ? `<a class="today-cta" href="/games/${today.id}/">${gameIcon('play')} Play today’s game: ${today.name}</a>` : ''}
-  <div class="grid">${cards}</div>
-  <section class="more">
-    <h2>Want step-by-step practice too?</h2>
-    <p>The free <a href="/app">practice app</a> takes each group of words up a ladder: flashcards first, then listening, picture quizzes, spelling and sentences. It remembers which words your child still mixes up and brings them back. Teachers can run a live <a href="/battle/">Class Battle</a> where kids join with a room code.</p>
+  // The full index (12-25, scripts/hub/games-index.mjs): every game with one line, by skill, and the topics. The title, the
+  // heading, each game's description and the questions are the ones the page had.
+  const html = gamesIndexPage(HUB, {
+    title: 'Free English Vocabulary Games for Kids — Play Online, No Sign-Up | Children Do English',
+    description: `Free English vocabulary games for kids 6-12: zap the word you hear, sort pictures into categories, forge spellings. ${GAMES.length} games with ${pics(WORDS)} and spoken words, no ads, no sign-up.`,
+    h1: 'Free English Vocabulary Games for Kids',
+    lead: `${countWord(GAMES.length, { capital: true })} quick games with ${pics(WORDS)} and spoken words. No ads, no sign-up, nothing to install. Tap and play in the browser on any device.`,
+    cards: GAMES, faq: gamesFaq, ogImage: '/games/word-zapper/shot.webp',
+    more: `<h2>Want step-by-step practice too?</h2>
+    <p>The free <a href="/app">practice app</a> takes each group of words up a ladder: flashcards first, then listening and reading quizzes and games. Spelling and sentences are optional extras. It remembers which words your child still mixes up and brings them back. Teachers can run a live <a href="/battle/">Class Battle</a> where kids join with a room code.</p>
     ${WORKSHEETS_HOLD ? '' : '<p>To practise on paper, print a <a href="/printable-worksheets/">worksheet from the games</a>: one page each, with the answer key on the second page.</p>'}
-  </section>
-  <section class="more faq">
-    <h2>Questions parents and teachers ask</h2>
-    ${gamesFaq.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('\n    ')}
-  </section>
-  <p><a class="back" href="/">← Children Do English home</a> · <a class="back" href="/vocabulary/">Browse all ${WORDS_N} words</a></p>
-</div></body></html>`;
+    <p><a href="/vocabulary/">Browse all ${WORDS_N} words</a></p>`,
+  });
   writePage(join(gamesDir, 'index.html'), html);
   console.log('Games hub written: /games/');
 
@@ -5636,4 +4993,14 @@ console.log('llms.txt: built from the data (scripts/build-trust-pages.mjs)');
     gamesCount: SPOTLIGHT_GAMES.length + HUB_ONLY_GAMES.length, wordsLabel: WORDS_N,
   }));
   console.log('Teachers page written: /teachers/');
+}
+
+// ---------------------------------------------------------------------------
+// The hub (owner 12-25, scripts/hub/): "/" and the topic pages /games/<topic>/. The app that used to answer at "/"
+// was moved to /app by scripts/app-shell.mjs right after the vite build.
+// ---------------------------------------------------------------------------
+{
+  console.log(`Topic pages written: ${writeTopicPages(HUB, { distDir, writePage })} (/games/<topic>/)`);
+  writePage(join(distDir, 'index.html'), homePage(HUB));
+  console.log('Hub written: /');
 }

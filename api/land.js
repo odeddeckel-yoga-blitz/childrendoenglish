@@ -8,7 +8,8 @@ import { neon } from '@neondatabase/serverless';
 import { safeEqual } from './_lib/safeCompare.js';
 import { CREATE_WINDOW_MS } from './_lib/battleStore.js';
 import { parseComponentBeacon, pgComponentStore, isBotUA } from './_lib/component-clicks-server.mjs';
-import { WORDS } from '../src/data/words.js';
+import { WORDS, CATEGORIES } from '../src/data/words.js';
+import { topicSlug } from '../src/data/topicPages.js';
 
 // 'teachers' is reserved (11-08): the /teachers page doesn't exist yet; land-beacon.js already classes its path.
 const PAGES = new Set(['home', 'vocab', 'hebrew', 'spanish', 'games', 'tool', 'flashcards', 'guide', 'app', 'unit', 'battle', 'teachers', 'other']);
@@ -43,7 +44,8 @@ const HUM_SRC = /^hum@(direct|seo|ai|internal|external)$/;
 // sheet = a unit-page activity sheet printed (bingo|search) — public/unit-sheets.js — or the word list copied as TSV (tsv, public/unit-practice.js);
 // zv = a Word Zapper run's variant (<pics|words>-<all|animals|food|transport|things|nature>);
 // rs = app result screen (UX baseline 2026-10-31): <lo|hi|quit>_<view|retry|next|nextquiz|again|more|lightning|game|menu>, lo = under 70%;
-// ge = arcade end card: <game>_<view-good|view-low|next|again|menu> (public/games/end-card.js);
+// ge = the way on from a game: <game>_<item>, both from closed lists (GE_GAMES, GE_ITEMS): end card, and since 12-25 the pause card,
+//   the quiet offer, Keep playing and the Classroom link (public/games/next-game.js, end-card.js);
 // ltw = Letter Twins answer per level and first letter (<bd|pb|pq|all>_<b|d|p|q>_<ok|no>) — public/games/letter-twins;
 // qr = a printed sheet's QR code scanned (item = page path key, public/print-btn.js);
 // bt = Class Battle use (create | start_p<1|2-5|6-15|16+> | join) — public/battle/battle.js.
@@ -68,11 +70,12 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // One word memory (11-18, hold to after 11-28): rvw = the end-of-activity "words to review today" card and the short
   // review it opens — view_/open_<surface> (app|batch|game|unit|read|word), start, done. Counts only, pinned in EV_ITEM.
   'rvw',
-  // Returning home "Next" card (home-next, owner D4 11-26: every returning player, no split): hn = see_/next_<kind>,
+  // Returning home "Next" card (every returning player): hn = see_/next_<kind>,
   // mreq_notme = "Not me" on the missed-words card. Daily totals, shapes pinned in EV_ITEM.
   'hn', 'mreq_notme',
-  // Ladder-next split by device (11-27, src/utils/ladderArm.js): cyd = the device funnel, once per device per step
-  // (start1 first set started, done1 first set finished, start2 a set started after a finish). Sent only with an arm.
+  // cyd, knd, kna, wkn, nsd, nsf: the events of three ended split tests by device (5-step ladder, known on two days, a
+  // door to one game on the landing). The site sends none of them; a page still open or kept in a browser's cache from
+  // before may, so they are taken in their pinned shapes, with an arm.
   'cyd',
   // sfb (12-02, owner OK): an audio quiz revealed the written word because the kid may not hear it, item
   // <aq|lr|tr>_<fail|off|wait|replay> (AudioQuiz | Lightning audio | Today run "hear"; src/hooks/useSoundFallback.js).
@@ -80,23 +83,21 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // First-language hint (brief 11-21 #3b, src/utils/l1Hint.js), item = word id: l1h = a he/es gloss shown after a repeat
   // miss; l1n_ok/l1n_no = the first try at that word's NEXT encounter in a later quiz (all UI langs; en = no-hint control).
   'l1h', 'l1n_ok', 'l1n_no',
-  // Known-on-two-days split by device (salt 'known', src/utils/visitorArm.js + knownTally.js): knd = the device funnel
-  // (ans saved an answer | ret came back to a word met on an earlier day), once per device per step; kna = ok | no of a
-  // first try at a word last answered on an EARLIER local day (no word id); wkn = a word became known (treatment only),
-  // item = the device's known-count bucket. Sent only with an arm, shapes pinned in EV_ITEM.
   'knd', 'kna', 'wkn',
   // Odd One Out wrong picks on the close level (A564, 12-06): <pair>_<picked word>_<the odd word>, wrong answers only,
   // pinned in EV_ITEM to the three close pairs. Counts only, no arm.
   'oow',
-  // No-setup arm (salt 'nosetup', src/utils/noSetupGame.js + public/word-mem.js), once per device each: nsd = the funnel
-  // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1 | ret1 / ret7 its first return came
-  // the next local day / on day 2-7, B1a 12-12, public/land-beacon.js); nsf = its first answered question
-  // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
-  'nsd', 'nsf']);
-// Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
-// tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the no-setup
-// split); anywhere else the item is rejected. cyd, knd, kna, wkn, nsd and nsf exist only for their
-// split, so they must carry the arm; l1n_ok / l1n_no may (main's plain items stay valid).
+  'nsd', 'nsf',
+  // Home page hub (12-25, owner OK): hub = which part of "/" or "/he/" was tapped, once per page view each, nine fixed
+  // words (public/land-beacon.js). The game of the day there is spot @ g_<game>, as in the app.
+  'hub',
+  // Where the visitors of a game come from (12-26, owner OK): arr = <ai|seo|direct|external>@<page>, once per page load at
+  // the first real tap or key. page = g-<game> | t-<topic page> | he-<Hebrew topic page> | list |
+  // list-he, all from closed lists (EV_ITEM). Report: tools/reads/arrivals.mjs.
+  'arr']);
+// Visitor-arm suffix (kit land-beacon.md): a page of an ended split test appends ~0 / ~1 to the item. Accepted ONLY on
+// these events; anywhere else the item is rejected. The site itself sends cyc_* and hn plain. cyd, knd, kna, wkn, nsd and
+// nsf existed only for their split, so they must carry the arm.
 export const ARM_EVS = new Set(['cyc_start', 'cyc_stage', 'cyc_done', 'hn', 'cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
 const ARM_SUFFIX = /~[01]$/;
 const ARM_REQUIRED = new Set(['cyd', 'knd', 'kna', 'wkn', 'nsd', 'nsf']);
@@ -151,7 +152,17 @@ const SURF = '(g-[a-z0-9-]{1,30}|app|pg-[a-z]{1,12})';
 const PAGE_KEY = /^[a-z0-9_-]{1,40}$/; // pg's item: the page path as a key (vocabulary_word for every word page)
 const WORD_ID = /^[a-z0-9_-]{1,40}$/; // a vocabulary word id (l1n_*)
 const HOW = /^(ladder|menu|hub|game|app|page|ext|direct)$/;
+// Every game with an end card, and what is counted there (owner OK 12-25 for the pause .. classroom items: daily totals only).
+export const GE_GAMES = ['word-zapper', 'category-conveyor', 'word-memory', 'picture-bingo', 'odd-one-out', 'spelling-forge', 'beginning-sounds',
+  'missing-letter', 'letter-drop', 'simon-says', 'opposites', 'feelings', 'rhyme-time', 'letter-twins', 'sound-pairs', 'read-it', 'true-or-false',
+  'shopping-list', 'three-blue-cats', 'sentence-builder'];
+export const GE_ITEMS = ['view-good', 'view-low', 'next', 'again', 'menu', 'ladder', // the end card
+  'pause', 'pause-on', 'pause-other', 'pause-day', 'offer-view', 'offer-tap', 'easier-view', 'easier-tap', 'more', 'classroom'];
+/** The pages of arr: every game, the topic pages in both languages, the two lists of games. */
+export const ARR_PAGES = [...GE_GAMES.map((g) => `g-${g}`), ...CATEGORIES.map((c) => `t-${topicSlug(c)}`), ...CATEGORIES.map((c) => `he-${c}`), 'list', 'list-he'];
 const EV_ITEM = {
+  arr: new RegExp(`^(ai|seo|direct|external)@(${ARR_PAGES.join('|')})$`),
+  ge: new RegExp(`^(${GE_GAMES.join('|')})_(${GE_ITEMS.join('|')})$`),
   g2: HOW, g3: HOW,
   hop: /^[a-z0-9-]{1,20}@[a-z0-9-]{1,20}$/,
   vp: /^[a-z]{1,12}$/,
@@ -167,6 +178,7 @@ const EV_ITEM = {
   ld: /^l[1-3]_(word|miss|over)$/,
   sl: /^n[2-4]_(ok|no)$/,
   bi: /^[a-z]{3}_(ok|no)$/,
+  hub: /^(grade|start|topic|skill|learn|book|battle|back|fresh)$/,
   rvw: /^((view|open)_(app|batch|game|unit|read|word)|start|done)$/,
   hn: /^(see|next)_(mreq|path|game)$/,
   mreq_notme: /^tap$/,
@@ -178,7 +190,6 @@ const EV_ITEM = {
   oow: /^(food-home|toys-sports|clothing-school)_[a-z-]{2,14}_[a-z-]{2,14}$/,
   l1n_ok: WORD_ID,
   l1n_no: WORD_ID,
-  // B1a (12-12): ret1 / ret7 = a landing device's FIRST return came on the next local day / on day 2-7 (land-beacon.js).
   nsd: /^(land|tap|ret1|ret7)$/,
   // vis: the once-a-day return bucket, plus B1b (12-12) once per browser: h1 = first trusted play tap on its first-seen
   // day; fr<gap> = that browser's first return, by days since that day. Site D1/D7 = fr ÷ h1 (optimizer.mjs).
