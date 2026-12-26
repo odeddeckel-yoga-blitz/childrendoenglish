@@ -17,7 +17,8 @@ export const SW_FALLBACK_ALLOW = new RegExp(`^/(${APP_ROUTES.join('|')})?/?$`);
 // (3,175 mp3s matched /audio/ on 11-18). Cap = 1.5x today's count, rounded up to 100, never below the floor.
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), 'public');
 export const SW_IMAGE_RE = /\/images\/.*\.webp$/;
-export const SW_AUDIO_RE = /\/audio\/.*\.mp3$/;
+// ?v=<n>: a clip set that was recorded again (Sound Pairs), so the browser's own week-long copy is not used
+export const SW_AUDIO_RE = /\/audio\/.*\.mp3(?:\?v=\d+)?$/;
 export function countPublic(re, dir = PUBLIC_DIR, base = '') {
   let n = 0;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
