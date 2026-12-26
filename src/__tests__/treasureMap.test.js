@@ -4,6 +4,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 import process from 'node:process';
 import { WORDS } from '../data/words';
 
@@ -235,7 +236,7 @@ describe('Hebrew and Spanish', () => {
   it('the same strings in all three, none empty but the English translate button', () => {
     const keys = Object.keys(STR.en).sort();
     for (const l of ['he', 'es']) { expect(Object.keys(STR[l]).sort()).toEqual(keys); for (const k of keys) expect(STR[l][k], `${l} ${k}`).toBeTruthy(); }
-    for (const k of keys) expect(STR.he[k].replace('{n}', ''), k).not.toMatch(/[A-Za-z]/);
+    for (const k of keys) expect(STR.he[k].replace('{n}', '').replace(' | Treasure Map', ''), k).not.toMatch(/[A-Za-z]/);
   });
   it('every direction has its translation, and Spanish joins "a el" and "de el"', () => {
     const he = new Set(), es = new Set(); each((o) => o.parts.forEach((p) => { he.add(C.tr(p, 'he')); es.add(C.tr(p, 'es')); }));
@@ -263,5 +264,22 @@ describe('the drawings', () => {
   });
   it('the page is never mirrored', () => {
     expect(read('index.html')).toMatch(/id="world" dir="ltr"/); expect(read('index.html')).not.toMatch(/\[dir=["']?rtl[^{]*\{[^}]*scale/);
+  });
+});
+
+describe('the plain title', () => {
+  const TITLE = 'Giving Directions Game for Kids: Treasure Map', html = read('index.html');
+  it('says what the game practises, and the description, the first sentence and the structured data say the same', () => {
+    expect(html).toContain(`<title>${TITLE} | Children Do English</title>`); expect(html).toContain(`property="og:title" content="${TITLE}"`);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]), first = html.slice(html.indexOf('class="about"')).match(/<p>([\s\S]*?)<\/p>/)[1].split('. ')[0];
+    expect(ld.name).toBe('Treasure Map');
+    for (const s of [html.match(/name="description" content="([^"]+)"/)[1], ld.description, first]) expect(s.slice(0, 120)).toMatch(/giving directions|giving and following directions/);
+  });
+  it('in Hebrew and Spanish the tab and a saved link carry it in that language', () => {
+    for (const [l, word] of [['en', TITLE], ['he', 'הוראות הגעה'], ['es', 'dar direcciones']]) {
+      const w = new JSDOM(`<title>${TITLE} | Children Do English</title>`, { runScripts: 'outside-only', url: `https://x.test/?lang=${l}` }).window;
+      w.eval(read('../cde-l10n.js')); w.eval(read('l10n.js')); w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+      expect(w.document.title).toContain(word); expect(w.document.title).toContain('Treasure Map'); expect(w.document.title).toBe(w.CDE_STRINGS[l].title);
+    }
   });
 });
