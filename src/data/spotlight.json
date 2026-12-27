@@ -1,23 +1,23 @@
 {
-  "statsFrom": "2026-12-23T00:00:00.000Z",
+  "statsFrom": "2026-12-27T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
-    "id": "magnet",
-    "word": "magnet",
-    "category": "everyday",
-    "he": "מגנט",
-    "image": "/images/magnet.webp",
+    "id": "skateboard",
+    "word": "skateboard",
+    "category": "toys",
+    "he": "סקייטבורד",
+    "image": "/images/skateboard.webp",
     "ans": 0,
     "ok": 0,
-    "since": "2026-12-23T09:53:36.872Z"
+    "since": "2026-12-27T10:10:25.505Z"
   },
   "game": {
     "id": "sound-pairs",
     "name": "Sound Pairs",
     "emoji": "👂",
-    "opens": 95,
-    "lvl": 116,
-    "cmp": 7,
+    "opens": 141,
+    "lvl": 125,
+    "cmp": 6,
     "since": "2026-12-21T10:26:55.153Z"
   },
   "history": [
@@ -181,6 +181,13 @@
       "to": "magnet",
       "reason": "graduated (ans≥30, acc≥0.7)",
       "at": "2026-12-23T09:53:36.872Z"
+    },
+    {
+      "lane": "word",
+      "from": "magnet",
+      "to": "skateboard",
+      "reason": "graduated (ans≥30, acc≥0.7)",
+      "at": "2026-12-27T10:10:25.505Z"
     }
   ]
 }
