@@ -463,12 +463,32 @@ describe('api/land bot and human opens (kit land-beacon.md, 11-12)', () => {
     await handler({ method: 'POST', headers: BROWSER, body: { g: 'vocab', s: 'seo', l: 'en' } }, res());
     expect(landRow().values.slice(0, 2)).toEqual(['vocab', 'seo']);
   });
-  it('a crawler or a missing UA is stored as bot@<src>, never an open', async () => {
-    await handler({ method: 'POST', headers: { host: 'childrendoenglish.com', origin: 'https://childrendoenglish.com', 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }, body: { g: 'vocab', s: 'seo' } }, res());
-    expect(landRow().values[1]).toBe('bot@seo');
-    calls.length = 0;
-    await handler({ method: 'POST', headers: { host: BROWSER.host, origin: BROWSER.origin }, body: { g: 'home', s: 'ai' } }, res());
-    expect(landRow().values[1]).toBe('bot@ai');
+  const person = () => handler({ method: 'POST', headers: BROWSER, body: { g: 'other', s: 'direct' } }, res());
+  const bots = (table) => calls.filter((c) => c.sql.includes(`INSERT INTO ${table}`) && c.sql.includes('::date'));
+  const crawl = (ua, body) => handler({ method: 'POST', headers: { host: BROWSER.host, origin: BROWSER.origin, ...(ua ? { 'user-agent': ua } : {}) }, body }, res());
+  const GOOGLE = 'Mozilla/5.0 (compatible; Googlebot/2.1)';
+
+  // 12-27: robots alone kept the database awake for hours at night
+  it('a robot alone never touches the database, not even to make the tables', async () => {
+    await crawl(GOOGLE, { g: 'vocab', s: 'seo' });
+    await crawl(GOOGLE, { batch: [{ e: 'pg', i: 'vocabulary_word' }] });
+    await crawl('curl/8.4.0', { g: 'games', s: 'hum@seo' });
+    expect(calls).toEqual([]);
+  });
+  it("a crawler or a missing UA is stored as bot@<src> with the next person's visit, added up, never as an open", async () => {
+    await crawl(GOOGLE, { g: 'vocab', s: 'seo' }); await crawl(GOOGLE, { g: 'vocab', s: 'seo' }); await crawl('', { g: 'home', s: 'ai' });
+    await person();
+    const day = new Date().toISOString().slice(0, 10);
+    expect(bots('cde_land').map((c) => c.values.slice(0, 5))).toEqual([[day, 'vocab', 'bot@seo', 'en', 2], [day, 'home', 'bot@ai', 'en', 1]]);
+    calls.length = 0; await person();
+    expect(bots('cde_land')).toEqual([]);   // once
+  });
+  it("robots' tallies survive a failed write and go in with the next person", async () => {
+    await crawl(GOOGLE, { g: 'vocab', s: 'seo' });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mode = 'quota'; await person(); mode = 'ok'; calls.length = 0;
+    await handler(beacon, res());           // a batch carries them too
+    expect(bots('cde_land').map((c) => c.values[4])).toEqual([1]);
   });
   it('hum@<src> from a browser is stored; a client cannot send bot@ itself', async () => {
     await handler({ method: 'POST', headers: BROWSER, body: { g: 'games', s: 'hum@ai' } }, res());
@@ -482,8 +502,9 @@ describe('api/land bot and human opens (kit land-beacon.md, 11-12)', () => {
     const curl = { host: 'childrendoenglish.com', origin: 'https://childrendoenglish.com', 'user-agent': 'curl/8.4.0' };
     await handler({ method: 'POST', headers: curl, body: { batch: [{ e: 'pg', i: 'vocabulary_word' }, { e: 's15', i: 'vocabulary_word' }] } }, res());
     await handler({ method: 'POST', headers: curl, body: { g: 'games', s: 'hum@seo' } }, res());
-    expect(landRow()).toBeUndefined();
-    expect(learnRows().map((c) => c.sql.includes("'bot_ev'"))).toEqual([true, true]);
+    await person();
+    expect(bots('cde_land')).toEqual([]);
+    expect(bots('cde_learn').map((c) => [c.sql.includes("'bot_ev'"), c.values[2]])).toEqual([[true, 2]]);
   });
   it('a client cannot send bot_ev; jserx takes a surface', async () => {
     await handler({ method: 'POST', headers: BROWSER, body: { batch: [{ e: 'bot_ev', i: 'batch' }, { e: 'jserx', i: 'pg-hebrew' }, { e: 'jserx', i: 'inline_0_type' }] } }, res());

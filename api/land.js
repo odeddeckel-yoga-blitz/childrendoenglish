@@ -242,10 +242,34 @@ function sql() {
   return q;
 }
 
+// Robots' tallies wait in this instance and go in with the next person's beacon. Written at once they woke the database
+// themselves: on 12-27 robots sent more than half of all beacons and kept it awake for hours when nobody was here (Neon
+// sleeps after 5 idle minutes). An instance that ends first loses its tallies, so bot@ and bot_ev are lower bounds; people's
+// counts are written at once, as before. The day is the robot's day, not the day of the write.
+const waiting = new Map(); // '<day> <page|-> <bot@src|-> <lang>' -> n
+const WAIT_MAX = 500;
+function holdBot(page, src, lang) {
+  const k = [new Date().toISOString().slice(0, 10), page, src, lang].join(' ');
+  if (waiting.has(k) || waiting.size < WAIT_MAX) waiting.set(k, (waiting.get(k) || 0) + 1);
+}
+async function writeBots(q) {
+  const rows = [...waiting]; waiting.clear();
+  while (rows.length) {
+    const [k, n] = rows[0], [day, page, src, lang] = k.split(' ');
+    try {
+      if (page === '-') await q`INSERT INTO cde_learn (day, ev, item, lang, n) VALUES (${day}::date, 'bot_ev', 'batch', ${lang}, ${n})
+                ON CONFLICT (day, ev, item, lang) DO UPDATE SET n = cde_learn.n + ${n}`;
+      else await q`INSERT INTO cde_land (day, page, src, lang, n) VALUES (${day}::date, ${page}, ${src}, ${lang}, ${n})
+                ON CONFLICT (day, page, src, lang) DO UPDATE SET n = cde_land.n + ${n}`;
+    } catch (err) { for (const [key, m] of rows) waiting.set(key, (waiting.get(key) || 0) + m); throw err; } // kept for the next person
+    rows.shift();
+  }
+}
+
 // Class Battle promises a room is deleted ~30 min after creation, but its store
-// (api/_lib/battleStore.js) only sweeps when someone touches battle. Every page
-// view lands here, so an abandoned room goes with the next visitor anywhere on
-// the site. Throttled per instance; a missing table (no battle yet) is fine.
+// (api/_lib/battleStore.js) only sweeps when someone touches battle. Every person's
+// beacon lands here, so an abandoned room goes with the next visitor anywhere on
+// the site (robots no longer reach the database). Throttled per instance; a missing table (no battle yet) is fine.
 let lastBattleSweep = 0;
 async function sweepBattleRooms(q) {
   const now = Date.now();
@@ -282,12 +306,7 @@ export default async function handler(req, res) {
       // Learning-event batch: [{e, i}, ...] (≤30 per beacon, whitelisted kinds)
       if (Array.isArray(batch)) {
         if (bot) {
-          const q = sql();
-          if (q && batch.length > 0) {
-            await ready;
-            await q`INSERT INTO cde_learn (day, ev, item, lang, n) VALUES (CURRENT_DATE, 'bot_ev', 'batch', ${l}, 1)
-                    ON CONFLICT (day, ev, item, lang) DO UPDATE SET n = cde_learn.n + 1`;
-          }
+          if (batch.length > 0) holdBot('-', '-', l);
           return res.status(204).end();
         }
         const events = batch
@@ -324,23 +343,24 @@ export default async function handler(req, res) {
             await q`INSERT INTO cde_learn (day, ev, item, lang, n) VALUES (CURRENT_DATE, ${e}, ${i}, ${l}, ${n})
                     ON CONFLICT (day, ev, item, lang) DO UPDATE SET n = LEAST(cde_learn.n + ${n}, ${max})`;
           }
+          await sweepBattleRooms(q);
+          await writeBots(q);
         }
         return res.status(204).end();
       }
       if (!PAGES.has(g) || !(SRCS.has(s) || HUM_SRC.test(s))) return res.status(204).end();
       // a bot's arrival → bot@<src>; a bot "human" tally is just a bot event
-      const row = !bot ? s : SRCS.has(s) ? 'bot@' + s : null;
+      if (bot) {
+        if (SRCS.has(s)) holdBot(g, 'bot@' + s, l); else holdBot('-', '-', l);
+        return res.status(204).end();
+      }
       const q = sql();
       if (q) {
         await ready;
-        if (row) {
-          await q`INSERT INTO cde_land (day, page, src, lang, n) VALUES (CURRENT_DATE, ${g}, ${row}, ${l}, 1)
-                  ON CONFLICT (day, page, src, lang) DO UPDATE SET n = cde_land.n + 1`;
-        } else {
-          await q`INSERT INTO cde_learn (day, ev, item, lang, n) VALUES (CURRENT_DATE, 'bot_ev', 'batch', ${l}, 1)
-                  ON CONFLICT (day, ev, item, lang) DO UPDATE SET n = cde_learn.n + 1`;
-        }
+        await q`INSERT INTO cde_land (day, page, src, lang, n) VALUES (CURRENT_DATE, ${g}, ${s}, ${l}, 1)
+                ON CONFLICT (day, page, src, lang) DO UPDATE SET n = cde_land.n + 1`;
         await sweepBattleRooms(q);
+        await writeBots(q);
       }
       return res.status(204).end();
     }
