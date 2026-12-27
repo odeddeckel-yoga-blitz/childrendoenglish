@@ -213,7 +213,7 @@ test('the page brings its own fonts and asks no other site for anything', async 
 
 test('contrast: text is WCAG AA', async ({ page }) => {
   await open(page, 'es'); await page.click('#snd');
-  for (const l of [3, 4, 5, 7]) { await page.evaluate((i) => WI.go(i), l); expect(await contrastProblems(page, '#line, #say, .t, .pill, .ibtn')).toEqual([]); }
+  for (const l of [3, 4, 5, 7]) { await page.evaluate((i) => WI.go(i), l); expect(await contrastProblems(page, '#line, #say, #pick, .t, .pill, .ibtn')).toEqual([]); }
   await page.evaluate(() => WI.go(2)); await tile(page, 'long hair').click(); expect(await contrastProblems(page, '.t')).toEqual([]);
   await page.click('#help'); expect(await contrastProblems(page, '#say span, .letter')).toEqual([]);
   await to(page, 'sit'); await page.evaluate(() => WI.dbg.stepForTest()); await page.click('#tr'); expect(await contrastProblems(page, '#todo, #fact, #trans, .tag')).toEqual([]);

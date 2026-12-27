@@ -150,6 +150,17 @@ describe('rounds', () => {
     expect(rounds(6, 6).map((R) => R.facts.length)).toEqual([2, 2, 2, 3, 3, 3]);
   }, 60000);
 
+  it('listening: a child who differs only in the hair can be told apart, so nobody wears a hat when the hair is told', () => {
+    const hidden = []; let hair = 0, hats = 0;
+    for (const R of [...rounds(6, 600), ...Array.from({ length: 300 }, (_, i) => C.round(6, i, true, seeded(i + 1), ['top', 'hat', 'thing', 'glasses', 'hair']))]) {
+      if (R.facts.includes('hat')) hats++;
+      if (!R.facts.includes('hair')) continue; hair++;
+      const W = R.kids[R.who], rest = R.facts.filter((f) => f !== 'hair');
+      for (const k of R.kids) if (k !== W && C.fits(k, W, rest) && (k.hat || W.hat)) hidden.push(`${R.lines.join(' ')} (${W.hc} hair, ${W.hat} hat; the other ${k.hc} hair, ${k.hat} hat)`);
+    }
+    expect(hidden.slice(0, 3)).toEqual([]); expect(hair).toBeGreaterThan(200); expect(hats).toBeGreaterThan(60);
+  }, 60000);
+
   it('telling: true sentences find the child, one sentence alone never does', () => {
     for (const R of rounds(7, 200)) {
       const W = R.kids[R.who], qs = C.all(R.L, R.rows, R.g).filter((q) => C.holds(q, W));
@@ -256,9 +267,13 @@ describe('text', () => {
     expect(TR('Is she wearing a green hat?', 'he')).toBe('האם היא חובשת כובע ירוק?'); expect(TR('Is his shirt red or blue?', 'he')).toBe('האם החולצה שלו אדומה או כחולה?');
     expect(TR('She has long black hair.', 'es')).toBe('Ella tiene el pelo negro y largo.'); expect(TR('Is his hat white?', 'es')).toBe('¿El sombrero de él es blanco?'); expect(TR('He is wearing a yellow shirt.', 'es')).toBe('Él lleva una camisa amarilla.');
   });
+  it('every interface text is asked for somewhere', () => {
+    const code = read('game.js') + read('index.html');
+    expect(Object.keys(STR.en).filter((k) => k !== 'title' && !C.LEVELS.some((l) => l.id === k) && !new RegExp(`['"]${k}['"]`).test(code))).toEqual([]);
+  });
   it('every interface text the game asks for exists', () => {
     const keys = [...read('game.js').matchAll(/\bT\('([A-Za-z0-9_]+)'\)/g)].map((m) => m[1]);
-    expect(keys.length).toBeGreaterThan(15); expect([...keys, ...C.LEVELS.map((l) => l.id), 'e_does', 'e_has', 'e_his', 'e_he', 'freeAsk', 'freeListen', 'freeTell', 'pick', 'marked'].filter((k) => STR.en[k] == null)).toEqual([]);
+    expect(keys.length).toBeGreaterThan(15); expect([...keys, ...C.LEVELS.map((l) => l.id), 'e_does', 'e_is', 'e_has', 'e_his', 'e_he', 'freeAsk', 'freeListen', 'freeTell', 'pick', 'marked'].filter((k) => STR.en[k] == null)).toEqual([]);
   });
 });
 

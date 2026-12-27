@@ -100,6 +100,27 @@ describe('Who Is It?', () => {
     expect($('#panel').textContent).toContain(window.WI.R.lines[0]);
   });
 
+  it.each([['en', 'Tap the words and ask'], ['he', 'לחצו על המילים ושאלו'], ['es', 'Toca las palabras y pregunta']])('the first screen says what to do, in %s, beside the English that is seen and heard', (lang, todo) => {
+    load(lang);
+    expect($('#sayRow').textContent).toContain(todo); expect($('#say').textContent).toBe(window.WI.C.intro(window.WI.R.g)); expect($('#say').lang).toBe('en');
+    expect($('#pick').hidden).toBe(false); expect($('#pick').lang).toBe(lang);
+    $('#hear').click(); expect(plays).toEqual([src(window.WI.C.intro(window.WI.R.g))]); vi.advanceTimersByTime(3000);
+    kid(window.WI.on[0]).click(); expect($('#pick').hidden).toBe(true);   // "First ask a question." takes its place
+    solve(() => { if (window.WI.phase !== 'build') expect($('#pick').hidden).toBe(true); }); expect($('#pick').hidden).toBe(false);
+  });
+
+  it('level 1: the children sit down by themselves in rounds 1 and 2, from round 3 on the player does it; level 2 goes on like that', () => {
+    load('en'); const by = {};
+    for (let i = 0; i < 12; i++) { const k = window.WI.roundKey; by[k] = false; solve(() => { if (window.WI.phase === 'sit') by[k] = true; }); if (!$('#card').hidden) { $('#nextLevelBtn').click(); } }
+    expect(by).toEqual({ '0:0': false, '0:1': false, '0:2': true, '0:3': true, '0:4': true, '0:5': true, '1:0': true, '1:1': true, '1:2': true, '1:3': true, '1:4': true, '1:5': true });
+  });
+
+  it.each(['en', 'he', 'es'])('a wrong Is / Does: a word the hint names stands on the line (%s)', (lang) => {
+    load(lang); window.WI.go(3); vi.advanceTimersByTime(3000);
+    const hint = (first, aux) => { window.WI.go(3); vi.advanceTimersByTime(3000); $(`#tray .t-${first}`).click(); $(`#tray .t[data-w="${aux}"]`).click(); expect($('#say').textContent.length).toBeGreaterThan(20); return [/have/.test($('#say').textContent), /have/.test($('#line').textContent)]; };
+    expect(hint('have', 'Is')).toEqual([true, true]); expect(hint('feel', 'Does')).toEqual([false, false]);
+  });
+
   it('the wrong he / she, or Is for Does: the tile stays out, the game says why', () => {
     load('en');
     const { R } = window.WI, no = R.g === 'she' ? 'his' : 'her';

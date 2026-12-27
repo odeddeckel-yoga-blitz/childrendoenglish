@@ -11,10 +11,10 @@ window.WI_CORE = (function(){
   var FEELS = ['happy', 'sad', 'angry', 'tired', 'surprised'], HAIR = ['black', 'brown', 'red', 'blond'], LENS = ['long', 'short'], ITEMS = ['shirt', 'dress', 'hat'];
   var a = function(t){ return (/^[aeiou]/.test(t) ? 'an ' : 'a ') + t; };
   var OR = { col: COLS.slice(0, 4), have: THINGS.slice(0, 4).map(a), feel: FEELS.slice(0, 4) };
-  // n = children on the screen · auto = the ones who do not fit sit down by themselves · aux = Is / Does are tiles
+  // n = children on the screen · auto = so many rounds in which the ones who do not fit sit down by themselves; after them the player does it · aux = Is / Does are tiles
   var LEVELS = [
-    { id: 'clothes', n: 6, auto: 6, kinds: ['pos'], mode: 'ask' },
-    { id: 'things', n: 6, auto: 2, kinds: ['have'], have: ['things', 'glasses'], mode: 'ask' },
+    { id: 'clothes', n: 6, auto: 2, kinds: ['pos'], mode: 'ask' },
+    { id: 'things', n: 6, kinds: ['have'], have: ['things', 'glasses'], mode: 'ask' },
     { id: 'hair', n: 9, kinds: ['have'], have: ['hair', 'glasses'], mode: 'ask' },
     { id: 'feelings', n: 9, aux: true, kinds: ['feel', 'have'], have: ['things'], mode: 'ask' },
     { id: 'wearing', n: 9, aux: true, kinds: ['wear', 'have'], have: ['glasses'], mode: 'ask' },
@@ -212,12 +212,13 @@ window.WI_CORE = (function(){
     var use = { longBoys: has(pool, 'hair'), dress: has(pool, 'top'), hat: has(pool, 'hat') ? true : false, gl: has(pool, 'glasses'), things: has(pool, 'thing') ? THINGS : null, feels: has(pool, 'feel') ? FEELS : null };
     for(var t = 0; t < 4000; t++){
       var W = child(r() < .5 ? 'he' : 'she', use, r), facts = shuffle(pool.filter(function(f){ return !(f === 'hat' && !W.hat) && !(f === 'glasses' && !W.gl); }), r).slice(0, k), kids = [W], i;
-      if(facts.length < k || (has(facts, 'hat') && has(facts, 'top')) || W.top === 'dress' && has(facts, 'top') && r() < .5 || W.g === 'he' && W.hl === 'long') continue;
+      if(facts.length < k || (has(facts, 'hat') && (has(facts, 'top') || has(facts, 'hair'))) || W.top === 'dress' && has(facts, 'top') && r() < .5 || W.g === 'he' && W.hl === 'long') continue;
       facts = ['hair', 'glasses', 'top', 'hat', 'thing', 'feel'].filter(function(f){ return has(facts, f); });
-      var like = function(g, not){ for(var j = 0; j < 300; j++){ var K = child(g, use, r); facts.forEach(function(f){ if(f !== not){ KEYS[f].forEach(function(x){ K[x] = W[x]; }); if(f === 'hair') dress(K, r); } }); if(!not || !same(K, W, not)) return K; } return null; };
+      var now = use; if(has(facts, 'hair')){ now = copy(use); now.hat = false; W.hat = null; }   // the color of hair cannot be told under a hat: nobody wears one
+      var like = function(g, not){ for(var j = 0; j < 300; j++){ var K = child(g, now, r); facts.forEach(function(f){ if(f !== not){ KEYS[f].forEach(function(x){ K[x] = W[x]; }); if(f === 'hair') dress(K, r); } }); if(!not || !same(K, W, not)) return K; } return null; };
       for(i = 0; i < facts.length; i++) kids.push(like(W.g, facts[i]));
       if(!alone(W, facts)) kids.push(like(W.g === 'he' ? 'she' : 'he', null));
-      while(kids.length < n){ var K = child(r() < .5 ? 'he' : 'she', use, r); if(!fits(K, W, facts)) kids.push(K); }
+      while(kids.length < n){ var K = child(r() < .5 ? 'he' : 'she', now, r); if(!fits(K, W, facts)) kids.push(K); }
       if(!kids.every(Boolean) || !clear(kids)) continue;
       if(kids.some(function(K){ return !K || (K.g === 'he' && K.top === 'dress'); }) || count(kids, function(K){ return fits(K, W, facts); }) !== 1) continue;
       return finish({ L: LEVELS[6], rows: [], kids: kids, g: W.g, facts: facts, lines: facts.map(function(f){ return say(W, f); }) }, W, r);

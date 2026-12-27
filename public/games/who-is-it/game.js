@@ -178,13 +178,14 @@ function line(){
       else { var g = el('span', 'gap' + (x.gap === 'any' ? ' wide' : '')); b.appendChild(g); if(i === ps.length - 1) b.appendChild(document.createTextNode(m === 'tell' ? '.' : '?')); }
     });
   }
-  if(phase === 'build') say(m === 'tell' ? T('pickTell') : C.intro(R.g), m === 'tell' ? LANG : 'en');
+  if(phase === 'build'){ if(m === 'tell') say(T('pickTell'), LANG); else { say(C.intro(R.g), 'en'); $('pick').hidden = false; } }   // who it is, in English, and what to do, in the player's language
   if(phase === 'listen') say('', LANG);
   $('hear').hidden = m === 'tell' && phase === 'build';
   trans(false); marks();
 }
 var said = [];   // the English sentences a tap on "translate" puts into the player's language
 function say(t, lang, html){
+  $('pick').hidden = true;   // one thing to do at a time: a message takes its place
   var s = $('say'); if(html) s.innerHTML = t; else s.textContent = t; s.lang = lang; s.dir = lang === 'en' ? 'ltr' : 'auto'; s.classList.toggle('ui', lang !== 'en' || !!html);
 }
 function mine(){ if(mode() === 'listen') return shown ? R.lines : []; return phase === 'build' ? said.length ? said : mode() === 'ask' ? [C.intro(R.g)] : [] : q ? [C.text(q, R.L)].concat(said) : said; }
@@ -249,7 +250,7 @@ function tapTile(k, w){
   if(!r.err && C.done(P, R.L)){ line(); go1(); return; }
   line();
   if(r.err === 'gender'){ wrong++; nudge('sayRow'); voice([src(C.intro(R.g))]); return; }   // "It is a girl. Who is she?"
-  if(r.err) say(T(r.err === 'aux' ? (mode() === 'tell' ? 'e_has' : 'e_does') : P.k === 'pos' ? 'e_his' : 'e_he'), LANG, true);
+  if(r.err) say(T(r.err === 'aux' ? (mode() === 'tell' ? 'e_has' : P.k === 'have' ? 'e_does' : 'e_is') : P.k === 'pos' ? 'e_his' : 'e_he'), LANG, true);
   if(used(k, w) || r.err) voice([tileSrc(w)]); else hush();
 }
 function nudge(id){ var e = $(id); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); }
@@ -436,6 +437,7 @@ document.addEventListener('visibilitychange', function(){ if(document.visibility
 var rz = null; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(refit, 60); });
 if(window.ResizeObserver) new ResizeObserver(function(){ place(); }).observe(field);   // a message of three lines takes room from the children
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(refit);   // the rows were measured before the letters came
+$('pick').textContent = T('pick'); $('pick').lang = LANG;
 $('place').innerHTML = A.PLACE; $('who').innerHTML = A.ui('who');
 field.setAttribute('aria-label', T('kids')); $('tray').setAttribute('aria-label', T('words'));
 window.CDE_PLAYING = function(){ return $('card').hidden; };   // when the pause button shows (next-game.js)
