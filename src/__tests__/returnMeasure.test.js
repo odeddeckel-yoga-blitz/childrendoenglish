@@ -91,18 +91,20 @@ describe('B1b: h1 and first-return buckets (public/land-beacon.js)', () => {
     expect(localStorage.getItem(RET_KEY)).toBe('n');
   });
 
-  it.each(['/es/', '/es/juegos/', '/games/word-zapper/?lang=es'])('a Spanish page (%s) sets no flag, counts no first tap and no first return, and drops a flag it finds', (url) => {
+  // The Spanish privacy page names the count (privacyReturnCount.test.js ties the two together).
+  it.each(['/es/', '/es/juegos/', '/games/word-zapper/?lang=es'])('a Spanish page (%s) counts the first tap and the first return like every other page, once', (url) => {
     const tap = load(url);
     tap();
-    expect(items('vis')).toEqual(['vis@new']);
-    expect(localStorage.getItem(RET_KEY)).toBeNull();
+    // a page without a game has no play tap, in every language: it only notes that the browser is new
+    const game = url.startsWith('/games/');
+    expect(b1()).toEqual(game ? ['vis@h1'] : []);
+    expect(localStorage.getItem(RET_KEY)).toBe(game ? 'h' : 'n');
     localStorage.setItem('cde_seen', daysAgo(1));
     localStorage.setItem(RET_KEY, 'h');
     load(url);
-    expect(items('vis')).toEqual(['vis@r1']);
+    expect(b1()).toEqual(['vis@fr1']);
     expect(localStorage.getItem(RET_KEY)).toBeNull();
-    load('/games/word-zapper/'); localStorage.setItem(RET_KEY, 'n'); // first seen on an English page, then a tap on a Spanish one
-    load(url)();
+    load(url);
     expect(b1()).toEqual([]);
   });
 
