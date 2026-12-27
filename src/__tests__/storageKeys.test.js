@@ -21,6 +21,7 @@ const KEYS = {
   cde_bs_best: 'progress', cde_fe_best: 'progress', cde_oo_best: 'progress', cde_op_best: 'progress', cde_sb_best: 'progress',
   cde_ss_best: 'progress', cde_sp_best: 'progress', cde_t6: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
   cde_tbc: 'progress', // Three Blue Cats: level, wish and the child's own world (which things it kept); no text a child typed
+  cde_wi_best: 'progress', cde_ps_best: 'progress', cde_yi_best: 'progress', // the three grammar games: best stars per level
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
   cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
   'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings',
@@ -32,6 +33,7 @@ const KEYS = {
 const BUILT = {
   'public/component-clicks.js': ['cde_internal'],
   'public/reading.js': ['cde_slow', 'cde_t6'], // data-keep="t6" on the Tnufa pages → cde_t6
+  'public/games/grammar-engine.js': ['cde_wi_best', 'cde_ps_best', 'cde_yi_best'],
 };
 
 const files = (dir) => readdirSync(dir).flatMap((n) => {

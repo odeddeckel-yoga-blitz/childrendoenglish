@@ -77,8 +77,8 @@ export const THINGS = {
 // a weapon: these are pictures for children of six.
 const beard = (f) => P('M23 46 Q23 78 50 79 Q77 78 77 46 Q73 54 64 54 Q50 49 36 54 Q27 54 23 46Z', f) + L('M41 62 Q50 69 59 62', W, 3.6);
 const person = (o, x, y, s) => kid({ ...o, x, y, s });
-const DAD = { skin: tan, hair: 'short', hairColor: '#3b2216', shirt: DG, brows: BROWS.up(), mouth: '', face: beard('#3b2216') };
-const MOM = { skin: tan, hair: 'long', hairColor: '#7a4a2b', shirt: PU, mouth: L('M40 58 Q50 67 60 58', RD, 3.8), face: C(23, 57, 2.4, Y) + C(77, 57, 2.4, Y) };
+export const DAD = { skin: tan, hair: 'short', hairColor: '#3b2216', shirt: DG, brows: BROWS.up(), mouth: '', face: beard('#3b2216') };
+export const MOM = { skin: tan, hair: 'long', hairColor: '#7a4a2b', shirt: PU, mouth: L('M40 58 Q50 67 60 58', RD, 3.8), face: C(23, 57, 2.4, Y) + C(77, 57, 2.4, Y) };
 const SON = { skin: tan, hair: 'spiky', hairColor: '#3b2216', shirt: O, mouth: MOUTH.open() };
 const GIRL = { skin: tan, hair: 'tails', hairColor: '#7a4a2b', shirt: PK, mouth: MOUTH.open() };
 const bear = (x, y, s) => at(x, y, s, C(24, 24, 12, BR) + C(76, 24, 12, BR) + C(50, 50, 34, BR) + E(50, 62, 15, 12, CR) + C(38, 46, 4.4, K) + C(62, 46, 4.4, K) + E(50, 57, 5, 3.6, K));

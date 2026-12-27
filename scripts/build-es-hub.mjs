@@ -9,6 +9,7 @@ import { mkdirSync } from 'fs';
 import { wordSetKit } from './build-unit-pages.mjs';
 import { WORD_COUNT } from '../src/data/wordCount.js';
 import { readingOrder } from './build-reading-pages.mjs';
+import { grammarLinks } from './build-grammar-pages.mjs';
 
 // Game names stay English (they are the games' names); one line each in Spanish.
 const GAME_ES = {
@@ -32,6 +33,9 @@ const GAME_ES = {
   'letter-drop': 'Atrapa las letras de la palabra, en orden.',
   'shopping-list': 'Escucha la lista de compras y elige los alimentos en orden.',
   'three-blue-cats': 'Toca palabras en inglés y el mundo dibujado hace lo que dicen.',
+  'where-is-it': '¿Dónde está el gato? Lee la frase y busca la imagen: in, on, under, next to.',
+  'pronoun-swap': 'Cambia las palabras por un pronombre: he, she, it, we, they.',
+  'yesterday-i': '¿Ayer o ahora? Elige el verbo correcto: played, plays, was, were.',
 };
 
 export function buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collides, CATEGORIES, CATEGORY_NAMES_ES, ES_GLOSSES, GAMES, READINGS }) {
@@ -71,6 +75,11 @@ export function buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collid
     <section class="section" aria-labelledby="games-h">
       <h2 id="games-h" class="section-title">Juegos en inglés, con las instrucciones en español</h2>
       <div class="unit-grid">${games.map((g) => card(`/games/${g.id}/?lang=es`, `<span lang="en">${escapeHtml(g.name)}</span>`, escapeHtml(GAME_ES[g.id]))).join('\n        ')}
+      </div>
+    </section>
+    <section class="section" aria-labelledby="gram-h">
+      <h2 id="gram-h" class="section-title">Gramática en inglés para primaria</h2>
+      <div class="unit-grid">${grammarLinks('es').map((g) => card(g.href, escapeHtml(g.name), `La regla en español, el juego <span lang="en">${escapeHtml(g.gameName)}</span> y una ficha para imprimir con soluciones.`)).join('\n        ')}
       </div>
     </section>
     <section class="section" aria-labelledby="read-h">

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { WORDS, CATEGORIES } from '../data/words.js';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../data/arcadeGames.js';
-import { GAME_HUB, SKILLS, GRADE_GROUPS } from '../data/gameHub.js';
+import { GAME_HUB, SKILLS, GRADE_GROUPS, GRAMMAR_SINCE } from '../data/gameHub.js';
 import { GAME_TOPICS } from '../data/gameTopics.js';
 import { MIN_TOPIC_WORDS, gameOnTopic, howTopic, topicPath, topicSlug } from '../data/topicPages.js';
 import { gameWords } from '../../scripts/game-first.mjs';
@@ -123,11 +123,19 @@ describe('order and game of the day', () => {
     }
   });
   it('a new game leads Start here for 30 days, for the grades it fits, and then takes its place by plays', () => {
-    const list = [...GAMES.filter((g) => g.id !== 'three-blue-cats'), { id: 'three-blue-cats', name: 'Three Blue Cats' }];
-    const on = (d) => startHere(byPlays(list, null), 6, { generatedAt: d });
-    expect(on('2027-01-10')[0]).toMatchObject({ game: { id: 'three-blue-cats' }, groups: ['all', 'g12', 'g3', 'g4', 'g56'] });
-    expect(on('2027-03-01')[0].game.id).not.toBe('three-blue-cats');
-    for (const { id } of GAMES.filter((g) => g.id !== 'three-blue-cats')) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(false);
+    const fresh = GAMES.filter((g) => isNew(g.id, { generatedAt: '2027-01-10' })).map((g) => g.id), old = GAMES.filter((g) => !GAME_HUB[g.id].since);
+    expect(fresh).toContain('three-blue-cats');
+    const on = (d) => startHere(byPlays(GAMES, null), 6, { generatedAt: d });
+    expect(on('2027-01-10').slice(0, fresh.length).map((x) => x.game.id).sort()).toEqual([...fresh].sort());
+    expect(on('2027-01-10').find((x) => x.game.id === 'three-blue-cats').groups).toEqual(['all', 'g12', 'g3', 'g4', 'g56']);
+    expect(on('2028-03-01')[0].game.id).toBe(byPlays(GAMES, null)[0].id);
+    for (const { id } of old) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(false);
+  });
+  it('the three grammar games share one day (GRAMMAR_SINCE): not set yet, they are not "New"; set, they all are', () => {
+    const ids = ['where-is-it', 'pronoun-swap', 'yesterday-i'];
+    expect(new Set(ids.map((id) => GAME_HUB[id].since))).toEqual(new Set([GRAMMAR_SINCE]));
+    if (GRAMMAR_SINCE) expect(GRAMMAR_SINCE).toMatch(/^20\d\d-\d\d-\d\d$/);
+    for (const id of ids) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(!!GRAMMAR_SINCE && Date.parse('2027-01-10') - Date.parse(GRAMMAR_SINCE) <= 30 * 864e5);
   });
   it('byPlays follows the counts', () => {
     const s = { games: { 'read-it': { opens: 9 }, 'word-zapper': { opens: 3 } } };
@@ -205,6 +213,13 @@ describe('the built hub pages', () => {
   });
   it('...and a wrong link is caught', () => {
     expect(deadLinks('<a href="/games/no-such-topic/">x</a><a href="#nope">y</a><a href="/app?practice=cars">z</a><a href="/games/#nope">w</a>', has, PARTS)).toHaveLength(4);
+  });
+
+  it('a link in the text below the hub is in a sentence or a heading of its own, never a bare list entry: those are lower than a finger', () => {
+    for (const p of ALL) {
+      const d = new DOMParser().parseFromString(page(p), 'text/html');
+      expect([...d.querySelectorAll('.prose a')].filter((a) => !a.closest('p, h3, details') && !a.matches('.btn, .share')).map((a) => a.outerHTML), p).toEqual([]);
+    }
   });
 
   it('no emoji and no emoji picture; one h1; a title, a description and an address of their own', () => {
