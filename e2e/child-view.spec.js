@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import process from 'node:process';
 import { GAME_HUB } from '../src/data/gameHub.js';
-import { SIZES, GAMES, Child, install } from './lib/child-view.mjs';
+import { SIZES, GAMES, Child, install, onShell } from './lib/child-view.mjs';
 
 test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
 // the sizes and the touch are set here, so every test runs in one of the two projects: every second one in the other, which
@@ -28,7 +28,7 @@ const verdict = (found, listed) => [...found.filter((x) => !listed.includes(x)).
 const SHOTS = process.env.CHILD_VIEW_SHOTS;   // a folder: keep a picture of every state
 
 async function walk(page, id, lang) {
-  const g = GAMES[id], c = new Child(page, id), found = new Set(), seen = new Set(), errors = [];
+  const g = GAMES[id] || onShell, c = new Child(page, id), found = new Set(), seen = new Set(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await install(page);
   await page.goto(`/games/${id}/index.html?lang=${lang}`);
@@ -118,6 +118,19 @@ Object.keys(GAMES).flatMap((id) => ['en', 'he', 'es'].map((lang) => [id, lang]))
     if (SHOTS) fs.appendFileSync(`${SHOTS}/faults.jsonl`, JSON.stringify({ id, lang, ms: Date.now() - t0, ...r }) + '\n');
     const mine = (l) => l.filter((k) => k.game === id && (!k.lang || k.lang.includes(lang)));
     expect([...verdict(r.found, mine(KNOWN).flatMap((k) => k.faults)), ...verdict(r.missed.map((s) => `nobody saw the screen "${s}"`), mine(UNREACHED).flatMap((k) => k.states).map((s) => `nobody saw the screen "${s}"`))]).toEqual([]);
+  });
+});
+
+// the starter for new games (templates/next-game): not published, so its files are handed to the page here. What it gets wrong,
+// every game made from it would get wrong.
+['en', 'he', 'es'].forEach((lang, n) => {
+  test(`child view: the starter for new games, ${lang}`, async ({ page }) => {
+    once(n);
+    test.setTimeout(120000);
+    const at = (f) => [`templates/shared/${f}`, `public/games/${f}`].find((p) => fs.existsSync(p));
+    await page.route(/\/games\/(starter-game\/|game-shell\.)/, (r) => { const f = new URL(r.request().url()).pathname.replace('/games/', ''); return r.fulfill({ path: f.startsWith('starter-game/') ? f.replace('starter-game', 'templates/next-game') : at(f) }); });
+    const r = await walk(page, 'starter-game', lang);
+    expect([r.found, r.missed]).toEqual([[], []]);
   });
 });
 
