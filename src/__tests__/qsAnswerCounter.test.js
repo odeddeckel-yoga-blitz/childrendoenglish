@@ -60,12 +60,9 @@ describe('api/land qs answer-counter pin', () => {
     expect(await post(bad)).toEqual([]);
   });
 
-  it('a crawler UA never stores a qs row (one bot_ev tally only)', async () => {
+  it('a crawler UA never stores a qs row', async () => {
     await post(['map_a1', 'letter_a2'], BOT);
-    const learn = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql));
-    expect(learn).toHaveLength(1);
-    expect(learn[0].sql).toMatch(/'bot_ev', 'batch'/);
-    expect(learn[0].values).not.toContain('qs');
+    expect(calls.filter((c) => /cde_learn/i.test(c.sql))).toEqual([]);   // it waits for the next person's visit (api/land.js)
   });
 });
 
