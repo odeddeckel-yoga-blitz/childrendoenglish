@@ -338,6 +338,8 @@ function announce(word){
     return;
   }
   if(en) en.textContent=word.en;
+  /* thirteen or thirty is for the ear: the meaning would say which one. It stays away until the first answer (miss() shows it) */
+  if(twinOf(word)&&!muted){ showGloss(L10N('careful','Listen first, then tap')); speak(word); return; }
   const k=KNOWS[word.id]||0;
   showGloss(meaning,k>=3?-1:k===2?2500:0);     // known: no translation; nearly: it comes only when the child needs longer
   speak(word);

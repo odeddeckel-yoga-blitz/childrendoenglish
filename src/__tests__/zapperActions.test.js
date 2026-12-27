@@ -70,6 +70,20 @@ describe('numbers that sound alike', () => {
     }
     expect(met).toBeGreaterThan(20); expect(seen.size).toBeGreaterThanOrEqual(3);
   });
+  it.each(['he', 'es', 'en'])('%s: thirteen or thirty is for the ear: no meaning and no numeral beside the word before the first answer', async (lang) => {
+    const g = openGame('word-zapper', `?topic=numbers&lang=${lang}`); g.start(); await tick(3000); await to(3);
+    const T = window.CDE_TOPICS, line = () => document.getElementById('targetHe').textContent, told = [], after = []; let ear = 0;
+    for (let i = 0; i < 80; i++) {
+      const me = window.WZ.dbg.targetWord(), w = T.get(me), x = T.get(T.twin(me)); await tick(300);
+      if (x && window.WZ.dbg.targetWord() === me) {
+        ear++; for (const ms of [0, 2600]) { if (ms) await tick(ms); if (window.WZ.dbg.targetWord() === me && [w.he, w.es, x.he, x.es].some((m) => line().includes(m)) || /[0-9]/.test(line())) told.push(`${me}: ${line()}`); }
+        const wrong = window.WZ.dbg.spriteIds().find((id) => id !== me);
+        if (window.WZ.dbg.targetWord() === me && wrong && after.length < 5) { window.WZ.dbg.wrongForTest(); if (window.WZ.dbg.targetWord() === me) after.push(line() === (w[lang] === w.en ? '\u00a0' : w[lang])); }
+      }
+      window.WZ.dbg.solveForTest(); await tick(200);
+    }
+    expect(told.slice(0, 3)).toEqual([]); expect(ear).toBeGreaterThan(20); expect(after.length).toBeGreaterThan(2); expect(after, 'after an answer the meaning helps again').not.toContain(false);
+  });
   it('a run without a topic and the other games keep them apart', async () => {
     const g = openGame('word-zapper'); g.start(); await tick(2000); await to(3);
     for (let i = 0; i < 30; i++) { expect(pairs(window.WZ.dbg.spriteIds()).filter(([a, b]) => window.CDE_TOPICS.byEar(a, b))).toEqual([]); window.WZ.dbg.solveForTest(); await tick(500); }
