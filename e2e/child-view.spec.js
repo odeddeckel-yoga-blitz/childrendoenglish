@@ -15,8 +15,15 @@ test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true
 const once = (n) => test.skip(test.info().project.name !== ['chromium', 'mobile'][n % 2], 'runs once, in the other project');
 
 const STATES = ['start', 'play', 'wrong', 'level', 'play2', 'level2', 'end'];
-const KNOWN = [];
-const UNREACHED = [];
+// what is wrong in the live games today, each with its reason. "360 end | ..." = on the 360 px phone, at the end of the game
+const both = (x) => ['360 ' + x, '390 ' + x];
+const KNOWN = [
+  { game: 'robot-chef', faults: both('end | game end: a.cde-btn is as strong as the next step'), why: '"Free kitchen" leads, but it is a small button above a large card with a picture and a full-width "Play next"' },
+  { game: 'word-memory', faults: both('play2 | play: nothing says what to do'), why: 'the line "Find each picture and its English word" stands on level 1 only' },
+];
+// screens the walk never sees, by game. Not a screen of its own, so not listed: the answers of Letter Drop and Word Zapper move
+// (they are touched, but not measured), and what is drawn on the canvas of Word Zapper and Category Conveyor cannot be read.
+const UNREACHED = ['word-zapper', 'category-conveyor', 'spelling-forge'].map((game) => ({ game, states: ['level', 'play2', 'level2'], why: 'the levels run on: there is no card between them' }));
 
 const SHOTS = process.env.CHILD_VIEW_SHOTS;   // a folder: keep a picture of every state
 
@@ -34,7 +41,6 @@ async function walk(page, id, lang) {
       if (sizes.length > 1) { await page.setViewportSize({ width, height }); await page.waitForTimeout(90); }
       const r = await page.evaluate(([f, a]) => [...window.__cv[f](...a), ...window.__cv.cut()], [rule, arg || []]);
       for (const x of r) found.add(`${width} ${state} | ${x}`);
-      if (width === 360 && (lang === 'en' || r.length)) console.log(`\nSHOT ${id}-${lang}-${state} ${(await page.screenshot({ type: 'jpeg', quality: 35 })).toString('base64')}`);   // draft: read out
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${id}-${lang}-${width}-${state}.png` });
     }
     seen.add(state);
@@ -96,7 +102,6 @@ Object.keys(GAMES).flatMap((id) => ['en', 'he', 'es'].map((lang) => [id, lang]))
     once(n);
     test.setTimeout(120000);
     const t0 = Date.now(), r = await walk(page, id, lang);
-    console.log(`\nFAULTS ${JSON.stringify({ id, lang, ms: Date.now() - t0, ...r })}`); if (!SHOTS) return;   // draft: read out only
     if (SHOTS) fs.appendFileSync(`${SHOTS}/faults.jsonl`, JSON.stringify({ id, lang, ms: Date.now() - t0, ...r }) + '\n');
     const mine = (l) => l.filter((k) => k.game === id && (!k.lang || k.lang.includes(lang)));
     expect(r.found).toEqual(mine(KNOWN).flatMap((k) => k.faults).sort());
@@ -134,6 +139,8 @@ test('planted faults: the start screen, a round and a wrong answer', async ({ pa
   expect(await plant(page, rule, { css: '#app .tip{display:none}', lid: '#app .hud-label' })).toEqual(['play: the instruction div.hud-label is under #lid']);
   expect(await plant(page, rule, { lid: '#app .opt' })).toEqual(['play: an answer (button.opt) is under #lid']);
   expect(await plant(page, rule, { css: '#app .grid{margin-top:600px}' })).toEqual(['play: an answer (button.opt) is below the screen']);
+  const word = () => { const b = document.querySelector('#app .opt'), w = document.createElement('span'), q = document.createElement('i'); b.style.position = 'relative'; w.textContent = 'quiet'; w.style.cssText = 'position:absolute;left:4px;top:4px'; b.append(w); const at = w.getBoundingClientRect(); q.id = 'speaker'; q.style.cssText = `position:fixed;background:#18203a;left:${at.right - 8}px;top:${at.top}px;width:20px;height:20px`; b.after(q); return () => { w.remove(); q.remove(); }; };
+  expect(await plant(page, rule, { run: word })).toEqual(['play: the word on an answer is under #speaker']);
   expect(await plant(page, ['cut'], {})).toEqual([]);
   expect(await plant(page, ['cut'], { css: '#app .hud-level{width:40px;overflow:hidden;white-space:nowrap;margin:auto}' })).toEqual(['cut text: cut at the side in div.hud-level']);
   expect(await plant(page, ['cut'], { css: '#app .hud-level{white-space:nowrap;letter-spacing:40px}' })).toEqual(['cut text: runs off the side of the screen in div.hud-level']);
@@ -160,7 +167,7 @@ test('planted faults: the card after a level (as it was before 12-27) and the ca
   const old = () => { const b = document.querySelector('#nextLevelBtn'), n = window.CDE_WAY.gameCard(window.CDE_WAY.next('three-blue-cats'), 'next'); n.go.classList.remove('go'); b.classList.remove('nxt'); document.querySelector('#freeBtn').after(n.box); return () => { n.box.remove(); b.classList.add('nxt'); }; };
   expect(await plant(page, ['level'], { run: old })).toEqual(['level end: the way out (div.cde-nx) is nearly as large as going on']);
   expect(await plant(page, ['level'], { run: () => { const h = document.querySelector('#cardTitle'), a = document.createElement('a'); a.href = '/games/'; a.textContent = 'All games'; h.after(a); return () => a.remove(); } })).toEqual(['level end: the way out (a) stands above or beside going on']);
-  expect(await plant(page, ['level'], { css: '#card .stars{margin-top:-40px}' })).toEqual(['card: svg lies on the heading']);
+  expect(await plant(page, ['level'], { css: '#card .stars{margin-top:-40px}' })).toEqual(['card: the heading is under svg']);
   expect(await plant(page, ['level'], { css: '#freeBtn{width:100%;min-height:90px !important;background:#18203a !important}' })).toEqual(['level end: #freeBtn is as strong as going on']);
   await page.evaluate(`(${GAMES['three-blue-cats'].last})()`);
   expect(await c.playOn()).toBe(true);

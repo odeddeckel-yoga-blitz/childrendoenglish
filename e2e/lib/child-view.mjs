@@ -30,7 +30,7 @@ export async function install(page) {
 
 // ---- the rules, in the page as window.__cv ----
 function rules() {
-  const W = () => innerWidth, H = () => innerHeight;
+  const root = document.documentElement, W = () => root.clientWidth, H = () => root.clientHeight;   // not innerWidth: a phone zooms out when something is too wide
   const box = (e) => e.getBoundingClientRect();
   const all = (sel, root = document) => [...root.querySelectorAll(sel)];
   const shown = (e) => !!e && e.getClientRects().length > 0 && box(e).width > 2 && box(e).height > 2 && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
@@ -72,7 +72,7 @@ function rules() {
     try {
       for (const { r } of lines(e)) for (const x of [r.left + 3, r.left + r.width / 2, r.right - 3]) {
         const y = r.top + r.height / 2; if (x < 0 || x > W() || y < 0 || y > H()) continue;
-        for (const o of document.elementsFromPoint(x, y)) { if (o === e || e.contains(o) || o.contains(e)) break; if (o.tagName !== 'CANVAS' && paints(o) && o.checkVisibility({ checkOpacity: true })) return name(o); }
+        for (const o of document.elementsFromPoint(x, y)) { if (o === e || e.contains(o) || o.contains(e)) break; if (o.tagName !== 'CANVAS' && paints(o) && o.checkVisibility({ checkOpacity: true })) return name(o.closest('svg') || o); }
       }
       return '';
     } finally { off.remove(); }
@@ -118,7 +118,7 @@ function rules() {
     else if (window.CDE_LANG === 'he' && !can.some((e) => /[֐-׿]/.test(words(e)))) out.push('play: the instruction is not in Hebrew');
     const opts = all(o.opts).filter((e) => shown(e) && !e.disabled);
     if (!opts.length && !o.canvas) out.push('play: no answers to tap');
-    for (const e of opts) { const row = e.closest('.row'); if (row && row.scrollWidth > row.clientWidth + 2) continue; const w = reach(e); if (w) out.push(`play: an answer (${name(e)}) is ${w}`); }
+    for (const e of opts) { const row = e.closest('.row'); if (row && row.scrollWidth > row.clientWidth + 2) continue; const w = reach(e), c = w ? '' : covered(e); if (w) out.push(`play: an answer (${name(e)}) is ${w}`); if (c) out.push(`play: the word on an answer is under ${c}`); }
     return [...new Set(out)];
   };
   // 3. after a wrong answer: a line that can be read, new since the tap, and a way to go on under the finger
@@ -203,11 +203,11 @@ export const GAMES = {
   'odd-one-out': twelve('OO'),
   'true-or-false': twelve('TF'),
   'simon-says': twelve('SS'),
-  'rhyme-time': twelve('RT', { miss: 'wrongForTest', ask: '#app .ask, #app .feedback' }),
+  'rhyme-time': twelve('RT', { miss: 'wrongForTest', ask: '#app .prompt' }),
   'missing-letter': twelve('ML', { miss: 'wrongForTest' }),
   'shopping-list': twelve('SL', { miss: 'wrongForTest' }),
   'sentence-builder': twelve('SB', { opts: '#app .tile' }),
-  'letter-drop': twelve('LD', { miss: 'wrongForTest', opts: '#app .none', canvas: true, falling: true, ready: () => window.LD.LEVELS.forEach((l) => { l.fall /= 3; l.gap /= 3; }) }),
+  'letter-drop': twelve('LD', { miss: 'wrongForTest', opts: '#app .none', canvas: true, falling: true, ready: () => window.LD.LEVELS.forEach((l) => { l.fall /= 6; l.gap /= 6; }) }),
   'picture-bingo': twelve('PB', { miss: 'wrongForTest', ask: '#fb, #sayBtn', opts: '#app .sq, #notOn', say: '#fb', key: () => document.querySelector('#hud')?.getAttribute('data-call') }),
   'word-memory': {
     ...base, ask: '#app .tip', opts: '#app .mc:not(.done)', say: '#wmMoves', key: () => String(window.WM.dbg.state.found),
