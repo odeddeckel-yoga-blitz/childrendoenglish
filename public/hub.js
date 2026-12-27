@@ -1,6 +1,7 @@
 /* Hub pages: grade buttons, "start fresh", tap a word to hear it, the skill filter of /games/. No counting here. */
 (function () {
   'use strict';
+  var CLIP_V = { socks: 2, panda: 2, pizza: 2, 'a-hundred': 2, bake: 2, bear: 2, cannon: 2, cereal: 2, drawer: 2, fat: 2, igloo: 2, kite: 2, pasta: 2, pig: 2, pink: 2, scarf: 2, scissors: 2, xylophone: 2, yarn: 2, zoo: 2 }; // recorded again: a new address, as in src/data/clipVersions.js
   var d = document, h = d.documentElement;
   var forget = function (k) { try { localStorage.removeItem(k); } catch (e) { /* storage blocked: nothing was kept */ } };
 
@@ -28,7 +29,7 @@
     var w = e.target.closest && e.target.closest('.w[data-a]'); if (!w) return;
     if (au) au.pause();
     stop();
-    au = new Audio('/audio/' + w.getAttribute('data-a') + '.mp3'); on = w; w.classList.add('on');
+    au = new Audio('/audio/' + w.getAttribute('data-a') + '.mp3' + (CLIP_V[w.getAttribute('data-a')] ? '?v=' + CLIP_V[w.getAttribute('data-a')] : '')); on = w; w.classList.add('on');
     au.onended = au.onerror = stop;
     var p = au.play(); if (p && p.catch) p.catch(stop);
   });

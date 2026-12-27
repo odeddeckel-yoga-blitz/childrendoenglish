@@ -55,7 +55,7 @@ function beacon(ev,item){
 }
 beacon('g_open','letter-twins');
 
-var CLIP_V={socks:2,panda:2,pizza:2}; // recorded again: a new address, as in src/data/clipVersions.js
+var CLIP_V={socks:2,panda:2,pizza:2,'a-hundred':2,bake:2,bear:2,cannon:2,cereal:2,drawer:2,fat:2,igloo:2,kite:2,pasta:2,pig:2,pink:2,scarf:2,scissors:2,xylophone:2,yarn:2,zoo:2}; // recorded again: a new address, as in src/data/clipVersions.js
 var clip=null;
 function play(word){
   try{
