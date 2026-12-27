@@ -32,7 +32,7 @@ const GAME_ES = {
   'simon-says': 'Escucha la orden y toca la acción.',
   'letter-drop': 'Atrapa las letras de la palabra, en orden.',
   'shopping-list': 'Escucha la lista de compras y elige los alimentos en orden.',
-  'three-blue-cats': 'Toca palabras en inglés y el mundo dibujado hace lo que dicen.',
+  'three-blue-cats': 'Números, colores y lugares: toca palabras en inglés y el mundo dibujado hace lo que dicen.',
   'robot-chef': 'Escucha qué quiere cada niño y dile al robot, en inglés, qué cocinar.',
   'treasure-map': 'Escucha el camino en inglés (Turn left at the bank) y lleva al pirata al tesoro.',
   'who-is-it': 'Pregunta en inglés (¿pelo rojo?, ¿sombrero verde?) y descubre quién es.',

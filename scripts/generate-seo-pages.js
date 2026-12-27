@@ -77,7 +77,7 @@ function writePage(path, html) {
 const SITE_HEAD = {
   he: { dir: 'rtl', links: [['/he/', 'Children Do English'], ['/he/english-games/', 'משחקים'], ['/he/#teachers', 'למורים'], ['/', 'EN', 'en', 'English'], ['/es/', 'ES', 'es', 'Español']] },
   // Step 4 (mockup b, 11-08): the es switch names the languages (English · עברית · Español), not codes.
-  es: { dir: 'ltr', links: [['/es/', 'Children Do English'], ['/games/', 'Juegos'], ['/printable-flashcards/spanish/', 'Tarjetas'], ['/', 'English', 'en', 'English'], ['/he/', 'עברית', 'he', 'עברית'], ['/es/', 'Español', 'es', 'Español', true]] },
+  es: { dir: 'ltr', links: [['/es/', 'Children Do English'], ['/es/primaria/#games-h', 'Juegos'], ['/printable-flashcards/spanish/', 'Tarjetas'], ['/', 'English', 'en', 'English'], ['/he/', 'עברית', 'he', 'עברית'], ['/es/', 'Español', 'es', 'Español', true]] },
   // 'Teachers' (step 4, 11-08): the teacher door in the English header (kit §3f Q10); /teachers/ is English only for now.
   // The language links use names, as on the es header (mockups a/b).
   en: { dir: 'ltr', links: [['/', 'Children Do English'], ['/games/', 'Games'], ['/printable-flashcards/', 'Printables'], ['/teachers/', 'Teachers'], ['/he/', 'עברית', 'he', 'עברית'], ['/es/', 'Español', 'es', 'Español']] },
@@ -1817,7 +1817,7 @@ function buildSpanishLandingPage() {
   <div class="stats-bar">
     <div class="stat"><div class="stat-num">${WORDS_N}</div><div class="stat-label">palabras</div></div>
     <div class="stat"><div class="stat-num">${CATEGORIES.length}</div><div class="stat-label">categorías</div></div>
-    <div class="stat"><div class="stat-num">11</div><div class="stat-label">pasos de práctica</div></div>
+    <div class="stat"><div class="stat-num">${STEP_COUNT}</div><div class="stat-label">pasos de práctica</div></div>
     <div class="stat"><div class="stat-num">3</div><div class="stat-label">niveles</div></div>
   </div>
 
@@ -1839,7 +1839,7 @@ function buildSpanishLandingPage() {
         <div class="feature-card">
           <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg></div>
           <h3>Quizzes divertidos</h3>
-          <p>Una escalera de 11 pasos — tarjetas, quizzes, letras que faltan, oraciones y juegos arcade — que convierte el aprendizaje en un juego.</p>
+          <p>Una escalera de ${STEP_COUNT} pasos — tarjetas, quizzes y juegos arcade — que convierte el aprendizaje en un juego.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-file-text"/></svg></div>
@@ -3099,7 +3099,7 @@ const aboutExtraEn = `    <div class="section">
       <p>Every word includes a definition, example sentence, phonetic pronunciation, and Hebrew and Spanish translations &mdash; made for kids learning English from Hebrew or Spanish.</p>
     </div>`;
 const trustUrls = buildTrustPages({ SITE, distDir, writePage, FACTS_EN, FACTS_HE, extraEn: aboutExtraEn,
-  nums: { words: WORDS_N, cats: CATEGORIES.length, games: FACT_GAMES, band1: FACT_BAND1_N, units: FACT_UNITS_N, es: FACT_ES_N, total: WORDS.length } });
+  nums: { words: WORDS_N, cats: CATEGORIES.length, games: FACT_GAMES, steps: STEP_COUNT, band1: FACT_BAND1_N, units: FACT_UNITS_N, es: FACT_ES_N, total: WORDS.length } });
 console.log(`  \u2713 ${trustUrls.join(' ')}`);
 
 // --- 404 (scripts/build-404.mjs): site header + home/games/words, localized by the /he/ or /es/ prefix ---
