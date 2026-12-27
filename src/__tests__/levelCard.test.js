@@ -21,18 +21,11 @@ beforeEach(() => { document.body.innerHTML = '<div id="box"><p class="score">6 /
 afterEach(() => { vi.useRealTimers(); document.body.innerHTML = ''; localStorage.clear(); });
 
 describe('the card after a level', () => {
-  it.each([['en', 'Level 1 of 7 done!', 'Right on the first try:'], ['he', 'שלב 1 מתוך 7 הושלם!', 'נכון כבר בניסיון הראשון:']])('%s: names the level, and says what the figure counts', (lang, title, label) => {
+  it.each([['en', 'Level 1 of 7 done!', 'Right on the first try:'], ['he', 'שלב 1 מתוך 7 הושלם!', 'נכון כבר בניסיון הראשון:'], ['es', '¡Nivel 1 de 7 completado!', 'Bien al primer intento:']])('%s: names the level, and says what the figure counts', (lang, title, label) => {
     shared(lang);
     expect(window.CDE_LVL(1, 7)).toBe(title);
     window.CDE_SCORE(document.querySelector('.score'));
     expect(document.querySelector('.score').previousElementSibling.textContent).toBe(label);
-  });
-  it('es keeps its old text for now', () => {
-    shared('es');
-    window.CDE_STRINGS = { es: { levelDone: '¡Nivel completado!' } };
-    expect(window.CDE_LVL(1, 7)).toBe('¡Nivel completado!');
-    window.CDE_SCORE(document.querySelector('.score'));
-    expect(document.querySelectorAll('#box p')).toHaveLength(1);
   });
   it('no game shows a bare "6 / 8" or a level title without its number', () => {
     const bad = [];
