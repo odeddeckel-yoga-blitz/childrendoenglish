@@ -67,8 +67,12 @@ describe('Treasure Map', () => {
       for (let i = 0; i < 6; i++) { expect(TM().roundKey).toBe(`${l}:${i}`); expect($('#trans').hidden).toBe(true); solve(); }
       expect($('#card').hidden, `card after level ${l + 1}`).toBe(false);
       expect($('#freeBtn')).toBeTruthy();
-      expect([...document.querySelectorAll('#card a')].some((a) => /^\/games\/[a-z-]+\//.test(a.getAttribute('href')))).toBe(true);
-      expect(document.querySelectorAll('#card a.txt, #card .cde-row a').length).toBe(1);
+      if (l < 6) {   // the next level leads (owner 12-27): no card of another game beside it, only the small offer after levels 2, 5, 8
+        expect(document.querySelectorAll('#card .primary').length).toBe(1);
+        expect($('#card .primary').id).toBe('nextLevelBtn'); expect($('#card .primary').classList.contains('nxt')).toBe(true);
+        expect($('#card .cde-nx')).toBe(null); expect($('#card a.txt')).toBe(null);
+        expect(document.querySelectorAll('#card a').length).toBe(l % 3 === 1 ? 1 : 0);
+      } else expect([...document.querySelectorAll('#card a')].some((a) => /^\/games\/[a-z-]+\//.test(a.getAttribute('href')))).toBe(true);
       if (l < 6) $('#nextLevelBtn').click();
     }
     expect($('#card .cde-end')).toBeTruthy();

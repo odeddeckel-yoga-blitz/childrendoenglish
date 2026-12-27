@@ -343,10 +343,12 @@ function levelCard(n, last){
     if(window.CDE_END) window.CDE_END({ game: GAME, again: again, good: true });
     box.appendChild(free);
   } else {
-    box.appendChild(btn('primary', T('nextLevel') + ': ' + T(D.LEVELS[n + 1].id === 'all' ? 'mix' : D.LEVELS[n + 1].id), 'nextLevelBtn', function(){ go(n + 1); }));
-    box.appendChild(free); box.appendChild(nextGame());
+    // the next level is THE button here; another game is offered as in every game: small, below, now and then (next-game.js)
+    box.appendChild(btn('primary nxt', IC('play') + ' ' + T('nextLevel') + ': ' + T(D.LEVELS[n + 1].id === 'all' ? 'mix' : D.LEVELS[n + 1].id), 'nextLevelBtn', function(){ go(n + 1); }));
+    box.appendChild(free);
+    if(window.CDE_LEVEL) window.CDE_LEVEL({ game: GAME, level: n, at: box });
   }
-  if(!box.querySelector('.cde-row')) box.appendChild(allGames());   // the shared end card brings its own
+  if(last && !box.querySelector('.cde-row')) box.appendChild(allGames());   // the shared end card brings its own
   (box.querySelector('[data-kdm-primary]') || box.querySelector('.primary')).focus();
 }
 function levelList(){

@@ -84,8 +84,12 @@ describe('Three Blue Cats', () => {
       }
       expect($('#card').hidden, `card after level ${l + 1}`).toBe(false);
       expect($('#freeBtn')).toBeTruthy();
-      expect([...document.querySelectorAll('#card a')].some((a) => /^\/games\/[a-z-]+\//.test(a.getAttribute('href')))).toBe(true);   // one next game
-      expect([...document.querySelectorAll('#card a.txt, #card .cde-row a')].length).toBe(1);   // all games
+      if (l < 7) {   // the next level leads (owner 12-27): no card of another game beside it, only the small offer after levels 2, 5, 8
+        expect(document.querySelectorAll('#card .primary').length).toBe(1);
+        expect($('#card .primary').id).toBe('nextLevelBtn'); expect($('#card .primary').classList.contains('nxt')).toBe(true);
+        expect($('#card .cde-nx')).toBe(null); expect($('#card a.txt')).toBe(null);
+        expect(document.querySelectorAll('#card a').length).toBe(l % 3 === 1 ? 1 : 0);
+      } else expect([...document.querySelectorAll('#card a')].some((a) => /^\/games\/[a-z-]+\//.test(a.getAttribute('href')))).toBe(true);
       if (lang === 'he') expect(text().replace(/Children Do English/g, '').match(/[A-Za-z]{2,}/g)).toBe(null);
       if (l < 7) $('#nextLevelBtn').click();
     }
@@ -202,13 +206,13 @@ describe('Three Blue Cats', () => {
     expect(plays.pop()).toBe('/games/three-blue-cats/audio/now-the-cat-wants-to-dance.mp3');
   });
 
-  it('the pause card and the level card offer another game; the sound button and the pause button have their own places', () => {
+  it('the pause card and the level list offer another game; the sound button and the pause button have their own places', () => {
     load('en');
     expect(document.documentElement.classList.contains('cde-play')).toBe(true);
     $('#cdePause').click();
     expect($('#cdeCard .cde-nx a').getAttribute('href')).toMatch(/^\/games\/(?!three-blue-cats)[a-z-]+\/$/);
     $('#cdeCard .cde-on').click();
-    for (let i = 0; i < 6; i++) solve();
+    $('#lvl').click();
     expect($('#card .cde-nx a').getAttribute('href')).toMatch(/^\/games\/(?!three-blue-cats)[a-z-]+\/$/);
     expect(read('three-blue-cats', 'index.html')).toMatch(/\.top\{[^}]*right:66px/);
   });

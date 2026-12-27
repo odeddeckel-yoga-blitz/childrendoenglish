@@ -56,9 +56,15 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
       await wishDone(page, key);
     }
     await expect(page.locator('#card .card')).toBeVisible();
-    for (const s of ['#nextLevelBtn', '#freeBtn', '#card .cde-nx a', '#card a.txt']) await expect(page.locator(s)).toBeVisible();
-    expect(await fitProblems(page, ['#nextLevelBtn', '#freeBtn', '#card .cde-nx a', '#card a.txt'])).toEqual([]);
+    for (const s of ['#nextLevelBtn', '#freeBtn']) await expect(page.locator(s)).toBeVisible();
+    expect(await fitProblems(page, ['#nextLevelBtn', '#freeBtn'])).toEqual([]);
     expect(await leak(page)).toEqual([]);
+    // the next level is the biggest button of the card, and no other game stands beside it
+    const [nl, fr] = [await page.locator('#nextLevelBtn').boundingBox(), await page.locator('#freeBtn').boundingBox()];
+    expect(nl.width * nl.height).toBeGreaterThan(1.5 * fr.width * fr.height); expect(nl.y).toBeLessThan(fr.y);
+    await expect(page.locator('#card .cde-nx')).toHaveCount(0);
+    const [ti, st] = [await page.locator('#cardTitle').boundingBox(), await page.locator('#card .stars').boundingBox()];
+    expect(ti.y + ti.height).toBeLessThanOrEqual(st.y + 1); expect(st.y + st.height).toBeLessThanOrEqual(nl.y + 1);   // nothing covers the title
     await page.click('#nextLevelBtn');
     expect(await page.evaluate(() => TBC.roundKey)).toBe('1:0');
     expect(seen).toEqual({ errs: [], land: [] });
