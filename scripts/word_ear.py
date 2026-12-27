@@ -21,7 +21,8 @@ SAME = [{'pear', 'pair', 'pare'}, {'bear', 'bare'}, {'pea', 'pee', 'p'}, {'bee',
         {'feet', 'feat'}, {'cheap', 'cheep'}, {'ten', '10'}, {'three', '3'}, {'peg', 'pegg'}, {'thin', 'thinn'},
         {'men', 'mn'}, {'den', 'denn'}, {'bed', 'bedd'}, {'wet', 'whet'}, {'west', 'wests'}, {'bread', 'bred'},
         {'breed', 'breede'}, {'it', 'itt'}, {'pat', 'patt'}, {'bug', 'bugg'}, {'not', 'knot'}, {'hut', 'hutt'},
-        {'meat', 'meet'}, {'read', 'reed'}, {'need', 'knead'}, {'him', 'hymn'}, {'mat', 'matt'}, {'fin', 'finn'}, {'six', '6'}, {'jam', 'jamb'}, {'wig', 'whig'}, {'beach', 'beech'}, {'math', 'maths'}]
+        {'meat', 'meet'}, {'read', 'reed'}, {'need', 'knead'}, {'him', 'hymn'}, {'mat', 'matt'}, {'fin', 'finn'}, {'six', '6'}, {'jam', 'jamb'}, {'wig', 'whig'}, {'beach', 'beech'}, {'math', 'maths'},
+        {'scarlet', 'scarlett'}, {'bath', 'barth'}]   # the last one: the British voice speaks no r
 _same = {w: g for g in SAME for w in g}
 
 

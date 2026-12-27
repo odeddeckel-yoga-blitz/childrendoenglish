@@ -3,9 +3,12 @@ public/audio/a-hundred.mp3,a hundred,6578ed378ac165bae579bad4dfccb8a54107d8e7,6,
 public/audio/a-quarter-to.mp3,a quarter to,cf66080b45064e2994ec41225e14f3bff4527097,6,6
 public/audio/alphabet.mp3,alphabet,47fe154f1cf21af6fad0d74a8c7cd2000558ac77,6,6
 public/audio/bake.mp3,bake,e0e2ffb58ad3f3252c7ec8410d8ec0dcfe4ff418,6,6
+public/audio/bath.mp3,bath,f5552d9b70c4632d2aebd4fa82e91dd02584836c,6,6
+public/audio/bathtub.mp3,bathtub,6d548baf5361aa620c79ff7d2a60f4cf13eb704b,5,6
 public/audio/bear.mp3,bear,53553f336465f8081483f406a00ef0944e5e63d4,6,6
 public/audio/better.mp3,better,82cc636dd5167d0d6c55acd715da693e64949039,6,6
 public/audio/bird.mp3,bird,4d5827a26d4c97f61bb48edbfbda07355cf8af48,6,6
+public/audio/bone.mp3,bone,7ee55a88ce73b8aab1b7ed169449f44ba618d8f4,6,6
 public/audio/bus-stop.mp3,bus stop,f6184f3be2b3573c195051d760e4ef6f7548a1a5,6,6
 public/audio/bus.mp3,bus,ed440d39550e5101770e1b7e60f1460a0e891a87,6,6
 public/audio/calculator.mp3,calculator,6b43625b566eebe391dd69f0927c2b23e8844173,6,6
@@ -53,6 +56,7 @@ public/audio/hanukkah.mp3,hanukkah,b88d1869ac3fbd728551e4a1f7b454a2d3f17645,6,6
 public/audio/hard.mp3,hard,bf9adb51ba16629ee05a1d15ebf5e00744021019,6,6
 public/audio/hedgehog.mp3,hedgehog,82e436561d54a167307a0dca672bf6135128d8a9,6,6
 public/audio/hen.mp3,hen,16d0d831445069fbbb23ebc5a8c1cc1a28348146,6,6
+public/audio/hockey.mp3,hockey,12cfedefd478882e67098615ed4fd569569f4a0e,5,6
 public/audio/hot-dog.mp3,hot dog,2541b7854c9e7414ddc78c703a2928ad925c5c9f,6,6
 public/audio/igloo.mp3,igloo,c0b08984b88058468288db3aa5cc1a2cbe99b5f9,5,6
 public/audio/iron.mp3,iron,f75cf129fd4d5d347375df9ad00833b72b7cc907,6,6
@@ -71,6 +75,7 @@ public/audio/noisemaker.mp3,noisemaker,e645f0c42626d6372fead4ad16533e008abaa03d,
 public/audio/noon.mp3,noon,1d8a3fefeaacb21c6f264f6a2cba1b46d7072380,6,6
 public/audio/on-the-right.mp3,on the right,6d105b5008942affb2bf963b3fd8ecb44a2997f2,6,6
 public/audio/oven.mp3,oven,4a689f3af3240b587202517c6777788f9d410560,6,6
+public/audio/owl.mp3,owl,3562bcd0776e49aca04ada5e3bd78a41714e1e1f,6,6
 public/audio/painter.mp3,painter,54370f37c68140b4826e60ab9d4e7557ed1f517c,6,6
 public/audio/panda.mp3,panda,6ec98dc01209a700f5375c281f0d3b932d453153,5,6
 public/audio/pasta.mp3,pasta,f4cf7219842a8faa1f0abbfc263096228088eb70,6,6
@@ -89,6 +94,7 @@ public/audio/rain.mp3,rain,09e05e06134d2cb7c8c788326ba52a62caaee4db,6,6
 public/audio/rich.mp3,rich,addbe568a9b9a35341fe5776a0cbaae4364191c2,6,6
 public/audio/s/ab81086bc1.mp3,The cat sat on the mat.,a409b666b819cd52831326801ca52d61f2b5e808,6,6
 public/audio/scarf.mp3,scarf,5b78d9fb3694e76dfd4a9160cbf1ed1abe6880c8,6,6
+public/audio/scarlet.mp3,scarlet,ab6f39a9c69101399a10a5729189fe94c3f739bc,6,6
 public/audio/scissors.mp3,scissors,ad4742e0f2adefaa3bae56316e5f371ad7e60318,6,6
 public/audio/ship.mp3,ship,1efd1184afeea105320ba211e430fb034954be15,6,6
 public/audio/shoes.mp3,shoes,0e55341045d647aafac76d876e605d91e0b6630f,6,6
@@ -101,14 +107,19 @@ public/audio/they.mp3,they,32e8846077a956867a6c3e119cc7cafb129a0848,6,6
 public/audio/thumb.mp3,thumb,6b03bae740b82c21aea5d0897a25b96fdd6ee192,6,6
 public/audio/toilet.mp3,toilet,f0ead7cb63c827acc53480879552cc269e669d14,6,6
 public/audio/tooth.mp3,tooth,6d6a870978af4d48d41b82f31b8e3b1f6827a225,6,6
+public/audio/towel.mp3,towel,abfcdca3f080b235877b125bd4ae8a06743b62ce,6,6
+public/audio/van.mp3,van,fe3c9da07e3c60779451c608933e62e8c79f89e7,6,6
 public/audio/violin.mp3,violin,3e1dbf4767754df0ffc6619085a5cf780d5fbe04,6,6
 public/audio/wall.mp3,wall,6785b502bb4b54acf9b8da1946ff49bd03d009eb,5,6
 public/audio/whale.mp3,whale,1f2aca2d9a6a251c741afaf0920e2f1296e3bbeb,6,6
 public/audio/wheel.mp3,wheel,76ab23e39fa23663b5dd12e3672c37578d010b9f,6,6
 public/audio/windmill.mp3,windmill,194d7f6b22ec81d66dcd723e5a2dfbd3704a95af,6,6
+public/audio/wood.mp3,wood,d2768b196181656c3e1dd6f981076fd82a6e1a90,6,6
 public/audio/world.mp3,world,64bd2911166c1119d6f9c1971eb71f25be8dcdb1,6,6
 public/audio/writer.mp3,writer,a652e52076364444d6b86b514bbe7ef43f90581c,6,6
 public/audio/xylophone.mp3,xylophone,52b8b906e746f38fbe909e96fb4856df4754695d,6,6
 public/audio/yarn.mp3,yarn,9f4fc1afbea5d76197c64de53e145e9c43c0048a,6,6
+public/audio/year.mp3,year,f29e6f903054d51efbac99bf2153a26b0e544c31,5,6
 public/audio/yoga.mp3,yoga,a46f9dce584c14bdcb6eb940aab31ddaea385dec,6,6
+public/audio/zigzag.mp3,zigzag,912c9669d858bbb4c6d3323bad72db4e2481ac0c,5,6
 public/audio/zoo.mp3,zoo,889b3e7be88a63a81293b75747a9e552e264b2f1,5,6
