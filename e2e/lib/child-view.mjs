@@ -30,7 +30,7 @@ export async function install(page) {
 
 // ---- the rules, in the page as window.__cv ----
 function rules() {
-  const root = document.documentElement, W = () => root.clientWidth, H = () => root.clientHeight;   // not innerWidth: a phone zooms out when something is too wide
+  const W = () => document.documentElement.clientWidth, H = () => document.documentElement.clientHeight;   // not innerWidth: a phone zooms out when something is too wide
   const box = (e) => e.getBoundingClientRect();
   const all = (sel, root = document) => [...root.querySelectorAll(sel)];
   const shown = (e) => !!e && e.getClientRects().length > 0 && box(e).width > 2 && box(e).height > 2 && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
