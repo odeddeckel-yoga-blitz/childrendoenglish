@@ -66,8 +66,8 @@ describe('each check sees its fault', () => {
   it('no simple rule wins: a place, the longest, always the same, and the shortcut the game names itself', () => {
     const ask = 'ask: mixed(show, rnd).slice(0, L.hear)', label = 'return { id: w, is: [w] }';
     expect(rules(['core.js', ask, 'ask: show.slice(0, L.hear)']).join()).toMatch(/simple rule \| level 1: place 1 is right in 100% of \d+ questions \(chance 18%\)/);
-    // not only a rule that always wins: here the first picture is right a third of the time instead of a sixth
-    expect(rules(['core.js', ask, 'ask: mixed(show, rnd).sort(function(a, b){ return rnd() < .3 ? (b === show[0]) - (a === show[0]) : 0; }).slice(0, L.hear)']).join()).toMatch(/simple rule \| level 1: place 1 is right in (2|3)\d%/);
+    // not only a rule that always wins: here the first picture leads in 3 of 10 rounds
+    expect(rules(['core.js', ask, 'ask: (function(){ var a = mixed(show, rnd); return rnd() < .3 ? [show[0]].concat(a.filter(function(w){ return w !== show[0]; })) : a; })().slice(0, L.hear)']).join()).toMatch(/simple rule \| level 1: place 1 is right in 3\d% of \d+ questions \(chance 18%\)/);
     expect(rules(['core.js', label, "return { id: w, is: [w], label: w === R.ask[R.at] ? w + ', please, now' : w }"]).join()).toContain('the longest is right in 100%');
     expect(rules(['core.js', ask, "ask: show.indexOf('egg') < 0 ? mixed(show, rnd).slice(0, L.hear) : ['egg'].concat(mixed(show.filter(function(w){ return w !== 'egg'; }), rnd)).slice(0, L.hear)"]).join()).toMatch(/always "egg" is right in/);
     expect(rules(['core.js', ask, 'ask: (function(){ var s = Math.floor(rnd() * show.length); return show.concat(show).slice(s, s + L.hear); })()']).join()).toMatch(/own shortcut "neighbour" is right in/);
