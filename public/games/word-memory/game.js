@@ -10,6 +10,8 @@
    Speech: a tap waits for the word still playing (cdeSayDone) before the next card turns,
    a wrong pair turns back only after its word ends, and a level ends only after the last
    word — a word never runs over the next card.
+   After level 3 the game does not run out: Keep playing deals board after board (S.lvl goes on from 3), 6 pairs, 8 after two good
+   boards, 4 after a hard one; words come back only when the rest of the topic had its turn. Finish here = the end card.
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start /
    g_lvl / g_cmp @ word-memory. Test hook: window.WM (S, dbg.solveForTest()). */
 (function(){
@@ -17,113 +19,11 @@
 var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var LANG=window.CDE_LANG||'en';
 
-// [id (= /images/<id>.webp and /audio/<id>.mp3), shown word, he, es] — CDE words with a photo and audio
-var TOPICS={
-  animals:[
-    ["cat","cat","חתול","gato"],
-    ["dog","dog","כלב","perro"],
-    ["fish","fish","דג","pez"],
-    ["bird","bird","ציפור","pájaro"],
-    ["rabbit","rabbit","ארנב","conejo"],
-    ["horse","horse","סוס","caballo"],
-    ["cow","cow","פרה","vaca"],
-    ["duck","duck","ברווז","pato"],
-    ["pig","pig","חזיר","cerdo"],
-    ["frog","frog","צפרדע","rana"],
-    ["bear","bear","דוב","oso"],
-    ["sheep","sheep","כבשה","oveja"],
-    ["monkey","monkey","קוף","mono"],
-    ["bee","bee","דבורה","abeja"],
-    ["elephant","elephant","פיל","elefante"],
-    ["giraffe","giraffe","ג'ירפה","jirafa"],
-    ["lion","lion","אריה","león"],
-    ["penguin","penguin","פינגווין","pingüino"],
-    ["turtle","turtle","צב","tortuga"],
-    ["snake","snake","נחש","serpiente"]
-  ],
-  food:[
-    ["apple","apple","תפוח","manzana"],
-    ["banana","banana","בננה","banana"],
-    ["bread","bread","לחם","pan"],
-    ["milk","milk","חלב","leche"],
-    ["egg","egg","ביצה","huevo"],
-    ["cake","cake","עוגה","pastel"],
-    ["cheese","cheese","גבינה","queso"],
-    ["corn","corn","תירס","maíz"],
-    ["tomato","tomato","עגבנייה","tomate"],
-    ["pizza","pizza","פיצה","pizza"],
-    ["carrot","carrot","גזר","zanahoria"],
-    ["watermelon","watermelon","אבטיח","sandía"],
-    ["strawberry","strawberry","תות","fresa"],
-    ["cookie","cookie","עוגיה","galleta"],
-    ["burger","burger","המבורגר","hamburguesa"]
-  ],
-  toys:[
-    ["drum","drum","תוף","tambor"],
-    ["kite","kite","עפיפון","cometa"],
-    ["doll","doll","בובה","muñeca"],
-    ["balloon","balloon","בלון","globo"],
-    ["bubbles","bubbles","בועות","burbujas"],
-    ["skateboard","skateboard","סקייטבורד","patineta"],
-    ["puzzle","puzzle","פאזל","rompecabezas"],
-    ["robot","robot","רובוט","robot"],
-    ["dice","dice","קוביות משחק","dados"],
-    ["jump-rope","jump rope","חבל קפיצה","cuerda de saltar"],
-    ["tricycle","tricycle","תלת אופן","triciclo"],
-    ["frisbee","frisbee","פריזבי","frisbee"]
-  ],
-  home:[
-    ["house","house","בית","casa"],
-    ["bed","bed","מיטה","cama"],
-    ["chair","chair","כיסא","silla"],
-    ["table","table","שולחן","mesa"],
-    ["door","door","דלת","puerta"],
-    ["window","window","חלון","ventana"],
-    ["lamp","lamp","מנורה","lámpara"],
-    ["clock","clock","שעון","reloj"],
-    ["mirror","mirror","מראה","espejo"],
-    ["sofa","sofa","ספה","sofá"],
-    ["fridge","fridge","מקרר","refrigerador"],
-    ["oven","oven","תנור","horno"],
-    ["bathtub","bathtub","אמבטיה","bañera"],
-    ["pillow","pillow","כרית","almohada"]
-  ],
-  clothing:[
-    ["hat","hat","כובע","sombrero"],
-    ["shirt","shirt","חולצה","camisa"],
-    ["shoes","shoes","נעליים","zapatos"],
-    ["dress","dress","שמלה","vestido"],
-    ["socks","socks","גרביים","calcetines"],
-    ["jacket","jacket","ז'קט","chaqueta"],
-    ["gloves","gloves","כפפות","guantes"],
-    ["scarf","scarf","צעיף","bufanda"],
-    ["sweater","sweater","סוודר","suéter"],
-    ["umbrella","umbrella","מטריה","paraguas"],
-    ["sunglasses","sunglasses","משקפי שמש","lentes de sol"],
-    ["jeans","jeans","ג'ינס","jeans"],
-    ["shorts","shorts","מכנסיים קצרים","pantalones cortos"],
-    ["belt","belt","חגורה","cinturón"],
-    ["helmet","helmet","קסדה","casco"]
-  ],
-  transport:[
-    ["car","car","מכונית","carro"],
-    ["bus","bus","אוטובוס","autobús"],
-    ["bicycle","bicycle","אופניים","bicicleta"],
-    ["airplane","airplane","מטוס","avión"],
-    ["train","train","רכבת","tren"],
-    ["truck","truck","משאית","camión"],
-    ["boat","boat","סירה","bote"],
-    ["helicopter","helicopter","מסוק","helicóptero"],
-    ["motorcycle","motorcycle","אופנוע","motocicleta"],
-    ["tractor","tractor","טרקטור","tractor"],
-    ["rocket","rocket","רקטה","cohete"],
-    ["ambulance","ambulance","אמבולנס","ambulancia"],
-    ["scooter","scooter","קורקינט","patinete"],
-    ["submarine","submarine","צוללת","submarino"]
-  ]
-};
+// [id (= /images/<id>.webp), shown word, he, es]: every topic of the full word list that has enough pictures of one style
+// (../topic-words.js; the table in ../game-topics.js). A board never holds two pictures that one word could fit.
+var CT=window.CDE_TOPICS, TOPICS={};
+CDE_WAY.topicsOf('word-memory').forEach(function(t){ TOPICS[t]=CT.pictures(t).map(function(w){ return [w.id,w.en,w.he,w.es]; }); });
 var LEVELS=[3,4,6]; // pairs per level
-var ORDER=['animals','food','toys','home','clothing','transport','mixed'];
 
 function beacon(ev,item){
   try{
@@ -145,7 +45,7 @@ function fill(s,o){ return String(s).replace(/\{(\w)\}/g,function(m,k){ return o
 
 function pool(topic){
   if(topic!=='mixed') return TOPICS[topic];
-  var all=[]; ORDER.forEach(function(t){ if(TOPICS[t]) all=all.concat(TOPICS[t]); }); return all;
+  return CT.pictures('').map(function(w){ return [w.id,w.en,w.he,w.es]; });   // photos of every topic
 }
 function tts(word){
   try{ if(!window.speechSynthesis) return; var u=new SpeechSynthesisUtterance(word); u.lang='en-US'; u.rate=0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
@@ -158,7 +58,7 @@ function say(w){
   var my=++sayTok; sayPending=true;
   requestAnimationFrame(function(){ setTimeout(function(){
     sayPending=false; if(my!==sayTok) return;
-    if(window.cdeSay) cdeSay(w[0],function(){ if(my===sayTok) tts(w[1]); }); else tts(w[1]);
+    if(window.cdeSay) cdeSay(w[1],function(){ if(my===sayTok) tts(w[1]); }); else tts(w[1]);
   },30); });
 }
 function sayDone(cap,cb){
@@ -168,14 +68,16 @@ function sayDone(cap,cb){
 
 var app=document.getElementById('app');
 var TOPIC=(function(){ try{ var q=new URLSearchParams(location.search).get('topic'); return (TOPICS[q]||q==='mixed')?q:'animals'; }catch(e){ return 'animals'; } })();
-var S={lvl:0,topic:TOPIC,deck:[],up:[],found:0,moves:0,lock:false,phase:'menu',used:{},stars:[],totalMoves:0,started:false};
+var S={lvl:0,topic:TOPIC,deck:[],up:[],found:0,moves:0,lock:false,phase:'menu',used:{},board:0,more:6,roomy:8,pairs:3,stars:[],totalMoves:0,started:false};
 var cards=[], board=null, hud=null, boardId=0, tapQ=[], busy=false;
 
-// n words for a level: unused ones first (a run of 13 pairs repeats nothing when the topic has 13+)
+// n words for a board: never seen first, then the ones seen longest ago (S.used[id] = the board it was last on)
 function pickWords(n){
-  var p=shuffle(pool(S.topic)), fresh=p.filter(function(w){ return !S.used[w[0]]; }), old=p.filter(function(w){ return S.used[w[0]]; });
-  var out=fresh.concat(old).slice(0,n); out.forEach(function(w){ S.used[w[0]]=1; }); return out;
+  var row={}; pool(S.topic).forEach(function(w){ row[w[0]]=w; });
+  S.board++; var out=CT.later(Object.keys(row),n,S.used).map(function(id){ return row[id]; }); out.forEach(function(w){ S.used[w[0]]=S.board; }); return out;
 }
+// pairs on board i: the three levels, then the endless boards (more only while it goes well, and only if the topic has the words)
+function pairsFor(i){ return i<LEVELS.length?LEVELS[i]:Math.min(S.more,S.roomy); }
 function deal(words){
   var d=[]; words.forEach(function(w){ d.push({w:w,kind:'p',up:false,done:false}); d.push({w:w,kind:'w',up:false,done:false}); });
   return shuffle(d);
@@ -186,9 +88,11 @@ function preload(words){
 }
 
 function startLevel(i){
+  if(window.CDE_WAY) CDE_WAY.topic(S.topic==='mixed'?'':S.topic);
   boardId++; tapQ=[]; busy=false;
   S.lvl=i; S.found=0; S.moves=0; S.up=[]; S.lock=false; S.phase='play';
-  var words=pickWords(LEVELS[i]);
+  if(i>=LEVELS.length) S.roomy=S.topic==='mixed'?8:Math.min(8,CT.together(CT.pictures(S.topic)));   // colours: only 6 or 7 can lie side by side
+  var words=pickWords(pairsFor(i)); S.pairs=words.length;
   S.deck=deal(words); preload(words);
   document.body.classList.add('playing');
   render();
@@ -196,9 +100,9 @@ function startLevel(i){
 
 function hudHtml(){
   hud.textContent='';
-  var a=el('span'); a.appendChild(document.createTextNode(T('level')+' ')); a.appendChild(el('b',null,(S.lvl+1)+' '+T('of')+' '+LEVELS.length)); hud.appendChild(a);
+  var a=el('span'); a.appendChild(document.createTextNode(T('level')+' ')); a.appendChild(el('b',null,(S.lvl+1)+(S.lvl<LEVELS.length?' '+T('of')+' '+LEVELS.length:''))); hud.appendChild(a);
   var b=el('span'); b.appendChild(document.createTextNode(T('moves')+': ')); var bm=el('b',null,String(S.moves)); bm.id='wmMoves'; b.appendChild(bm); hud.appendChild(b);
-  var c=el('span'); c.appendChild(document.createTextNode(T('pairs')+': ')); c.appendChild(el('b',null,S.found+' / '+LEVELS[S.lvl])); hud.appendChild(c);
+  var c=el('span'); c.appendChild(document.createTextNode(T('pairs')+': ')); c.appendChild(el('b',null,S.found+' / '+S.pairs)); hud.appendChild(c);
   hud.querySelectorAll('b').forEach(function(x){ x.setAttribute('dir','ltr'); });
 }
 
@@ -298,7 +202,7 @@ function reveal(i){
     if(gl){ var g=el('span','gl',gl); g.setAttribute('lang',LANG); g.setAttribute('dir',LANG==='he'?'rtl':'ltr'); cards[wi].querySelector('.face').appendChild(g); }
     if(b.kind==='p') say(a.w); // the word was turned first: say it again for the pair
     hudHtml();
-    if(S.found===LEVELS[S.lvl]){
+    if(S.found===S.pairs){
       S.phase='done'; var my=boardId;
       setTimeout(function(){ sayDone(2500,function(){ if(my===boardId) levelDone(); }); },700);
     }
@@ -325,10 +229,12 @@ function starRow(s){
 
 function levelDone(){
   boardId++;
-  var n=LEVELS[S.lvl], st=starsFor(n,S.moves);
-  S.stars[S.lvl]=st; S.totalMoves+=S.moves;
+  var n=S.pairs, more=S.lvl>=LEVELS.length, st=starsFor(n,S.moves);
+  S.totalMoves+=S.moves;
+  if(!more) S.stars[S.lvl]=st;
+  else if(st===1){ S.more=Math.max(4,S.more-2); S.well=0; } else if(++S.well>=2){ S.more=8; S.well=0; }
   beacon('g_lvl','word-memory');
-  try{ var best=JSON.parse(localStorage.getItem('cde_wm_best')||'{}'); var k=S.topic+'_'+S.lvl; if(!(best[k]>=st)){ best[k]=st; localStorage.setItem('cde_wm_best',JSON.stringify(best)); } }catch(e){}
+  try{ var best=JSON.parse(localStorage.getItem('cde_wm_best')||'{}'); var k=S.topic+'_'+Math.min(S.lvl,LEVELS.length-1); if(!(best[k]>=st)){ best[k]=st; localStorage.setItem('cde_wm_best',JSON.stringify(best)); } }catch(e){}
   app.textContent=''; board=null; cards=[];
   if(S.lvl===LEVELS.length-1){ S.phase='end'; beacon('g_cmp','word-memory'); return renderEnd(); }
   S.phase='level';
@@ -338,8 +244,10 @@ function levelDone(){
   var sc=el('p','score',fill(T('movesLine'),{m:S.moves})); box.appendChild(sc);
   var nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.id='wmNext'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ S.totalMoves-=S.moves; startLevel(S.lvl); });
+  if(more){ again=elh('button','ghost',T('stop')); again.type='button'; again.id='wmStop'; again.addEventListener('click',function(){ app.textContent=''; S.phase='end'; renderEnd(); }); }
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:'word-memory',level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){
@@ -352,24 +260,21 @@ function renderEnd(){
   again.addEventListener('click',function(){ resetRun(); startLevel(0); });
   var other=elh('button','ghost',T('otherTopic')); other.type='button';
   other.addEventListener('click',function(){ resetRun(); toMenu(); });
-  box.appendChild(again); box.appendChild(other);
+  var keep=elh('button','primary',IC('play')+' '+T('keep')); keep.type='button'; keep.id='wmKeep'; keep.addEventListener('click',function(){ startLevel(Math.max(LEVELS.length,S.lvl+1)); });
+  box.appendChild(keep); box.appendChild(again); box.appendChild(other);
   app.appendChild(box);
-  if(window.CDE_END) CDE_END({game:'word-memory',again:again,good:sum>=2*LEVELS.length});
+  if(window.CDE_END) CDE_END({game:'word-memory',again:again,more:keep,good:sum>=2*LEVELS.length});
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
-function resetRun(){ S.used={}; S.stars=[]; S.totalMoves=0; }
+function resetRun(){ S.used={}; S.board=0; S.more=6; S.well=0; S.stars=[]; S.totalMoves=0; }
 function toMenu(){
   boardId++; S.phase='menu'; app.textContent=''; board=null; cards=[];
   document.body.classList.remove('playing');
   document.getElementById('menu').hidden=false; window.scrollTo(0,0);
 }
 
-// topic picker on the menu (Start plays the picked topic)
-var picks=document.querySelectorAll('[data-topic]');
-var grp=document.querySelector('.topics'); if(grp) grp.setAttribute('aria-label',String(T('pickTopic')).replace(/:$/,''));
-function markTopic(){ for(var i=0;i<picks.length;i++) picks[i].setAttribute('aria-pressed', String(picks[i].getAttribute('data-topic')===S.topic)); }
-for(var i=0;i<picks.length;i++) picks[i].addEventListener('click',function(){ S.topic=this.getAttribute('data-topic'); markTopic(); });
-markTopic();
+// topic buttons under Start (Start plays the picked topic)
+CT.chips('word-memory',{after:document.getElementById('startBtn'),now:S.topic==='mixed'?'':S.topic,pick:function(t){ S.topic=t||'mixed'; }});
 
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start','word-memory'); }

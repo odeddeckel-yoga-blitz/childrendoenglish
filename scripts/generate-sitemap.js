@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const DIST = join(ROOT, 'dist');
+const DIST = process.env.CDE_SEO_DIST || join(ROOT, 'dist'); // the tests build into a folder of their own
 const SITE = 'https://childrendoenglish.com';
 const today = new Date().toISOString().split('T')[0];
 

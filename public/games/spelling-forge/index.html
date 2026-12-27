@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="coral" data-game="spelling-forge">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,102 +23,66 @@
 </script>
 <script defer src="/land-beacon.js"></script>
 <style>
-  /* gradient-text headings use color:transparent — their drawn icon needs its own colour */
-  h1 .ic{color:#fbbf24;}
-  :root{
-    --bg0:#0b1230; --bg1:#1e1b4b; --blue:#60a5fa; --ind:#818cf8; --ink:#eef2ff; --dim:#a5b4fc;
-    --gold:#fbbf24; --grn:#4ade80; --red:#f87171;
-    --glass:rgba(30,27,75,.66); --line:rgba(129,140,248,.32);
-  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
-  html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg0),var(--bg1) 60%,#171a3e);
-    font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;}
+  html,body{margin:0;min-height:100%;
+    user-select:none;-webkit-user-select:none;}
   #fxcv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;}
   #stage{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 84px;}
-  .glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(6px);box-shadow:0 8px 34px rgba(4,6,28,.5);}
-  button{font-family:inherit;cursor:pointer;border:none;color:var(--ink);}
-  .btn{padding:14px 24px;border-radius:16px;font-size:18px;font-weight:bold;letter-spacing:.5px;border:1px solid var(--line);
-    background:linear-gradient(180deg,rgba(96,165,250,.18),rgba(96,165,250,.05));transition:transform .08s,box-shadow .12s,filter .12s;}
-  .btn:hover{filter:brightness(1.15);box-shadow:0 0 22px rgba(96,165,250,.35);}
+  button{cursor:pointer;}
+  .btn{transition:transform .08s,box-shadow .12s,filter .12s;}
   .btn:active{transform:scale(.95);}
-  .btn.primary{background:linear-gradient(180deg,var(--blue),#3b5bd6);color:#0b1230;border-color:#c7d8ff;}
-  .pill{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:rgba(11,18,48,.75);
-    border:1px solid var(--line);font-size:14px;font-weight:bold;white-space:nowrap;}
+  .pill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
   .overlay{display:none;flex-direction:column;align-items:center;width:100%;}
   .overlay.show{display:flex;}
   /* ---- menu ---- */
   #menu{justify-content:center;text-align:center;gap:16px;padding:26px 10px;min-height:80dvh;}
-  #menu h1{font-size:clamp(30px,7vw,58px);margin:0;letter-spacing:2px;
-    background:linear-gradient(90deg,var(--blue),var(--ind),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 0 44px rgba(96,165,250,.25);}
+  #menu h1{margin:0;-webkit-background-clip:text;}
   #menu .sub{color:var(--dim);font-weight:600;font-size:clamp(14px,2.6vw,19px);max-width:560px;line-height:1.55;}
   #menu .sub b{color:var(--gold);}
   .crewrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
   #menu .tag{font-size:12.5px;color:var(--dim);opacity:.75;max-width:520px;line-height:1.5;}
-  .about{opacity:.6;border-top:1px solid var(--line);padding-top:12px;margin-top:10px;max-width:560px;font-size:12.5px;line-height:1.5;color:var(--dim);text-align:center;}
-  .about a{color:inherit;}
   /* ---- play ---- */
   #play{gap:12px;max-width:600px;}
   #hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;}
-  #mute{cursor:pointer;font-size:15px;}
-  #photoCard{position:relative;width:min(92vw,340px);border-radius:22px;overflow:hidden;border:2px solid var(--line);
-    background:rgba(11,18,48,.6);box-shadow:0 10px 36px rgba(4,6,28,.55);}
-  #photo{display:block;width:100%;height:min(46vw,210px);object-fit:cover;background:#141a44;}
+  #mute{cursor:pointer;}
+  #photoCard{position:relative;width:min(92vw,340px);overflow:hidden;}
+  #photo{display:block;width:100%;height:min(46vw,210px);object-fit:cover;}
   #photoMyst{display:none;width:100%;height:min(46vw,210px);align-items:center;justify-content:center;flex-direction:column;gap:6px;
-    font-size:54px;color:var(--ind);background:radial-gradient(circle at 50% 40%,rgba(129,140,248,.25),rgba(11,18,48,.4));}
-  #photoMyst small{font-size:13px;color:var(--dim);font-weight:bold;letter-spacing:.4px;}
+    font-size:54px;}
+  #photoMyst small{font-weight:bold;letter-spacing:.4px;}
   #photoCard.myst #photo{display:none;} #photoCard.myst #photoMyst{display:flex;}
-  #sayBtn{position:absolute;right:10px;bottom:10px;width:52px;height:52px;border-radius:50%;font-size:24px;
-    background:linear-gradient(180deg,var(--blue),#3b5bd6);border:2px solid #c7d8ff;box-shadow:0 4px 16px rgba(0,0,0,.45);}
+  #sayBtn{position:absolute;right:10px;bottom:10px;width:52px;height:52px;font-size:24px;}
   #sayBtn:active{transform:scale(.9);}
-  #heWord{position:absolute;left:10px;bottom:12px;direction:rtl;font-size:15px;font-weight:bold;color:var(--ink);
-    background:rgba(11,18,48,.72);border:1px solid var(--line);border-radius:999px;padding:5px 12px;}
+  #heWord{position:absolute;left:10px;bottom:12px;direction:rtl;font-weight:bold;padding:5px 12px;}
   /* slots */
   #slots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;padding:4px;min-height:64px;}
-  .slot{width:clamp(46px,11.5vw,62px);height:clamp(54px,13vw,68px);border-radius:14px;font-size:clamp(24px,6vw,32px);font-weight:bold;
-    background:rgba(11,18,48,.68);border:2px dashed rgba(129,140,248,.55);color:var(--gold);text-transform:lowercase;
+  .slot{width:clamp(46px,11.5vw,62px);height:clamp(54px,13vw,68px);font-size:clamp(24px,6vw,32px);text-transform:lowercase;
     display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s;}
-  .slot.filled{border-style:solid;border-color:var(--blue);background:rgba(96,165,250,.16);}
-  .slot.next{border-color:var(--gold);box-shadow:0 0 0 2px rgba(251,191,36,.25),0 0 16px rgba(251,191,36,.3);}
-  .slot.good{border-color:var(--grn);color:var(--grn);background:rgba(74,222,128,.14);}
-  .slot.bad{border-color:var(--red);color:var(--red);background:rgba(248,113,113,.16);animation:shakeX .45s;}
+  .slot.bad{animation:shakeX .45s;}
   @keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
   /* tile pad */
   #pad{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:14px;max-width:560px;}
-  .tile{width:64px;height:64px;min-width:64px;min-height:64px;border-radius:16px;font-size:30px;font-weight:bold;text-transform:lowercase;
-    background:linear-gradient(180deg,rgba(129,140,248,.32),rgba(96,165,250,.12));border:2px solid var(--line);color:var(--ink);
-    box-shadow:0 4px 0 rgba(11,18,48,.9),0 6px 14px rgba(4,6,28,.4);transition:transform .07s,filter .12s,opacity .15s;}
+  .tile{width:64px;height:64px;min-width:64px;min-height:64px;font-size:30px;text-transform:lowercase;transition:transform .07s,filter .12s,opacity .15s;}
   .tile:hover{filter:brightness(1.2);}
   .tile:active{transform:scale(.9);}
-  .tile.used{opacity:.18;pointer-events:none;transform:scale(.92);box-shadow:none;}
-  .tile.glow{border-color:var(--gold);color:var(--gold);animation:tileGlow 1s ease-in-out infinite;}
-  @keyframes tileGlow{0%,100%{box-shadow:0 4px 0 rgba(11,18,48,.9),0 0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 4px 0 rgba(11,18,48,.9),0 0 0 4px rgba(251,191,36,.5),0 0 20px rgba(251,191,36,.55)}}
+  .tile.used{opacity:.18;pointer-events:none;transform:scale(.92);}
   .fly{position:fixed;z-index:60;pointer-events:none;margin:0;transition:transform .28s cubic-bezier(.2,.7,.3,1.1);}
-  #forgeBtn{font-size:21px;padding:16px 44px;border-radius:18px;font-weight:bold;letter-spacing:1px;
-    background:linear-gradient(180deg,var(--gold),#d97706);color:#1e1b4b;border:2px solid #fde68a;}
-  #forgeBtn:not(.ready){filter:saturate(.5) brightness(.8);opacity:.75;}
-  @keyframes forgeReady{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 0 5px rgba(251,191,36,.45),0 0 26px rgba(251,191,36,.6)}}
+  @keyframes forgeReady{0%,100%{box-shadow:0 0 0 0 rgba(24,32,58,0)}50%{box-shadow:0 0 0 5px rgba(24,32,58,.45),0 0 26px rgba(24,32,58,.6)}}
   #forgeBtn.ready{animation:forgeReady 1.05s ease-in-out infinite;}
   #statusLine{text-align:center;font-weight:bold;font-size:16px;min-height:24px;max-width:560px;line-height:1.4;}
-  #combo{position:fixed;left:50%;top:70px;transform:translateX(-50%);color:var(--gold);font-size:22px;font-weight:bold;letter-spacing:1px;
-    text-shadow:0 0 18px rgba(251,191,36,.6);opacity:0;transition:opacity .25s;pointer-events:none;z-index:70;white-space:nowrap;}
+  #combo{position:fixed;left:50%;top:70px;transform:translateX(-50%);font-size:22px;letter-spacing:1px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:70;white-space:nowrap;}
   /* win */
   #win{justify-content:center;text-align:center;gap:16px;padding:30px 12px;min-height:80dvh;}
-  #win h2{font-size:clamp(28px,6vw,50px);margin:0;
-    background:linear-gradient(90deg,var(--blue),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  #win h2{margin:0;-webkit-background-clip:text;}
   #win .card{max-width:520px;padding:22px 26px;font-size:16px;line-height:1.7;}
-  #homePill{position:fixed;left:12px;top:12px;z-index:99;direction:ltr;font:bold 13px/1 -apple-system,system-ui,sans-serif;color:var(--ink);
-    text-decoration:none;background:rgba(11,18,48,.78);border:1px solid rgba(165,180,252,.45);border-radius:999px;padding:9px 14px;backdrop-filter:blur(4px);}
-  #homePill{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;}
-  #homePill:hover{background:rgba(11,18,48,.96);}
-  #homePill.leave{background:#dc2626;color:#fff;border-color:#f87171;}
-  @media(max-width:640px){ #stage{padding-top:60px;} }  /* content clears the top-left home pill on phones */
+  #homePill{position:fixed;left:12px;z-index:99;direction:ltr;
+    text-decoration:none;}
+  #homePill{box-sizing:border-box;display:inline-flex;align-items:center;}
   /* Short phones (tap-reach probe 10-30: on 320×568 the last tile row and FORGE sat
      below the screen, on 360×640 FORGE was cut): tighter column, photo capped by
      screen height, tiles ≥48px so they stay finger-sized. */
   @media(max-height:760px){
     #play{gap:7px;}
-    .pill{padding:4px 9px;font-size:13px;}
     #photo,#photoMyst{height:min(46vw,210px,22dvh);}
     #photoMyst{font-size:40px;}
     #sayBtn{width:46px;height:46px;font-size:21px;}
@@ -127,22 +91,22 @@
     #pad{gap:7px;padding:9px;}
     .tile{width:clamp(48px,14vw,60px);height:clamp(48px,14vw,60px);min-width:48px;min-height:48px;font-size:26px;}
     #statusLine{font-size:14px;min-height:20px;}
-    #forgeBtn{font-size:19px;padding:11px 36px;}
   }
-  @media(max-width:640px) and (max-height:760px){ #stage{padding-top:52px;} }
   @media(max-height:600px){  /* 320×568 with an 8-letter word: 3 tile rows */
     #play{gap:5px;}
     #photo,#photoMyst{height:min(46vw,210px,16dvh);}
     #photoMyst small{display:none;}
     #pad{gap:6px;padding:6px;}
     #statusLine{font-size:13px;min-height:18px;}
-    #forgeBtn{padding:10px 34px;}
   }
   @media(prefers-reduced-motion:reduce){
     .tile.glow,#forgeBtn.ready,.slot.bad{animation:none!important;}
     .fly{transition:none!important;}
   }
 </style>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../sticker.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does Spelling Forge help with spelling?","acceptedAnswer":{"@type":"Answer","text":"The child hears a word, sees its photo and builds the spelling from letter tiles. Decoy letters like b / d and tricky vowels are mixed in, and a wrong answer shows exactly which letters were off."}},{"@type":"Question","name":"Which words does it use?","acceptedAnswer":{"@type":"Answer","text":"Real vocabulary words from Children Do English. Early levels use short words; the words get longer as the child levels up, and the top levels are spelled by ear alone."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No ads, no sign-up and nothing to install. It works in any phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
 </head>
 <body>
@@ -150,10 +114,12 @@
 <a id="homePill" href="/" aria-label="Back to childrendoenglish.com">← childrendoenglish.com</a>
 <div id="stage" role="main">
   <div id="menu" class="overlay show">
-    <h1><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-hammer"/></svg> SPELLING FORGE</h1>
+    <div class="stk" aria-hidden="true"><img src="/images/chair.webp" alt="" width="104" height="104"><img src="/images/milk.webp" alt="" width="104" height="104"><img src="/images/tree.webp" alt="" width="104" height="104"></div>
+    <h1>Spelling Forge</h1>
+    <button class="btn primary" id="startBtn" data-l10n="start"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> START FORGING</button>
+    <!--topics--><div class="cde-topics" role="group" aria-label="Pick a topic"><button type="button" data-topic="mixed" aria-pressed="true">All topics</button><button type="button" data-topic="animals" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-paw-print"/></svg>Animals</button><button type="button" data-topic="food" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-apple"/></svg>Food</button><button type="button" data-topic="home" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-house"/></svg>Home</button><button type="button" data-topic="transport" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-car"/></svg>Transport</button><button type="button" data-topic="nature" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-trees"/></svg>Nature</button><button type="button" data-topic="colors" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-palette"/></svg>Colors</button><button type="button" data-topic="numbers" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-hash"/></svg>Numbers</button><button type="button" data-topic="clothing" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-shirt"/></svg>Clothing</button><button type="button" data-topic="sports" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-volleyball"/></svg>Sports</button><button type="button" data-topic="feelings" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-smile"/></svg>Feelings</button><button type="button" data-topic="everyday" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-package"/></svg>Everyday things</button><button type="button" data-topic="toys" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-puzzle"/></svg>Toys</button></div><!--/topics-->
     <div class="sub" data-l10n="sub">Hear the word and see its picture, then <b>forge it letter by letter</b> — tap the tiles into the slots and the word is forged! Watch out for tricky decoy letters.</div>
     <div class="crewrow"><span class="pill" data-l10n="pillHear"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-volume-2"/></svg> Hear every word</span><span class="pill" data-l10n="pillDecoy"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-magnet"/></svg> Tricky decoy letters</span><span class="pill" data-l10n="pillLevels"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-trophy"/></svg> 8 levels · best-score chase</span></div>
-    <button class="btn primary" id="startBtn" data-l10n="start">▶ START FORGING</button>
     <div class="tag" data-l10n="tag">Levels 1–2 forge short words, and the words grow longer as you level up. At the top of the forge you must spell by ear alone — the photo is your reward!</div>
     <section class="about">
       <h2 style="font-size:15px;margin:0 0 4px;color:inherit;">Spelling Forge</h2>
@@ -196,9 +162,13 @@
 <div id="combo"></div>
 
 <script src="../cde-l10n.js" defer></script>
+<script src="../game-topics.js" defer></script>
+<script src="../next-game.js" defer></script>
 <script src="../end-card.js" defer></script>
 <script src="./l10n.js" defer></script>
 <script src="../word-audio.js" defer></script>
+<script src="../word-bank.js" defer></script>
+<script src="../topic-words.js" defer></script>
 <script src="./game.js" defer></script>
 </body>
 </html>

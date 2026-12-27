@@ -202,6 +202,9 @@
       }
     }
     </script>
+      <!-- /app?practice=… opened from the hub: cream from the first moment (public/practice-first.js, src/practice.css) -->
+      <style>.practice-look,.practice-look body{background:#fff8e8}.practice-look [data-shell]{visibility:hidden}</style>
+      <script src="/practice-first.js"></script>
       <script defer src="/land-beacon.js"></script>
       <script type="module" src="/cc-init.js"></script>
   </head>
@@ -213,7 +216,7 @@
            returning-user home screen, so every first visit (incl. Lighthouse)
            swapped layouts on hydration → mobile CLS 0.325. Keep sizes/spacing
            in sync with LandingPage.jsx if that hero changes. -->
-      <div style="min-height:100vh;background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 40%,#f5f3ff 70%,#fef3c7 100%);padding-bottom:env(safe-area-inset-bottom)">
+      <div data-shell style="min-height:100vh;background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 40%,#f5f3ff 70%,#fef3c7 100%);padding-bottom:env(safe-area-inset-bottom)">
         <a href="#main-content" class="sr-only">Skip to content</a>
         <main id="main-content" style="max-width:32rem;margin:0 auto;padding:1.5rem 1rem;font-family:system-ui,-apple-system,sans-serif" tabindex="-1">
           <div style="display:flex;justify-content:flex-end">

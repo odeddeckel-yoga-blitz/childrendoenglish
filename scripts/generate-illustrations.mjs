@@ -831,7 +831,8 @@ const ILLUSTRATIONS = {
 };
 
 const only = process.argv.slice(2);
-const targets = only.length ? only : Object.keys(ILLUSTRATIONS);
+const { WORD_ART } = await import('./art/words.mjs'); // redrawn on 12-25 (scripts/draw-own-art.mjs): never written from here
+const targets = (only.length ? only : Object.keys(ILLUSTRATIONS)).filter((w) => !WORD_ART[w]);
 for (const word of targets) {
   const svg = ILLUSTRATIONS[word];
   if (!svg) { console.error(`no illustration defined for "${word}"`); continue; }

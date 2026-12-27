@@ -60,6 +60,7 @@ function plan(lv){
   var pool=lv===0
     ? Object.keys(W.GROUPS).reduce(function(a,g){ return a.concat(W.GROUPS[g]); },[])
     : W.KINDS.reduce(function(a,k){ return a.concat(W.GROUPS[k]); },[]);
+  if(TOPIC) pool=CT.sentences(TOPIC,lv===0?null:W.KINDS);
   return shuffle(pool).slice(0,ROUNDS).map(function(w){
     var ans=words(w,lv), extra=null, tiles=ans.slice();
     if(lv===2){ extra=article(w)==='a'?'an':'a'; tiles.push(extra); }
@@ -69,6 +70,7 @@ function plan(lv){
   });
 }
 
+var CT=window.CDE_TOPICS, TOPIC=CT.asked(GAME);
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,rounds:[],misses:0,started:false,answered:false,placed:[]};
 var roundId=0;
@@ -180,6 +182,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){
@@ -194,6 +197,8 @@ function renderEnd(){
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
+CDE_WAY.topic(TOPIC);
+CT.chips(GAME,{after:document.getElementById('startBtn'),now:TOPIC,pick:function(t){ TOPIC=t; CDE_WAY.topic(t); }});
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;

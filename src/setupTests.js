@@ -2,6 +2,14 @@ import '@testing-library/jest-dom';
 import * as matchers from 'vitest-axe/matchers';
 expect.extend(matchers);
 
+// A timer still open when a test file ends fires after its page is gone ("window is not defined", CI 12-25: the 3 s wait for
+// voices in utils/sound.js) and turns a green run red. Every file clears its own at the end.
+const openTimers = new Set();
+const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout; // a file may leave a fake clock behind
+globalThis.setTimeout = Object.assign((...args) => { const id = realSetTimeout(...args); openTimers.add(id); return id; },
+  { [Symbol.for('nodejs.util.promisify.custom')]: realSetTimeout[Symbol.for('nodejs.util.promisify.custom')] });
+afterAll(() => { openTimers.forEach((id) => realClearTimeout(id)); openTimers.clear(); });
+
 // Mock localStorage for tests that need it
 const localStorageMock = (() => {
   let store = {};

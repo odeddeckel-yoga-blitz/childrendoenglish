@@ -84,8 +84,10 @@ deploys on every push to main. Audit history: LEARN.md.
 ## Gotchas
 - Hebrew RTL: wrap English words/names inside Hebrew text in `<bdi dir="ltr">` or
   `<span dir="ltr">`, and numbers too, or the line reorders.
+- "/" is the hub, static (scripts/hub/, 12-25); the app is at /app (scripts/app-shell.mjs moves it after vite build; the dev
+  server still opens the app at "/"). Which game takes which topic: ONE table, src/data/gameTopics.js; a new game also needs gameHub.js.
 - PWA: the SW serves the app shell only for an ALLOWLIST built from vercel.json
-  rewrites (sw-routes.js). A new SPA route must be a vercel.json rewrite.
+  rewrites (sw-routes.js). A new SPA route must be a vercel.json rewrite to /app/index.html.
 - Sitemap is built by scanning dist/: a page written by writePage() is in the
   sitemap; a removed page needs a vercel.json 301.
 - CSP forbids inline scripts/handlers on static pages; the postbuild validator fails

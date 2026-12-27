@@ -37,8 +37,7 @@ describe('PlayerManage', () => {
     render(<PlayerManage {...defaultProps} />);
     expect(screen.getByText('Alice')).toBeInTheDocument();
     expect(screen.getByText('Bob')).toBeInTheDocument();
-    expect(screen.getByText('🦊')).toBeInTheDocument();
-    expect(screen.getByText('🐱')).toBeInTheDocument();
+    expect([...document.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual(expect.arrayContaining(['/images/avatars/fox.svg', '/images/avatars/cat.svg']));
   });
 
   // 2. Back button calls onBack

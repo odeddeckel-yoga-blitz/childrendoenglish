@@ -1,5 +1,5 @@
 /* Simon Says (/games/simon-says/, wave 2 11-08). An instruction is said and shown ("Simon says, clap your hands!");
-   the child taps the action's picture (Microsoft Fluent 3D, MIT; data.js).
+   the child taps the action's picture (our own drawing; data.js).
    Level 1 = always "Simon says", three pictures.
    Level 2 = 3 of 8 rounds are traps without "Simon says" ("Clap your hands!"): the right answer is Stay still.
    Level 3 = two actions in order ("Simon says, run and wave!"): tap both, in order, from four pictures; 2 of 8 are
@@ -174,6 +174,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){

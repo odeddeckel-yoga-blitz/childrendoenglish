@@ -1,15 +1,11 @@
 /* Feelings — words and level-3 situations (shared by game.js, e2e/feelings.spec.js and scripts/feelings-audio.py).
-   Pictures: Microsoft Fluent Emoji 3D faces (MIT), /games/feelings/img/<word>.webp, chosen 11-08 so no two faces read
-   alike. Left out on purpose: sleepy (same face as tired), confused (reads as worried), proud (the only face for it wears
-   sunglasses = "cool"), calm (reads as happy).
+   Pictures: our own drawings (scripts/art/words.mjs), /games/feelings/img/<word>.webp: every feeling has a thing or a pose of its
+   own, so no two read alike. Left out on purpose: sleepy (same as tired), confused (reads as worried), proud (reads as happy), calm (reads as happy).
    SITUATIONS: one short sentence per feeling, said by Piper (/games/feelings/audio/<slug>.mp3, whisper-checked).
    `also` = feelings that could fairly fit the same situation too; they are never offered next to it, so a level-3
    round has one defensible answer. */
 window.FEEL_DATA={
   WORDS:['happy','sad','angry','scared','surprised','tired','bored','excited','sick','worried','shy','silly','hungry'],
-  FACE:{happy:'Grinning face with big eyes',sad:'Crying face',angry:'Angry face',scared:'Fearful face',surprised:'Astonished face',
-    tired:'Sleepy face',bored:'Unamused face',excited:'Partying face',sick:'Face with thermometer',worried:'Worried face',
-    shy:'Flushed face',silly:'Zany face',hungry:'Face savoring food'},
   SITUATIONS:[
     {feel:'happy',    text:'I got a new puppy!',                        also:['excited','surprised']},
     {feel:'sad',      text:'My ice cream fell on the floor.',           also:['angry','surprised']},

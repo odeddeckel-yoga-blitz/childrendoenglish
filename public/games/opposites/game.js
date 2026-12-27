@@ -1,12 +1,11 @@
-/* Opposites (/games/opposites/, wave 2 11-07). Nine adjective pairs, each drawn as two Microsoft Fluent 3D icons (MIT;
-   owner pick 11-07: one icon style for every round). The small side of big/small and tall/short is drawn shrunk on the
-   shared background so the size shows (public/games/opposites/img/, made with scripts/fluent-image.mjs).
+/* Opposites (/games/opposites/, wave 2 11-07). Nine adjective pairs, each our own two drawings
+   (scripts/art/games.mjs → public/games/opposites/img/): the same child or thing twice, only the asked property differs.
    Level 1 = "Which one is hot?": the pair's two pictures, tap the one the word names (the word is said).
    Level 2 = one picture, pick its word from the word and its opposite.
    Level 3 = "What is the opposite of hot?": three pictures, the opposite and two words from other pairs.
    8 rounds per level, never the same pair twice in a level.
    Oracle guards (kit "no giveaway"), all asserted in e2e/opposites.spec.js:
-   · every picture is the same Fluent 3D style on the same background, so style never points at the answer;
+   · every picture is drawn in the same style on the same background, so style never points at the answer;
    · the answer's position is uniform (shuffled), and both sides of a pair are asked equally often;
    · in level 3 a distractor is never the asked word itself nor its own pair's partner of another distractor.
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start / g_lvl / g_cmp @ opposites,
@@ -16,17 +15,17 @@
 var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var GAME='opposites';
 
-// [a, b]: picture /games/opposites/img/<word>.webp (Fluent name in the comment), audio /audio/<word>.mp3
+// [a, b]: picture /games/opposites/img/<word>.webp, audio /audio/<word>.mp3
 var PAIRS=[
-  ['hot','cold'],      // Hot face / Cold face
-  ['full','empty'],    // Battery / Low battery
-  ['loud','quiet'],    // Speaker high volume / Muted speaker
-  ['heavy','light'],   // Rock / Feather
-  ['hard','soft'],     // Brick / Teddy bear
-  ['wet','dry'],       // Umbrella with rain drops / Closed umbrella
-  ['big','small'],     // Elephant / Mouse (shrunk)
-  ['tall','short'],    // Evergreen tree / Seedling (shrunk)
-  ['happy','sad']      // Slightly smiling face / Slightly frowning face
+  ['hot','cold'],
+  ['full','empty'],
+  ['loud','quiet'],
+  ['heavy','light'],
+  ['hard','soft'],
+  ['wet','dry'],
+  ['big','small'],
+  ['tall','short'],
+  ['happy','sad']
 ];
 var LEVELS=[{id:'which'},{id:'word'},{id:'opposite'}];
 var ROUNDS=8;
@@ -152,7 +151,7 @@ function renderRound(){
     fb.textContent='';
     fb.appendChild(elh('span','lead',T(ok?'right':'notQuite')));
     fb.appendChild(document.createTextNode(' '));
-    var rev=el('bdi','reveal',p[0]+' ↔ '+p[1]); rev.setAttribute('lang','en'); rev.setAttribute('dir','ltr'); fb.appendChild(rev);
+    var rev=el('bdi','reveal',p[0]+' ⇄ '+p[1]); rev.setAttribute('lang','en'); rev.setAttribute('dir','ltr'); fb.appendChild(rev);
     say(r.answer);
     if(ok){
       S.score++;
@@ -190,6 +189,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){

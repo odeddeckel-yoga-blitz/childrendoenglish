@@ -1,5 +1,5 @@
 // Printable worksheets from the wave-2 games: /printable-worksheets/{opposites,feelings,action-verbs}/ + the index.
-// Each sheet is ONE A4 page built from the game's own words and pictures (Microsoft Fluent Emoji 3D, MIT — one picture
+// Each sheet is ONE A4 page built from the game's own words and pictures (our own drawings — one picture
 // style per sheet), then an answer key on a second printed page. The order on each sheet is a fixed seeded shuffle, so
 // the key printed with it always matches.
 //
@@ -164,7 +164,7 @@ const CSS = `
 `;
 
 const img = (src, alt) => `<img src="${src}" alt="${alt}" width="64" height="64">`;
-const CREDIT = '<p class="credit">Pictures: Microsoft Fluent Emoji 3D (MIT License) · <a href="/image-credits/">Image credits</a></p>';
+const CREDIT = '<p class="credit">Pictures drawn by Children Do English · <a href="/image-credits/">Image credits</a></p>';
 const NAME_LINE = '<div class="name-line"><span>Name:</span><span>Date:</span></div>';
 
 function page({ SITE, path, title, h1, sub, intro, body, crumb, playHref }) {
