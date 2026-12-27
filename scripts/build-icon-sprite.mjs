@@ -7,7 +7,7 @@
 import { writeFileSync } from 'node:fs';
 
 export const ICON_NAMES = [
-  'apple', 'arrow-left', 'arrow-right', 'arrow-up', 'backpack', 'blocks', 'book-open', 'brain', 'bus', 'calendar-days', 'camera', 'car',
+  'apple', 'arrow-left', 'arrow-right', 'arrow-up', 'backpack', 'blocks', 'book-open', 'brain', 'brick-wall', 'bus', 'calendar-days', 'camera', 'car',
   'check', 'circle-check', 'circle-x', 'clipboard-list', 'crown', 'dices', 'ear', 'file-text', 'flame', 'gamepad-2',
   'gift', 'hammer', 'hand', 'hash', 'headphones', 'heart', 'hourglass', 'house', 'image', 'layers', 'library', 'lightbulb',
   'lock', 'magnet', 'map', 'maximize', 'medal', 'music', 'notebook-pen', 'package', 'palette', 'party-popper', 'paw-print',

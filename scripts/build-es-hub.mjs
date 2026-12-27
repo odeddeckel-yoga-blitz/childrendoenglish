@@ -31,6 +31,7 @@ const GAME_ES = {
   'simon-says': 'Escucha la orden y toca la acción.',
   'letter-drop': 'Atrapa las letras de la palabra, en orden.',
   'shopping-list': 'Escucha la lista de compras y elige los alimentos en orden.',
+  'word-in-the-wall': 'Escucha la palabra del muro y cambia una letra para pasar: vocales cortas, sh, ch y ee.',
   'three-blue-cats': 'Toca palabras en inglés y el mundo dibujado hace lo que dicen.',
 };
 

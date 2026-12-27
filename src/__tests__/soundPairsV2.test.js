@@ -26,7 +26,7 @@ function load(src, lang) {
   return window.SP_LEVELS;
 }
 const $ = (s) => document.querySelector(s);
-const word = (src) => src.split('/').pop().replace('.mp3', '');
+const word = (src) => src.split('/').pop().replace(/\.mp3.*$/, '');
 // answer all 8 rounds of the current level correctly (the target is the clip each round auto-plays)
 function playLevel() {
   for (let r = 0; r < 8; r++) {
@@ -48,8 +48,8 @@ describe('Sound Pairs v2: on for en and he, es as before until its copy freeze e
   it.each(['es'])('%s: same 7 levels in the same order, all /audio/pairs/, no teach step, no draft strings', (lang) => {
     const lv = load(SRC, lang);
     expect(lv.map((l) => l.id)).toEqual(LEGACY);
-    expect(lv.map((l) => l.pairs.length)).toEqual([5, 6, 5, 6, 5, 8, 3]);
-    expect(lv.every((l) => !l.dir)).toBe(true);
+    expect(lv.map((l) => l.pairs.length)).toEqual([5, 6, 5, 5, 3, 8, 3]);   // 12-26: thin/tin, though/dough, breathe/breed out, no voice says them clearly enough
+    expect(lv.every((l) => !l.quiet)).toBe(true);
     for (const l of ['he', 'es', 'en']) expect(window.CDE_STRINGS[l].teachTitle).toBeUndefined();
     $('#startBtn').click();
     expect($('#app .teach')).toBeNull();
@@ -77,7 +77,7 @@ describe('Sound Pairs v2 with the flag on', () => {
     expect($('#app .teach-h').textContent).toContain('שני צלילים');
     expect(cards[0].querySelector('.opt-gl').textContent).toBe('אגס');
     vi.advanceTimersByTime(450);
-    expect(played).toEqual(['/audio/pairs/pear.mp3']); // the demo plays sound 1, then sound 2 when it ends
+    expect(played).toEqual([expect.stringMatching(/^\/audio\/pairs\/pear\.mp3\?v=\d+$/)]); // the demo plays sound 1, then sound 2 when it ends
     $('#teachGo').click();
     expect($('#app .teach')).toBeNull();
     playLevel();
@@ -91,33 +91,26 @@ describe('Sound Pairs v2 with the flag on', () => {
     expect($('#app .hud-label').textContent).toBe(lv[1].label.he);
   });
 
-  it('es gets a Spanish-speaker set (sh/ch, short e/i) built only from clips that exist, each pair checked together', () => {
+  it('es gets a Spanish-speaker set (sh/ch, short e/i) built only from clips that exist', () => {
     const lv = load(ON, 'es');
     const ids = lv.map((l) => l.id);
     expect(ids).toEqual(expect.arrayContaining([...LEGACY, 'sh-ch', 'e-i']));
     expect(ids.slice(-1)).toEqual(['ee-i']);
-    const es = lv.filter((l) => l.dir);
+    const es = lv.filter((l) => l.quiet);
     expect(es.map((l) => l.id).sort()).toEqual(['e-i', 'sh-ch']);
-    // Read It! hear triples = the sets whose clips were whisper-checked against each other
-    const ri = readFileSync(join(process.cwd(), 'public', 'games', 'read-it', 'game.js'), 'utf8');
-    const triples = [...ri.matchAll(/\['([a-z]+)','([a-z]+)','([a-z]+)'\]/g)].map((m) => m.slice(1, 4));
     for (const l of es) {
-      expect(l.pairs.length).toBeGreaterThanOrEqual(5);
-      for (const [a, b] of l.pairs) {
-        expect(existsSync(join(process.cwd(), 'public', 'audio', l.dir, `${a}.mp3`)), `${l.dir}/${a}`).toBe(true);
-        expect(existsSync(join(process.cwd(), 'public', 'audio', l.dir, `${b}.mp3`)), `${l.dir}/${b}`).toBe(true);
-        expect(triples.some((t) => t.includes(a) && t.includes(b)), `${a}/${b} checked together`).toBe(true);
-      }
+      expect(l.pairs.length).toBeGreaterThanOrEqual(4);
+      for (const w of l.pairs.flat()) expect(existsSync(join(process.cwd(), 'public', 'audio', 'pairs', `${w}.mp3`)), w).toBe(true);
     }
     // every teach clip exists in its level's audio set, and every word has an es gloss
     const teach = SRC.match(/teach:\{([^}]*)\}/)[1];
     for (const l of lv) {
       const ws = teach.match(new RegExp(`'${l.id}':'([^']+)'`))[1].split(' ').map((s) => s.split('/')[1]);
-      for (const w of ws) expect(existsSync(join(process.cwd(), 'public', 'audio', l.dir || 'pairs', `${w}.mp3`)), w).toBe(true);
+      for (const w of ws) expect(existsSync(join(process.cwd(), 'public', 'audio', 'pairs', `${w}.mp3`)), w).toBe(true);
     }
   });
 
-  it('an es level plays its own /audio/cvc/ clips and sends no new beacon item', () => {
+  it('an es level plays the clips of this game (one speaker per pair: soundPairsVoice.test.js) and sends no new beacon item', () => {
     const lv = load(ON, 'es');
     const sent = [];
     navigator.sendBeacon = vi.fn((u, b) => { sent.push(JSON.parse(b)); return true; });
@@ -127,10 +120,10 @@ describe('Sound Pairs v2 with the flag on', () => {
     $('#app .card .primary').click();
     expect(lv[1].id).toBe('sh-ch');
     vi.advanceTimersByTime(450);
-    expect(played[played.length - 1]).toBe('/audio/cvc/ship.mp3');
+    expect(played[played.length - 1]).toMatch(/^\/audio\/pairs\/ship\.mp3/);
     $('#teachGo').click();
     vi.advanceTimersByTime(260);
-    expect(played[played.length - 1]).toMatch(/^\/audio\/cvc\//);
+    expect(played[played.length - 1]).toMatch(/^\/audio\/pairs\//);
     $(`#app .opt[data-word="${word(played[played.length - 1])}"]`).click();
     const items = sent.flatMap((b) => b.batch).filter((x) => x.e === 'mp').map((x) => x.i);
     expect(items.every((i) => i.startsWith('p-b_'))).toBe(true);

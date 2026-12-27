@@ -1,0 +1,1 @@
+voice-ship-10 (2026-12-26): Sound Pairs, every clip in /audio/pairs/ that the game plays recorded again: one voice, one speed and one loudness per pair.

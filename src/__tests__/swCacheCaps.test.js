@@ -22,5 +22,6 @@ describe('service-worker cache caps', () => {
     expect(SW_AUDIO_RE.test('https://childrendoenglish.com/audio/dog.mp3')).toBe(true);
     expect(SW_AUDIO_RE.test('https://childrendoenglish.com/audio/s/dog-1.mp3')).toBe(true);
     expect(SW_AUDIO_RE.test('https://childrendoenglish.com/games/true-or-false/audio/x.mp3')).toBe(true);
+    expect(SW_AUDIO_RE.test('https://childrendoenglish.com/audio/pairs/bed.mp3?v=2')).toBe(true);   // a set recorded again
   });
 });

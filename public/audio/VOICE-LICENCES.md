@@ -22,5 +22,12 @@ and fails while any clip on those voices is left.
 Per-clip voice, speed, gate result and checksums (shipped file and the file it replaced):
 `briefs/voice-provenance/` in the source repository (`baseline-2026-11-22.csv` + one `ship-<k>.csv` per batch).
 
+In `pairs/` (the game Sound Pairs) the two words of a pair are always the same voice at the same speed, so that a child
+listens to the sound and not to the speaker: mostly Jenny, some whole pairs Kristin
+(`scripts/pairs-audio.py`, `ship-10.csv`).
+
+The game Word in the Wall (`/games/word-in-the-wall/audio/`) uses one voice for all its words: Kristin
+(`scripts/word-in-the-wall-audio.py`, `briefs/voice-provenance/word-in-the-wall.csv`).
+
 MODEL_CARD files: `licences/en_GB-jenny_dioco-medium.MODEL_CARD`, `licences/en_US-kristin-medium.MODEL_CARD`,
 `licences/en_US-ljspeech-high.MODEL_CARD` (fetched 2026-11-22 from rhasspy/piper-voices on huggingface.co).
