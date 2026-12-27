@@ -38,7 +38,7 @@ async function walk(page, id, lang) {
   // look at a screen that stands still, on both phones
   const look = async (state, rule, arg, sizes = [...SIZES].reverse()) => {
     for (const [width, height] of sizes) {
-      if (sizes.length > 1) { await page.setViewportSize({ width, height }); await page.waitForTimeout(90); }
+      if (sizes.length > 1) { await page.setViewportSize({ width, height }); await page.waitForTimeout(130); }   // 130: the next game's button takes no tap in its first moment (next-game.js)
       const r = await page.evaluate(([f, a]) => [...window.__cv[f](...a), ...window.__cv.cut()], [rule, arg || []]);
       for (const x of r) found.add(`${width} ${state} | ${x}`);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${id}-${lang}-${width}-${state}.png` });
@@ -46,6 +46,8 @@ async function walk(page, id, lang) {
     seen.add(state);
   };
   const parts = { ask: g.ask, opts: g.opts, say: g.say, canvas: !!g.canvas, drawn: !!g.drawn };
+  // every later round, on the small phone: other words, other lengths
+  const each = g.start !== '#startBtn' || g.runs ? null : async () => { for (const x of await page.evaluate((a) => window.__cv.card() ? [] : [...window.__cv.answers(a), ...window.__cv.cut()], parts)) found.add(`360 rounds | ${x}`); };
   const cardUp = () => page.evaluate(() => !!window.__cv.card());
   const more = () => page.evaluate((s) => { const b = document.querySelector(s); return !!b && window.__cv.shown(b); }, g.before || '#none');
 
@@ -74,17 +76,17 @@ async function walk(page, id, lang) {
       if (await cardUp()) await look('end', 'end');
     }
   } else {
-    if (await c.playOn()) {
+    if (await c.playOn(each)) {
       await look('level', 'level');
       if (g.trim) await page.evaluate(`(${g.trim})()`);
       await c.press(); await page.waitForTimeout(100);
       if (await cardUp()) found.add('360 level | level end: the button to go on does nothing');
       else {
         await look('play2', 'play', [parts]);
-        if (await c.playOn()) {
+        if (await c.playOn(each)) {
           await look('level2', 'level');   // from here on another game is offered, small and below
           if (g.last) await page.evaluate(`(${g.last})()`);
-          for (let n = 0; n < 4 && !await page.evaluate(() => !!document.querySelector('.cde-end')); n++) { if (await cardUp()) await c.press(); await page.waitForTimeout(100); await c.playOn(); }
+          for (let n = 0; n < 4 && !await page.evaluate(() => !!document.querySelector('.cde-end')); n++) { if (await cardUp()) await c.press(); await page.waitForTimeout(100); await c.playOn(each); }
           if (await page.evaluate(() => !!document.querySelector('.cde-end'))) await look('end', 'end');
         }
       }
@@ -171,12 +173,12 @@ test('planted faults: the card after a level (as it was before 12-27) and the ca
   expect(await plant(page, ['level'], { css: '#freeBtn{width:100%;min-height:90px !important;background:#18203a !important}' })).toEqual(['level end: #freeBtn is as strong as going on']);
   await page.evaluate(`(${GAMES['three-blue-cats'].last})()`);
   expect(await c.playOn()).toBe(true);
-  await page.waitForSelector('.cde-end');
+  await page.waitForSelector('.cde-end'); await page.waitForTimeout(200);   // its button takes no tap in the first moment
   expect(await plant(page, ['end'], {})).toEqual([]);
   expect(await plant(page, ['end'], { css: '#againBtn{background:#18203a !important}' })).toEqual(['game end: 2 strong buttons (a.cde-btn, #againBtn)']);
   expect(await plant(page, ['end'], { lid: '[data-kdm-primary]' })).toEqual(['game end: the next step is under #lid']);
   // a poor run turns the shared card round: "again" leads and the next game stands under it (end-card.js, the same for every game)
   await page.evaluate(() => window.CDE_END({ game: 'three-blue-cats', again: document.querySelector('#againBtn'), good: false }));
-  expect(await page.evaluate(() => window.__cv.leads(window.__cv.card()).id)).toBe('againBtn');
+  expect(await page.evaluate(() => window.__cv.leads(window.__cv.card()).id)).toBe('againBtn'); await page.waitForTimeout(200);
   expect(await plant(page, ['end'], {})).toEqual([]);
 });

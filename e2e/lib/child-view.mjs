@@ -116,7 +116,10 @@ function rules() {
     const out = [], ask = all(o.ask).filter((e) => shown(e) && words(e).length > 1), can = ask.filter((e) => !readable(e));
     if (!ask.length) out.push('play: nothing says what to do'); else if (!can.length) out.push(`play: the instruction ${name(ask[0])} is ${readable(ask[0])}`);
     else if (window.CDE_LANG === 'he' && !can.some((e) => /[֐-׿]/.test(words(e)))) out.push('play: the instruction is not in Hebrew');
-    const opts = all(o.opts).filter((e) => shown(e) && !e.disabled);
+    return [...out, ...answers(o)];
+  };
+  const answers = (o) => {
+    const out = [], opts = all(o.opts).filter((e) => shown(e) && !e.disabled);
     if (!opts.length && !o.canvas) out.push('play: no answers to tap');
     for (const e of opts) { const row = e.closest('.row'); if (row && row.scrollWidth > row.clientWidth + 2) continue; const w = reach(e), c = w ? '' : covered(e); if (w) out.push(`play: an answer (${name(e)}) is ${w}`); if (c) out.push(`play: the word on an answer is under ${c}`); }
     return [...new Set(out)];
@@ -187,7 +190,7 @@ function rules() {
   const hold = (e) => { picked = [e]; return at(0); };
   const at = (i) => { const e = picked[i]; if (card() && e.nodeType && !card().contains(e)) return null; if (!e.nodeType) return { ...e, why: '' }; const row = e.closest('.row'); if (row && row.scrollWidth > row.clientWidth + 2) e.scrollIntoView({ block: 'nearest', inline: 'center' });   // a row of words is made to be pushed along
     const why = reach(e); if (why) e.scrollIntoView({ block: 'center', inline: 'center' }); const r = box(e); return { x: r.left + r.width / 2, y: r.top + r.height / 2, why, name: name(e) }; };
-  window.__cv = { red, start, play, wrong, said, level, end, cut, card, leads, named, pick, hold, at, shown, reach, all, box };
+  window.__cv = { red, start, play, answers, wrong, said, level, end, cut, card, leads, named, pick, hold, at, shown, reach, all, box };
 }
 
 // ---- the games. right / wrong run in the page and return the controls to touch, in order ([] = not now). ----
@@ -304,13 +307,14 @@ export class Child {
   }
   async press(sel) { const p = await this.page.evaluate((s) => window.__cv.hold(s ? document.querySelector(s) : window.__cv.leads(window.__cv.card())), sel || ''); if (p) await this.tap(p.x, p.y); }   // no name: the button that leads on the card
   key() { return this.page.evaluate(`(${this.g.key})()`); }
-  // right answers until a card stands there; `rounds` stops earlier
-  async playOn(ms = 60000) {
-    const until = Date.now() + ms;
+  // right answers until a card stands there; `each` is called once in every new round
+  async playOn(each = null, ms = 60000) {
+    const until = Date.now() + ms; let last = null;
     while (Date.now() < until) {
       if (await this.page.evaluate(() => !!window.__cv.card())) return true;
       const more = await this.page.evaluate((s) => { const b = document.querySelector('#app .next, #nextBtn' + (s ? ', ' + s : '')); return b && window.__cv.shown(b) && !b.disabled ? window.__cv.pick([b]) : 0; }, this.g.before || '');
       if (more) { const p = await this.page.evaluate(() => window.__cv.at(0)); if (p) await this.tap(p.x, p.y); await this.page.waitForTimeout(40); continue; }
+      if (each) { const k = await this.key(); if (k !== last) { last = k; await each(); } }
       await this.answer(this.g.right, 400);
       await this.page.waitForTimeout(25);
     }
