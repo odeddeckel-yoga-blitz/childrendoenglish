@@ -113,7 +113,7 @@ describe('the walls', () => {
       if (C.diff(w.from, w.to) !== w.p) no('not exactly one block');
       if (!w.offers[w.p].includes(C.units(w.to)[w.p])) no('the right letter is missing');
       if (w.p === 1 && (w.offers[1].length < 2 || w.offers[1].some((v) => !isReal(C.swap(w.from, 1, v))))) no('a vowel that makes no real word, or one vowel only: no ear needed');
-      w.offers.forEach((o, p) => { if (o.includes(C.units(w.from)[p])) no('the letter that is there'); if (new Set(o).size !== o.length) no('twice'); if ([...o].sort().join() !== o.join()) no('not by the alphabet'); });
+      w.offers.forEach((o, p) => { if (o.includes(C.units(w.from)[p])) no('the letter that is there'); if (new Set(o).size !== o.length) no('twice'); });
       for (const o of options(w)) { if (!isReal(o.s) && !C.plain(o.s)) no(`${o.s} can be made and is on no list`); if (L.small && o.s.length > 3) no(`${o.s} in a level of single letters`); made.add(o.s); }
     });
     expect([...made].filter((s) => NEVER.has(hash(s)))).toEqual([]);
@@ -131,6 +131,23 @@ describe('the walls', () => {
       expect(both / vow, `${L.id}: both sounds of the pair in play`).toBeGreaterThan(0.5);
       expect(astray / vow, `${L.id}: vowel walls that have nothing to do with the pair`).toBeLessThan(0.03);
     }
+  });
+  it('the place of the right letter is chance: always the first, the middle or the last one is no better than guessing', () => {
+    const off = [];
+    for (const L of levels()) {
+      const at = {}, all = {};
+      walk(L, 31, (w) => { const o = w.offers[w.p], k = `${w.p}/${o.length}`; (at[k] = at[k] || Array(o.length).fill(0))[o.indexOf(C.units(w.to)[w.p])]++; all[k] = (all[k] || 0) + 1; });
+      for (const k in at) if (all[k] > 250) at[k].forEach((n, i) => { const want = 1 / at[k].length; if (Math.abs(n / all[k] - want) > 0.08) off.push(`${L.id}, block ${k}: place ${i + 1} is right in ${Math.round((100 * n) / all[k])}% of ${all[k]} walls`); });
+    }
+    expect(off).toEqual([]);
+  });
+  it('"red" never beside "ea": r-ea-d can be said just like it', () => {
+    const met = [], rnd = dice(12);
+    for (const L of levels().filter((x) => x.slots[1])) for (const from of ['rod', 'rid', 'read', 'reed'].filter(C.known)) for (let i = 0; i < 300; i++) {
+      const w = C.next(C.state(from), L, rnd); if (w && w.to === 'red' && (from === 'read' || w.offers[1].includes('ea'))) met.push(`${L.id}: ${from} > red, ${w.offers[1]}`);
+    }
+    for (const L of levels()) walk(L, 13, (w) => { if (w.to === 'red' && (w.from === 'read' || options(w).some((o) => o.s === 'read'))) met.push(`${L.id}: ${w.from} > red`); });
+    expect([...new Set(met)]).toEqual([]);
   });
   it('about half of the walls change the vowel once there are vowels', () => {
     for (const L of levels().filter((x) => x.slots[1] && x.id !== 'sh')) { let n = 0;   // 'sh' is about sh, ch and th
@@ -208,6 +225,18 @@ describe('cheats that need no listening', () => {
 });
 
 describe('without sound', () => {
+  it('only a picture to go by: no second word that fits the same picture can be made', () => {
+    const TWO = { cap: 'hat', hat: 'cap', dad: 'man', man: 'dad', mad: 'bad', bad: 'mad', hot: 'heat', heat: 'hot' }, bad = {}, asked = {};
+    for (const L of levels()) {
+      const rnd = dice(18), from = L.from.split(' '), can = (w) => !!PICS[w]; let st = C.state(from[0]); st.can = can;
+      for (let i = 0; i < 1500; i++) {
+        const w = C.next(st, L, rnd); if (!w) { st = C.state(from[i % from.length]); st.can = can; continue; }
+        if (TWO[w.to]) { asked[w.to] = (asked[w.to] || 0) + 1; if (options(w).some((o) => o.s === TWO[w.to])) { const k = `picture of ${w.to}, ${TWO[w.to]} on offer`; bad[k] = (bad[k] || 0) + 1; } }
+        C.answer(st, w, w.to, 0.4);
+      }
+    }
+    expect(bad).toEqual({}); for (const w of ['cap', 'hat', 'dad', 'mad', 'hot']) expect(asked[w], w).toBeGreaterThan(20);
+  });
   it('English, no home language to show: the walls stay with words that have a picture, in every level, and never get stuck for long', () => {
     for (const L of levels()) {
       const rnd = dice(8), from = L.from.split(' '); let st = C.state(from[0]), stuck = 0; const can = (w) => !!PICS[w], met = new Set(); st.can = can;

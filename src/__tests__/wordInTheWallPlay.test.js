@@ -149,6 +149,23 @@ describe('Word in the Wall', () => {
     expect(W().dumb).toBe(true); expect($('#see svg')).toBeTruthy(); expect(shown()).not.toContain(` ${W().wall.to} `);
   });
 
+  const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
+  it.each(['en', 'he', 'es'])('%s: one recording that does not come: help for that wall, and the next wall speaks again', async (lang) => {
+    load(lang); W().play(2); tick(800);
+    broken = 'NotSupportedError'; pass(); nextUp(); await settle();
+    expect(W().dumb).toBe(true); expect($('#see').hidden).toBe(false);
+    broken = null; plays = []; pass(); nextUp(); await settle();
+    expect(W().dumb).toBe(false); expect(plays).toEqual([W().wall.to]); expect($('#hear').hidden).toBe(false); expect($('#see').hidden).toBe(true);
+  });
+  it('a recording that never ends, twice, then a good one: the voice is never given up; three in a row and it is, until the sound button', async () => {
+    load('he'); W().play(0); tick(800); const lost = async () => { broken = 'NotSupportedError'; pass(); nextUp(); await settle(); };
+    await lost(); await lost(); broken = null; pass(); nextUp(); await settle(); tick(800); expect(W().dumb).toBe(false);
+    await lost(); await lost(); broken = null; pass(); nextUp(); await settle(); tick(800); expect(W().dumb, 'a good one in between starts the count again').toBe(false);
+    W().play(0); tick(800); await lost(); await lost(); await lost(); broken = null; plays = []; pass(); nextUp(); await settle(); tick(800);
+    expect(W().dumb).toBe(true); expect(plays).toEqual([]);
+    $('#snd').click(); $('#snd').click(); await settle(); expect(W().dumb).toBe(false); expect(plays).toEqual([W().wall.to]);
+  });
+
   it('keys: a letter that stands under one block only is taken; under two blocks it moves the focus', () => {
     load('en'); W().play(3);
     for (let i = 0; i < 12; i++) {

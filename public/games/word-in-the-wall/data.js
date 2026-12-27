@@ -1,6 +1,6 @@
 /* Word in the Wall: the words, the levels, and the letter strings a wrong choice may make. Hebrew and Spanish are machine-made.
    WORDS: word: [Hebrew, Spanish]. Every word is recorded in one voice (scripts/word-in-the-wall-audio.py) and was heard apart from every
-   other word that is one letter away; pairs the recordings do not keep apart stand in CLOSE and never meet.
+   other word that is one letter away; pairs the ear cannot keep apart stand in CLOSE and never meet.
    PLAIN: harmless strings that are not words of the list. Nothing outside WORDS and PLAIN can ever be made by a child: a string is on
    this list because somebody read it, never because a rule allowed it. */
 window.WITW_DATA = {
@@ -53,7 +53,10 @@ window.WITW_DATA = {
   // REAL: everyday words from our own word lists that have no recording here. On a wall that changes the vowel every vowel on offer
   // makes a word of WORDS or REAL, so knowing the words is not enough.
   REAL: 'bet bud ham lit nut pan pot pug than wit',
-  CLOSE: 'sat/set pan/pen',
+  // CLOSE: these never meet. "read" is here because it can be said just like "red": a child who hears "red" may write either.
+  CLOSE: 'sat/set pan/pen read/red',
+  // LOOK: when nothing can be heard and only a picture is shown, these two words fit the same picture: never both within reach
+  LOOK: 'cap/hat dad/man mad/bad hot/heat',
   VOWELS: ['a', 'e', 'i', 'o', 'u', 'ee', 'ea'],
   CONS: [['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'y', 'z', 'sh', 'ch', 'th'], [], ['b', 'd', 'g', 'm', 'n', 'p', 's', 't', 'x', 'sh', 'ch', 'th']],
   ROUNDS: 8,

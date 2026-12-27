@@ -76,7 +76,8 @@ function pop(){ tone(260, 980, .12, 'sine', .22); tone(784, 1047, .16, 'triangle
 function splat(){ tone(190, 48, .26, 'triangle', .28); tone(90, 210, .2, 'sine', .14, .5); }
 
 // ---- state of the moment ----
-var st = null, wall = null, made = null, phase = 'wait', x = 0, rush = false, wallNo = 0, count = 0, missed = 0, started = false, mute = false, heard = false, roundId = 0, askedAgain = 0, idle = null;
+var st = null, wall = null, made = null, phase = 'wait', x = 0, rush = false, wallNo = 0, count = 0, missed = 0, started = false, mute = false, silent = 0, heard = false, roundId = 0, askedAgain = 0, idle = null;
+// mute: this wall's recording did not come · silent: how many in a row did not
 // phase: 'wait' the wall stands (the word was not heard yet, or this level waits) · 'roll' it comes · 'out' an answer is being shown
 function level(){ return S.run ? D.RUN : D.LEVELS[S.lvl]; }
 function dumb(){ return mute || !S.snd; }                                    // nothing to hear: picture or home word instead
@@ -123,8 +124,9 @@ function step(){
 }
 
 // ---- a new wall ----
-function nextWall(speak){
+function nextWall(speak, instead){   // instead: this wall takes the place of one that made no sound and has no picture
   var L = level(), my = ++roundId;
+  if(!instead) mute = silent >= 3;   // one lost recording: the next wall speaks again. Three in a row: it stays quiet until the sound button is tapped
   st.can = dumb() && LANG === 'en' ? function(w){ return !!A.pic(w); } : null;   // no sound, no home language: only words that have a picture
   wall = C.next(st, L);
   if(!wall){ st.w = start(L); st.last = []; wall = C.next(st, L); if(!wall){ st.can = null; wall = C.next(st, L); } }
@@ -139,10 +141,10 @@ function start(L){ var a = L.from.split(' '); return a[Math.floor(Math.random() 
 function ask(){
   var my = roundId; if(phase === 'out' || !wall) return;
   if(dumb()){ heard = true; bar(); go(); return; }
-  voice(wall.to, function(){ if(my !== roundId || phase === 'out') return; heard = true; bar(); go(); }, { fail: function(blocked){
+  voice(wall.to, function(){ if(my !== roundId || phase === 'out') return; silent = 0; heard = true; bar(); go(); }, { fail: function(blocked){
     if(my !== roundId) return;
     if(blocked){ bar(); return; }
-    mute = true; if(LANG === 'en' && !A.pic(wall.to)){ nextWall(true); return; }   // a word without a picture cannot be shown: another one
+    silent++; mute = true; if(LANG === 'en' && !A.pic(wall.to)){ nextWall(true, true); return; }   // a word without a picture cannot be shown: another one
     heard = true; bar(); go();
   } });
 }
@@ -294,7 +296,7 @@ function soundIcon(){ $('snd').innerHTML = A.ui(S.snd ? 'on' : 'off'); $('snd').
 $('hear').addEventListener('click', function(){ if(phase === 'out' || made) return; first(); ask(); });
 $('sign').parentNode.addEventListener('click', function(){ if(phase === 'out' || made || dumb()) return; first(); ask(); });   // a tap on the wall itself
 $('snd').addEventListener('click', function(){
-  S.snd = !S.snd; save(); mute = false; soundIcon(); if(!S.snd && ch) ch.pause();
+  S.snd = !S.snd; save(); mute = false; silent = 0; soundIcon(); if(!S.snd && ch) ch.pause();
   if(phase === 'out'){ if(!S.snd && after) finish(now); return; }
   if(made) return;
   if(!S.snd && LANG === 'en' && !A.pic(wall.to)) nextWall(true); else ask();
