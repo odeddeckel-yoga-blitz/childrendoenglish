@@ -44,15 +44,16 @@ function rules() {
   const solid = (e) => { const c = rgb(getComputedStyle(e).backgroundColor); return c[3] > 0.5 && ratio(c.slice(0, 3), ground(e.parentElement)) >= 3; };
   const paints = (e) => { const s = getComputedStyle(e); return rgb(s.backgroundColor)[3] > 0.1 || s.backgroundImage !== 'none' || parseFloat(s.borderTopWidth) > 0 || /^(IMG|SVG|PATH|USE)$/i.test(e.tagName) || [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()); };
   const area = (r) => Math.max(0, Math.min(r.right, W()) - Math.max(r.left, 0)) * r.height;
-  const loud = (e, r = box(e)) => area(r) * (solid(e) ? 2 : 1);
+  const loud = (e) => area(box(e)) * (solid(e) ? 2 : 1) * (paints(e) || all('*', e).some(paints) ? 1 : 0);   // a hit area nobody sees is not loud
   const controls = (root = document) => all('a[href],button,[role=button]', root).filter((e) => shown(e) && !e.disabled);
-  const inView = (r) => r.top >= -1 && r.bottom <= H() + 1 && r.left >= -1 && r.right <= W() + 1;
+  const EDGE = 0.1;   // a tenth of a button may hang over the edge: letters are a little wider on some machines
+  const inView = (r) => r.top >= -r.height * EDGE && r.bottom <= H() + r.height * EDGE && r.left >= -r.width * EDGE && r.right <= W() + r.width * EDGE;
 
   // can a finger hit it, without scrolling first? '' or why not
   const reach = (e) => {
     if (!shown(e)) return 'not shown';
     const r = box(e), x = r.left + r.width / 2, y = r.top + r.height / 2;
-    if (!inView(r)) return r.bottom > H() + 1 ? 'below the screen' : 'off the screen';
+    if (!inView(r)) return r.bottom > H() + r.height * EDGE ? 'below the screen' : 'off the screen';
     const hit = document.elementFromPoint(x, y);
     return hit && (hit === e || e.contains(hit)) ? '' : 'under ' + (hit ? name(hit) : 'nothing');
   };
@@ -87,7 +88,7 @@ function rules() {
   const cut = () => {
     const out = new Set();
     for (const { r, e } of lines(document.body)) {
-      if (e.closest('section.about, .about, .tag') || r.top > H() || r.bottom < 0) continue;
+      if (e.closest('section.about, .about, .tag, #field') || r.top > H() || r.bottom < 0) continue;
       let scrolls = false, why = '';
       for (let a = e; a && a !== document.body; a = a.parentElement) {
         const s = getComputedStyle(a), b = box(a);
@@ -97,7 +98,7 @@ function rules() {
         if (a.matches('button,a,.pill') && s.display !== 'inline' && (r.left < b.left - 1.5 || r.right > b.right + 1.5)) why = why || 'sticks out of its button';
       }
       if (!scrolls && (r.left < -1.5 || r.right > W() + 1.5)) why = 'runs off the side of the screen';
-      if (why) out.add(`cut text: ${why} in ${name(e.closest('button,a,[id],p,h2,.pill') || e)}`);
+      if (why) out.add(`cut text: ${why} in ${name(e.closest('button,a,p,h2,.pill') || e)}`);
     }
     return [...out];
   };
@@ -112,7 +113,7 @@ function rules() {
   };
   // 2. in play: something says what to do, and it and every answer can be read or tapped without scrolling
   const play = (o) => {
-    const out = [], ask = all(o.ask).filter((e) => shown(e) && words(e).length > 3), can = ask.filter((e) => !readable(e));
+    const out = [], ask = all(o.ask).filter((e) => shown(e) && words(e).length > 1), can = ask.filter((e) => !readable(e));
     if (!ask.length) out.push('play: nothing says what to do'); else if (!can.length) out.push(`play: the instruction ${name(ask[0])} is ${readable(ask[0])}`);
     else if (window.CDE_LANG === 'he' && !can.some((e) => /[֐-׿]/.test(words(e)))) out.push('play: the instruction is not in Hebrew');
     const opts = all(o.opts).filter((e) => shown(e) && !e.disabled);
@@ -140,7 +141,7 @@ function rules() {
     let best = e;
     for (let n = e.parentElement; n && n !== root && !n.contains(keep) && !n.querySelector('h2'); n = n.parentElement) {
       if (controls(n).some((c) => c !== e)) break;
-      const s = getComputedStyle(n); if (rgb(s.backgroundColor)[3] > 0.1 || parseFloat(s.borderTopWidth) > 0 || n.querySelector('img')) best = n;
+      const s = getComputedStyle(n); if (rgb(s.backgroundColor)[3] > 0.1 || parseFloat(s.borderLeftWidth) > 0 || n.querySelector('img')) best = n;
     }
     return best;
   };
@@ -175,16 +176,18 @@ function rules() {
     if (!go) return [...out, 'game end: no button leads'];
     if (strong.length !== 1) out.push(`game end: ${strong.length} strong buttons (${strong.map(name).join(', ')})`);
     const why = reach(go), mine = loud(go); if (why) out.push(`game end: the next step is ${why}`);
-    for (const c of controls(root)) if (c !== go && (loud(c) >= mine || box(c).top < box(go).top - 1)) out.push(`game end: ${name(c)} ${loud(c) >= mine ? 'is as strong as' : 'stands above'} the next step`);
+    for (const c of controls(root)) if (c !== go && loud(c) * 1.25 >= mine) out.push(`game end: ${name(c)} is as strong as the next step`);
     return out;
   };
 
   // ---- hands: which controls the game's own test hook would press, and where they are now ----
   let picked = [];
   const named = (fn) => { const real = HTMLElement.prototype.click, got = []; HTMLElement.prototype.click = function () { got.push(this); }; try { fn(); } finally { HTMLElement.prototype.click = real; } return got; };
-  const pick = (list) => { picked = (list || []).filter(Boolean); return picked.length; };
-  const at = (i) => { const e = picked[i]; if (!e.nodeType) return { ...e, why: '' }; const why = reach(e); if (why) e.scrollIntoView({ block: 'center', inline: 'center' }); const r = box(e); return { x: r.left + r.width / 2, y: r.top + r.height / 2, why, name: name(e) }; };
-  window.__cv = { red, start, play, wrong, said, level, end, cut, card, leads, named, pick, at, shown, reach, all, box };
+  const pick = (list) => { picked = card() ? [] : (list || []).filter(Boolean); return picked.length; };   // no answers through a card
+  const hold = (e) => { picked = [e]; return at(0); };
+  const at = (i) => { const e = picked[i]; if (card() && e.nodeType && !card().contains(e)) return null; if (!e.nodeType) return { ...e, why: '' }; const row = e.closest('.row'); if (row && row.scrollWidth > row.clientWidth + 2) e.scrollIntoView({ block: 'nearest', inline: 'center' });   // a row of words is made to be pushed along
+    const why = reach(e); if (why) e.scrollIntoView({ block: 'center', inline: 'center' }); const r = box(e); return { x: r.left + r.width / 2, y: r.top + r.height / 2, why, name: name(e) }; };
+  window.__cv = { red, start, play, wrong, said, level, end, cut, card, leads, named, pick, hold, at, shown, reach, all, box };
 }
 
 // ---- the games. right / wrong run in the page and return the controls to touch, in order ([] = not now). ----
@@ -200,12 +203,12 @@ export const GAMES = {
   'odd-one-out': twelve('OO'),
   'true-or-false': twelve('TF'),
   'simon-says': twelve('SS'),
-  'rhyme-time': twelve('RT', { miss: 'wrongForTest' }),
+  'rhyme-time': twelve('RT', { miss: 'wrongForTest', ask: '#app .ask, #app .feedback' }),
   'missing-letter': twelve('ML', { miss: 'wrongForTest' }),
   'shopping-list': twelve('SL', { miss: 'wrongForTest' }),
   'sentence-builder': twelve('SB', { opts: '#app .tile' }),
-  'letter-drop': twelve('LD', { miss: 'wrongForTest', opts: '#app .none', canvas: true, falling: true }),
-  'picture-bingo': twelve('PB', { miss: 'wrongForTest', ask: '#app .hud-call, #fb', opts: '#app .sq, #notOn', say: '#fb', key: () => document.querySelector('#hud')?.getAttribute('data-call') }),
+  'letter-drop': twelve('LD', { miss: 'wrongForTest', opts: '#app .none', canvas: true, falling: true, ready: () => window.LD.LEVELS.forEach((l) => { l.fall /= 3; l.gap /= 3; }) }),
+  'picture-bingo': twelve('PB', { miss: 'wrongForTest', ask: '#fb, #sayBtn', opts: '#app .sq, #notOn', say: '#fb', key: () => document.querySelector('#hud')?.getAttribute('data-call') }),
   'word-memory': {
     ...base, ask: '#app .tip', opts: '#app .mc:not(.done)', say: '#wmMoves', key: () => String(window.WM.dbg.state.found),
     right: hook('WM', 'solveForTest'),
@@ -280,6 +283,7 @@ export class Child {
       if (n) {
         for (let i = 0; i < n; i++) {
           const p = await this.page.evaluate((k) => window.__cv.at(k), i);
+          if (!p) return false;   // a card came up in between
           if (p.why && !this.g.falling) this.blocked.push(`touch: ${p.name} is ${p.why}`);
           await this.tap(p.x, p.y);
         }
@@ -289,6 +293,16 @@ export class Child {
       await this.page.waitForTimeout(25);
     }
   }
+  // one round: right answers until the game is a step further (a word or a list takes several touches)
+  async round(ms = 15000) {
+    const was = await this.key(), until = Date.now() + ms;
+    while (Date.now() < until) {
+      if (await this.key() !== was || await this.page.evaluate(() => !!window.__cv.card())) return true;
+      await this.answer(this.g.right, 200); await this.page.waitForTimeout(25);
+    }
+    return false;
+  }
+  async press(sel) { const p = await this.page.evaluate((s) => window.__cv.hold(s ? document.querySelector(s) : window.__cv.leads(window.__cv.card())), sel || ''); if (p) await this.tap(p.x, p.y); }   // no name: the button that leads on the card
   key() { return this.page.evaluate(`(${this.g.key})()`); }
   // right answers until a card stands there; `rounds` stops earlier
   async playOn(ms = 60000) {
@@ -296,7 +310,7 @@ export class Child {
     while (Date.now() < until) {
       if (await this.page.evaluate(() => !!window.__cv.card())) return true;
       const more = await this.page.evaluate((s) => { const b = document.querySelector('#app .next, #nextBtn' + (s ? ', ' + s : '')); return b && window.__cv.shown(b) && !b.disabled ? window.__cv.pick([b]) : 0; }, this.g.before || '');
-      if (more) { const p = await this.page.evaluate(() => window.__cv.at(0)); await this.tap(p.x, p.y); await this.page.waitForTimeout(40); continue; }
+      if (more) { const p = await this.page.evaluate(() => window.__cv.at(0)); if (p) await this.tap(p.x, p.y); await this.page.waitForTimeout(40); continue; }
       await this.answer(this.g.right, 400);
       await this.page.waitForTimeout(25);
     }

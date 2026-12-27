@@ -14,7 +14,7 @@ test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true
 // spreads them over the machines on GitHub
 const once = (n) => test.skip(test.info().project.name !== ['chromium', 'mobile'][n % 2], 'runs once, in the other project');
 
-const STATES = ['start', 'play', 'wrong', 'level', 'level2', 'end'];
+const STATES = ['start', 'play', 'wrong', 'level', 'play2', 'level2', 'end'];
 const KNOWN = [];
 const UNREACHED = [];
 
@@ -34,52 +34,51 @@ async function walk(page, id, lang) {
       if (sizes.length > 1) { await page.setViewportSize({ width, height }); await page.waitForTimeout(90); }
       const r = await page.evaluate(([f, a]) => [...window.__cv[f](...a), ...window.__cv.cut()], [rule, arg || []]);
       for (const x of r) found.add(`${width} ${state} | ${x}`);
-      if (width === 360 && (lang === 'en' || r.length)) console.log(`\nSHOT ${id}-${lang}-${state}${found.size && seen.has(state) ? '-b' : ''} ${(await page.screenshot({ type: 'jpeg', quality: 35 })).toString('base64')}`);
+      if (width === 360 && (lang === 'en' || r.length)) console.log(`\nSHOT ${id}-${lang}-${state} ${(await page.screenshot({ type: 'jpeg', quality: 35 })).toString('base64')}`);   // draft: read out
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${id}-${lang}-${width}-${state}.png` });
     }
     seen.add(state);
   };
   const parts = { ask: g.ask, opts: g.opts, say: g.say, canvas: !!g.canvas, drawn: !!g.drawn };
   const cardUp = () => page.evaluate(() => !!window.__cv.card());
-  const lead = async () => { await page.evaluate(() => window.__cv.pick([window.__cv.leads(window.__cv.card())])); const p = await page.evaluate(() => window.__cv.at(0)); await c.tap(p.x, p.y); };
-  const moved = (was) => page.waitForFunction(`(${g.key})() !== ${JSON.stringify(was)}`, null, { timeout: 9000 }).then(() => true, () => false);
+  const more = () => page.evaluate((s) => { const b = document.querySelector(s); return !!b && window.__cv.shown(b); }, g.before || '#none');
 
   await look('start', 'start', [g.start]);
-  if (g.start === '#startBtn') { const p = await page.evaluate(() => { window.__cv.pick([document.querySelector('#startBtn')]); return window.__cv.at(0); }); await c.tap(p.x, p.y); }
+  if (g.start === '#startBtn') await c.press('#startBtn');
   await page.waitForTimeout(150);
-  const firstCard = async () => { if (g.before) { await page.waitForSelector(g.before); await page.evaluate((s) => window.__cv.pick([document.querySelector(s)]), g.before); const p = await page.evaluate(() => window.__cv.at(0)); await c.tap(p.x, p.y); await page.waitForTimeout(60); } };
-  await firstCard();
   await look('play', 'play', [parts]);
-  let key = await c.key();
-  if (await c.answer(g.right) && await moved(key)) {
+  if (await more()) { await c.press(g.before); await page.waitForTimeout(60); await look('play', 'play', [parts]); }   // a first look at the two sounds, then the round
+  if (await c.round()) {
     await page.waitForTimeout(60);
     const before = await page.evaluate(([s, d]) => d ? window.__cv.red() : window.__cv.said(s), [g.say, !!g.drawn]);
     if (await c.answer(g.wrong)) {
       await page.waitForTimeout(60);
       await look('wrong', 'wrong', [parts, before], g.drawn ? SIZES.slice(0, 1) : undefined);   // a drawn flash is gone before a second size
-      key = await c.key();
-      const next = await page.evaluate(() => { const b = document.querySelector('#app .next, #nextBtn'); return b && window.__cv.shown(b) ? window.__cv.pick([b]) : 0; });
-      if (next) { const p = await page.evaluate(() => window.__cv.at(0)); await c.tap(p.x, p.y); } else await c.answer(g.right);
-      if (!await moved(key)) { found.add('360 wrong | wrong answer: the game does not go on'); }
+      const next = await page.evaluate(() => { const b = document.querySelector('#app .next, #nextBtn'); return !!b && window.__cv.shown(b); }), was = await c.key();
+      if (next) await c.press('#app .next, #nextBtn');
+      if (next ? !await page.waitForFunction(`(${g.key})() !== ${JSON.stringify(was)}`, null, { timeout: 9000 }).then(() => true, () => false) : !await c.round()) found.add('360 wrong | wrong answer: the game does not go on');
     }
   } else found.add('360 play | play: a right answer by touch does nothing');
   if (g.runs) {
     if (g.last) { await page.evaluate(`(${g.last})()`); await c.playOn(); }
-    for (let n = 0; g.lose && n < 60 && !await cardUp(); n++) { await page.evaluate(`(${g.lose})()`); await page.waitForTimeout(60); }
-    if (await cardUp()) await look('end', 'end');
+    // a good run ends on the next game; the one after it is lost at once, and there "again" leads
+    for (let run = 0; run < (g.lose ? 2 : 1); run++) {
+      if (run) await c.press('#againBtn');
+      for (let n = 0; g.lose && n < 60 && !await cardUp(); n++) { await page.evaluate(`(${g.lose})()`); await page.waitForTimeout(60); }
+      if (await cardUp()) await look('end', 'end');
+    }
   } else {
     if (await c.playOn()) {
       await look('level', 'level');
       if (g.trim) await page.evaluate(`(${g.trim})()`);
-      await lead(); await page.waitForTimeout(100);
+      await c.press(); await page.waitForTimeout(100);
       if (await cardUp()) found.add('360 level | level end: the button to go on does nothing');
       else {
-        await firstCard(); await look('play', 'play', [parts]);
+        await look('play2', 'play', [parts]);
         if (await c.playOn()) {
-          await look('level2', 'level');
-          if (g.last) await page.evaluate(`(${g.last})()`); else await lead();
-          await page.waitForTimeout(100);
-          await c.playOn();
+          await look('level2', 'level');   // from here on another game is offered, small and below
+          if (g.last) await page.evaluate(`(${g.last})()`);
+          for (let n = 0; n < 4 && !await page.evaluate(() => !!document.querySelector('.cde-end')); n++) { if (await cardUp()) await c.press(); await page.waitForTimeout(100); await c.playOn(); }
           if (await page.evaluate(() => !!document.querySelector('.cde-end'))) await look('end', 'end');
         }
       }
@@ -97,9 +96,8 @@ Object.keys(GAMES).flatMap((id) => ['en', 'he', 'es'].map((lang) => [id, lang]))
     once(n);
     test.setTimeout(120000);
     const t0 = Date.now(), r = await walk(page, id, lang);
-    console.log(`\nFAULTS ${JSON.stringify({ id, lang, ms: Date.now() - t0, ...r })}`); return;   // first draft: read out only
-    // eslint-disable-next-line no-unreachable
-    if (SHOTS) fs.appendFileSync(`${SHOTS}/faults.jsonl`, JSON.stringify({ id, lang, ...r }) + '\n');
+    console.log(`\nFAULTS ${JSON.stringify({ id, lang, ms: Date.now() - t0, ...r })}`); if (!SHOTS) return;   // draft: read out only
+    if (SHOTS) fs.appendFileSync(`${SHOTS}/faults.jsonl`, JSON.stringify({ id, lang, ms: Date.now() - t0, ...r }) + '\n');
     const mine = (l) => l.filter((k) => k.game === id && (!k.lang || k.lang.includes(lang)));
     expect(r.found).toEqual(mine(KNOWN).flatMap((k) => k.faults).sort());
     expect(r.missed).toEqual(mine(UNREACHED).flatMap((k) => k.states));
@@ -150,7 +148,7 @@ test('planted faults: the start screen, a round and a wrong answer', async ({ pa
 });
 
 test('planted faults: the card after a level (as it was before 12-27) and the card at the end', async ({ page }) => {
-  once(1);
+  once(1); test.setTimeout(60000);
   await install(page);
   await page.goto('/games/three-blue-cats/index.html');
   await page.waitForFunction(() => window.TBC && document.querySelector('#tray .t'));
@@ -170,4 +168,8 @@ test('planted faults: the card after a level (as it was before 12-27) and the ca
   expect(await plant(page, ['end'], {})).toEqual([]);
   expect(await plant(page, ['end'], { css: '#againBtn{background:#18203a !important}' })).toEqual(['game end: 2 strong buttons (a.cde-btn, #againBtn)']);
   expect(await plant(page, ['end'], { lid: '[data-kdm-primary]' })).toEqual(['game end: the next step is under #lid']);
+  // a poor run turns the shared card round: "again" leads and the next game stands under it (end-card.js, the same for every game)
+  await page.evaluate(() => window.CDE_END({ game: 'three-blue-cats', again: document.querySelector('#againBtn'), good: false }));
+  expect(await page.evaluate(() => window.__cv.leads(window.__cv.card()).id)).toBe('againBtn');
+  expect(await plant(page, ['end'], {})).toEqual([]);
 });
