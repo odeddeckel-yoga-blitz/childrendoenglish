@@ -43,7 +43,8 @@ beacon('g_open', GAME);
 // ---- one voice. A new word cuts the last one; a clip that can't load stays silent (the words are on the screen). ----
 var ch = null, now = 0, after = null, cap = null;
 function slug(s){ return s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-function wordSrc(w){ return D.OWN.indexOf(w) >= 0 ? '/games/three-blue-cats/audio/w-' + slug(w) + '.mp3' : '/audio/' + slug(w) + '.mp3'; }
+var CLIP_V={socks:2,panda:2,pizza:2,'a-hundred':2,bake:2,bear:2,cannon:2,cereal:2,drawer:2,fat:2,igloo:2,kite:2,pasta:2,pig:2,pink:2,scarf:2,scissors:2,xylophone:2,yarn:2,zoo:2}; // recorded again: a new address, as in src/data/clipVersions.js
+function wordSrc(w){ return D.OWN.indexOf(w) >= 0 ? '/games/three-blue-cats/audio/w-' + slug(w) + '.mp3' : '/audio/' + slug(w) + '.mp3' + (CLIP_V[slug(w)] ? '?v=' + CLIP_V[slug(w)] : ''); }
 function wishSrc(w){ return '/games/three-blue-cats/audio/' + slug(w.en) + '.mp3'; }
 var late = null, heard = false;   // heard: the girl's voice has started for this wish
 function finish(id){ if(id !== now) return; clearTimeout(cap); clearTimeout(late); var f = after; after = null; if(f) f(); }

@@ -31,6 +31,7 @@ describe('clips that were recorded again are heard as their own word', () => {
     const words = Object.fromEntries(Object.entries(CLIP_V).filter(([k]) => !k.includes('/'))), cvc = Object.fromEntries(Object.entries(CLIP_V).filter(([k]) => k.startsWith('cvc/')).map(([k, v]) => [k.slice(4), v]));
     expect(list('public/games/word-audio.js')).toEqual(words);
     expect(list('public/games/letter-twins/game.js')).toEqual(words);
+    for (const f of ['public/hub.js', 'public/games/three-blue-cats/game.js']) expect(list(f), f).toEqual(words);
     expect(list('public/games/read-it/game.js')).toEqual(cvc);
     const missing = read('public/games/missing-letter/game.js');
     for (const w of Object.keys(cvc)) expect(missing, `Missing Letter plays /audio/cvc/ too and has no list: ${w}`).not.toMatch(new RegExp(`'${w}'`));

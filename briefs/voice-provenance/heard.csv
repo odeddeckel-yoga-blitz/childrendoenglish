@@ -1,6 +1,23 @@
 file,text,sha1,right,of
+public/audio/a-hundred.mp3,a hundred,6578ed378ac165bae579bad4dfccb8a54107d8e7,6,6
+public/audio/bake.mp3,bake,e0e2ffb58ad3f3252c7ec8410d8ec0dcfe4ff418,6,6
+public/audio/bear.mp3,bear,53553f336465f8081483f406a00ef0944e5e63d4,6,6
+public/audio/cannon.mp3,cannon,5250160bce5389d4b39226793619435d3d1da544,5,6
+public/audio/cereal.mp3,cereal,675e29cc8b3bd40931af80a70e7ca3900921612f,6,6
 public/audio/cvc/sock.mp3,sock,a6418a96cf55e4fde3ae5262e66a7d2a93f9cade,5,6
+public/audio/drawer.mp3,drawer,402492f7379874d7f7b9afa84174636a269c54fb,6,6
+public/audio/fat.mp3,fat,d4213602b0afb60e2b11a09e9c9aba52dfe84dca,6,6
+public/audio/igloo.mp3,igloo,c0b08984b88058468288db3aa5cc1a2cbe99b5f9,5,6
+public/audio/kite.mp3,kite,25fd5cbec064985891663906162eb26020243f4d,6,6
 public/audio/panda.mp3,panda,6ec98dc01209a700f5375c281f0d3b932d453153,5,6
+public/audio/pasta.mp3,pasta,f4cf7219842a8faa1f0abbfc263096228088eb70,6,6
+public/audio/pig.mp3,pig,d10905912e2b7ffaf2803e2b5a60c0b526132f6e,5,6
+public/audio/pink.mp3,pink,10d44383fb6264c50c8e42847ea88dfe7e3883f4,6,6
 public/audio/pizza.mp3,pizza,df9af466d695635ea0dff1590490cb4e50e9fa7d,6,6
 public/audio/s/ab81086bc1.mp3,The cat sat on the mat.,a409b666b819cd52831326801ca52d61f2b5e808,6,6
+public/audio/scarf.mp3,scarf,5b78d9fb3694e76dfd4a9160cbf1ed1abe6880c8,6,6
+public/audio/scissors.mp3,scissors,ad4742e0f2adefaa3bae56316e5f371ad7e60318,6,6
 public/audio/socks.mp3,socks,fd83460bcf6a65bc1dcea785eabbaaea0712d59c,6,6
+public/audio/xylophone.mp3,xylophone,52b8b906e746f38fbe909e96fb4856df4754695d,6,6
+public/audio/yarn.mp3,yarn,9f4fc1afbea5d76197c64de53e145e9c43c0048a,6,6
+public/audio/zoo.mp3,zoo,889b3e7be88a63a81293b75747a9e552e264b2f1,5,6
