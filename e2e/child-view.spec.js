@@ -19,11 +19,16 @@ const STATES = ['start', 'play', 'wrong', 'level', 'play2', 'level2', 'end'];
 const both = (x) => ['360 ' + x, '390 ' + x];
 const KNOWN = [
   { game: 'robot-chef', faults: both('end | game end: a.cde-btn is as strong as the next step'), why: '"Free kitchen" leads, but it is a small button above a large card with a picture and a full-width "Play next"' },
+  { game: 'opposites', faults: ['360 rounds | play: the word on an answer is under button.say'], why: 'levels 2 and 3: the loudspeaker lies on the last letter of a longer word ("happy", "heavy", "empty")' },
+  { game: 'odd-one-out', lang: ['es'], faults: ['360 rounds | cut text: runs off the side of the screen in p.feedback'], why: 'level 3: "3 vehículos acuáticos, 1 vehículo terrestre" may not wrap (.reveal), so the end is cut and the whole page slides' },
   { game: 'word-memory', faults: both('play2 | play: nothing says what to do'), why: 'the line "Find each picture and its English word" stands on level 1 only' },
 ];
 // screens the walk never sees, by game. Not a screen of its own, so not listed: the answers of Letter Drop and Word Zapper move
 // (they are touched, but not measured), and what is drawn on the canvas of Word Zapper and Category Conveyor cannot be read.
 const UNREACHED = ['word-zapper', 'category-conveyor', 'spelling-forge'].map((game) => ({ game, states: ['level', 'play2', 'level2'], why: 'the levels run on: there is no card between them' }));
+
+// what the list does not know, and what it still says but is no longer so: both fail
+const verdict = (found, listed) => [...found.filter((x) => !listed.includes(x)).map((x) => `NEW FAULT: ${x}`), ...listed.filter((x) => !found.includes(x)).map((x) => `GONE, take it off the list: ${x}`)];
 
 const SHOTS = process.env.CHILD_VIEW_SHOTS;   // a folder: keep a picture of every state
 
@@ -49,7 +54,6 @@ async function walk(page, id, lang) {
   // every later round, on the small phone: other words, other lengths
   const each = g.start !== '#startBtn' || g.runs ? null : async () => {
     const r = await page.evaluate((a) => window.__cv.card() ? [] : [...window.__cv.answers(a), ...window.__cv.cut()], parts);
-    if (r.length) console.log(`\nSHOT ${id}-${lang}-r${await page.evaluate(() => performance.now() | 0)} ${(await page.screenshot({ type: 'jpeg', quality: 50 })).toString('base64')}`);   // draft: read out
     for (const x of r) { if (SHOTS && !found.has(`360 rounds | ${x}`)) await page.screenshot({ path: `${SHOTS}/${id}-${lang}-360-rounds.png` }); found.add(`360 rounds | ${x}`); }
   };
   const cardUp = () => page.evaluate(() => !!window.__cv.card());
@@ -101,6 +105,12 @@ async function walk(page, id, lang) {
   return { found: [...found].sort(), missed: STATES.filter((s) => !seen.has(s)) };
 }
 
+test('the lists: a new fault fails, and so does a listed one that is gone', () => {
+  once(0);
+  expect(verdict(['a', 'b'], ['b', 'c'])).toEqual(['NEW FAULT: a', 'GONE, take it off the list: c']);
+  expect(verdict(['b'], ['b'])).toEqual([]);
+  expect([...KNOWN, ...UNREACHED].filter((k) => !GAMES[k.game] || !k.why || !(k.faults || k.states).length)).toEqual([]);
+});
 test('every game on the hub list has a driver', () => { once(0); expect(Object.keys(GAMES).sort()).toEqual(Object.keys(GAME_HUB).sort()); });
 
 Object.keys(GAMES).flatMap((id) => ['en', 'he', 'es'].map((lang) => [id, lang])).forEach(([id, lang], n) => {
@@ -110,8 +120,7 @@ Object.keys(GAMES).flatMap((id) => ['en', 'he', 'es'].map((lang) => [id, lang]))
     const t0 = Date.now(), r = await walk(page, id, lang);
     if (SHOTS) fs.appendFileSync(`${SHOTS}/faults.jsonl`, JSON.stringify({ id, lang, ms: Date.now() - t0, ...r }) + '\n');
     const mine = (l) => l.filter((k) => k.game === id && (!k.lang || k.lang.includes(lang)));
-    expect(r.found).toEqual(mine(KNOWN).flatMap((k) => k.faults).sort());
-    expect(r.missed).toEqual(mine(UNREACHED).flatMap((k) => k.states));
+    expect([...verdict(r.found, mine(KNOWN).flatMap((k) => k.faults)), ...verdict(r.missed.map((s) => `nobody saw the screen "${s}"`), mine(UNREACHED).flatMap((k) => k.states).map((s) => `nobody saw the screen "${s}"`))]).toEqual([]);
   });
 });
 
