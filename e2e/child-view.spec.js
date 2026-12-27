@@ -68,7 +68,9 @@ async function walk(page, id, lang) {
     await page.waitForTimeout(60);
     const before = await page.evaluate(([s, d]) => d ? window.__cv.red() : window.__cv.said(s), [g.say, !!g.drawn]);
     if (await c.answer(g.wrong)) {
-      await page.waitForTimeout(60);
+      // the game gets a moment to answer (Word Memory turns the second card only when the first word has been said)
+      await page.waitForFunction(([s, d, b]) => d ? window.__cv.red() > b + 150 : window.__cv.said(s) !== b, [g.say, !!g.drawn, before], { timeout: 1000, polling: 30 }).catch(() => {});
+      await page.waitForTimeout(30);
       await look('wrong', 'wrong', [parts, before], g.drawn ? SIZES.slice(0, 1) : undefined);   // a drawn flash is gone before a second size
       const next = await page.evaluate(() => { const b = document.querySelector('#app .next, #nextBtn'); return !!b && window.__cv.shown(b); }), was = await c.key();
       if (next) await c.press('#app .next, #nextBtn');
