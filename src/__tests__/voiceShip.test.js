@@ -36,6 +36,7 @@ describe('voice ship batches', () => {
       if (!OK_VOICE.test(r.voice) || /amy|lessac|hfc|ryan/i.test(family(r.voice))) bad.push(`${r.file}: voice ${r.voice}`);
       if (!r.licence) bad.push(`${r.file}: no licence`);
       if (r.old_voice === 'new clip') { if (base.has(r.file) || r.old_sha1) bad.push(`${r.file}: called new, but there was a clip`); }
+      else if (r.old_voice === 'no record') { if (base.has(r.file) || r.old_sha1) bad.push(`${r.file}: called unrecorded, but there is a record`); }   // a clip that never got a row (five holiday words); it has one now
       else if (!base.has(r.file)) bad.push(`${r.file}: not in the baseline`);
       else if (base.get(r.file).sha1 !== r.old_sha1 && !(shas.get(r.file) || new Set()).has(r.old_sha1)) bad.push(`${r.file}: old_sha1 is neither the baseline file nor an earlier batch's clip`);
       if (r.sha1 === r.old_sha1) bad.push(`${r.file}: not re-rendered`);

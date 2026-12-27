@@ -99,6 +99,7 @@ if __name__ == '__main__':
         with open(os.path.join(PROV, f"ship-{opt['write']}.csv"), 'w', newline='') as fh:
             c = csv.writer(fh, lineterminator='\n'); c.writerow('file,family,voice,licence,gate,sha1,old_voice,old_sha1,evidence'.split(','))
             for f, text, (n, model, s, _, _), o in done:
+                o = o or {'voice': 'no record', 'sha1': ''}   # a clip older than the provenance files ("costume")
                 c.writerow([f, o.get('family') or 'word', f'{model} @{s:g}', lic[model], f'pass (heard right {n} of 6)', sha1(os.path.join(ROOT, f)), o['voice'], o['sha1'],
                             f"scripts/clip-rerecord.py; unclear recording replaced; text '{text}'; {n} of 6 hearings (tiny.en, base.en, small.en, each with two windows) equal the text"])
         rows = {r['file']: r for r in csv.DictReader(open(HEARD))} if os.path.exists(HEARD) else {}

@@ -25,7 +25,7 @@ window.TBC_DATA = {
     boat: { scene: 'sea', in: 1 }, island: { scene: 'sea' }
   },
   // words with their own clip here (the site's clip is in another voice, was never heard right, or does not exist)
-  OWN: ['cat', 'dog', 'cow', 'flower', 'star', 'rocket', 'sheep', 'robot', 'ball', 'hat', 'two', 'small', 'jump', 'swim', 'owl', 'bee', 'pink', 'next to'],
+  OWN: ['cat', 'dog', 'cow', 'flower', 'star', 'rocket', 'sheep', 'robot', 'ball', 'hat', 'two', 'small', 'jump', 'swim', 'owl', 'bee', 'pink', 'next to', 'rabbit', 'whale'],
   // free play: 8 things at a time, "more words" turns the page
   PAGES: [
     ['cat', 'dinosaur', 'pizza', 'rocket', 'frog', 'unicorn', 'ball', 'bee'],
