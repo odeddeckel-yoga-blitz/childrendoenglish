@@ -81,6 +81,25 @@ describe('the gate finds what it is there for', () => {
   });
 });
 
+describe('Yesterday I, level 3: two verbs, each now and then', () => {
+  // written by hand: the ends of the sentences that these verbs can stand before as well, in sound English
+  const ALSO = { 'at the park': ['hop', 'study', 'dance', 'smile', 'cry'], 'into the water': ['drop'], 'his pencil': ['study', 'like', 'carry'], 'for the test': ['stop'], 'for a test': ['stop'], 'to the music': ['tidy', 'hop', 'hurry'],
+    'to the bus stop': ['dance', 'hop'], 'my room': ['like', 'study', 'close'], 'a cake': ['like', 'drop', 'carry'], 'the door': ['like', 'study'], 'at my joke': ['cry', 'stop'], 'at my jokes': ['cry', 'stop'], 'the new song': ['study', 'stop'], 'a new song': ['study', 'try'], 'a heavy box': ['drop', 'close', 'like'],
+    'a new game': ['like', 'study', 'stop'], 'my little sister ___': ['stop', 'hop', 'study', 'smile', 'bake', 'dance'] };
+  const level = loadBank('yesterday-i').levels[2], deal = () => { const rnd = seeded(21); return Array.from({ length: 3000 }, () => level.deal(rnd)); };
+  it('the other verb never makes a good sentence too: the picture is a help, not the only thing that tells', () => {
+    const bad = new Set(), stem = { carr: 'carry', cr: 'cry', tid: 'tidy', stud: 'study', hurr: 'hurry', tr: 'try' };
+    const verb = (w) => { const b = w.replace(/(ied|ies|y)$/, ''); return stem[b] || ['stop', 'hop', 'drop', 'dance', 'bake', 'close', 'smile', 'like'].find((v) => w.startsWith(v.replace(/e$/, ''))); };
+    for (const r of deal()) { const end = Object.keys(ALSO).find((e) => r.s.includes(e)); expect(end, r.s).toBeTruthy(); for (const o of r.opts) if (verb(o) !== verb(r.a) && ALSO[end].includes(verb(o))) bad.add(r.s.replace('___', o)); }
+    expect([...bad].sort()).toEqual([]);
+  });
+  it('the page says what the level does: no promise of spelling, because no answer is ever misspelt', () => {
+    const html = read('yesterday-i/index.html'), about = [...html.matchAll(/Level 3[^<"]*/g)].map((m) => m[0]);
+    expect(about.length).toBe(3); for (const t of about) { expect(t).toMatch(/two verbs at a time/); expect(t).not.toMatch(/spelling/); }
+    for (const r of deal().slice(0, 200)) expect(r.opts).toHaveLength(4);
+  });
+});
+
 describe('sound: one computer voice', () => {
   const sentences = grammarSentences(PUB), record = JSON.parse(readFileSync(join(ROOT, 'scripts/grammar-audio.json'), 'utf8'));
   const names = sentences.map((s) => `${s.game}/${s.slug}`).sort(), sha1 = (f) => createHash('sha1').update(readFileSync(f)).digest('hex');
