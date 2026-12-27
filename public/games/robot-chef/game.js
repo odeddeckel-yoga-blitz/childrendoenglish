@@ -358,7 +358,7 @@ function closeCard(){ if($('card').hidden) return; $('card').hidden = true; $('c
 function go(lvl, free){ S.free = !!free; if(!free){ if(lvl !== S.lvl) S.round = 0; S.lvl = lvl; } if(!started) start(); enter(true); }
 function stars(){ var s = el('div', 'stars'); s.setAttribute('aria-hidden', 'true'); D.LEVELS.forEach(function(l, i){ s.appendChild(el('span', '', A.ui(S.done.indexOf(i) >= 0 ? 'star' : 'starOff'))); }); return s; }
 function levelCard(n, end){
-  var box = openCard(end ? T('allDone') : T('done').replace('{n}', n + 1), 'end'), free = btn(end ? 'primary' : 'ghost', T('free'), 'freeBtn', function(){ go(0, true); });
+  var box = openCard(end ? T('allDone') : T('done').replace('{n}', n + 1), 'end'), free = btn(end ? 'primary nxt' : 'ghost', T('free'), 'freeBtn', function(){ go(0, true); });
   box.appendChild(stars());
   if(end){
     var p = el('p'); p.textContent = T('allText'); box.appendChild(p);

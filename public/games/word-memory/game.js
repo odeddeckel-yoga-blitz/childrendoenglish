@@ -109,6 +109,7 @@ function hudHtml(){
 function render(){
   app.textContent='';
   hud=el('div','hud'); hud.id='wmHud'; app.appendChild(hud); hudHtml();
+  app.appendChild(el('p','tip',T('tip')));   // on every level: the board says nothing by itself
   board=el('div','board'); board.id='wmBoard'; board.setAttribute('dir','ltr'); app.appendChild(board);
   cards=S.deck.map(function(c,i){
     var b=el('button','mc'); b.type='button'; b.setAttribute('data-i',String(i));
@@ -117,7 +118,6 @@ function render(){
     b.addEventListener('click',function(){ tap(i); });
     board.appendChild(b); return b;
   });
-  if(S.lvl===0) app.appendChild(el('p','tip',T('tip')));
   fit();
 }
 
@@ -126,9 +126,8 @@ function fit(){
   if(!board||!board.isConnected) return;
   var n=cards.length, g=8;
   var W=Math.min(app.clientWidth||window.innerWidth-32, 1100);
-  var tip=app.querySelector('.tip'), tipH=tip?tip.offsetHeight+8:0;
   var top=board.getBoundingClientRect().top+(window.scrollY||0);
-  var H=Math.max(120, window.innerHeight-top-tipH-10);
+  var H=Math.max(120, window.innerHeight-top-10);
   var best=null;
   for(var c=2;c<=Math.min(n,6);c++){
     var r=Math.ceil(n/c), cw=(W-g*(c-1))/c, ch=(H-g*(r-1))/r, s=Math.min(cw,ch);
