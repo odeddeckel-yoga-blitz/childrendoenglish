@@ -47,7 +47,11 @@ async function walk(page, id, lang) {
   };
   const parts = { ask: g.ask, opts: g.opts, say: g.say, canvas: !!g.canvas, drawn: !!g.drawn };
   // every later round, on the small phone: other words, other lengths
-  const each = g.start !== '#startBtn' || g.runs ? null : async () => { for (const x of await page.evaluate((a) => window.__cv.card() ? [] : [...window.__cv.answers(a), ...window.__cv.cut()], parts)) found.add(`360 rounds | ${x}`); };
+  const each = g.start !== '#startBtn' || g.runs ? null : async () => {
+    const r = await page.evaluate((a) => window.__cv.card() ? [] : [...window.__cv.answers(a), ...window.__cv.cut()], parts);
+    if (r.length) console.log(`\nSHOT ${id}-${lang}-r${await page.evaluate(() => performance.now() | 0)} ${(await page.screenshot({ type: 'jpeg', quality: 50 })).toString('base64')}`);   // draft: read out
+    for (const x of r) { if (SHOTS && !found.has(`360 rounds | ${x}`)) await page.screenshot({ path: `${SHOTS}/${id}-${lang}-360-rounds.png` }); found.add(`360 rounds | ${x}`); }
+  };
   const cardUp = () => page.evaluate(() => !!window.__cv.card());
   const more = () => page.evaluate((s) => { const b = document.querySelector(s); return !!b && window.__cv.shown(b); }, g.before || '#none');
 

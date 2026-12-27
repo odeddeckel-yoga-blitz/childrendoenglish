@@ -116,11 +116,11 @@ function rules() {
     const out = [], ask = all(o.ask).filter((e) => shown(e) && words(e).length > 1), can = ask.filter((e) => !readable(e));
     if (!ask.length) out.push('play: nothing says what to do'); else if (!can.length) out.push(`play: the instruction ${name(ask[0])} is ${readable(ask[0])}`);
     else if (window.CDE_LANG === 'he' && !can.some((e) => /[֐-׿]/.test(words(e)))) out.push('play: the instruction is not in Hebrew');
+    if (!o.canvas && !all(o.opts).some((e) => shown(e) && !e.disabled)) out.push('play: no answers to tap');
     return [...out, ...answers(o)];
   };
   const answers = (o) => {
     const out = [], opts = all(o.opts).filter((e) => shown(e) && !e.disabled);
-    if (!opts.length && !o.canvas) out.push('play: no answers to tap');
     for (const e of opts) { const row = e.closest('.row'); if (row && row.scrollWidth > row.clientWidth + 2) continue; const w = reach(e), c = w ? '' : covered(e); if (w) out.push(`play: an answer (${name(e)}) is ${w}`); if (c) out.push(`play: the word on an answer is under ${c}`); }
     return [...new Set(out)];
   };
@@ -315,7 +315,7 @@ export class Child {
       const more = await this.page.evaluate((s) => { const b = document.querySelector('#app .next, #nextBtn' + (s ? ', ' + s : '')); return b && window.__cv.shown(b) && !b.disabled ? window.__cv.pick([b]) : 0; }, this.g.before || '');
       if (more) { const p = await this.page.evaluate(() => window.__cv.at(0)); if (p) await this.tap(p.x, p.y); await this.page.waitForTimeout(40); continue; }
       if (each) { const k = await this.key(); if (k !== last) { last = k; await each(); } }
-      await this.answer(this.g.right, 400);
+      if (await this.answer(this.g.right, 400) && each) await each();   // and the line that says it was right
       await this.page.waitForTimeout(25);
     }
     return false;
