@@ -12,7 +12,7 @@ const GROUPS = {
   settings: /settings \(/i,               // sound, dark mode, slow audio, language, a closed banner, a pinned unit
   visit: /last visit/i,                   // last visit and its coarse range
   tab: /tab|session/i,                    // where the visit came from, which games were opened
-  fit: /note of how the games went here/i, // the level and skill sums that choose the next game (public/games/fit.js)
+  fit: /note of how the games went/i, // the level and skill sums that choose the next game (public/games/fit.js)
   games: /grade you choose[\s\S]*games played on this device/i, // the hub: chosen grade, games with their last time
 };
 const KEYS = {

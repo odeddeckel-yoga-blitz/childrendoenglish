@@ -27,8 +27,8 @@ afterEach(() => { closeGame(); vi.restoreAllMocks(); });
 describe('the start', () => {
   it('the table: grade and interface language', () => {
     const row = (lang) => ['', ...GRADE_GROUPS.map((g) => g.key)].map((g) => F.start(g, lang).l);
-    expect(row('en')).toEqual([2, 2, 3, 4, 5]);
-    for (const l of ['he', 'es', 'ar']) expect(row(l), l).toEqual([1, 1, 2, 3, 4]);
+    expect(row('en')).toEqual([2, 2, 3, 4, 4]);
+    for (const l of ['he', 'es', 'ar']) expect(row(l), l).toEqual([1, 1, 2, 3, 3]);
     for (const g of ['g99', 'constructor', null]) expect(F.start(g, 'en')).toEqual({ l: 2, s: {} });
   });
   it('the first game on the hub: fits the grade, no harder than the start, easier where English is not the interface', () => {
@@ -175,7 +175,7 @@ describe('the note in this browser (cde_fit)', () => {
   });
   it('Delete All removes it; the privacy page names it in English and Hebrew, and the Spanish one stays as it was', () => {
     expect(deletedByDeleteAll('cde_fit')).toBe(true);
-    expect(en).toMatch(/note of how the games went here[^"]*choose the next game[^"]*30 days/); expect(he).toMatch(/איך הלך במשחקים[^"]*לבחור את המשחק הבא[^"]*30 יום/);
+    expect(en).toMatch(/note of how the games went[^"]*suggest a game that fits[^"]*30 days/); expect(he).toMatch(/איך הלך במשחקים[^"]*להציע משחק שמתאים[^"]*30 יום/);
     expect(es).not.toMatch(/próximo juego|siguiente juego/);
   });
   it('no word shown to a child calls anyone weak, low or behind', () => {

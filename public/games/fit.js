@@ -3,8 +3,8 @@
  *
  * START, on the same scale as a game's difficulty (GAME_HUB `hard`, 1 easiest .. 5):
  *   interface      no grade   grades 1-2   grade 3   grade 4   grades 5-6
- *   English            2          2           3         4          5
- *   any other          1          1           2         3          4        (English is not the first language: one lower)
+ *   English            2          2           3         4          4        (never the hardest first: many children here learn English)
+ *   any other          1          1           2         3          3        (English is not the first language: one lower)
  * It is only a guess. AFTER THAT every ended level moves it a little:
  *   good  (all stars; or level 3 and up in a game without stars)   +0.25 (+0.5 in a game two or more above the child)
  *   fine  (two stars of three, a first level without stars)         stays
@@ -19,7 +19,7 @@
 (function(){
   'use strict';
   var W=typeof window==='undefined'?globalThis:window;
-  var START={g12:2,g3:3,g4:4,g56:5}, NO_GRADE=2, MIN=1, MAX=5, UP=0.25, DOWN=0.5, WEAK=-2, DAYS=30;
+  var START={g12:2,g3:3,g4:4,g56:4}, NO_GRADE=2, MIN=1, MAX=5, UP=0.25, DOWN=0.5, WEAK=-2, DAYS=30;
   function own(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }
   function num(x){ return typeof x==='number'&&isFinite(x); }
   function clamp(x,a,b){ return Math.max(a,Math.min(b,x)); }
