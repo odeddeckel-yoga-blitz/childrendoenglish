@@ -1,0 +1,166 @@
+// Every game on the hub, seen as a child sees it: on two phones, in three languages, by touch. What is asked of each screen is in
+// e2e/lib/child-view.mjs. Why (12-27): the card after a level gave "next level" and "a different game" the same weight while
+// every test was green, because each of them checked its own game's parts and none asked what stands out.
+// Three lists keep it honest: KNOWN faults of the live games (a new one fails, and so does one that is gone), UNREACHED states
+// (a state nobody looked at never counts as fine), and the planted faults at the end, one per rule.
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import process from 'node:process';
+import { GAME_HUB } from '../src/data/gameHub.js';
+import { SIZES, GAMES, Child, install } from './lib/child-view.mjs';
+
+test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+// the sizes and the touch are set here, so one of the two projects is enough
+test.beforeEach(() => { test.skip(test.info().project.name !== 'mobile', 'phone sizes are set in the test: once is enough'); });
+
+const STATES = ['start', 'play', 'wrong', 'level', 'level2', 'end'];
+const KNOWN = [];
+const UNREACHED = [];
+
+const SHOTS = process.env.CHILD_VIEW_SHOTS;   // a folder: keep a picture of every state
+
+async function walk(page, id, lang) {
+  const g = GAMES[id], c = new Child(page, id), found = new Set(), seen = new Set(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await install(page);
+  await page.goto(`/games/${id}/index.html?lang=${lang}`);
+  await page.waitForFunction((s) => window.CDE_WAY && window.__cv.shown(document.querySelector(s)), g.start);
+  await page.evaluate(() => document.fonts.ready);
+  if (g.ready) await page.evaluate(`(${g.ready})()`);
+  // look at a screen that stands still, on both phones
+  const look = async (state, rule, arg, sizes = [...SIZES].reverse()) => {
+    for (const [width, height] of sizes) {
+      if (sizes.length > 1) { await page.setViewportSize({ width, height }); await page.waitForTimeout(90); }
+      const r = await page.evaluate(([f, a]) => [...window.__cv[f](...a), ...window.__cv.cut()], [rule, arg || []]);
+      for (const x of r) found.add(`${width} ${state} | ${x}`);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${id}-${lang}-${width}-${state}.png` });
+    }
+    seen.add(state);
+  };
+  const parts = { ask: g.ask, opts: g.opts, say: g.say, canvas: !!g.canvas, drawn: !!g.drawn };
+  const cardUp = () => page.evaluate(() => !!window.__cv.card());
+  const lead = async () => { await page.evaluate(() => window.__cv.pick([window.__cv.leads(window.__cv.card())])); const p = await page.evaluate(() => window.__cv.at(0)); await c.tap(p.x, p.y); };
+  const moved = (was) => page.waitForFunction(`(${g.key})() !== ${JSON.stringify(was)}`, null, { timeout: 9000 }).then(() => true, () => false);
+
+  await look('start', 'start', [g.start]);
+  if (g.start === '#startBtn') { const p = await page.evaluate(() => { window.__cv.pick([document.querySelector('#startBtn')]); return window.__cv.at(0); }); await c.tap(p.x, p.y); }
+  await page.waitForTimeout(150);
+  const firstCard = async () => { if (g.before) { await page.waitForSelector(g.before); await page.evaluate((s) => window.__cv.pick([document.querySelector(s)]), g.before); const p = await page.evaluate(() => window.__cv.at(0)); await c.tap(p.x, p.y); await page.waitForTimeout(60); } };
+  await firstCard();
+  await look('play', 'play', [parts]);
+  let key = await c.key();
+  if (await c.answer(g.right) && await moved(key)) {
+    await page.waitForTimeout(60);
+    const before = await page.evaluate(([s, d]) => d ? window.__cv.red() : window.__cv.said(s), [g.say, !!g.drawn]);
+    if (await c.answer(g.wrong)) {
+      await page.waitForTimeout(60);
+      await look('wrong', 'wrong', [parts, before], g.drawn ? SIZES.slice(0, 1) : undefined);   // a drawn flash is gone before a second size
+      key = await c.key();
+      const next = await page.evaluate(() => { const b = document.querySelector('#app .next, #nextBtn'); return b && window.__cv.shown(b) ? window.__cv.pick([b]) : 0; });
+      if (next) { const p = await page.evaluate(() => window.__cv.at(0)); await c.tap(p.x, p.y); } else await c.answer(g.right);
+      if (!await moved(key)) { found.add('360 wrong | wrong answer: the game does not go on'); }
+    }
+  } else found.add('360 play | play: a right answer by touch does nothing');
+  if (g.runs) {
+    if (g.last) { await page.evaluate(`(${g.last})()`); await c.playOn(); }
+    for (let n = 0; g.lose && n < 60 && !await cardUp(); n++) { await page.evaluate(`(${g.lose})()`); await page.waitForTimeout(60); }
+    if (await cardUp()) await look('end', 'end');
+  } else {
+    if (await c.playOn()) {
+      await look('level', 'level');
+      if (g.trim) await page.evaluate(`(${g.trim})()`);
+      await lead(); await page.waitForTimeout(100);
+      if (await cardUp()) found.add('360 level | level end: the button to go on does nothing');
+      else {
+        await firstCard(); await look('play', 'play', [parts]);
+        if (await c.playOn()) {
+          await look('level2', 'level');
+          if (g.last) await page.evaluate(`(${g.last})()`); else await lead();
+          await page.waitForTimeout(100);
+          await c.playOn();
+          if (await page.evaluate(() => !!document.querySelector('.cde-end'))) await look('end', 'end');
+        }
+      }
+    }
+  }
+  for (const b of c.blocked) found.add(`360 play | ${b}`);
+  for (const e of errors) found.add(`page error | ${e}`);
+  return { found: [...found].sort(), missed: STATES.filter((s) => !seen.has(s)) };
+}
+
+test('every game on the hub list has a driver', () => { expect(Object.keys(GAMES).sort()).toEqual(Object.keys(GAME_HUB).sort()); });
+
+for (const id of Object.keys(GAMES)) for (const lang of ['en', 'he', 'es']) {
+  test(`child view: ${id}, ${lang}`, async ({ page }) => {
+    test.setTimeout(120000);
+    const r = await walk(page, id, lang);
+    if (SHOTS) fs.appendFileSync(`${SHOTS}/faults.jsonl`, JSON.stringify({ id, lang, ...r }) + '\n');
+    const mine = (l) => l.filter((k) => k.game === id && (!k.lang || k.lang.includes(lang)));
+    expect(r.found).toEqual(mine(KNOWN).flatMap((k) => k.faults).sort());
+    expect(r.missed).toEqual(mine(UNREACHED).flatMap((k) => k.states));
+  });
+}
+
+// ---- each rule must see the fault it is there for: planted on a live page, seen, and gone again when the plant is taken out ----
+const plant = (page, [rule, arg], { css = '', lid = '', run = null }) => page.evaluate(([f, a, style, over, js]) => {
+  const s = document.createElement('style'); s.textContent = style; document.head.appendChild(s);
+  const d = document.createElement('div');
+  if (over) { const r = document.querySelector(over).getBoundingClientRect(); d.id = 'lid'; d.style.cssText = `position:fixed;z-index:9999;background:#fff;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.appendChild(d); }
+  const undo = js ? new Function(`return (${js})()`)() : null;
+  const out = window.__cv[f](...a);
+  s.remove(); d.remove(); if (undo) undo();
+  return out;
+}, [rule, arg || [], css, lid, run && String(run)]);
+
+test('planted faults: the start screen, a round and a wrong answer', async ({ page }) => {
+  await install(page);
+  await page.goto('/games/beginning-sounds/index.html');
+  await page.waitForFunction(() => window.BS && document.querySelector('#startBtn'));
+  const g = GAMES['beginning-sounds'], c = new Child(page, 'beginning-sounds'), parts = { ask: g.ask, opts: g.opts, say: g.say };
+  let rule = ['start', ['#startBtn']];
+  expect(await plant(page, rule, {})).toEqual([]);
+  expect(await plant(page, rule, { css: '#startBtn{margin-top:700px !important}' })).toEqual(['start: #startBtn is below the screen']);
+  expect(await plant(page, rule, { lid: '#startBtn' })).toEqual(['start: #startBtn is under #lid']);
+  expect(await plant(page, rule, { run: () => { const b = document.createElement('button'); b.id = 'rival'; b.textContent = 'Play'; b.className = 'primary'; b.style.cssText = 'width:300px;height:64px;background:#18203a'; document.querySelector('#startBtn').before(b); return () => b.remove(); } })).toEqual(['start: #rival is as strong as #startBtn']);
+  await page.tap('#startBtn');
+  await page.waitForSelector('#app .opt');
+  rule = ['play', [parts]];
+  expect(await plant(page, rule, {})).toEqual([]);
+  expect(await plant(page, rule, { css: '#app .hud-label,#app .tip{display:none}' })).toEqual(['play: nothing says what to do']);
+  expect(await plant(page, rule, { css: '#app .tip{display:none}', lid: '#app .hud-label' })).toEqual(['play: the instruction div.hud-label is under #lid']);
+  expect(await plant(page, rule, { lid: '#app .opt' })).toEqual(['play: an answer (button.opt) is under #lid']);
+  expect(await plant(page, rule, { css: '#app .grid{margin-top:600px}' })).toEqual(['play: an answer (button.opt) is below the screen']);
+  expect(await plant(page, ['cut'], {})).toEqual([]);
+  expect(await plant(page, ['cut'], { css: '#app .hud-level{width:40px;overflow:hidden;white-space:nowrap;margin:auto}' })).toEqual(['cut text: cut at the side in div.hud-level']);
+  expect(await plant(page, ['cut'], { css: '#app .hud-level{white-space:nowrap;letter-spacing:40px}' })).toEqual(['cut text: runs off the side of the screen in div.hud-level']);
+  const before = await page.evaluate((s) => window.__cv.said(s), g.say);
+  await c.answer(g.wrong);
+  await page.waitForSelector('#nextBtn');
+  rule = ['wrong', [parts, before]];
+  expect(await plant(page, rule, {})).toEqual([]);
+  expect(await plant(page, rule, { css: '#app .feedback{display:none}' })).toEqual(['wrong answer: no visible reaction']);
+  expect(await plant(page, rule, { lid: '#app .feedback' })).toEqual(['wrong answer: the reaction (p.feedback) is under #lid']);
+  expect(await plant(page, rule, { css: '#nextBtn{margin-top:600px}' })).toEqual(['wrong answer: the button to go on is below the screen']);
+});
+
+test('planted faults: the card after a level (as it was before 12-27) and the card at the end', async ({ page }) => {
+  await install(page);
+  await page.goto('/games/three-blue-cats/index.html');
+  await page.waitForFunction(() => window.TBC && document.querySelector('#tray .t'));
+  const c = new Child(page, 'three-blue-cats');
+  await page.evaluate(() => { window.TBC.S.wish = 5; window.TBC.go(0); });
+  expect(await c.playOn()).toBe(true);
+  expect(await plant(page, ['level'], {})).toEqual([]);
+  // the old card: a small "next level" and under it the large picture card of another game
+  const old = () => { const b = document.querySelector('#nextLevelBtn'), n = window.CDE_WAY.gameCard(window.CDE_WAY.next('three-blue-cats'), 'next'); n.go.classList.remove('go'); b.classList.remove('nxt'); document.querySelector('#freeBtn').after(n.box); return () => { n.box.remove(); b.classList.add('nxt'); }; };
+  expect(await plant(page, ['level'], { run: old })).toEqual(['level end: the way out (div.cde-nx) is nearly as large as going on']);
+  expect(await plant(page, ['level'], { run: () => { const h = document.querySelector('#cardTitle'), a = document.createElement('a'); a.href = '/games/'; a.textContent = 'All games'; h.after(a); return () => a.remove(); } })).toEqual(['level end: the way out (a) stands above or beside going on']);
+  expect(await plant(page, ['level'], { css: '#card .stars{margin-top:-40px}' })).toEqual(['card: svg lies on the heading']);
+  expect(await plant(page, ['level'], { css: '#freeBtn{width:100%;min-height:90px !important;background:#18203a !important}' })).toEqual(['level end: #freeBtn is as strong as going on']);
+  await page.evaluate(`(${GAMES['three-blue-cats'].last})()`);
+  expect(await c.playOn()).toBe(true);
+  await page.waitForSelector('.cde-end');
+  expect(await plant(page, ['end'], {})).toEqual([]);
+  expect(await plant(page, ['end'], { css: '#againBtn{background:#18203a !important}' })).toEqual(['game end: 2 strong buttons (a.cde-btn, #againBtn)']);
+  expect(await plant(page, ['end'], { lid: '[data-kdm-primary]' })).toEqual(['game end: the next step is under #lid']);
+});
