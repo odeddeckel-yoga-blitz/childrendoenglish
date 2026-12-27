@@ -736,9 +736,11 @@ function boot() {
   // A unit page's "battle these words" link: /battle/?unit=u-<book>-<unit> opens
   // the teacher setup with that unit already picked — unless resume() put this
   // tab back into a room it already belongs to.
-  const unit = new URLSearchParams(location.search).get('unit');
+  // A topic page does the same with /battle/?topic=<category>.
+  const q = new URLSearchParams(location.search);
+  const unit = q.get('unit') || q.get('topic');
   resume().then(() => {
-    if (S.view === 'sHome' && unit && BATTLE_UNIT_CATEGORIES.some((c) => c.id === unit)) {
+    if (S.view === 'sHome' && unit && [...BATTLE_CATEGORIES, ...BATTLE_UNIT_CATEGORIES].some((c) => c.id === unit)) {
       S.category = unit;
       renderSetup();
       show('sSetup');

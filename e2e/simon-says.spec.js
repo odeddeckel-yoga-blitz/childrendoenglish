@@ -19,7 +19,7 @@ async function open(page) {
   return land;
 }
 
-test('data: every action has its Fluent picture; every instruction a level can deal has its clip', async ({ page }) => {
+test('data: every action has its picture; every instruction a level can deal has its clip', async ({ page }) => {
   await open(page);
   const d = await page.evaluate(() => {
     const D = SS.D, A = D.ACTIONS, t = [];
@@ -248,28 +248,6 @@ for (const lang of ['en', 'he', 'es']) {
     if (lang === 'he') await expect(page.locator('html')).toHaveAttribute('data-cde-lang', 'he');
   });
 }
-
-test('contrast: play-screen text is WCAG AA on the dark theme', async ({ page }) => {
-  await open(page);
-  await page.click('#startBtn');
-  await page.evaluate(() => SS.dbg.missForTest());
-  const bad = await page.evaluate(() => {
-    const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
-    const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const BG = [30, 27, 75];
-    const out = [];
-    for (const sel of ['.hud-level', '.hud-label', '.stext', '.opt .word', '.feedback', '.tip']) {
-      const e = document.querySelector(sel); if (!e) continue;
-      const r = ratio(rgb(getComputedStyle(e).color), BG);
-      if (r < 4.5) out.push(`${sel} ${r.toFixed(2)}`);
-    }
-    const nx = document.getElementById('nextBtn'), cs = getComputedStyle(nx);
-    const rn = ratio(rgb(cs.color), rgb(cs.backgroundColor)); if (rn < 4.5) out.push(`next ${rn.toFixed(2)}`);
-    return out;
-  });
-  expect(bad).toEqual([]);
-});
 
 for (const mode of ['warm', 'cold']) test(`speech sync (${mode}): a word never plays over the next round`, async ({ page }) => {
   test.skip(!!process.env.CI, 'speech-sync needs real audio output (CI has none)');

@@ -10,6 +10,7 @@ import { t } from '../utils/i18n';
 import LanguagePicker from './LanguagePicker';
 import ArcadeIcon from './ArcadeIcon';
 import Slots from './Slots';
+import Avatar from './Avatar';
 
 export default function Menu({ stats, darkMode, soundEnabled, lang = 'en', activePlayer, playerCount: _playerCount = 0, dueCount: _dueCount = 0, todayCount = 0, onNavigate, onQuickStart: _onQuickStart, onToggleDark, onToggleSound, onOpenProfilePicker, onSelectLanguage, onContinueCycle, cycleInfo, onOpenSpotlightWord, onPickTopic, homeNext = null }) {
   // homeNext (a RETURNING player, utils/homeNext.js; owner D4 11-26, no split): one smart Next card instead of
@@ -95,7 +96,7 @@ export default function Menu({ stats, darkMode, soundEnabled, lang = 'en', activ
           className="w-full glass rounded-2xl p-3 flex items-center gap-3
                      hover:shadow-md active:scale-[0.98] transition-all text-start"
         >
-          <span className="text-2xl">{activePlayer.avatar}</span>
+          <Avatar of={activePlayer.avatar} className="w-9 h-9" />
           <span className="flex-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
             {hn ? <Slots text={t('playingAs', lang)} vals={{ name: activePlayer.name }} /> : t('playingAs', lang, { name: activePlayer.name })}
             {hn && (

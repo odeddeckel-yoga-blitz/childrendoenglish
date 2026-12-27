@@ -43,7 +43,8 @@ const HUM_SRC = /^hum@(direct|seo|ai|internal|external)$/;
 // sheet = a unit-page activity sheet printed (bingo|search) — public/unit-sheets.js — or the word list copied as TSV (tsv, public/unit-practice.js);
 // zv = a Word Zapper run's variant (<pics|words>-<all|animals|food|transport|things|nature>);
 // rs = app result screen (UX baseline 2026-10-31): <lo|hi|quit>_<view|retry|next|nextquiz|again|more|lightning|game|menu>, lo = under 70%;
-// ge = arcade end card: <game>_<view-good|view-low|next|again|menu> (public/games/end-card.js);
+// ge = the way on from a game: <game>_<item>, both from closed lists (GE_GAMES, GE_ITEMS): end card, and since 12-25 the pause card,
+//   the quiet offer, Keep playing and the Classroom link (public/games/next-game.js, end-card.js);
 // ltw = Letter Twins answer per level and first letter (<bd|pb|pq|all>_<b|d|p|q>_<ok|no>) — public/games/letter-twins;
 // qr = a printed sheet's QR code scanned (item = page path key, public/print-btn.js);
 // bt = Class Battle use (create | start_p<1|2-5|6-15|16+> | join) — public/battle/battle.js.
@@ -92,7 +93,10 @@ const LEARN_EVS = new Set(['ans_ok', 'ans_no', 'quiz_start', 'quiz_done', 'quiz_
   // (land a counted device saw the first-visit landing | tap it tapped the door, arm 1 | ret1 / ret7 its first return came
   // the next local day / on day 2-7, B1a 12-12, public/land-beacon.js); nsf = its first answered question
   // after that landing, item = where (app | door | page). Sent only with an arm, shapes pinned in EV_ITEM.
-  'nsd', 'nsf']);
+  'nsd', 'nsf',
+  // Home page hub (12-25, owner OK): hub = which part of "/" or "/he/" was tapped, once per page view each, nine fixed
+  // words (public/land-beacon.js). The game of the day there is spot @ g_<game>, as in the app.
+  'hub']);
 // Visitor-arm suffix (kit infra/arm-bit.js + land-beacon.md): a counted device appends ~0 / ~1 to the item of the
 // tallies its test reads. Accepted ONLY on these events (the ladder-next split; the known split; the no-setup
 // split); anywhere else the item is rejected. cyd, knd, kna, wkn, nsd and nsf exist only for their
@@ -151,7 +155,14 @@ const SURF = '(g-[a-z0-9-]{1,30}|app|pg-[a-z]{1,12})';
 const PAGE_KEY = /^[a-z0-9_-]{1,40}$/; // pg's item: the page path as a key (vocabulary_word for every word page)
 const WORD_ID = /^[a-z0-9_-]{1,40}$/; // a vocabulary word id (l1n_*)
 const HOW = /^(ladder|menu|hub|game|app|page|ext|direct)$/;
+// Every game with an end card, and what is counted there (owner OK 12-25 for the pause .. classroom items: daily totals only).
+export const GE_GAMES = ['word-zapper', 'category-conveyor', 'word-memory', 'picture-bingo', 'odd-one-out', 'spelling-forge', 'beginning-sounds',
+  'missing-letter', 'letter-drop', 'simon-says', 'opposites', 'feelings', 'rhyme-time', 'letter-twins', 'sound-pairs', 'read-it', 'true-or-false',
+  'shopping-list', 'word-world', 'sentence-builder'];
+export const GE_ITEMS = ['view-good', 'view-low', 'next', 'again', 'menu', 'ladder', // the end card
+  'pause', 'pause-on', 'pause-other', 'pause-day', 'offer-view', 'offer-tap', 'easier-view', 'easier-tap', 'more', 'classroom'];
 const EV_ITEM = {
+  ge: new RegExp(`^(${GE_GAMES.join('|')})_(${GE_ITEMS.join('|')})$`),
   g2: HOW, g3: HOW,
   hop: /^[a-z0-9-]{1,20}@[a-z0-9-]{1,20}$/,
   vp: /^[a-z]{1,12}$/,
@@ -167,6 +178,7 @@ const EV_ITEM = {
   ld: /^l[1-3]_(word|miss|over)$/,
   sl: /^n[2-4]_(ok|no)$/,
   bi: /^[a-z]{3}_(ok|no)$/,
+  hub: /^(grade|start|topic|skill|learn|book|battle|back|fresh)$/,
   rvw: /^((view|open)_(app|batch|game|unit|read|word)|start|done)$/,
   hn: /^(see|next)_(mreq|path|game)$/,
   mreq_notme: /^tap$/,

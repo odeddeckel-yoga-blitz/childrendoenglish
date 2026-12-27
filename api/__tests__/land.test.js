@@ -93,6 +93,25 @@ describe('api/land first-quiz version marker (11-20)', () => {
   });
 });
 
+describe('api/land the way on from a game (12-25)', () => {
+  it('records ge only for a known game and a listed item, as a daily total without a person or device', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler, GE_ITEMS } = await import('../land.js');
+    const send = async (items) => {
+      calls.length = 0;
+      const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch: items.map((i) => ({ e: 'ge', i })), l: 'en' } }, r);
+      expect(r.code).toBe(204);
+      return calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql));
+    };
+    for (const it of GE_ITEMS) expect((await send([`word-memory_${it}`])).map((c) => c.values.slice(0, 2).join(':')), it).toEqual([`ge:word-memory_${it}`]);
+    expect(await send(['word-memory_pause-x', 'word-memory_other', 'no-game_pause', 'pause', 'word-memory_pause_7', 'word-memory'])).toEqual([]);
+    const [row] = await send(['opposites_classroom']);
+    expect(row.sql).toMatch(/\(day, ev, item, lang, n\)/);
+  });
+});
+
 describe('api/land sound-fallback reveals (11-21)', () => {
   it('records sfb only as <surface>_<reason>', async () => {
     vi.resetModules();
@@ -156,6 +175,21 @@ describe('api/land games wave 3 events', () => {
     const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
     expect(written).toEqual(expect.arrayContaining(good.map((i) => `rvw:${i}`)));
     for (const b of bad) expect(written).not.toContain(`rvw:${b}`);
+  });
+
+  it('records a tap on a part of the home page (hub) under nine fixed words and drops anything else', async () => {
+    vi.resetModules();
+    mode = 'ok';
+    process.env.CDE_DATABASE_URL = 'postgres://x';
+    const { default: handler } = await import('../land.js');
+    calls.length = 0;
+    const good = ['grade', 'start', 'topic', 'skill', 'learn', 'book', 'battle', 'back', 'fresh'];
+    const bad = ['day', 'grade-3', 'g12', 'topic_animals', 'learn~1', 'start@cat', 'starts', 'Grade', 'word-zapper'];
+    const batch = [...good, ...bad].map((i) => ({ e: 'hub', i }));
+    const r = res(); await handler({ method: 'POST', headers: BROWSER, body: { batch, l: 'he' } }, r);
+    expect(r.code).toBe(204);
+    const written = calls.filter((c) => /INSERT INTO cde_learn/i.test(c.sql)).map((c) => c.values.slice(0, 2).join(':'));
+    expect(written.filter((w) => w.startsWith('hub:')).sort()).toEqual(good.map((i) => `hub:${i}`).sort());
   });
 });
 

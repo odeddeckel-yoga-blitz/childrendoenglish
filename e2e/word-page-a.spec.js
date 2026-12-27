@@ -92,7 +92,7 @@ for (const pg of A_PAGES.slice(0, 2)) {
     expect(Math.abs(g1 - g2)).toBeLessThan(2);
     // credit: a drawing is a "Picture", only a photo is a "Photo"
     const credit = await page.locator('.wa-credit').innerText();
-    if (pg.drawn) { expect(credit).toMatch(/^Picture: Twemoji emoji drawing, CC BY 4\.0/); expect(credit).not.toMatch(/photo/i); }
+    if (pg.drawn) { expect(credit).toMatch(/^Picture: drawing by Children Do English/); expect(credit).not.toMatch(/photo/i); }
     else expect(credit).toMatch(/^Photo: .+, CC BY/);
     // quiz: 3 pictures, the answer among them, one picture style
     const ks = await page.locator('.mq-opt').evaluateAll((els) => els.map((e) => e.dataset.k));

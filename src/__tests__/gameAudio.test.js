@@ -15,12 +15,15 @@ describe('recorded word audio coverage', () => {
     expect(missing(WORDS.map((w) => w.word))).toEqual([]);
   });
 
-  it.each(['category-conveyor', 'spelling-forge', 'word-zapper'])('every %s word has a recording, and the game loads word-audio.js', (g) => {
-    const src = fs.readFileSync(path.join(ROOT, 'public/games', g, 'game.js'), 'utf8');
-    const words = [...src.matchAll(/en:'([^']+)'/g)].map((m) => m[1]);
-    expect(words.length).toBeGreaterThan(40);
+  it('every word of the games\' word bank has a recording, and the games that use it load word-audio.js before game.js', () => {
+    const bank = fs.readFileSync(path.join(ROOT, 'public/games/word-bank.js'), 'utf8');
+    const words = [...bank.matchAll(/^\["[^"]+","([^"]+)",/gm)].map((m) => m[1]);
+    expect(words.length).toBe(WORDS.length);
     expect(missing(words)).toEqual([]);
-    expect(fs.readFileSync(path.join(ROOT, 'public/games', g, 'index.html'), 'utf8')).toMatch(/<script src="\.\.\/word-audio\.js" defer><\/script>\s*<script src="\.\/game\.js"/);
+    const pages = fs.readdirSync(path.join(ROOT, 'public/games')).map((g) => path.join(ROOT, 'public/games', g, 'index.html')).filter((f) => fs.existsSync(f))
+      .map((f) => fs.readFileSync(f, 'utf8')).filter((h) => h.includes('src="../word-bank.js"'));
+    expect(pages.length).toBeGreaterThanOrEqual(12);
+    for (const h of pages) expect(h).toMatch(/<script src="\.\.\/word-audio\.js" defer><\/script>[\s\S]*<script src="\.\/game\.js"/);
   });
 
   it('every Sound Pairs word has its own partner-checked recording in /audio/pairs/', () => {

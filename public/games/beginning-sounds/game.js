@@ -17,6 +17,11 @@ var GAME='beginning-sounds';
 var B=window.BS_WORDS;
 var LEVELS=[{id:'far'},{id:'all'},{id:'near'}];
 var ROUNDS=8;
+// the pool of words.js, plus every other word of the full list that keeps its rules (../topic-words.js sounds)
+var CT=window.CDE_TOPICS, TOPIC=CT.asked(GAME);
+(function(){ var all=CT.sounds(''); Object.keys(B.LETTERS).forEach(function(l){ (all[l]||[]).forEach(function(w){ if(CT.get(w).en===w&&B.LETTERS[l].indexOf(w)<0) B.LETTERS[l].push(w); }); }); })();
+// words that may stand beside `have`: no picture that also fits one of them
+function beside(ws,have){ var ok=ws.filter(function(w){ return !have.some(function(h){ return h===w||CT.clash(h,w); }); }); return pick(ok.length?ok:ws); }
 
 function beacon(ev,item){
   try{
@@ -29,7 +34,7 @@ function beacon(ev,item){
 }
 beacon('g_open',GAME);
 
-function say(w){ if(window.cdeSay) window.cdeSay(w, function(){ tts(w); }); else tts(w); }
+function say(id){ var w=CT.get(id).en; if(window.cdeSay) window.cdeSay(w, function(){ tts(w); }); else tts(w); }
 function tts(w){
   try{ if(!window.speechSynthesis) return; var u=new SpeechSynthesisUtterance(w); u.lang='en-US'; u.rate=0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
 }
@@ -46,20 +51,28 @@ function sameSound(a,b){ return a===b||B.SAME_SOUND.some(function(p){ return p.i
 function far(l,from){ return from.filter(function(x){ return !sameSound(l,x)&&(B.PARTNER[l]||[]).indexOf(x)<0; }); }
 
 // Round: {letter, answer, opts:[3 words]}
+// With a topic the answers are words of the topic (each letter once while there are letters, never a word twice); the wrong
+// pictures come from the topic too when it has a word with a far letter. Level 3: letters with a sound-alike partner come first.
 function plan(lv){
-  var letters=B.LEVEL_LETTERS[lv];
-  return shuffle(letters).slice(0,ROUNDS).map(function(l){
-    var answer=pick(B.LETTERS[l]), others;
-    if(lv===2){
+  var letters=B.LEVEL_LETTERS[lv], own=TOPIC?CT.sounds(TOPIC):null, ls=shuffle(letters).slice(0,ROUNDS), used={};
+  if(own){
+    var mine=shuffle(Object.keys(own)), sure=mine.filter(function(l){ return letters.indexOf(l)>=0; });
+    ls=sure.concat(mine.filter(function(l){ return sure.indexOf(l)<0; })).slice(0,ROUNDS);
+    if(lv===0) letters=B.LEVEL_LETTERS[1];
+  }
+  var from=function(l,have){ var t=own&&own[l]?beside(own[l],have):null; return t&&!have.some(function(h){ return CT.clash(h,t); })?t:beside(B.LETTERS[l],have); };
+  return shuffle(ls).map(function(l){
+    var ans=own?own[l].filter(function(w){ return !used[w]; }):[], answer=pick(ans.length?ans:own?own[l]:B.LETTERS[l]), others; used[answer]=1;
+    if(lv===2&&B.PARTNER[l]){
       var p=pick(B.PARTNER[l]);
       // the far letter must not sound like the partner either (c and k never together)
       var f=pick(far(l,B.LEVEL_LETTERS[1]).filter(function(x){ return !sameSound(p,x)&&x!==p; }));
-      others=[pick(B.LETTERS[p]),pick(B.LETTERS[f])];
+      others=[from(p,[answer])]; others.push(from(f,[answer,others[0]]));
     } else {
-      var fs=shuffle(far(l,letters));
+      var fs=shuffle(far(l,lv===2?B.LEVEL_LETTERS[1]:letters));
       // two far letters that don't sound like each other
       var a=fs[0], b2=fs.filter(function(x){ return !sameSound(a,x)&&(B.PARTNER[a]||[]).indexOf(x)<0; })[0];
-      others=[pick(B.LETTERS[a]),pick(B.LETTERS[b2])];
+      others=[from(a,[answer])]; others.push(from(b2,[answer,others[0]]));
     }
     return {letter:l,answer:answer,opts:shuffle([answer].concat(others))};
   });
@@ -101,7 +114,7 @@ function renderRound(){
     var im=el('img'); im.src='/images/'+w+'.webp'; im.alt=''; im.width=200; im.height=150; im.decoding='async'; b.appendChild(im);
     // hidden until the tap (reading the word would give the first letter away)
     var wd=el('span','word late'); wd.setAttribute('lang','en');
-    wd.appendChild(el('b','first',w.charAt(0))); wd.appendChild(document.createTextNode(w.slice(1)));
+    var en=CT.get(w).en; wd.appendChild(el('b','first',en.charAt(0))); wd.appendChild(document.createTextNode(en.slice(1)));
     b.appendChild(wd);
     b.addEventListener('click',function(){ answer(w,b); });
     var sp=elh('button','say',IC('volume-2')); sp.type='button'; sp.setAttribute('aria-label',T('hear')+' '+(i+1));
@@ -122,7 +135,7 @@ function renderRound(){
     fb.textContent='';
     fb.appendChild(elh('span','lead',T(ok?'right':'notQuite')));
     fb.appendChild(document.createTextNode(' '));
-    var rev=el('bdi','reveal',r.answer); rev.setAttribute('lang','en'); rev.setAttribute('dir','ltr'); fb.appendChild(rev);
+    var rev=el('bdi','reveal',CT.get(r.answer).en); rev.setAttribute('lang','en'); rev.setAttribute('dir','ltr'); fb.appendChild(rev);
     say(r.answer);
     if(ok){
       S.score++;
@@ -160,6 +173,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:st,at:box});
 }
 
 function renderEnd(){
@@ -174,6 +188,8 @@ function renderEnd(){
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
+CDE_WAY.topic(TOPIC);
+CT.chips(GAME,{after:document.getElementById('startBtn'),now:TOPIC,pick:function(t){ TOPIC=t; CDE_WAY.topic(t); }});
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;

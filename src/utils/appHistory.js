@@ -70,6 +70,12 @@ export function ownPop() {
   return true;
 }
 
+/** Forget a step back that is still on its way: tests start each page load clean (its timer would rename a later entry). */
+export function dropStep() {
+  if (pending) clearTimeout(pending.timer);
+  pending = null;
+}
+
 /** Drop a #quiz/#words hash without a new entry or a hashchange (Back would open the link again). */
 export function clearHash() {
   window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);

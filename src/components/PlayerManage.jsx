@@ -3,8 +3,8 @@ import { ArrowLeft, Trash2, RotateCcw, Plus, Pencil, Check, X, Download, Upload,
 import { t } from '../utils/i18n';
 import { exportAllData, importAllData, deletedByDeleteAll } from '../utils/storage';
 import useFocusTrap from '../hooks/useFocusTrap';
-
-const AVATARS = ['🦊', '🐱', '🦁', '🐶', '🦄', '🐼', '🐸', '🦋', '🌟', '🚀', '🎨', '🎵'];
+import Avatar from './Avatar';
+import { AVATARS, avatarName, avatarOf } from '../utils/avatars';
 
 export default function PlayerManage({ players, lang = 'en', onUpdatePlayer, onResetPlayer, onDeletePlayer, onAddPlayer, onBack }) {
   const [confirmAction, setConfirmAction] = useState(null); // { type: 'delete'|'reset'|'deleteAll', playerId }
@@ -125,14 +125,16 @@ export default function PlayerManage({ players, lang = 'en', onUpdatePlayer, onR
                   </button>
                 </div>
                 <div className="flex gap-1.5 flex-wrap">
-                  {AVATARS.map(emoji => (
+                  {AVATARS.map(({ was, id }) => (
                     <button
-                      key={emoji}
-                      onClick={() => setEditAvatar(emoji)}
-                      className={`w-9 h-9 rounded-lg text-lg flex items-center justify-center transition-all
-                                 ${editAvatar === emoji ? 'bg-blue-100 ring-2 ring-blue-500' : 'bg-white/60 hover:bg-white/80'}`}
+                      key={id}
+                      onClick={() => setEditAvatar(was)}
+                      aria-label={t('selectAvatarLabel', lang, { avatar: avatarName(was, lang) })}
+                      aria-pressed={avatarOf(editAvatar).id === id}
+                      className={`w-11 h-11 rounded-full flex items-center justify-center transition-all
+                                 ${avatarOf(editAvatar).id === id ? 'bg-blue-100 ring-2 ring-blue-500' : 'bg-white/60 hover:bg-white/80'}`}
                     >
-                      {emoji}
+                      <Avatar of={was} className="w-10 h-10" />
                     </button>
                   ))}
                 </div>
@@ -151,7 +153,7 @@ export default function PlayerManage({ players, lang = 'en', onUpdatePlayer, onR
               /* View mode */
               <>
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">{player.avatar}</span>
+                  <Avatar of={player.avatar} className="w-11 h-11" />
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-slate-800 dark:text-slate-100 truncate">{player.name}</p>
                     <p className="text-xs text-slate-400">
@@ -245,7 +247,7 @@ export default function PlayerManage({ players, lang = 'en', onUpdatePlayer, onR
               </>
             ) : (
               <>
-                <p className="text-3xl">{confirmPlayer.avatar}</p>
+                <Avatar of={confirmPlayer.avatar} className="w-11 h-11 mx-auto" />
                 <p className="text-slate-700 dark:text-slate-200 font-medium">
                   {confirmAction.type === 'delete'
                     ? t('deleteConfirm', lang, { name: confirmPlayer.name })

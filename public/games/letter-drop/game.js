@@ -17,6 +17,15 @@
 var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var GAME='letter-drop';
 var D=window.LD_WORDS;
+// words.js, plus every photo word of 3, 4 and 5 letters of the full word list. With a topic: its words of 3 to 6 letters, short
+// to long, a third of them per level.
+var CT=window.CDE_TOPICS, TOPIC=CT.asked(GAME), LEFT_OUT=' ship cab ring ';
+D.LEVELS.forEach(function(ws,i){ CT.spell('',i+3,i+3).forEach(function(w){ if(!w.drawn&&w.id===w.en&&ws.indexOf(w.id)<0&&LEFT_OUT.indexOf(' '+w.id+' ')<0) ws.push(w.id); }); });
+function wordsFor(li){
+  if(!TOPIC) return D.LEVELS[li];
+  var ws=CT.shuffle(CT.spell(TOPIC,3,6).filter(function(w){ return w.id===w.en; })).sort(function(a,b){ return a.en.length-b.en.length; }).map(function(w){ return w.id; }), n=ws.length;
+  return ws.slice(Math.floor(li*n/3),Math.floor((li+1)*n/3));
+}
 // hint = how many of the word's first letters show faintly (level 1: all). Eased 12-22 (owner OK): words caught clean fell
 // from 35 of 43 on level 1 to 4 of 12 and 1 of 8, when both the letters and the time went at once. Level 2 now keeps level
 // 1's speed and the first letter; level 3 has level 2's old speed.
@@ -63,7 +72,7 @@ function chooseLetter(word,pos,onField,dry){
 }
 // a lane whose top is clear (no letter dropped on top of another); uniform among the clear ones
 function chooseLane(clear){ return clear.length?pick(clear):-1; }
-function plan(li){ return shuffle(D.LEVELS[li]).slice(0,ROUNDS); }
+function plan(li){ return shuffle(wordsFor(li)).slice(0,ROUNDS); }
 
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,words:[],pos:0,hearts:HEARTS,misses:0,missed:false,answered:false,over:false,started:false,running:false};
@@ -138,7 +147,7 @@ function render(again){
     S.missed=true;
     var hs=app.querySelector('.hearts'); if(hs) hs.parentNode.replaceChild(hearts(),hs);
     var s2=slotEl(S.pos); s2.textContent=need; s2.className='slot shown';
-    if(S.hearts<=0){ S.over=true; stop(); beacon('ld','l'+(S.lvl+1)+'_over'); fb.innerHTML=T('overTitle'); return setTimeout(function(){ if(live()) render(true); }, 1400); }
+    if(S.hearts<=0){ S.over=true; stop(); beacon('ld','l'+(S.lvl+1)+'_over'); fb.innerHTML=T('overTitle'); if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,fail:true}); return setTimeout(function(){ if(live()) render(true); }, 1400); }
     var parts=T('nowCatch').split('{L}');
     fb.textContent='';
     parts.forEach(function(p,j){ fb.appendChild(document.createTextNode(p)); if(j<parts.length-1){ var b=el('b','en',need); b.setAttribute('lang','en'); fb.appendChild(b); } });
@@ -220,6 +229,7 @@ function next(){
   var again=elh('button','ghost',T('retry')); again.type='button'; again.addEventListener('click',function(){ startLevel(S.lvl); });
   box.appendChild(nx); box.appendChild(again);
   app.appendChild(box); nx.focus();
+  if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,stars:S.score>=ROUNDS-1?2:1,at:box});
 }
 
 function renderEnd(){
@@ -234,6 +244,8 @@ function renderEnd(){
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
+CDE_WAY.topic(TOPIC);
+CT.chips(GAME,{after:document.getElementById('startBtn'),now:TOPIC,pick:function(t){ TOPIC=t; CDE_WAY.topic(t); }});
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;
