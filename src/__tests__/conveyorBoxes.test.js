@@ -21,7 +21,7 @@ function levelUp() {
   for (let i = 0; i < 12 && CC.dbg.level === from; i++) { S.items = [item(CC.dbg.bins()[0], CC.dbg.level > 1)]; CC.tapBin(CC.dbg.bins()[0]); }
 }
 let n = 9000;
-const word = (cat) => { const w = window.CDE_TOPICS.sort(cat).find((x) => !x.drawn); return { id: w.id, en: w.en, he: w.he, es: w.es, cat }; };
+const word = (cat) => { const l = window.CDE_TOPICS.sort(cat), w = l.find((x) => !x.drawn) || l[0]; return { id: w.id, en: w.en, he: w.he, es: w.es, cat }; };
 const item = (cat, closed, x = 195) => ({ id: ++n, w: word(cat), x, yOff: 0, vy: 0, spoken: false, zoneAt: 0, bounceGlow: 0, closed, misses: 0 });
 const alone = async (S, it) => { S.items = [it]; S.spawnT = 0; S.flights = []; await tick(40); return it; };
 const text = (id) => document.getElementById(id).textContent;
@@ -80,6 +80,56 @@ describe('closed boxes', () => {
   });
 });
 
+describe('what rides in a closed box can be known by hearing it', () => {
+  // written by hand, not taken from the game: words that a learner can take for each other
+  const ALIKE = 'van/fan ship/sheep jeep/sheep cat/cab goat/boat bear/pear bee/pea pig/fig duck/truck tie/pie bed/bread cap/cab cat/cap cat/hat boat/boot fox/socks bed/red red/bread flour/flower'.split(' ').map((p) => p.split('/'));
+  const SECOND = { hanger: ['clothing'], kitchen: ['food'], oven: ['food'], fridge: ['food'], toaster: ['food'], kettle: ['food'], 'dining room': ['food'], hungry: ['food'], 'hot dog': ['animals'], fly: ['transport'] };
+  const topicOf = (en) => window.CDE_TOPICS.all.filter((w) => w.en === en).map((w) => w.t);
+  it.each(['', 'home', 'clothing', 'feelings', 'food', 'animals', 'transport'])('levels 2 to 8, topic "%s": no word that sounds like a word of another bin, none that fits a second bin', async (topic) => {
+    const { CC, S } = await at(2, topic && `?topic=${topic}`), bad = new Set(); let boxes = 0;
+    for (let l = 2; l <= 8; l++) {
+      S.level = l; const bins = CC.dbg.bins(), other = (en, cat) => topicOf(en).some((t) => t !== cat && bins.includes(t));
+      for (let i = 0; i < 400; i++) {
+        S.items = []; S.again = []; CC.dbg.spawnForTest(); const { w, closed } = S.items[0]; if (!closed) continue; boxes++;
+        for (const [a, b] of ALIKE) { const x = w.en === a ? b : w.en === b ? a : null; if (x && (other(x, w.cat) || x === 'flower')) bad.add(`level ${l}: "${w.en}" (${w.cat}) sounds like "${x}"`); }
+        for (const t of SECOND[w.en] || []) if (bins.includes(t)) bad.add(`level ${l}: "${w.en}" (${w.cat}) fits ${t}`);
+      }
+    }
+    expect([...bad].sort()).toEqual([]); expect(boxes).toBeGreaterThan(1500);
+  });
+  it('level 2, the first one by ear: the easy words come first', async () => {
+    const lv = (id) => window.CDE_TOPICS.get(id).lv, first = [];
+    for (let run = 0; run < 6; run++) { const { CC, S } = await at(2); for (let i = 0; i < 12; i++) { S.items = []; CC.dbg.spawnForTest(); first.push(lv(S.items[0].w.id)); } closeGame(); }
+    expect(first.filter((x) => x === 3)).toEqual([]); expect(first.filter((x) => x === 1).length / first.length).toBeGreaterThan(0.75);
+  });
+});
+
+describe('a child who is not sure and listens again', () => {
+  const rideOut = async (S, box) => { S.spawnT = -99; box.x = 435; await tick(1200); expect(S.items).not.toContain(box); };
+  it('the box comes round again, closed and unprinted, without losing anything; sorted then it counts in full', async () => {
+    const { CC, S, said } = await at(4), [a] = CC.dbg.bins(), box = await alone(S, item(a, true, 150)); await tick(60);
+    CC.dbg.hear(box); S.streak = 3; S.sortedInLevel = 5; const score = S.score;
+    await rideOut(S, box); expect(S.shields).toBe(3); expect(S.streak).toBe(3); expect(S.sortedInLevel).toBe(5); expect(hinted()).toBe(0); expect(text('feedback')).not.toContain(box.w.en);
+    said.length = 0; S.spawnT = 0; await tick(1100); expect(S.items[0]).toBe(box); expect(box.closed).toBe(true); expect(box.print).toBeFalsy();
+    box.x = 150; await tick(60); expect(said).toEqual([`${box.w.en}.mp3`]); CC.tapBin(a); expect(S.sortedInLevel).toBe(6); expect(S.score - score).toBeGreaterThanOrEqual(10);
+  });
+  it('out a second time: it opens and shows its bin, no shield is lost; the same after a wrong tap', async () => {
+    for (const how of ['heard again', 'one wrong tap']) {
+      const { CC, S } = await at(4), [a, b] = CC.dbg.bins(), box = await alone(S, item(a, true, 150));
+      if (how === 'heard again') { CC.dbg.hear(box); await rideOut(S, box); } else CC.tapBin(b);
+      S.items = [box]; S.again = []; S.sortedInLevel = 5; await rideOut(S, box);
+      expect(S.shields, how).toBe(3); expect(S.sortedInLevel, how).toBe(5); expect(document.getElementById(`bin-${a}`).classList.contains('hint'), how).toBe(true); expect(text('feedback'), how).toContain(box.w.en); expect(S.again, how).toEqual([]);
+      closeGame();
+    }
+  });
+  it('a word nobody touched in two rounds costs a shield, so a game without a player still ends', async () => {
+    const { CC, S } = await at(4), box = await alone(S, item(CC.dbg.bins()[0], true, 150));
+    await rideOut(S, box); expect(S.shields).toBe(3); S.items = [box]; S.again = []; await rideOut(S, box); expect(S.shields).toBe(2);
+    S.spawnT = 0; await tick(400000); expect(S.playing).toBe(false);
+  });
+  it('level 1 as before: an open picture that rides out costs a shield', async () => { const { S } = await at(1), p = await alone(S, item('animals', false, 150)); await rideOut(S, p); expect(S.shields).toBe(2); });
+});
+
 describe('a wrong tap gives nothing away', () => {
   it.each([['a closed box', true], ['an open picture', false]])('%s: comes round once more; only the second miss shows where it belongs, without losing a shield', async (_n, closed) => {
     const { CC, S, said } = await at(4), noted = window.CDE_WORD = vi.fn();
@@ -120,10 +170,10 @@ describe('topics and the words of the app', () => {
     let own = 0; for (let i = 0; i < 60; i++) { S.items = []; CC.dbg.spawnForTest(); expect(S.items[0].closed).toBe(true); own += S.items[0].w.cat === 'animals'; }
     expect(own).toBeGreaterThan(20);
   });
-  it('?words=: a word that fits two topics stays open, the others ride in boxes, and sorting open ones still leads on', async () => {
-    const { CC, S } = await at(5, '?words=hat,shirt,fish,cat,apple,pizza&from=ladder'); const seen = {};
+  it('?words=: a word that fits two topics, or sounds like a word of another bin, stays open, the others ride in boxes, and sorting open ones still leads on', async () => {
+    const { CC, S } = await at(5, '?words=hat,shirt,fish,lion,cat,apple,pizza&from=ladder'); const seen = {};
     for (let i = 0; i < 120; i++) { S.items = []; CC.dbg.spawnForTest(); seen[S.items[0].w.en] = S.items[0].closed; }
-    expect(seen.fish).toBe(false); expect(seen.cat).toBe(true);
+    expect(seen.fish).toBe(false); expect(seen.lion).toBe(true); expect(seen.cat, 'cat beside the bin of hat and cap: with its picture').toBe(false);
     S.sortedInLevel = 0; S.fastStreak = 0; const f = item('animals', false); f.w = { ...f.w, open: true }; S.items = [f]; CC.tapBin('animals'); expect(S.sortedInLevel).toBe(1);
   });
 });

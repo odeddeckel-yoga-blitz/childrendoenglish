@@ -20,7 +20,12 @@ function enWord(w){ return '<bdi dir="ltr" lang="en"><b>'+w+'</b></bdi>'; }
    and says its word again; after the second miss it opens, shows
    where it belongs and rides there. Only first tries lead to the
    next level. Pretend children: src/__tests__/conveyorEnglish.test.js.
-   A word exiting unsorted costs one of 3 shields; 0 shields ends
+   A word that rides out unsorted costs one of 3 shields in level 1.
+   From level 2 it comes round once more instead, nothing is lost:
+   a child who is not sure and listens again must never be worse off
+   than one who taps any bin (a wrong tap costs no shield). Out again:
+   it opens and shows its bin; only a word nobody touched in both
+   rounds costs a shield. 0 shields ends
    the run (score / best / play again). 2 bins (LV1-2) → 3 bins
    (LV3-5) → 4 bins (LV6-8). Four fast correct sorts in a row
    speed the belt up and level up; a miss rubber-bands speed down.
@@ -55,18 +60,31 @@ const CT = window.CDE_TOPICS;
 const TRICKY = { orange:'fruit', lime:'color', peach:'color', cream:'color' };
 /* open: never in a closed box, because hearing it is not enough to know the bin (orange is a fruit and a color; words of ?words= that fit two topics) */
 const twice = {}; CT.all.forEach(w => { twice[w.en] = (twice[w.en]||0) + 1; });
-const toItem = w => ({ id:w.id, en:w.en, he:w.he, es:w.es, cat:w.t, tricky:TRICKY[w.id], open:!!(TRICKY[w.id] || w.mixed || w.skip || twice[w.en] > 1) });
+/* the same with flour, which sounds just like "flower" */
+const toItem = w => ({ id:w.id, en:w.en, he:w.he, es:w.es, cat:w.t, lv:w.lv, tricky:TRICKY[w.id], open:!!(TRICKY[w.id] || w.id === 'flour' || w.mixed || w.skip || twice[w.en] > 1) });
 const WORDS = CT.all.filter(w => CATS[w.t] && !w.skip && (!w.mixed || (TRICKY[w.id] && w.t === 'colors'))).map(toItem);
+/* By ear, what counts is which bins stand on the belt. SOUNDS: two words of different topics that a learner can take for each other
+   (one sound apart, or nearly so); neither rides in a closed box while the topic of the other one has a bin.
+   FITS: a word that has one bin for an adult, but heard without a picture fits this other bin too. */
+const SOUNDS = ('ship/sheep jeep/sheep cat/cab cap/cab cat/cap cat/hat bat/cat bat/hat van/fan goat/boat boat/boot bear/pear bee/pea pig/fig tie/pie bed/red bed/bread red/bread ' +
+  'bird/bed bird/bread duck/truck fox/box fox/socks rock/socks mouse/house horse/house golf/wolf ten/hen ten/pen pen/hen doll/ball dice/rice map/cap vest/nest vest/vase rain/train ' +
+  'three/tree four/door book/boot whale/wheel whale/wall star/car scarf/car cherry/chair belt/bell ant/pants plant/pants bean/jeans bean/green pink/pig grapes/gray globe/gloves ' +
+  'paper/pepper snake/cake yak/kayak goose/juice shoes/juice sweater/water kitchen/chicken toaster/rooster pillow/yellow jealous/yellow dragon/wagon').split(' ').map(p => p.split('/'));
+const FITS = { hanger:['clothing'], kitchen:['food'], oven:['food'], fridge:['food'], toaster:['food'], kettle:['food'], 'dining-room':['food'], hungry:['food'],
+  'hot-dog':['animals'], fly:['transport'], raincoat:['nature'], sunglasses:['nature'], firetruck:['nature'], 'table-tennis':['home'] };
+const like = {}; SOUNDS.forEach(p => { (like[p[0]] = like[p[0]]||[]).push(p[1]); (like[p[1]] = like[p[1]]||[]).push(p[0]); });
+function clear(w){ const bs = bins(), at = t => t !== w.cat && bs.includes(t); return !(FITS[w.id]||[]).some(at) && !(like[w.id]||[]).some(id => at(CT.get(id).t)); }
 const ALL_WORDS = WORDS.slice();   // full catalogue, kept for the empty-pool fallback in pickWord
 
 /* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to the learner's current set (any word of the six
    first topics, also one that is left out above). Guarded: too small or only one topic = the full catalogue. */
+let scoped = false;
 (function(){
   try {
     const q = new URLSearchParams(location.search).get('words'); if (!q) return;
     const ids = q.split(',').map(x => x.trim()), six = Object.keys(CATS).slice(0, 6);
     const set = CT.all.filter(w => ids.includes(w.id) && six.includes(w.t)).map(toItem);
-    if (set.length >= 4 && new Set(set.map(w => w.cat)).size >= 2) { WORDS.length = 0; set.forEach(w => WORDS.push(w)); }
+    if (set.length >= 4 && new Set(set.map(w => w.cat)).size >= 2) { scoped = true; WORDS.length = 0; set.forEach(w => WORDS.push(w)); }
   } catch(e) { /* never break the game */ }
 })();
 
@@ -188,7 +206,7 @@ const S = {
   screen:'menu', playing:false,
   items:[], parts:[], flights:[], again:[], boxShare:0,
   shake:0, beltOff:0,
-  score:0, best:readBest(), runStartBest:0,
+  score:0, best:readBest(), runStartBest:0, met:{},
   shields:3, level:1, streak:0, combo:0, fastStreak:0, sortedInLevel:0,
   speedMul:1, spawnT:0, spawnInt:3.6,
   sorted:0, lastWordId:null, lastOk:false,
@@ -219,7 +237,7 @@ const CARD_W = 92, CARD_H = 104;
 function pickWord(){
   const bs = bins();
   const trickyOK = !TOPIC && S.level >= 6 && bs.includes('food') && bs.includes('colors');
-  const from = cs => cs.flatMap(c => RUN[c]||[]).filter(w => w.id !== S.lastWordId && (trickyOK || !w.tricky));
+  const from = cs => cs.flatMap(c => RUN[c]||[]).filter(w => w.id !== S.lastWordId && (trickyOK || !w.tricky) && (scoped || !byEar() || clear(w)));   // the learner's own words all come, the unclear ones as open pictures
   /* first the bin, then the word: a big topic must not fill the belt; the chosen topic gets half of the words */
   let pool = from([TOPIC && Math.random() < 0.5 ? TOPIC : bs[Math.floor(Math.random()*bs.length)]]);
   if(!pool.length) pool = from(bs);
@@ -229,8 +247,12 @@ function pickWord(){
   }
   if(!pool.length) pool = WORDS.filter(w => bs.includes(w.cat));
   if(!pool.length) pool = ALL_WORDS.filter(w => bs.includes(w.cat));   // scoped ?words= set has none of this level's bins
+  if(S.level === 2){                                            // the first level by ear: the easy words first, each once before one comes again
+    const fresh = pool.filter(w => !S.met[w.id]), l = fresh.length ? fresh : pool, lv = Math.min(...l.map(w => w.lv));
+    pool = l.filter(w => w.lv === lv);
+  }
   const w = pool[Math.floor(Math.random()*pool.length)];
-  S.lastWordId = w.id;
+  S.lastWordId = w.id; if(S.level === 2) S.met[w.id] = 1;
   return w;
 }
 function spawn(){
@@ -239,7 +261,7 @@ function spawn(){
   const w = pickWord();
   img(w.id); // warm the image
   let closed = false;
-  if(!w.open){ S.boxShare += BOXED[clamp(S.level,1,MAX_LV)-1]; if(S.boxShare >= 1){ S.boxShare -= 1; closed = true; } }
+  if(!w.open && clear(w)){ S.boxShare += BOXED[clamp(S.level,1,MAX_LV)-1]; if(S.boxShare >= 1){ S.boxShare -= 1; closed = true; } }
   if(closed && !muted && window.cdePreload) window.cdePreload([w.en]);   // the word is ready when the box arrives
   S.items.push({ id:nextId++, w, x:-CARD_W/2, yOff:0, vy:0, spoken:false, zoneAt:0, bounceGlow:0, closed, misses:0 });
 }
@@ -307,7 +329,7 @@ function correct(f, el){
 function binName(cc){ return byEar() ? enWord(cc.en) : cc.name; }
 function buzzBin(el){ if(el){ el.classList.remove('buzz'); void el.offsetWidth; el.classList.add('buzz'); } }
 /* a wrong bin from level 2 on. First: no answer, the box (or picture) comes round once more and says its word again.
-   Second: it opens, the right bin is marked and it rides there by itself. No shield is lost. */
+   Second: opened(). No shield is lost. */
 function missed(f, el){
   const g = geo(), again = !f.misses++;
   S.items = S.items.filter(x => x !== f);
@@ -320,10 +342,14 @@ function missed(f, el){
     setFeedback(CDE_IC('repeat')+' ' + L10N('again1'), 'var(--ink)');
     return;
   }
+  opened(f);
+}
+/* the box opens, the right bin is marked and the word rides there by itself */
+function opened(f){
   if(window.CDE_WORD) CDE_WORD(f.w.id, false);
-  const cc = CATS[f.w.cat], right = $('bin-'+f.w.cat);
+  const g = geo(), cc = CATS[f.w.cat], right = $('bin-'+f.w.cat);
   const r = right ? right.getBoundingClientRect() : null, c = cv.getBoundingClientRect();
-  S.flights.push({ w:f.w, sx:f.x, sy:g.beltY + f.yOff, tx:r ? r.left + r.width/2 - c.left : f.x, ty:H + 40, t:0, dur:0.7, hold:1.7, opens:!!f.closed });
+  S.flights.push({ w:f.w, sx:Math.min(f.x, W - CARD_W*0.7), sy:g.beltY + f.yOff, tx:r ? r.left + r.width/2 - c.left : f.x, ty:H + 40, t:0, dur:0.7, hold:1.7, opens:!!f.closed });
   if(right){ right.classList.add('hint'); setTimeout(() => right.classList.remove('hint'), 2400); }
   const home = window.CDE_LANG === 'en' ? '' : ' (' + cc.name + ')';
   setFeedback(CDE_IC('package')+' ' + say10n(f.w.tricky==='fruit' ? 'trickyFruit' : f.w.tricky ? 'trickyColor' : 'opened', { w:enWord(f.w.en), i:CDE_IC(cc.icon), c:enWord(cc.en) + home }), 'var(--ink)');
@@ -351,6 +377,17 @@ function wrong(f, cat, el){
 }
 function article(n){ return /^[AEIOU]/i.test(n) ? 'an' : 'a'; }
 
+/* from level 2: nobody was sure in time. The first time it comes round again as it was: still closed, still worth full points, and for a
+   child who has listened again nothing changes at all (streak, belt). The second time it opens, when the child has listened again or
+   tried a bin; a word nobody touched is lost. */
+function rodeOut(f){
+  f.rides = (f.rides||0) + 1;
+  if(f.rides > 1 && !f.asked && !f.misses) return slipped(f);
+  S.items = S.items.filter(x => x !== f);
+  if(!f.asked){ S.fastStreak = 0; S.speedMul = Math.max(0.6, S.speedMul*0.93); }
+  if(f.rides === 1 && !f.misses){ S.again.push(f); setFeedback(CDE_IC('repeat')+' ' + L10N(f.closed ? 'neutralBox' : 'neutral'), 'var(--ink)'); return; }
+  f.wmMiss = true; S.streak = 0; S.combo = 0; S.fastStreak = Math.max(0, S.fastStreak - 1); opened(f);
+}
 /* item slipped off the end unsorted → shield loss */
 function slipped(f){
   if(window.CDE_WORD) CDE_WORD(f.w.id, false);
@@ -389,7 +426,7 @@ function levelUp(){
     S.level++;
     const g = geo();
     for(const it of S.items) burst(it.x, g.beltY, 12, INK, 5, 0.7);
-    S.items.length = 0; S.again.length = 0; S.boxShare = 0.5; S.spawnT = 0.6;                      // sweep the belt — new bins
+    S.items.length = 0; S.again.length = 0; S.boxShare = 0.5; S.met = {}; S.spawnT = 0.6;                      // sweep the belt — new bins
     renderBins(); preloadCats(bins());
     toast(CDE_IC('zap')+' ' + L10N('lv','LV ') + S.level + ' — ' + (bins().length) + L10N('bins',' BINS!'));
     learnBeacon('g_lvl');
@@ -440,7 +477,7 @@ function update(dt){
       if(it.closed) sayBox(it); else speak(it.w.en);
     }
   }
-  for(const it of [...S.items]) if(it.x - CARD_W/2 > g.beltR) slipped(it);
+  for(const it of [...S.items]) if(it.x - CARD_W/2 > g.beltR) (byEar() ? rodeOut : slipped)(it);
   if(!S.playing) return;
 
   for(const f of S.flights){ f.t += dt; }
@@ -660,7 +697,7 @@ function start(){
   Object.assign(S, {
     playing:true, items:[], parts:[], flights:[], again:[], boxShare:0, shake:0, beltOff:0,
     score:0, shields:3, level:1, streak:0, combo:0, fastStreak:0, sortedInLevel:0,
-    speedMul:1, spawnT:0.2, spawnInt:3.6, sorted:0, lastWordId:null, lastOk:false,
+    speedMul:1, spawnT:0.2, spawnInt:3.6, sorted:0, met:{}, lastWordId:null, lastOk:false,
   });
   S.runStartBest = S.best; newRun();
   renderBins(); preloadCats(bins());
@@ -685,7 +722,7 @@ $('mute').addEventListener('click', toggleMute);
 $('binTr').textContent = { he:'עברית', es:'Español' }[window.CDE_LANG] || '';
 $('binTr').addEventListener('click', () => $('binTr').setAttribute('aria-pressed', String($('bins').classList.toggle('home'))));
 /* a tap on a box says its word again (any box on the belt, the nearest one to the finger) */
-function hear(it){ if(S.screen !== 'play' || !S.playing || !it) return; if(it.closed) sayBox(it); else speak(it.w.en); }
+function hear(it){ if(S.screen !== 'play' || !S.playing || !it) return; it.asked = true; if(it.closed) sayBox(it); else speak(it.w.en); }
 cv.addEventListener('pointerdown', e => {
   if(S.screen !== 'play' || !S.playing || !byEar()) return;
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, g = geo();
