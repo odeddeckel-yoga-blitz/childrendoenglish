@@ -29,6 +29,14 @@ describe('the table and the word bank', () => {
   it('every topic has at least four games, so the next game on a topic always exists', () => {
     for (const t of CATEGORIES) expect(Object.values(GAME_TOPICS).filter((ts) => ts.includes(t)).length, t).toBeGreaterThanOrEqual(4);
   });
+  it('every game of the table brings the table with it, before next-game.js reads it', () => {
+    for (const g of Object.keys(GAME_TOPICS)) expect(read(`${g}/index.html`), g).toMatch(/src="\.\.\/game-topics\.js"[\s\S]*src="\.\.\/next-game\.js"/);
+  });
+  it('Robot Chef is on the food pages, and from there the next game is about food too', () => {
+    openGame('opposites');
+    expect(GAME_TOPICS['robot-chef']).toEqual(['food']); expect(window.CDE_WAY.href('robot-chef', 'food')).toBe('/games/robot-chef/?topic=food');
+    expect(window.CDE_WAY.topicsOf(window.CDE_WAY.next('robot-chef', { topic: 'food', visit: ['robot-chef'] }).id)).toContain('food');
+  });
   it('every word the games may use has a picture and a recorded clip', () => {
     openGame('word-zapper');
     for (const w of window.CDE_TOPICS.all) if (!w.skip) { expect(fs.existsSync(`public/images/${w.id}.webp`), w.id).toBe(true); expect(audio(w.en), w.en).toBe(true); expect(w.he, w.id).toBeTruthy(); expect(w.es, w.id).toBeTruthy(); }
@@ -212,7 +220,7 @@ describe('True or False, Sentence Builder, Shopping List', () => {
 });
 
 describe('topic buttons', () => {
-  it.each(Object.keys(GAME_TOPICS).filter((g) => !['feelings', 'shopping-list'].includes(g)))('%s: under Play, one per topic of the table; the chosen topic is played', async (g) => {
+  it.each(Object.keys(GAME_TOPICS).filter((g) => !['feelings', 'shopping-list', 'robot-chef'].includes(g)))('%s: under Play, one per topic of the table; the chosen topic is played', async (g) => {
     const p = openGame(g), box = document.querySelector('.cde-topics');
     expect([...box.children].map((b) => b.dataset.topic)).toEqual(['mixed', ...GAME_TOPICS[g]]);
     expect(document.getElementById('startBtn').compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

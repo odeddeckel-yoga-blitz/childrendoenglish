@@ -1,0 +1,137 @@
+file,text,voice,sha1,right,of,larger_models_right,larger_models_of
+public/games/robot-chef/audio/l-you-cannot-pour-bananas.mp3,You cannot pour bananas.,en_GB-jenny_dioco-medium @1.1,fe797bb010063a628731bcd209ba870186363170,6,6,4,4
+public/games/robot-chef/audio/o-cook-a-carrot.mp3,cook a carrot,en_GB-jenny_dioco-medium @1.25,dfdd94ebe15b5553ed93e496875b0c10e13694fb,6,6,4,4
+public/games/robot-chef/audio/o-pour-a-banana.mp3,pour a banana,en_GB-jenny_dioco-medium @1.25,ac432de31e02ab3cd7c99d78b76433132a079dea,5,6,4,4
+public/games/robot-chef/audio/o-pour-a-cake.mp3,pour a cake,en_GB-jenny_dioco-medium @1.25,053389d7123d2e0599aff1aef04e1632c2ee73b3,6,6,4,4
+public/games/robot-chef/audio/o-pour-a-carrot.mp3,pour a carrot,en_GB-jenny_dioco-medium @1.15,2b510565954f78ee93b4625cc5ac9316a83d9fa4,6,6,4,4
+public/games/robot-chef/audio/o-pour-a-cookie.mp3,pour a cookie,en_GB-jenny_dioco-medium @1.25,c869c8c60042dddc64b241a35fd4492ae3efa789,6,6,4,4
+public/games/robot-chef/audio/o-pour-a-cucumber.mp3,pour a cucumber,en_GB-jenny_dioco-medium @1.15,76dd3e13ee18464ab418c24fd8e3476b89ad15d0,6,6,4,4
+public/games/robot-chef/audio/o-pour-a-fish.mp3,pour a fish,en_GB-jenny_dioco-medium @1.25,6e3d93a2a06ab6633fae308e1939655c7043f2fb,6,6,4,4
+public/games/robot-chef/audio/o-pour-a-lemon.mp3,pour a lemon,en_GB-jenny_dioco-medium @1.25,e0de967ce8146e83de97c1b806f725c3bfcd8d65,5,6,4,4
+public/games/robot-chef/audio/o-pour-a-mushroom.mp3,pour a mushroom,en_GB-jenny_dioco-medium @1.15,70c321185356115237c9ace926822f7796099ee0,5,6,4,4
+public/games/robot-chef/audio/o-pour-a-pizza.mp3,pour a pizza,en_GB-jenny_dioco-medium @1.15,34d8e26c816873f872e8695e4905cafeb904b4fc,6,6,4,4
+public/games/robot-chef/audio/o-pour-a-potato.mp3,pour a potato,en_GB-jenny_dioco-medium @1.25,5a80654c8fa4cd0afff6539f2e9bf14d1f539866,6,6,4,4
+public/games/robot-chef/audio/o-pour-a-strawberry.mp3,pour a strawberry,en_GB-jenny_dioco-medium @1.35,3999242f528c7372b531bdc82533fde70ef70118,5,6,3,4
+public/games/robot-chef/audio/o-pour-a-tomato.mp3,pour a tomato,en_GB-jenny_dioco-medium @1.35,9f7c4b0e26576b35505eb25436e27d98f25853fc,6,6,4,4
+public/games/robot-chef/audio/o-pour-an-apple.mp3,pour an apple,en_GB-jenny_dioco-medium @1.15,519b6b56f993730628fbf99153d710366a8d07b1,6,6,4,4
+public/games/robot-chef/audio/o-pour-an-egg.mp3,pour an egg,en_GB-jenny_dioco-medium @1.15,c8093eee1bde499a49c21036ea9a2520b3e23a07,6,6,4,4
+public/games/robot-chef/audio/o-pour-an-ice-cream.mp3,pour an ice cream,en_GB-jenny_dioco-medium @1.15,9bff9fd321e1a75075e8d4481936e95c2dfd8396,5,6,4,4
+public/games/robot-chef/audio/o-pour-an-onion.mp3,pour an onion,en_GB-jenny_dioco-medium @1.35,ebd7bd18be354b2efa5d724f2ef59944f4fcf85d,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-apples.mp3,pour some apples,en_GB-jenny_dioco-medium @1.15,83cab6bc413f60a2e2c966b9ce25cec87c084cb7,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-bananas.mp3,pour some bananas,en_GB-jenny_dioco-medium @1.25,5b3a7bcb0b68b35d5dd1b9af54a4da281c7c998d,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-bread.mp3,pour some bread,en_GB-jenny_dioco-medium @1.25,75dc46f847810b02fe6fa8874a0d62e3c7957462,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-cakes.mp3,pour some cakes,en_GB-jenny_dioco-medium @1.25,10b5c158534ed77adff68bb03cf49942f7331429,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-carrots.mp3,pour some carrots,en_GB-jenny_dioco-medium @1.25,53f84925a4c6414084e27bea34051739554d24cf,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-cheese.mp3,pour some cheese,en_GB-jenny_dioco-medium @1.25,b1d24dcc6540b2f94b4ab710d38bfce5dbaaada1,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-chocolate.mp3,pour some chocolate,en_GB-jenny_dioco-medium @1.25,614f779eedd440523ec0a32c9c756b3cc02be837,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-cookies.mp3,pour some cookies,en_GB-jenny_dioco-medium @1.15,dbf35c6e6bcffc1427523716a683bad9c1217e21,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-cucumbers.mp3,pour some cucumbers,en_GB-jenny_dioco-medium @1.15,ebf0994f167870b898895287631fe0f3944597c1,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-eggs.mp3,pour some eggs,en_GB-jenny_dioco-medium @1.15,db6c4774f59d1d3f65664fc2829618657c6b2210,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-fish.mp3,pour some fish,en_GB-jenny_dioco-medium @1.15,0850ebe659dd07f4c9fa1a9b6583edbc2a92e298,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-flour.mp3,pour some flour,en_GB-jenny_dioco-medium @1.15,47ee597e46bdf8c12005b3df03033ad77082b15f,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-honey.mp3,pour some honey,en_GB-jenny_dioco-medium @1.15,be9ef8afe9ac6dfb8905e48500afa3cb766e5467,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-ice-creams.mp3,pour some ice creams,en_GB-jenny_dioco-medium @1.25,d18fd438b8744a85c01b64b44e0366eeb5e3be54,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-lemons.mp3,pour some lemons,en_GB-jenny_dioco-medium @1.15,604eae7052d4451b36ef492a3923ca8c0d00ad69,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-milk.mp3,pour some milk,en_GB-jenny_dioco-medium @1.1,a65330eb64dcab7919f4812e0bfa5b83da44e300,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-mushrooms.mp3,pour some mushrooms,en_GB-jenny_dioco-medium @1.25,b8178655f0d29888b239f26fd4aaab18a5801eb0,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-onions.mp3,pour some onions,en_GB-jenny_dioco-medium @1.25,a5641b2b95349a335ab6ddc889ba61058e4841c9,6,6,4,4
+public/games/robot-chef/audio/o-pour-some-pizzas.mp3,pour some pizzas,en_GB-jenny_dioco-medium @1.1,dc67486ec79b74004f2315dc05358f7624c96d88,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-potatoes.mp3,pour some potatoes,en_GB-jenny_dioco-medium @1.1,07b3d903d89b2a612b5a65e37a93555b794a8479,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-rice.mp3,pour some rice,en_GB-jenny_dioco-medium @1.25,bccad344987b0eb6ed2d30d778bb59691d09b9c9,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-soup.mp3,pour some soup,en_GB-jenny_dioco-medium @1.15,ecb0460549006ba8dd620f14038f244d49372da5,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-strawberries.mp3,pour some strawberries,en_GB-jenny_dioco-medium @1.25,3267b82dcd3e011e8475635c7a1280c0931ffb60,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-tomatoes.mp3,pour some tomatoes,en_GB-jenny_dioco-medium @1.35,4c821ea09d681f68818278cff10e25a80ed1f919,5,6,4,4
+public/games/robot-chef/audio/o-pour-some-water.mp3,pour some water,en_GB-jenny_dioco-medium @1.15,0c1606d5bb76c4e1052868f89ffd1da7b32d305b,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-apple.mp3,pour the apple,en_GB-jenny_dioco-medium @1.1,d0de54b404dbc76a928f399471b5ea13a11c6efe,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-apples.mp3,pour the apples,en_GB-jenny_dioco-medium @1.15,2d81e9a66fea1a0654f70dc1f4a588883f0638de,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-banana.mp3,pour the banana,en_GB-jenny_dioco-medium @1.15,51223966f13d444a1dc80f60b082b78365615833,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-bananas.mp3,pour the bananas,en_GB-jenny_dioco-medium @1.25,ce249b8bd720a8344765bac16cc8d6cfee7b353f,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-bread.mp3,pour the bread,en_GB-jenny_dioco-medium @1.15,7454f3f31c5e6d41e6fa80367b2e19f8eaf77af1,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-cake.mp3,pour the cake,en_GB-jenny_dioco-medium @1.1,1233dfd26bf2cd8d9f2a1eda2f438fe37111cd2d,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-cakes.mp3,pour the cakes,en_GB-jenny_dioco-medium @1.25,9d00948f8def02f258bae5eaa88b6939ffa5a6c5,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-carrot.mp3,pour the carrot,en_GB-jenny_dioco-medium @1.1,dbc1fe6724ae716dfdba7a0c4eaa97ad27e0b857,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-carrots.mp3,pour the carrots,en_GB-jenny_dioco-medium @1.15,5f3945c13e6696c8618aa8305548277301a460ac,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-cheese.mp3,pour the cheese,en_GB-jenny_dioco-medium @1.15,ff1aff971e8034e7e5d53ce8caacbb9e84105ea4,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-chocolate.mp3,pour the chocolate,en_GB-jenny_dioco-medium @1.25,3f1427e88b2a199bb3ba08598b37e3d3073628ba,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-cookie.mp3,pour the cookie,en_GB-jenny_dioco-medium @1.1,2200e08aa12e607fa8fc65c79ebf91ef0104bf40,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-cookies.mp3,pour the cookies,en_GB-jenny_dioco-medium @1.25,8c25f0a67196c4d1bab6d7d463f5eb66f7e446cd,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-cucumber.mp3,pour the cucumber,en_GB-jenny_dioco-medium @1.15,b14438bb11afe4f9a07f0cbc0cfe3d1e3ed0f975,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-cucumbers.mp3,pour the cucumbers,en_GB-jenny_dioco-medium @1.35,6bff3f0fe08f5a21ea2b6f3ed6e9286c39242baa,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-egg.mp3,pour the egg,en_GB-jenny_dioco-medium @1.15,8eddb234873555fb44a08743224b588fa5fa7e1f,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-eggs.mp3,pour the eggs,en_GB-jenny_dioco-medium @1.25,ed33efc4a96e503f7343bf67f3733fd1de4edd97,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-fish.mp3,pour the fish,en_GB-jenny_dioco-medium @1.25,384b7487ca55445f88d5dde19a51aae5921e6921,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-flour.mp3,pour the flour,en_GB-jenny_dioco-medium @1.15,5cb1664dcbe7dfff638e8950031a67b1d61f6362,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-honey.mp3,pour the honey,en_GB-jenny_dioco-medium @1.25,8980da72c1f907fff46325baccf26e2d1ec0d898,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-ice-cream.mp3,pour the ice cream,en_GB-jenny_dioco-medium @1.1,e5d8d43858366b67267fc953e400238c77268d7c,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-ice-creams.mp3,pour the ice creams,en_GB-jenny_dioco-medium @1.25,c9cd7811d262435c5e89e8d96cd5cd422f872a41,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-lemon.mp3,pour the lemon,en_GB-jenny_dioco-medium @1.15,fa39e928d5cc61831857c5289ec1c40a2f35f076,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-lemons.mp3,pour the lemons,en_GB-jenny_dioco-medium @1.35,f53c14cce54bc6e2100464a6ca64e664d3d7f3e9,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-milk.mp3,pour the milk,en_GB-jenny_dioco-medium @1.1,04d976d6d980c6772de5d263b11fc7030611fa26,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-mushroom.mp3,pour the mushroom,en_GB-jenny_dioco-medium @1.15,50f8af32e5babb6dc31a246719110772c016ddc1,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-mushrooms.mp3,pour the mushrooms,en_GB-jenny_dioco-medium @1.25,95d4b0f9b5301c2b5b593d4b92b350404f6158cc,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-onion.mp3,pour the onion,en_GB-jenny_dioco-medium @1.35,6acd54ac88d49acd541e470d4acabfd6d0398e38,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-onions.mp3,pour the onions,en_GB-jenny_dioco-medium @1.1,ec6f2209a65cda4c03f91edb4fd7461492e4f029,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-pizza.mp3,pour the pizza,en_GB-jenny_dioco-medium @1.25,bd13b7814a7276b38c2ff9d260e395ce6724074d,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-pizzas.mp3,pour the pizzas,en_GB-jenny_dioco-medium @1.1,41559c5ff2dc1bc8642150802fc661557d2c07e1,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-potato.mp3,pour the potato,en_GB-jenny_dioco-medium @1.25,c18aba17ed397c3758b601fa2f32c2d82a0729ea,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-potatoes.mp3,pour the potatoes,en_GB-jenny_dioco-medium @1.35,5c2abee09b0c112cb995202c0a337d7359647bb3,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-rice.mp3,pour the rice,en_GB-jenny_dioco-medium @1.15,173bca575cc22d02c3f1bf799cb0d3d0159dc366,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-soup.mp3,pour the soup,en_GB-jenny_dioco-medium @1.35,a4bd2070559aa12fb7ed8c6cc9ae763276c19eae,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-strawberries.mp3,pour the strawberries,en_GB-jenny_dioco-medium @1.15,503fa8427f59e38075b920df010658bf7e11eb4b,6,6,4,4
+public/games/robot-chef/audio/o-pour-the-strawberry.mp3,pour the strawberry,en_GB-jenny_dioco-medium @1.35,afc1d702ffca844be894707fe942127bdbab6878,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-tomato.mp3,pour the tomato,en_GB-jenny_dioco-medium @1.15,4d56ed781c9188fbbdd7acaed99bcb65e6c2c4e4,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-tomatoes.mp3,pour the tomatoes,en_GB-jenny_dioco-medium @1.1,71a4b458881c3a39fe5d79866f727a94ef0bcc59,5,6,4,4
+public/games/robot-chef/audio/o-pour-the-water.mp3,pour the water,en_GB-jenny_dioco-medium @1.15,dff57452ca9fb310a0f83598455035a488ec545b,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-apples.mp3,pour three apples,en_GB-jenny_dioco-medium @1.35,6a53a876da18d9c73c3a7157a159ebffd166414b,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-bananas.mp3,pour three bananas,en_GB-jenny_dioco-medium @1.1,a743a565ac3238caefa78fca3d8ee715bcf85d42,5,6,3,4
+public/games/robot-chef/audio/o-pour-three-bowls-of-rice.mp3,pour three bowls of rice,en_GB-jenny_dioco-medium @1.15,c9c8b0953c68dc4642bad946ea5cf06024016e1b,5,6,4,4
+public/games/robot-chef/audio/o-pour-three-bowls-of-soup.mp3,pour three bowls of soup,en_GB-jenny_dioco-medium @1.1,151b0d3c8ab6c620f594c9d91abc6517f5168186,5,6,4,4
+public/games/robot-chef/audio/o-pour-three-cakes.mp3,pour three cakes,en_GB-jenny_dioco-medium @1.1,7ae25407d06d434ca0b639be65a62d5aa2e6a127,4,6,4,4
+public/games/robot-chef/audio/o-pour-three-carrots.mp3,pour three carrots,en_GB-jenny_dioco-medium @1.15,13c7437f451c64cdf0ee81947fdd3e6b0ba0b88e,5,6,4,4
+public/games/robot-chef/audio/o-pour-three-cookies.mp3,pour three cookies,en_GB-jenny_dioco-medium @1.15,41948012436a7c2fc8dae17800ccd3ddab5d0351,5,6,3,4
+public/games/robot-chef/audio/o-pour-three-cucumbers.mp3,pour three cucumbers,en_GB-jenny_dioco-medium @1.15,ce2e87159947a7fc50294603a9cd1a317aed8de8,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-cups-of-flour.mp3,pour three cups of flour,en_GB-jenny_dioco-medium @1.15,7e2d45d86b1d17feee3c0741674d8c2c0ddf6a72,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-eggs.mp3,pour three eggs,en_GB-jenny_dioco-medium @1.35,e30e98e449a1f330671defeaf9c91c78b9880d67,4,6,4,4
+public/games/robot-chef/audio/o-pour-three-fish.mp3,pour three fish,en_GB-jenny_dioco-medium @1.35,052e87ed7b9e6aef513a85702cf8f0e3beb7b916,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-glasses-of-milk.mp3,pour three glasses of milk,en_GB-jenny_dioco-medium @1.1,a6d6280855440dc5e7c7b40e146beb6ac1eb0520,5,6,4,4
+public/games/robot-chef/audio/o-pour-three-glasses-of-water.mp3,pour three glasses of water,en_GB-jenny_dioco-medium @1.1,67547a0fb91f4f748135c574eec0c71386e74498,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-ice-creams.mp3,pour three ice creams,en_GB-jenny_dioco-medium @1.35,69336c83f7802f8e5bff07ba2f6f385f76cd1fbd,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-lemons.mp3,pour three lemons,en_GB-jenny_dioco-medium @1.45,1fe764695e7d2f443afd8b887a53205f0920127c,4,6,4,4
+public/games/robot-chef/audio/o-pour-three-mushrooms.mp3,pour three mushrooms,en_GB-jenny_dioco-medium @1.45,a123363161574aa526ece1aa339e9d700f5ab794,5,6,4,4
+public/games/robot-chef/audio/o-pour-three-onions.mp3,pour three onions,en_GB-jenny_dioco-medium @1.45,51babff2dfde41e04a513bb46f8d43777404c0f0,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-pieces-of-cheese.mp3,pour three pieces of cheese,en_GB-jenny_dioco-medium @1.1,7912a13880c12bde561b0a4760f07986f08c1675,5,6,3,4
+public/games/robot-chef/audio/o-pour-three-pieces-of-chocolate.mp3,pour three pieces of chocolate,en_GB-jenny_dioco-medium @1.25,798cf6643267e8fd276a39c2e891bf4a53841848,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-pizzas.mp3,pour three pizzas,en_GB-jenny_dioco-medium @1.1,cf20611d43a2d3796448056d7298a0498bbae44d,4,6,4,4
+public/games/robot-chef/audio/o-pour-three-potatoes.mp3,pour three potatoes,en_GB-jenny_dioco-medium @1.1,3c09105a118cad1a8efa03225b9702420592c51d,5,6,4,4
+public/games/robot-chef/audio/o-pour-three-slices-of-bread.mp3,pour three slices of bread,en_GB-jenny_dioco-medium @1.25,60b4bf7d067268638fc5b8c257334d1da03d9d7b,5,6,4,4
+public/games/robot-chef/audio/o-pour-three-spoons-of-honey.mp3,pour three spoons of honey,en_GB-jenny_dioco-medium @1.25,7d12a224de1d4c6bde626a3961b6f2202c783994,5,6,4,4
+public/games/robot-chef/audio/o-pour-three-strawberries.mp3,pour three strawberries,en_GB-jenny_dioco-medium @1.25,6868c20fc9f09223ab602ad5e33471076af5dbe7,6,6,4,4
+public/games/robot-chef/audio/o-pour-three-tomatoes.mp3,pour three tomatoes,en_GB-jenny_dioco-medium @1.25,be133c734b7e4b69e30e73fa0ab906810b58c84b,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-apples.mp3,pour two apples,en_GB-jenny_dioco-medium @1.25,28143faa78bed7122d35051bfd7249cd2f8de028,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-bananas.mp3,pour two bananas,en_GB-jenny_dioco-medium @1.35,c0573010e818dafbb929ec39c28fe8217d51d9cd,5,6,4,4
+public/games/robot-chef/audio/o-pour-two-bowls-of-rice.mp3,pour two bowls of rice,en_GB-jenny_dioco-medium @1.35,c6255d9fb473916dfa8721e5860c029285bdab89,5,6,4,4
+public/games/robot-chef/audio/o-pour-two-bowls-of-soup.mp3,pour two bowls of soup,en_GB-jenny_dioco-medium @1.25,1394c3ea7ea94b82c3a87b257cbe795b6b8a1fc7,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-cakes.mp3,pour two cakes,en_GB-jenny_dioco-medium @1.15,91815a793853f7edd92f032bf663df1158d532a5,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-carrots.mp3,pour two carrots,en_GB-jenny_dioco-medium @1.25,c55752522f2194b55c43c2d5eb7d7b9ac65e49d7,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-cookies.mp3,pour two cookies,en_GB-jenny_dioco-medium @1.25,9ecb9cba3e0732bd3a951908f1123d0543ab72ad,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-cucumbers.mp3,pour two cucumbers,en_GB-jenny_dioco-medium @1.1,2eaba70dfcafe18fa31dc430f829698c16b067be,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-cups-of-flour.mp3,pour two cups of flour,en_GB-jenny_dioco-medium @1.25,a7fbee24088d9f9a484e83d65df6153be2965709,5,6,4,4
+public/games/robot-chef/audio/o-pour-two-eggs.mp3,pour two eggs,en_GB-jenny_dioco-medium @1.1,b4abb38fcb0b73101d81d13cd976c36c62ada56c,5,6,4,4
+public/games/robot-chef/audio/o-pour-two-fish.mp3,pour two fish,en_GB-jenny_dioco-medium @1.1,96e0b78d89f783fdcbcc754071132b57a8d47184,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-glasses-of-milk.mp3,pour two glasses of milk,en_GB-jenny_dioco-medium @1.25,8b8d0d1e3d4ce76d62f1d2d0a7f61efa945523a1,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-glasses-of-water.mp3,pour two glasses of water,en_GB-jenny_dioco-medium @1.25,5deec0b215a8441e2486e2fc96cec93d86b41363,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-ice-creams.mp3,pour two ice creams,en_GB-jenny_dioco-medium @1.25,59ffe888d34106aeaa2fd0a6c8e8f75f6b904f07,5,6,4,4
+public/games/robot-chef/audio/o-pour-two-lemons.mp3,pour two lemons,en_GB-jenny_dioco-medium @1.15,1725daa91327ef0728a2eba075a8aed12b0ebfdd,5,6,4,4
+public/games/robot-chef/audio/o-pour-two-mushrooms.mp3,pour two mushrooms,en_GB-jenny_dioco-medium @1.15,2182a1493e3130f0a31ca8a6e20d07c660b55505,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-onions.mp3,pour two onions,en_GB-jenny_dioco-medium @1.35,c96c7e9feb26c9d80ac5d6a8bf51b2a9888d6604,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-pieces-of-cheese.mp3,pour two pieces of cheese,en_GB-jenny_dioco-medium @1.35,490d118404c1e2d198549d33d4ff12f44a827c2e,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-pieces-of-chocolate.mp3,pour two pieces of chocolate,en_GB-jenny_dioco-medium @1.15,82718b3ab0a7d9d1cff44df74cd87ece4f5a6813,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-pizzas.mp3,pour two pizzas,en_GB-jenny_dioco-medium @1.1,098fb49344365752b3dd5803a502feb209078dbc,5,6,4,4
+public/games/robot-chef/audio/o-pour-two-potatoes.mp3,pour two potatoes,en_GB-jenny_dioco-medium @1.15,a58eb06cfd88ceef949969f8020b4992cc47d25d,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-slices-of-bread.mp3,pour two slices of bread,en_GB-jenny_dioco-medium @1.25,edaaafe3e19816f6fd2e4c300629512d333d65d4,5,6,4,4
+public/games/robot-chef/audio/o-pour-two-spoons-of-honey.mp3,pour two spoons of honey,en_GB-jenny_dioco-medium @1.15,583063dbeca534ecb3f28b3c18190938ce725a36,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-strawberries.mp3,pour two strawberries,en_GB-jenny_dioco-medium @1.15,c5e60a5a0f114831e8354fb2f74c48b491b0bf37,6,6,4,4
+public/games/robot-chef/audio/o-pour-two-tomatoes.mp3,pour two tomatoes,en_GB-jenny_dioco-medium @1.25,a8c69a7e5748d50e53df930ee03c155cf055d3cd,5,6,4,4
+public/games/robot-chef/audio/r-pour-the-milk-in-the-bowl-mix-the-milk-then-cook-b1oigu.mp3,Pour the milk in the bowl. Mix the milk. Then cook the potato.,en_GB-jenny_dioco-medium @1.1,142c46316453d6cd25b5514a0d2ef40d497cd38d,6,6,4,4
+public/games/robot-chef/audio/r-pour-the-milk-in-the-bowl.mp3,Pour the milk in the bowl.,en_GB-jenny_dioco-medium @1.1,984ce86d69b50274952aa4ceb3a9ae2bacb1c5eb,5,6,4,4
+public/games/robot-chef/audio/w-pour.mp3,pour,en_GB-jenny_dioco-medium @1.1,3ae4c624520cbcc55f91ffd0f44d2ce6b34dd219,6,6,4,4

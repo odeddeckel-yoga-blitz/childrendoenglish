@@ -25,7 +25,8 @@ const counts = (text, noun) => [...text.matchAll(new RegExp(`(?<!first |next |la
 const LEVELS = { 'category-conveyor': () => Number(read('category-conveyor', 'game.js').match(/MAX_LV = (\d+)/)[1]), 'spelling-forge': () => 8, 'letter-twins': () => 4,
   'read-it': () => read('read-it', 'game.js').match(/ {2}\{id:'[a-z_]+', read:/g).length,
   'sound-pairs': () => read('sound-pairs', 'game.js').match(/ {2}\{id:'[a-z-]+', label:.*pairs:\[\[/g).length,
-  'three-blue-cats': () => 8 };
+  'three-blue-cats': () => 8,
+  'robot-chef': () => (read('robot-chef', 'data.js').match(/rounds: ?\[/g) || []).length, 'treasure-map': () => (read('treasure-map', 'data.js').match(/rounds: ?\[/g) || []).length };
 
 describe('the facts on the game pages', () => {
   it('every number of levels is the game\'s', () => {

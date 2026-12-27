@@ -11,7 +11,7 @@ describe('start screens', () => {
     const kids = [...menu.children];
     expect(kids[0].className).toBe('stk'); expect(kids[1].tagName).toBe('H1'); expect(kids[2]).toBe(btn);
     expect(btn.hasAttribute('data-l10n')).toBe(true);
-    if (GAME_TOPICS[id] && !['feelings', 'shopping-list'].includes(id)) {
+    if (GAME_TOPICS[id] && !['feelings', 'shopping-list', 'robot-chef'].includes(id)) {
       expect(kids.find((k) => k.classList.contains('cde-topics'))).toBe(kids[3]);
       expect(withRow(html, id, GAME_TOPICS[id]) === html, 'stale: node scripts/gen-word-bank.mjs').toBe(true);
     }

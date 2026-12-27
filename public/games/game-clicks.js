@@ -32,6 +32,8 @@
         if (window.SL) return SL.S.lvl + 1;
         if (window.BI) return BI.S.lvl + 1;
         if (window.TBC) return TBC.S.free ? 12 : TBC.S.lvl + 1;   // three-blue-cats: 12 = free play
+        if (window.RC) return RC.S.free ? 12 : RC.S.lvl + 1;   // robot-chef: the same
+        if (window.TM) return TM.S.free ? 12 : TM.S.lvl + 1;   // treasure-map: the same
         if (window.S && typeof S.lvl === 'number') return S.lvl + 1;   // letter-twins / read-it / sound-pairs (0-based)  (+ rhyme-time, missing-letter, picture-bingo)
       } catch (e) { /* game not up yet */ }
       return 1;

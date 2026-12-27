@@ -24,6 +24,8 @@ export const SPOTLIGHT_GAMES = [
   { id: 'picture-bingo', name: 'Picture Bingo', icon: 'image', emoji: '🖼️' },
   // Three Blue Cats (12-25). No emoji field: nothing draws it any more and this game has none anywhere.
   { id: 'three-blue-cats', name: 'Three Blue Cats', icon: 'wand-sparkles' },
+  { id: 'robot-chef', name: 'Robot Chef', icon: 'chef-hat' },
+  { id: 'treasure-map', name: 'Treasure Map', icon: 'map' },
 ];
 
 // Games wave 2 (owner 11-07, live 11-08): on /games/ and last in the end card's next-game order, but NOT home
