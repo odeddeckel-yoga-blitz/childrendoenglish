@@ -13,7 +13,8 @@ import { gameForCategory, gameFirstCard, GAME_FIRST_CSS } from './game-first.mjs
 import { DRAWN, pictureStyle } from '../src/data/imageStyle.js';
 import { PILL_CSS, buildTeachersHtml } from './build-teachers-page.mjs';
 import { wordPageLayout } from '../src/data/wordPageVariant.js';
-import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
+import { buildWordPageABody, categoryPhrase, WORD_A_CSS } from './word-page-a.mjs';
+import { buildWordPageLookBody, hasNewLook, lookHead } from './word-page-look.mjs';
 import { addLegalRow, buildTrustPages } from './build-trust-pages.mjs';
 import { llmsFacts, llmsTxt, llmsFullHead } from './build-llms.mjs';
 import { GAME_CARDS } from './hub/game-cards.mjs';
@@ -479,7 +480,7 @@ function buildCategoryPage(slug, displayName, words) {
   // Game-first (owner 11-12, scripts/game-first.mjs): the matching game's card leads, above the app CTA and the list.
   const gameFirst = gameFirstCard(gameForCategory(ROOT, slug, words), { lang: 'en', content: 'vocab_category' });
   // The game-first card above is the page's one big play button (owner 11-12); the app link is a plain text link under it.
-  const playTop = `<a class="top-link" href="${playHref}&utm_content=vocab_category_top">Or practice ${escapeHtml(lower)} words in the app, free &mdash; no <span style="white-space:nowrap">sign-up &rarr;</span></a>
+  const playTop = `<a class="top-link" href="${playHref}&utm_content=vocab_category_top">Or practice ${escapeHtml(categoryPhrase(slug))} words in the app, free &mdash; no <span style="white-space:nowrap">sign-up &rarr;</span></a>
     ${miniQuizHtml(quizPool, slug, { title: '<svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg> Try one word in 10 seconds', sub: 'Listen, then tap the right picture.', cta: `Play 10 more ${escapeHtml(lower)} words free &rarr;`, content: 'vocab_category', href: `/new-player?topic=${slug}&utm_source=seo&utm_medium=miniquiz` })}
     <p class="how-to"><strong>For parents:</strong> tap Play, let your child listen and pick the picture for about 5 minutes, then look through the words below together. No account, no ads.</p>`;
 
@@ -785,13 +786,20 @@ function buildWordPage(word, categorySlug, categoryDisplayName, categoryWords) {
   <script type="application/ld+json">${faqSchema}</script>`;
 
   if (arm === 'a') {
-    const below = `${wordNav}
-    ${enrichmentHtml}
-    <div class="wa-faq">
+    const faq = `<div class="wa-faq">
       <h2>Questions about &ldquo;${escapeHtml(word.word)}&rdquo;</h2>
       <h3>What does &ldquo;${escapeHtml(word.word)}&rdquo; mean?</h3><p>${escapeHtml(answerFirst)}</p>
       <h3 lang="he" dir="rtl">איך אומרים ${escapeHtml(he)} באנגלית?</h3><p lang="he" dir="rtl">${escapeHtml(he)} באנגלית זה <bdi lang="en" dir="ltr">${escapeHtml(word.word)}</bdi> (<bdi dir="ltr">${escapeHtml(word.phonetic)}</bdi>).</p>
-    </div>
+    </div>`;
+    if (hasNewLook(word.id)) {
+      return `${head}${lookHead()}
+</head>
+${buildWordPageLookBody({ word, categorySlug, categoryDisplayName, categoryNames: CATEGORY_NAMES, categoryWords, allWords: WORDS, esGloss, audioFile, pic, prev: prevW, next: nextW, enrichment: enrichmentHtml, faq })}
+</html>`;
+    }
+    const below = `${wordNav}
+    ${enrichmentHtml}
+    ${faq}
     <a href="/vocabulary/${categorySlug}/" class="back-link">&larr; All ${escapeHtml(categoryDisplayName)} words</a>
     <p style="font-size:0.9rem;margin:0.75rem 0 1.5rem"><a href="/printable-flashcards/${categorySlug}/" style="color:#1d4ed8;text-decoration:none">Printable ${escapeHtml(categoryDisplayName)} flashcards</a> &middot; <a href="/vocabulary/${categorySlug}/hebrew/" style="color:#1d4ed8;text-decoration:none">${escapeHtml(categoryDisplayName)} words with Hebrew translations</a> &middot; <a href="/vocabulary/${categorySlug}/spanish/" style="color:#1d4ed8;text-decoration:none">${escapeHtml(categoryDisplayName)} words with Spanish translations</a></p>
     <div class="categories">

@@ -3,7 +3,8 @@
 // route like page-depth.spec.js; run `npm run build` first). Checks, per the mockup notes: one audio control labelled
 // "computer voice", quiz + example + CTA above the fold on a phone (360×800) and a Chromebook (1366×768), Hebrew and
 // Spanish glosses labelled by language, a picture credit that never calls a drawing a photo, a one-style quiz round,
-// the CTA's live category count, the beacon key carrying the arm — and the old control page (cat) now on Option A.
+// the CTA's live category count, the beacon key carrying the arm — and an old control page (dog) now on Option A.
+// The cat page has the look of the hub since 12-27: e2e/word-page-look.spec.js.
 import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -100,8 +101,8 @@ for (const pg of A_PAGES.slice(0, 2)) {
     expect(ks).toContain(id);
     expect(new Set(ks.map((k) => DRAWN.has(k))).size).toBe(1);
     await expect(page.locator('.mini-quiz h2')).toHaveText(`Quick check: tap the picture of “${id}”`);
-    // CTA: Practise <Category>, the live count (PAGES_HOLD excluded), into the category's practice
-    await expect(page.locator('.wa-cta a')).toHaveText(`Practise ${pg.short}`);
+    // CTA: Practice <Category>, the live count (PAGES_HOLD excluded), into the category's practice
+    await expect(page.locator('.wa-cta a')).toHaveText(`Practice ${pg.short}`);
     await expect(page.locator('.wa-cta p')).toHaveText(`${live(pg.cat)} ${pg.noun} words · free · no sign-up`);
     await expect(page.locator('.wa-cta a')).toHaveAttribute('href', new RegExp(`^/new-player\\?topic=${pg.cat}&`));
   });
@@ -116,10 +117,10 @@ test('Option A beacon: page view and the first quiz tap carry the arm and pictur
   await expect.poll(() => evs.includes('mq:vocabulary_word-a-drawn')).toBe(true);
 });
 
-test('the old control page (cat) now gets Option A too, marked a for the beacon', async ({ page }) => {
+test('an old control page (dog) now gets Option A too, marked a for the beacon', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const evs = await serve(page);
-  await page.goto('/vocabulary/animals/cat/');
+  await page.goto('/vocabulary/animals/dog/');
   await expect(page.locator('body')).toHaveAttribute('data-wv', 'a');
   await expect(page.locator('body')).toHaveAttribute('data-pic', 'photo');
   await expect(page.locator('.wa-band')).toHaveCount(1);

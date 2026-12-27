@@ -3,7 +3,7 @@
 // - the blue banner is cut to breadcrumb + H1 (no Hebrew-first banner for every visitor);
 // - one card: picture, IPA · part of speech, ONE "Hear" button labelled "computer voice", the definition;
 // - Hebrew and Spanish glosses side by side, labelled by language name;
-// - mini-quiz, example sentence and "Practise <Category>" (the category's live word count) above the fold on a
+// - mini-quiz, example sentence and "Practice <Category>" (the category's live word count) above the fold on a
 //   phone (360×800) and a Chromebook (1366×768);
 // - the picture's credit under it: "Photo: <author>, <licence>" only for a real photo, otherwise "Picture: …" saying
 //   what it is (emoji drawing, drawing), so a drawn word never reads as a photo;
@@ -16,13 +16,23 @@ import { pictureStyle } from '../src/data/imageStyle.js';
 import { collides } from '../src/data/words.js';
 import { isPhoto } from './page-copy.mjs';
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const hashOf = (id) => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 // "70 animal words", "More animal words": the category as a noun modifier.
 const CAT_NOUN = { animals: 'animal', colors: 'color', numbers: 'number', toys: 'toy', everyday: 'everyday' };
 export const categoryNoun = (slug, displayName) => CAT_NOUN[slug] || displayName.split(' & ')[0].toLowerCase();
-// "Practise Animals", "Practise Food", "Practise Everyday Objects".
+// The category's full name before a noun: "animal words", "food and drink words" (not "animals words").
+const CAT_PHRASE = {
+  animals: 'animal', food: 'food and drink', home: 'home and furniture', transport: 'transport and vehicle', nature: 'nature',
+  colors: 'color', numbers: 'number', clothing: 'clothing', school: 'school', sports: 'sports and activity',
+  feelings: 'feeling and emotion', everyday: 'everyday object', toys: 'toy and game',
+};
+export const categoryPhrase = (slug) => {
+  if (!CAT_PHRASE[slug]) throw new Error(`word-page-a: no phrase for the category "${slug}"`);
+  return CAT_PHRASE[slug];
+};
+// "Practice Animals", "Practice Food", "Practice Everyday Objects".
 export const categoryShort = (displayName) => displayName.split(' & ')[0];
 
 /**
@@ -82,13 +92,20 @@ export function pictureCredit(id, sources = IMAGE_SOURCES, photo = isPhoto) {
   }
 }
 
+export function creditHtml(id) {
+  const c = pictureCredit(id);
+  return `${c.label}: ${c.href ? `<a href="${esc(c.href)}" rel="nofollow noopener">${esc(c.text)}</a>` : esc(c.text)}`;
+}
+/** The definition as a sentence with its full stop. */
+export const definitionLine = ({ definition }) => (/[.!?]$/.test(definition.trim()) ? definition.trim() : `${definition.trim()}.`);
+
 // The example sentence with the word in bold (plural / -ed / -ing forms too).
 export function boldWord(sentence, word) {
   const re = new RegExp(`\\b(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|es|ed|d|ing)?)\\b`, 'gi');
   return esc(sentence).replace(re, '<strong>$1</strong>');
 }
 
-const ICON = (n) => `<svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-${n}"/></svg>`;
+export const ICON = (n) => `<svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-${n}"/></svg>`;
 
 export const WORD_A_CSS = `
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -186,9 +203,8 @@ export function buildWordPageABody({ word, categorySlug, categoryDisplayName, ca
   const noun = categoryNoun(categorySlug, categoryDisplayName);
   const short = categoryShort(categoryDisplayName);
   const n = categoryWords.length;
-  const cred = pictureCredit(word.id);
-  const credit = `${cred.label}: ${cred.href ? `<a href="${esc(cred.href)}" rel="nofollow noopener">${esc(cred.text)}</a>` : esc(cred.text)}`;
-  const def = /[.!?]$/.test(word.definition.trim()) ? word.definition.trim() : `${word.definition.trim()}.`;
+  const credit = creditHtml(word.id);
+  const def = definitionLine(word);
   const round = pickQuizRound(word, categoryWords, allWords);
   // lazy + low priority: the quiz sits under the main photo, which must arrive first (12-22: they shared a slow line)
   const opts = round.map((w) => `<button class="mq-opt" data-k="${w.id}" aria-label="picture option"><img src="/images/${w.id}.webp" alt="" width="120" height="120" loading="lazy" fetchpriority="low" decoding="async" /></button>`).join('\n          ');
@@ -233,7 +249,7 @@ export function buildWordPageABody({ word, categorySlug, categoryDisplayName, ca
           </div>
         </div>
         <div class="wa-cta">
-          <a href="${playHref}&utm_medium=cta&utm_content=vocab_word_a">Practise ${esc(short)} ${ICON('arrow-right')}</a>
+          <a href="${playHref}&utm_medium=cta&utm_content=vocab_word_a">Practice ${esc(short)} ${ICON('arrow-right')}</a>
           <p>${n} ${esc(noun)} words &middot; free &middot; no sign-up</p>
         </div>
       </div>
