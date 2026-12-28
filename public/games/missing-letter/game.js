@@ -107,7 +107,7 @@ function plan(li){
 }
 
 var app=document.getElementById('app');
-var S={lvl:0,round:0,score:0,total:0,rounds:[],missed:false,done:false,started:false};
+var S={lvl:0,round:0,score:0,total:0,of:0,rounds:[],missed:false,done:false,started:false};
 window.S=S; // game-clicks.js reads S.lvl (0-based)
 var roundId=0, cur=null;
 
@@ -185,7 +185,7 @@ function next(){
   S.round++;
   if(S.round<ROUNDS) return render();
   cur=null;
-  beacon('g_lvl',ID);
+  beacon('g_lvl',ID); S.of+=ROUNDS; if(window.CDE_GO) CDE_GO.done(S.lvl,S.score>=ROUNDS-2?2:1);
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',ID); return renderEnd(); }
   var box=el('div','card');
@@ -203,9 +203,9 @@ function renderEnd(){
   var box=el('div','card');
   box.appendChild(elh('h2',null,T('allDone')));
   box.appendChild(el('p',null,T('firstTry')));
-  var sc=el('p','score',S.total+' / '+(ROUNDS*LEVELS.length)); sc.setAttribute('dir','ltr'); box.appendChild(sc);
+  var sc=el('p','score',S.total+' / '+S.of); sc.setAttribute('dir','ltr'); box.appendChild(sc);
   var again=elh('button','primary',T('playAgain')); again.type='button';
-  again.addEventListener('click',function(){ S.total=0; startLevel(0); });
+  again.addEventListener('click',function(){ S.total=S.of=0; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
   if(window.CDE_END) CDE_END({game:ID,again:again,good:true}); // all levels done → next game leads
@@ -217,7 +217,7 @@ CT.chips(ID,{after:document.getElementById('startBtn'),now:TOPIC,pick:function(t
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',ID); }
   document.getElementById('menu').hidden=true;
-  startLevel(0);
+  startLevel(window.CDE_GO?CDE_GO.at():0);
 });
 
 /* ---------- test/debug contract (real input paths only) ---------- */

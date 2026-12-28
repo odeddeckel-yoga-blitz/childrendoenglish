@@ -17,6 +17,7 @@
   var fresh = d.getElementById('fresh');
   if (fresh) fresh.addEventListener('click', function () {
     forget('cde_played'); forget('cde_grade'); forget('cde_fit');
+    if (window.CDE_GO) window.CDE_GO.forget(); // the level reached in every game (games/go-on.js)
     h.removeAttribute('data-back');
     if (window.CDE_HUB) window.CDE_HUB.grade('');
     var t = d.querySelector('#grades .chip'); if (t) t.focus();

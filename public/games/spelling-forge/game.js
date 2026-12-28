@@ -369,7 +369,7 @@ function forgeWrong(){
     popSnd();
     renderSlots(); renderPad(); refreshForge();
     /* two-stage hints */
-    if(S.wrongForges>=4){ S.hintStage=2; S.usedHint=true; updateHintGlow(); autoFill();
+    if(S.wrongForges>=4){ S.hintStage=2; S.usedHint=true; updateHintGlow(); autoFill(); S.helped=true;
       if(S.wrongForges===4&&window.CDE_LEVEL) CDE_LEVEL({game:'spelling-forge',level:S.level,fail:true}); }
     else if(S.wrongForges>=2){ S.hintStage=1; S.usedHint=true; updateHintGlow();
       setStatus(L10N('hint',CDE_IC('lightbulb')+' Hint: the glowing tile goes in the next slot!'),'var(--gold)'); }
@@ -393,7 +393,8 @@ function nextWord(){
   if(S.screen!=='play') return;
   S.wordIdx++;
   if(S.wordIdx>=WORDS_PER_LEVEL){
-    S.wordIdx=0; S.level++;
+    if(window.CDE_GO) CDE_GO.done(S.level-1,S.helped?1:3);   // a word the game had to finish: this level once more next time
+    S.wordIdx=0; S.level++; S.helped=false;
     if(S.level>MAXLV){ winGame(); return; }
     toast(L10N('level',CDE_IC('arrow-up')+' LEVEL ')+S.level+(S.level>=7?L10N('listenOnly',' — '+CDE_IC('headphones')+' listen-only!'):''));
     learnBeacon('g_lvl');
@@ -405,8 +406,8 @@ function nextWord(){
 
 /* ---------- screens ---------- */
 function show(s){ S.screen=s; ['menu','play','win'].forEach(x=>$(x).classList.toggle('show',x===s)); }
-function start(){
-  Object.assign(S,{level:1,wordIdx:0,score:0,streak:0,forged:0,perfect:0,locked:false,autoFilling:false,
+function start(from=0){   // from = levels already behind this child (go-on.js)
+  Object.assign(S,{level:1+from,from,helped:false,wordIdx:0,score:0,streak:0,forged:0,perfect:0,locked:false,autoFilling:false,
     wrongForges:0,hintStage:0,usedHint:false,usedIds:new Set()});
   S.runStartBest=S.best;
   ac();
@@ -418,7 +419,7 @@ function winGame(){
   const isBest=S.score>0&&S.score>S.runStartBest;
   $('winBody').innerHTML=L10N('lbScore',CDE_IC('star')+' Score')+' <b>'+S.score+'</b>'
     +(isBest?' · <b style="color:var(--gold)">'+L10N('lbNewBest',CDE_IC('star')+' NEW BEST!')+'</b>':' · '+L10N('lbBest','best')+' <b>'+S.best+'</b>')
-    +'<br>'+L10N('lbForged',CDE_IC('hammer')+' Forged')+' <b>'+S.forged+'</b> '+L10N('lbWordsAcross','words across all')+' <b>'+MAXLV+'</b> '+L10N('lbLevels','levels')
+    +'<br>'+L10N('lbForged',CDE_IC('hammer')+' Forged')+' <b>'+S.forged+'</b>'+(S.from?'':' '+L10N('lbWordsAcross','words across all')+' <b>'+MAXLV+'</b> '+L10N('lbLevels','levels'))
     +'<br>'+L10N('lbPerfect',CDE_IC('sparkles')+' First-strike words (no misses, no hints):')+' <b>'+S.perfect+'</b>';
   show('win');
   if(window.CDE_END) CDE_END({game:'spelling-forge',again:$('againBtn'),good:true,hide:[document.querySelector('#win a[data-l10n=home]')]});
@@ -429,10 +430,10 @@ function winGame(){
 }
 
 /* ---------- wiring ---------- */
-$('startBtn').addEventListener('click',start);
+$('startBtn').addEventListener('click',()=>start(window.CDE_GO?CDE_GO.at():0));
 CDE_WAY.topic(TOPIC);
 CT.chips('spelling-forge',{after:$('startBtn'),now:TOPIC,pick(t){ TOPIC=t; CDE_WAY.topic(t); }});
-$('againBtn').addEventListener('click',start); // play again without reload
+$('againBtn').addEventListener('click',()=>start(window.CDE_GO?CDE_GO.from():0)); // play again without reload
 $('forgeBtn').addEventListener('click',forge);
 $('sayBtn').addEventListener('click',()=>{ ac(); if(S.word) say(S.word.en); });
 $('mute').addEventListener('click',()=>{ muted=!muted; $('mute').innerHTML=muted?CDE_IC('volume-x'):CDE_IC('volume-2');

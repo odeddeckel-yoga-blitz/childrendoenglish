@@ -122,11 +122,11 @@ describe('a level', () => {
     expect($('#nextLevelBtn')).toBeTruthy(); expect($$('.stars .on')).toHaveLength(1);
   });
 
-  it('Play goes on at the first level without stars; a level can be picked; a broken save does no harm', async () => {
-    localStorage.setItem('cde_yi_best', JSON.stringify({ ed: 2 })); open('yesterday-i'); expect(GR().S.lvl).toBe(1);
+  it('Play goes on after a level done well (go-on.js); a level can be picked; a broken save does no harm', async () => {
+    open('yesterday-i'); for (let i = 0; i < 6; i++) await right(); expect(localStorage.getItem('cde_yi_best')).toBe('{"ed":3}'); open('yesterday-i'); expect(GR().S.lvl).toBe(1);
     expect($$('#levels .lv').map((b) => !!b.querySelector('svg'))).toEqual([true, false, false]);
     openGame('yesterday-i'); $$('#levels .lv')[2].click(); expect(GR().S.lvl).toBe(2);
-    for (const bad of ['x', '[1]', '"a"', 'null', '7']) { localStorage.setItem('cde_yi_best', bad); open('yesterday-i'); expect(GR().S.lvl).toBe(0); for (let i = 0; i < 6; i++) await right(); expect(JSON.parse(localStorage.getItem('cde_yi_best'))).toEqual({ ed: 3 }); }
+    for (const bad of ['x', '[1]', '"a"', 'null', '7']) { localStorage.removeItem('cde_go'); localStorage.setItem('cde_yi_best', bad); open('yesterday-i'); expect(GR().S.lvl).toBe(0); for (let i = 0; i < 6; i++) await right(); expect(JSON.parse(localStorage.getItem('cde_yi_best'))).toEqual({ ed: 3 }); }
   });
 
   it('keyboard: the next round starts on its first button for a child who plays with the keys, and nowhere else', async () => {

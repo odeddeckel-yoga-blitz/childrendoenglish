@@ -14,7 +14,7 @@
      · one voice: the recorded clip of the whole sentence, /games/<game>/audio/<slug>.mp3, never the voice of the device; a
        sentence is said once, the next round waits for its end, and a clip that cannot be loaded leaves the words on the screen.
    Counts (daily totals, the names every game has): g_open / g_start / g_lvl / g_cmp @ <game>. Saved on the device: the stars of
-   each level (key: cde_wi_best, cde_ps_best, cde_yi_best). */
+   each level (key: cde_wi_best, cde_ps_best, cde_yi_best); where Start goes on: go-on.js. */
 (function(){
 'use strict';
 // THE ONE SWITCH for the Spanish grammar pages (/es/gramatica/...): false until 1 January 2027, then true. scripts/build-grammar-pages.mjs reads
@@ -55,7 +55,8 @@ window.CDE_GRAMMAR=function(cfg){
   // ---- stars on the device: which levels are done ----
   function best(){ try{ var b=JSON.parse(localStorage.getItem(cfg.key)||'{}'); return b&&typeof b==='object'&&!Array.isArray(b)?b:{}; }catch(e){ return {}; } }
   function keepStars(i,n){ var b=best(), k=LEVELS[i].id; if(b[k]>=n) return; b[k]=n; try{ localStorage.setItem(cfg.key,JSON.stringify(b)); }catch(e){} }
-  function firstOpen(){ var b=best(); for(var i=0;i<LEVELS.length;i++) if(!b[LEVELS[i].id]) return i; return 0; }
+  // where Start starts; go-on.js keeps nothing in Spanish and Arabic: there it is the first level without stars
+  function firstOpen(){ if(window.CDE_GO&&window.CDE_GO.on) return window.CDE_GO.at(); var b=best(); for(var i=0;i<LEVELS.length;i++) if(!b[LEVELS[i].id]) return i; return 0; }
 
   var S={lvl:0,from:0,asked:0,good:0,free:false,wrong:0,answered:false,started:false,weak:0,r:null}, seen=[], roundId=0, rnd=Math.random;
   function most(){ return LEVELS[S.lvl].most||MOST; }
@@ -157,7 +158,7 @@ window.CDE_GRAMMAR=function(cfg){
   function card(){ roundId++; S.r=null; app.textContent=''; var c=el('div','card'); app.appendChild(c); return c; }
   function won(){
     var n=S.asked<=GOAL?3:S.asked<=GOAL+2?2:1, last=S.lvl===LEVELS.length-1, c=card();
-    keepStars(S.lvl,n); beacon('g_lvl'); if(n===1) S.weak++;
+    keepStars(S.lvl,n); beacon('g_lvl'); if(window.CDE_GO) window.CDE_GO.done(S.lvl,n); if(n===1) S.weak++;
     c.appendChild(stars(n)); c.appendChild(elh('h2','',T(last?'allDone':'levelDone')));
     if(last) return end(c);
     // the next level is THE button here; another game is offered as in every game: small, below, now and then (next-game.js)
@@ -168,20 +169,20 @@ window.CDE_GRAMMAR=function(cfg){
   // fewer than six dots: nothing is taken away, the same level is offered once more; the second time in a row the shared small offer
   // comes, with an easier game (next-game.js)
   function notYet(){
-    var c=card(); S.weak++; c.appendChild(el('h2','',T('almost'))); c.appendChild(el('p','',T('onceMore')));
+    var c=card(); S.weak++; if(window.CDE_GO) window.CDE_GO.done(S.lvl,0); c.appendChild(el('h2','',T('almost'))); c.appendChild(el('p','',T('onceMore')));
     var a=btn('primary nxt',T('retry'),'retryBtn',function(){ startLevel(S.lvl); }); c.appendChild(a); a.focus();
     if(window.CDE_LEVEL) window.CDE_LEVEL({game:GAME,level:S.lvl,fail:true,at:c});
   }
   function end(c){
     beacon('g_cmp'); var good=!S.weak; c.appendChild(el('p','',T(good?'allRight':'endSome'))); S.weak=0;
-    var again=btn('ghost',T('playAgain'),'againBtn',function(){ startLevel(0); }), more=btn('primary nxt',IC('play')+' '+T('keep'),'keepBtn',function(){ startLevel(0,true); });
+    var again=btn('ghost',T('playAgain'),'againBtn',function(){ startLevel(window.CDE_GO?window.CDE_GO.from():0); }), more=btn('primary nxt',IC('play')+' '+T('keep'),'keepBtn',function(){ startLevel(0,true); });
     c.appendChild(again); c.appendChild(more);
     if(window.CDE_END) window.CDE_END({game:GAME,again:again,more:more,good:good});
     (c.querySelector('[data-kdm-primary]')||again).focus();
   }
 
   // ---- the start screen: Play goes on at the first level without stars; a level can also be picked ----
-  function begin(i){ if(!S.started){ S.started=true; beacon('g_start'); } menu.hidden=true; if(window.scrollY) window.scrollTo(0,0); startLevel(i); }
+  function begin(i){ if(!S.started){ S.started=true; beacon('g_start'); } menu.hidden=true; if(window.scrollY) window.scrollTo(0,0); if(i<LEVELS.length) startLevel(i); else startLevel(0,true); }
   var rule=menu.querySelector('.sheet'); if(rule&&window.CDE_LANG==='es'&&!ES_PAGES) rule.hidden=true;   // the rule and the worksheet: no Spanish page yet
   document.getElementById('startBtn').addEventListener('click',function(){ begin(firstOpen()); });
   var pickRow=document.getElementById('levels'), have=best();

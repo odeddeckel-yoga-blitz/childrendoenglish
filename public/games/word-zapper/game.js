@@ -424,6 +424,7 @@ function tierUp(){
   toast(L10N('speedUp',CDE_IC('zap')+' SPEED UP — LV ')+S.tier);
   learnBeacon('g_lvl');
   if(window.CDE_LEVEL) CDE_LEVEL({game:'word-zapper',level:S.tier-1});
+  if(window.CDE_GO) CDE_GO.done(S.tier-2,3);
   chord(659); shakeIt(5); updateHUD();
 }
 
@@ -565,13 +566,14 @@ function show(s){
   const tb=$('topbar'); if(tb) tb.classList.toggle('show',s==='play');
   resize();
 }
-function start(){
+// from = levels already behind this child (go-on.js): the words of that level, at the calm pace of a new run
+function start(from=0){
   applyVariant();
-  wantPhotos(1);
+  wantPhotos(levelsForTier(1+from));
   learnBeacon('g_start');
   if(OLD_TOPICS.includes(V.topic)) learnBeacon('zv', V.mode+'-'+V.topic);   // no new names: a topic added 12-25 counts as g_start only
   Object.assign(S,{ playing:true, sprites:[], parts:[], shake:0,
-    score:0, shields:3, tier:1, streak:0, combo:0, fastStreak:0,
+    score:0, shields:3, tier:1+from, streak:0, combo:0, fastStreak:0,
     speedMul:1, spawnT:0, spawnInt:2.6, target:null, targetAt:0, zapped:0, wrongTaps:0 });
   S.runStartBest=S.best; readKnows();
   show('play'); updateHUD();
@@ -583,6 +585,7 @@ function start(){
 }
 function gameOver(){
   S.playing=false; S.target=null;
+  if(window.CDE_GO) CDE_GO.done(S.tier-1,0);
   learnBeacon('g_cmp');
   try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
   const isBest=S.score>0&&S.score>S.runStartBest;
@@ -632,8 +635,8 @@ if(window.CDE_LANG==='he') ['scorePill','tierPill','combo'].forEach(id=>{ const 
 updateHUD(); resize(); requestAnimationFrame(loop);
 
 /* ---------------- DOM wiring (CSP-safe: no inline handlers) ---------------- */
-$('startBtn').addEventListener('click',()=>WZ.start());
-$('againBtn').addEventListener('click',()=>WZ.start());
+$('startBtn').addEventListener('click',()=>WZ.start(window.CDE_GO?CDE_GO.at():0));
+$('againBtn').addEventListener('click',()=>WZ.start(window.CDE_GO?CDE_GO.from():0));
 $('mutePill').addEventListener('click',()=>WZ.toggleMute());
 $('sayBtn').addEventListener('click',()=>WZ.say());
 

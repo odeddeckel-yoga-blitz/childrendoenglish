@@ -266,7 +266,7 @@ function starRow(n){
 
 function levelDone(){
   token++; stopSpeech(); S.busy=true; S.call=null;
-  beacon('g_lvl',ID);
+  beacon('g_lvl',ID); if(window.CDE_GO) CDE_GO.done(S.lvl,stars(S.misses));
   app.textContent=''; app.className='';
   var last=S.lvl===LEVELS.length-1, more=S.lvl>=LEVELS.length;
   if(last){ beacon('g_cmp',ID); return renderEnd(); }
@@ -288,11 +288,11 @@ function renderEnd(){
   box.appendChild(elh('h2',null,T('allDone')));
   box.appendChild(el('p','score',T('misses')+' '+S.totalMisses));
   var again=elh('button','primary',T('playAgain')); again.type='button'; again.id='playAgain';
-  again.addEventListener('click',function(){ S.totalMisses=0; startLevel(0); });
+  again.addEventListener('click',function(){ S.totalMisses=0; startLevel(window.CDE_GO?CDE_GO.from():0); });
   var keep=elh('button','primary',IC('play')+' '+T('keep')); keep.type='button'; keep.id='pbKeep'; keep.addEventListener('click',function(){ startLevel(Math.max(LEVELS.length,S.lvl+1)); });
   box.appendChild(keep); box.appendChild(again);
   app.appendChild(box);
-  if(window.CDE_END) CDE_END({game:ID,again:again,more:keep,good:S.totalMisses<=6});
+  if(window.CDE_END) CDE_END({game:ID,again:again,more:keep,good:window.CDE_GO?CDE_GO.fair(S.totalMisses,6):S.totalMisses<=6});
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
@@ -312,7 +312,7 @@ function go(lvl){
   S.totalMisses=0; S.seen={}; S.lately={}; S.cardNo=0;
   startLevel(lvl||0);
 }
-document.getElementById('startBtn').addEventListener('click',function(){ go(0); });
+document.getElementById('startBtn').addEventListener('click',function(){ go(window.CDE_GO?CDE_GO.at():0); });
 CDE_WAY.topic(TOPIC);
 CT.chips('picture-bingo',{after:document.getElementById('startBtn'),now:TOPIC,pick:function(t){ TOPIC=t; CDE_WAY.topic(t); }});
 

@@ -232,7 +232,7 @@ function levelDone(){
   S.totalMoves+=S.moves;
   if(!more) S.stars[S.lvl]=st;
   else if(st===1){ S.more=Math.max(4,S.more-2); S.well=0; } else if(++S.well>=2){ S.more=8; S.well=0; }
-  beacon('g_lvl','word-memory');
+  beacon('g_lvl','word-memory'); S.last=st; if(window.CDE_GO) CDE_GO.done(S.lvl,st);
   try{ var best=JSON.parse(localStorage.getItem('cde_wm_best')||'{}'); var k=S.topic+'_'+Math.min(S.lvl,LEVELS.length-1); if(!(best[k]>=st)){ best[k]=st; localStorage.setItem('cde_wm_best',JSON.stringify(best)); } }catch(e){}
   app.textContent=''; board=null; cards=[];
   if(S.lvl===LEVELS.length-1){ S.phase='end'; beacon('g_cmp','word-memory'); return renderEnd(); }
@@ -251,18 +251,18 @@ function levelDone(){
 
 function renderEnd(){
   var box=el('div','card');
-  var sum=S.stars.reduce(function(a,b){ return a+(b||0); },0), avg=Math.round(sum/LEVELS.length);
+  var got=S.stars.filter(Boolean), sum=got.reduce(function(a,b){ return a+b; },0), n=got.length, avg=n?Math.round(sum/n):S.last;   // a returning child may start at level 3, or in the endless boards
   box.appendChild(starRow(avg));
   box.appendChild(elh('h2',null,T('allDone')));
   box.appendChild(el('p','score',fill(T('totalMoves'),{m:S.totalMoves})));
   var again=elh('button','primary',T('playAgain')); again.type='button'; again.id='wmAgain';
-  again.addEventListener('click',function(){ resetRun(); startLevel(0); });
+  again.addEventListener('click',function(){ resetRun(); startLevel(window.CDE_GO?CDE_GO.from():0); });
   var other=elh('button','ghost',T('otherTopic')); other.type='button';
   other.addEventListener('click',function(){ resetRun(); toMenu(); });
   var keep=elh('button','primary',IC('play')+' '+T('keep')); keep.type='button'; keep.id='wmKeep'; keep.addEventListener('click',function(){ startLevel(Math.max(LEVELS.length,S.lvl+1)); });
   box.appendChild(keep); box.appendChild(again); box.appendChild(other);
   app.appendChild(box);
-  if(window.CDE_END) CDE_END({game:'word-memory',again:again,more:keep,good:sum>=2*LEVELS.length});
+  if(window.CDE_END) CDE_END({game:'word-memory',again:again,more:keep,good:n?sum>=2*n:avg>=2});
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 function resetRun(){ S.used={}; S.board=0; S.more=6; S.well=0; S.stars=[]; S.totalMoves=0; }
@@ -278,7 +278,7 @@ CT.chips('word-memory',{after:document.getElementById('startBtn'),now:S.topic===
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start','word-memory'); }
   document.getElementById('menu').hidden=true;
-  resetRun(); startLevel(0);
+  resetRun(); startLevel(window.CDE_GO?CDE_GO.at():0);
 });
 
 // test hook: state + one correct move through the real tap path

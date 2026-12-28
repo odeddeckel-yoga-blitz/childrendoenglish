@@ -217,7 +217,7 @@ function next(){
   S.round++;
   if(S.round<S.rounds.length) return render();
   beacon('g_lvl',GAME);
-  var n=S.rounds.length, stars=S.score===n?3:S.score>=n-2?2:1;
+  var n=S.rounds.length, stars=S.score===n?3:S.score>=n-2?2:1; if(window.CDE_GO) CDE_GO.done(S.lvl,stars);
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
   var box=el('div','card');
@@ -238,7 +238,7 @@ function renderEnd(){
   var worst=null; LEVELS.forEach(function(l){ if((S.misses[l.id]||0)>(worst?S.misses[worst.id]:0)) worst=l; });
   box.appendChild(el('p',null, worst ? T('hardest')+' '+T('lv'+(LEVELS.indexOf(worst)+1)) : T('allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button';
-  again.addEventListener('click',function(){ S.misses={}; startLevel(0); });
+  again.addEventListener('click',function(){ S.misses={}; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
   if(window.CDE_END) CDE_END({game:GAME,again:again,good:true}); // all levels done → next game leads
@@ -251,7 +251,7 @@ function go(lvl){
   document.body.classList.add('playing');
   startLevel(lvl);
 }
-document.getElementById('startBtn').addEventListener('click',function(){ go(0); });
+document.getElementById('startBtn').addEventListener('click',function(){ go(window.CDE_GO?CDE_GO.at():0); });
 
 /* test/debug contract (real input paths only) */
 window.RT={

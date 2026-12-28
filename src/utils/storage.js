@@ -147,9 +147,21 @@ export const addPlayer = (name, avatar, canRead, autoName = false) => {
   return id;
 };
 
+// where a player goes on in each game (public/games/go-on.js); '' = played here before there was a player
+const forgetPlaces = (id, only) => {
+  try {
+    const all = JSON.parse(localStorage.getItem('cde_go') || 'null');
+    if (!all) return;
+    delete all[id];
+    if (only) delete all[''];
+    localStorage.setItem('cde_go', JSON.stringify(all));
+  } catch { /* storage blocked: nothing was kept */ }
+};
+
 export const removePlayer = (id) => {
   const registry = loadPlayerRegistry();
   if (!registry) return;
+  forgetPlaces(id, registry.players.length === 1);
   registry.players = registry.players.filter(p => p.id !== id);
   delete memStats[id];
   try {
@@ -165,6 +177,7 @@ export const removePlayer = (id) => {
 };
 
 export const resetPlayerProgress = (id) => {
+  forgetPlaces(id, loadPlayerRegistry()?.players?.length === 1);
   // a reset clears the learning, not the interface language
   const fresh = { ...getDefaultStats(), uiLanguage: loadStats(id).uiLanguage };
   memStats[id] = fresh;
