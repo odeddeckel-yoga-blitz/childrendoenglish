@@ -322,6 +322,7 @@ describe('the word at the end of a level, the dots, and the sheets', () => {
     await p.draw(p.hand('d')); await p.pass(4000); expect(slots()).toEqual(['ink', '*', '']);
     await p.draw(p.hand('a')); await p.pass(4000); expect(slots()).toEqual(['ink', 'ink', '*']);
     await p.draw(p.hand('d')); await p.pass(8000);
+    expect(slots()).toEqual(['ink', 'ink', 'ink']);   // the whole word in the child's own writing, behind the card
     expect(p.$('#card').hidden).toBe(false); expect(p.$('#nextLevelBtn').textContent).toContain('o g q'); expect(p.G.S.done).toEqual([0]);
     expect(p.w.localStorage.getItem(KEY)).not.toMatch(/\d+\.\d+,/);
     p.w.close();

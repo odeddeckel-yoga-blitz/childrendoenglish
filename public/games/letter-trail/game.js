@@ -109,7 +109,7 @@ function key(peek){
   if($('pic').getAttribute('data-w') !== w){ $('pic').setAttribute('data-w', w); $('pic').src = '/images/' + w + '.webp'; }
   if(R.kind === 'word' && !s.warm){
     here = slotOf(s);
-    for(i = 0; i < R.word.length; i++) html += i < here ? slot(mine[i] ? mini(mine[i], R.word) : R.word[i], mine[i] ? 'own' : '') : i === here ? slot(guided ? b(R.word[i]) : '', 'here') : slot('');
+    for(i = 0; i < R.word.length; i++) html += i < here ? slot(mine[i] ? mini(mine[i], R.word) : R.word[i], mine[i] ? 'own' : '') : i === here ? (mine[i] ? slot(mini(mine[i], R.word), 'own') : slot(guided ? b(R.word[i]) : '', 'here')) : slot('');   // the last letter too stays as it was written
   } else if(big(s.ch)) html = s.ch.toLowerCase() + '<span class="to">' + IC('arrow-right') + '</span>' + slot(guided ? b(s.ch) : '', 'here tall');
   else {
     // from memory the word is heard, not read: its other letters are lines until the words are shown (a wrong try, "show the words", no sound)
