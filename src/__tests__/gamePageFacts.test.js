@@ -25,6 +25,7 @@ const counts = (text, noun) => [...text.matchAll(new RegExp(`(?<!first |next |la
 const LEVELS = { 'category-conveyor': () => Number(read('category-conveyor', 'game.js').match(/MAX_LV = (\d+)/)[1]), 'spelling-forge': () => 8, 'letter-twins': () => 4,
   'read-it': () => read('read-it', 'game.js').match(/ {2}\{id:'[a-z_]+', read:/g).length,
   'sound-pairs': () => read('sound-pairs', 'game.js').match(/ {2}\{id:'[a-z-]+', label:.*pairs:\[\[/g).length,
+  'letter-trail': () => read('letter-trail', 'data.js').match(/ {4}\{ id: 'lv\d+', letters: /g).length,
   'three-blue-cats': () => 8, 'who-is-it': () => read('who-is-it', 'core.js').match(/ {4}\{ id: '\w+', n: /g).length,
   'word-in-the-wall': () => read('word-in-the-wall', 'data.js').match(/ {4}\{ id: '\w+',.* slots:/g).length,
   'robot-chef': () => (read('robot-chef', 'data.js').match(/rounds: ?\[/g) || []).length, 'treasure-map': () => (read('treasure-map', 'data.js').match(/rounds: ?\[/g) || []).length };

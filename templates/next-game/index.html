@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>REPLACE: what it practises, in the words parents search for: Starter Game | Children Do English</title>
+<meta name="description" content="REPLACE: what it practises and what the child does, about 150 letters.">
+<link rel="canonical" href="https://childrendoenglish.com/games/starter-game/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
+<meta name="theme-color" content="#c9efb8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Children Do English">
+<meta property="og:title" content="REPLACE: Starter Game">
+<meta property="og:description" content="REPLACE: one or two sentences.">
+<meta property="og:url" content="https://childrendoenglish.com/games/starter-game/">
+<meta property="og:image" content="https://childrendoenglish.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoGame", "name": "Starter Game", "url": "https://childrendoenglish.com/games/starter-game/", "description": "REPLACE: the same words as the description above.", "inLanguage": "en", "genre": "Educational", "gamePlatform": "Web Browser", "playMode": "SinglePlayer", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (modern web browser)", "isFamilyFriendly": true, "isAccessibleForFree": true, "typicalAgeRange": "6-10", "learningResourceType": "Game", "educationalUse": "Practice", "author": {"@type": "Organization", "name": "Children Do English", "url": "https://childrendoenglish.com"}, "publisher": {"@type": "Organization", "name": "Children Do English", "url": "https://childrendoenglish.com"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}}
+</script>
+<script defer src="/land-beacon.js"></script>
+<link rel="stylesheet" href="../sticker.css">
+<link rel="stylesheet" href="../game-shell.css">
+<style>
+  /* REPLACE: this game's own look: its colour, #world and #tray. Everything else is game-shell.css. */
+  :root{--tray:#c9efb8;--soft-btn:#e4f3dc;}
+  #boxes{position:absolute;top:60px;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;gap:12px;}
+  .box{width:clamp(64px,22vw,110px);aspect-ratio:1;border:4px dashed var(--ink);border-radius:20px;display:grid;place-items:center;font-size:30px;overflow:hidden;background:#fff;}
+  img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;}
+  #tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:560px;margin:0 auto;padding:4px 10px calc(10px + env(safe-area-inset-bottom,0px));}
+  .t{position:relative;width:min(22.5%,112px);padding:4px;border-radius:16px;background:#fff;box-shadow:0 3px 0 rgba(24,32,58,.22);} .t:disabled{opacity:.3;box-shadow:none;}
+  .t .w{position:absolute;left:0;right:0;bottom:4px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;line-height:1.3;visibility:hidden;} .t.no .w{visibility:visible;} .t.no{background:#ffb8a6;}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="vh">Starter Game</h1>
+  <div id="app">
+    <div id="world">
+      <div id="boxes" aria-hidden="true" dir="ltr"></div>
+      <div class="top">
+        <a id="homePill" href="/" aria-label="Children Do English">Children Do English</a>
+        <button type="button" class="pill" id="lvl"></button><span class="sp"></span>
+        <button type="button" class="pill" id="snd"></button>
+      </div>
+      <div id="clue" role="status" hidden></div>
+    </div>
+    <div id="bar">
+      <p><span id="task" aria-live="polite"></span><span id="trans" hidden></span></p>
+      <button type="button" class="ibtn" id="tr" data-l10n="tr" hidden></button>
+      <button type="button" class="ibtn call" id="hear"><span id="hearIcon"></span><span id="hearText"></span></button>
+      <button type="button" class="ibtn" id="show" data-l10n="show">Show the words</button>
+      <button type="button" class="ibtn" id="help" hidden></button>
+    </div>
+    <div id="tray" dir="ltr"></div>
+  </div>
+  <div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle" hidden></div>
+  <section class="about">
+    <h2>REPLACE: Starter Game and what it practises</h2>
+    <p>REPLACE: for parents and for search: what the child does and which English it needs for that.</p>
+    <h2>Questions parents ask</h2>
+    <h3>What if my child cannot read English yet?</h3>
+    <p>Every word is spoken and can be heard again. The written words appear after a wrong try or with the "Show the words" button. The voice is computer-generated.</p>
+    <h3>Is anything saved?</h3>
+    <p>There is no timer and nothing to lose. The level is saved only in the browser on this device.</p>
+    <p>More: <a href="/games/">all games</a>, <a href="/vocabulary/">all words</a>, <a href="/">childrendoenglish.com</a>.</p>
+  </section>
+</main>
+<script src="../cde-l10n.js" defer></script>
+<script src="../fit.js" defer></script>
+<script src="../next-game.js" defer></script>
+<script src="../end-card.js" defer></script>
+<script src="./l10n.js" defer></script>
+<script src="../game-shell.js" defer></script>
+<script src="./data.js" defer></script>
+<script src="./core.js" defer></script>
+<script src="./game.js" defer></script>
+</body>
+</html>

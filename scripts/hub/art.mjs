@@ -51,6 +51,10 @@ talk:p('M16 14 H84 Q96 14 96 26 V62 Q96 74 84 74 H50 L28 94 V74 H16 Q4 74 4 62 V
   sound: p('M12 38 H30 L54 18 V82 L30 62 H12Z', '#18203a') + l('M66 36 Q76 50 66 64 M78 26 Q94 50 78 74', '#18203a', 7),
 };
 
+// Letter Trail: its snail, and a letter as a trail with the green dot where it starts.
+ART.snail = '<path d="M8 86Q3 86 5 80Q10 66 28 66H62Q72 66 73 54V38Q73 26 83 26Q93 26 93 38V66Q93 86 73 86Z" fill="#dba868"/><ellipse cx="40" cy="52" rx="27" ry="27" fill="#ec4a48"/>' + l('M40 36A16 16 0 1 1 24 52A10 10 0 1 1 34 62A5 5 0 1 1 39 57', '#b52d33', 5) + l('M78 30L75 14M88 30L91 14', '#dba868', 5) + c(75, 13, 4.4, K) + c(91, 13, 4.4, K) + c(85, 44, 2.8, K);
+ART.trailA = r(6, 6, 88, 88, 20, '#fff') + l('M70 40A21 23 0 1 0 70 64M71 30V76', K, 11) + c(70, 38, 8, '#17693A');
+ART.trailB = r(6, 6, 88, 88, 20, '#fff') + l('M32 16V78M32 60A19 19 0 1 1 32 61', K, 11) + c(32, 17, 8, '#17693A');
 // The word "hut", one block each: the picture of the game Word in the Wall.
 [['H', 'h', '#ffe27a'], ['U', 'u', '#ffc794'], ['T', 't', '#a9dcff']].forEach(([k, letter, f]) => { ART[`block${k}`] = r(6, 6, 88, 88, 20, f) + tx(letter, 50, 72, 66, K); });
 

@@ -32,6 +32,7 @@ export const SPOTLIGHT_GAMES = [
   { id: 'where-is-it', name: 'Where Is It?', icon: 'pin' },
   { id: 'pronoun-swap', name: 'Pronoun Swap', icon: 'users' },
   { id: 'yesterday-i', name: 'Yesterday I', icon: 'calendar-days' },
+  { id: 'letter-trail', name: 'Letter Trail', icon: 'pencil' },
 ];
 
 // Games wave 2 (owner 11-07, live 11-08): on /games/ and last in the end card's next-game order, but NOT home
