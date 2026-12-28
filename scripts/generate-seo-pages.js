@@ -22,6 +22,7 @@ import { STEP_COUNT } from '../src/data/stepCount.js';
 import { thumbSet } from './build-thumbs.mjs';
 import { buildAgeFeelingsPages, YEAR_PAGES, yearPath, FEELINGS_PATH } from './build-age-feelings.mjs';
 import { HE_SEASONAL } from '../src/data/heTopics.js';
+import { FIRST_READING_PATH, FIRST_READING_UI } from '../src/data/firstReadingUi.js';
 import { TOPIC_PACKS, topicPackPath } from './build-he-packs-wave2.mjs';
 import { hubContext } from './hub/context.mjs';
 import { TOPICS } from './hub/text.mjs';
@@ -2375,7 +2376,7 @@ function buildHebrewGamesAgePage(age) {
     <div class="container">
       <h2 class="section-title">עוד חומרים לגיל הזה</h2>
       <div class="res-links">
-        ${topicLinks}
+        ${age.slug === 'ages-6-8' ? `<a href="${FIRST_READING_PATH}">${escapeHtml(FIRST_READING_UI.card)}</a>\n        ` : ''}${topicLinks}
       </div>
       <div class="res-links" style="margin-top:0.75rem">
         ${flashcardLinks}
@@ -4859,6 +4860,9 @@ const { buildReadingPages } = await import(join(ROOT, 'scripts', 'build-reading-
 const { READINGS, READING_STAGES, READING_NAMES } = await import(join(ROOT, 'src', 'data', 'readings.js'));
 const { READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES } = await import(join(ROOT, 'src', 'data', 'readingGlosses.js'));
 console.log(`Reading pages (he /band-1/reading/ + es /es/lecturas/): ${buildReadingPages({ SITE, distDir, writePage, escapeHtml, WORDS, collides, READINGS, READING_STAGES, READING_NAMES, READING_GLOSSES, READING_PHRASES, READING_GLOSSES_ES, READING_PHRASES_ES })}`);
+// First reading: ten sound-it-out stories on one page (/he/first-reading/), in the look of the hub.
+const { buildFirstReadingPage } = await import(join(ROOT, 'scripts', 'build-first-reading-page.mjs'));
+console.log(`First reading page (${FIRST_READING_PATH}): ${buildFirstReadingPage({ distDir, writePage })} stories`);
 // I482: Tnufa grade 6 English practice (/he/tnufa-6-english/ + 19 practice pages; scripts/build-tnufa6-pages.mjs).
 // Held by TNUFA6_HOLD (src/data/tnufa6.js): noindex + no /he/ home card until the owner's Hebrew read and push OK.
 const { buildTnufa6Pages } = await import(join(ROOT, 'scripts', 'build-tnufa6-pages.mjs'));

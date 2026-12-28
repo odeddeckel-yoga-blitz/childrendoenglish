@@ -5,6 +5,8 @@ import { STEP_COUNT } from '../../src/data/stepCount.js';
 import { CATEGORIES } from '../../src/data/words.js';
 import { HE_SEASONAL } from '../../src/data/heTopics.js';
 import { TNUFA6_HOLD, TNUFA_PATH, TNUFA_UI } from '../../src/data/tnufa6.js';
+import { FIRST_READING_PATH, FIRST_READING_UI } from '../../src/data/firstReadingUi.js';
+import { DECODABLE_READERS } from '../../src/data/decodableReaders.js';
 import { hubPage, esc, heb, breadcrumbLd, faqLd } from './shell.mjs';
 import { homeBody } from './home.mjs';
 
@@ -45,6 +47,7 @@ ${cards([
     ['/units/', 'מילים לפי ספר ויחידה', 'Jet 1, Jet 2, Fantastic Five'],
     ['/band-1/', 'מילים לפי Band I', 'לפי נושאים, עם הגייה ותרגול'],
     ['/printable-flashcards/hebrew/', 'כרטיסיות להדפסה', 'עם תמונות ותרגום לעברית'],
+    [FIRST_READING_PATH, FIRST_READING_UI.card, FIRST_READING_UI.cardSub.replace('{n}', DECODABLE_READERS.length)],
     ...(TNUFA6_HOLD ? [] : [[TNUFA_PATH, TNUFA_UI.landingName, TNUFA_UI.homeCardSub]]),
     ...HE_SEASONAL.map((t) => [`/he/english-words/${t.slug}/`, t.query, `${t.words.length} מילים לחג, עם הגייה ותרגול`]),
   ])}

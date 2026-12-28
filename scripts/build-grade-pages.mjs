@@ -10,15 +10,17 @@ import process from 'process';
 import { gameForWordIds, gameFirstCard } from './game-first.mjs';
 import { HE_GAMEFIRST_HOLD } from './he-gamefirst-hold.mjs';
 import { TNUFA6_HOLD, TNUFA_PATH } from '../src/data/tnufa6.js';
+import { FIRST_READING_PATH, FIRST_READING_UI } from '../src/data/firstReadingUi.js';
 const ROOT = new URL('..', import.meta.url).pathname;
 // the same Hebrew 'play with these words' card the unit pages carry; none on pages whose title test is still reading (see the hold file)
 const gameFirstFor = (path, ids, content, root = ROOT, opts) => HE_GAMEFIRST_HOLD.has(path) && process.env.CDE_GAMEFIRST_NOHOLD !== '1' ? '' : gameFirstCard(gameForWordIds(root, ids.filter(Boolean), opts), { lang: 'he', scope: 'category', content });
 
+const FIRST_READING = [FIRST_READING_PATH, FIRST_READING_UI.card]; // grades 1-2: ten stories a child can sound out
 const GRADES = [
   { n: 1, he: 'א׳', band: 'pre', half: 0, age: 'ages-6-8', note: 'בכיתה א׳ מכירים את האותיות ואת המילים הראשונות באנגלית: שומעים, מצביעים על תמונה ומשחקים. אין צורך לקרוא כדי להתחיל.',
-    links: [['/he/english-words/abc/', 'אותיות ה-ABC'], ['/he/english-words/numbers-1-100/', 'מספרים באנגלית'], ['/he/english-games/colors/', 'צבעים'], ['/he/english-games/animals/', 'חיות'], ['/games/sound-pairs/?lang=he', 'משחק: Sound Pairs']] },
+    links: [['/he/english-words/abc/', 'אותיות ה-ABC'], ['/he/english-words/numbers-1-100/', 'מספרים באנגלית'], ['/he/english-games/colors/', 'צבעים'], ['/he/english-games/animals/', 'חיות'], ['/games/sound-pairs/?lang=he', 'משחק: Sound Pairs'], FIRST_READING] },
   { n: 2, he: 'ב׳', band: 'pre', half: 1, age: 'ages-6-8', note: 'בכיתה ב׳ ממשיכים לבנות אוצר מילים בסיסי ומתחילים לחבר בין אותיות לצלילים — קוראים מילים קצרות כמו cat ו-dog.',
-    links: [['/games/read-it/?lang=he', 'משחק: Read It!'], ['/he/english-words/days-of-the-week/', 'ימות השבוע'], ['/he/english-words/family/', 'בני המשפחה'], ['/he/english-games/food/', 'אוכל'], ['/he/english-words/abc/', 'אותיות ה-ABC']] },
+    links: [FIRST_READING, ['/games/read-it/?lang=he', 'משחק: Read It!'], ['/he/english-words/days-of-the-week/', 'ימות השבוע'], ['/he/english-words/family/', 'בני המשפחה'], ['/he/english-games/food/', 'אוכל'], ['/he/english-words/abc/', 'אותיות ה-ABC']] },
   { n: 3, he: 'ג׳', band: 'c1', half: 0, age: 'ages-9-10', note: 'בכיתה ג׳ לומדים אנגלית בבית הספר באופן מסודר: מילים מנושאים קרובים לילד, קריאה ראשונה וכתיבה של מילים.',
     links: [['/he/english-words/months/', 'חודשי השנה'], ['/he/english-games/school/', 'בית הספר'], ['/band-1/', 'רשימת Band I לפי נושאים'], ['/games/spelling-forge/?lang=he', 'משחק: Spelling Forge']] },
   { n: 4, he: 'ד׳', band: 'c1', half: 1, age: 'ages-9-10', note: 'בכיתה ד׳ אוצר המילים גדל, ומתרגלים מילים בתוך משפטים — הבנה, איות ושימוש.',

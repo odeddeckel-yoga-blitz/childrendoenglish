@@ -15,7 +15,7 @@ describe('component clicks config', () => {
 
   it('excludes leaf content and play routes', () => {
     for (const p of ['/vocabulary/animals/cat/', '/vocabulary/food/grapes', '/games/read-it/', '/games/category-conveyor',
-      '/band-1/reading/my-dog/', '/es/lecturas/my-cat/', '/he/tnufa-6-english/words-animals/', '/he/tnufa-6-english/reading-story-lost-key/', '/tools/flashcard-maker/', '/learn', '/flashcards', '/daily-review', '/today', '/battle/',
+      '/band-1/reading/my-dog/', '/es/lecturas/my-cat/', '/he/tnufa-6-english/words-animals/', '/he/tnufa-6-english/reading-story-lost-key/', '/he/first-reading/', '/tools/flashcard-maker/', '/learn', '/flashcards', '/daily-review', '/today', '/battle/',
       '/projector/', '/privacy', '/terms']) expect(excluded(p), p).toBe(true);
   });
 

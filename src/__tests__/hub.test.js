@@ -177,7 +177,7 @@ describe('the app moved from "/" to /app', () => {
 let dist;
 const page = (p) => readFileSync(join(dist, p, 'index.html'), 'utf8');
 const HUBS = ['/', '/he/', '/games/', '/he/english-games/'];
-const ALL = [...HUBS, ...CATEGORIES.flatMap((c) => [topicPath(c), topicPath(c, 'he')])];
+const ALL = [...HUBS, '/he/first-reading/', ...CATEGORIES.flatMap((c) => [topicPath(c), topicPath(c, 'he')])];
 beforeAll(() => {
   dist = mkdtempSync(join(tmpdir(), 'cde-hub-'));
   execFileSync('node', [join(ROOT, 'scripts/generate-seo-pages.js')], { cwd: ROOT, env: { ...process.env, CDE_SEO_DIST: dist }, stdio: 'pipe' });
@@ -309,6 +309,11 @@ describe('the built hub pages', () => {
   it('a link that promises the app goes to the app, not to the hub', () => {
     const files = readdirSync(join(dist, 'vocabulary/animals')).slice(0, 5).map((d) => `/vocabulary/animals/${d}/`).filter((p) => existsSync(join(dist, p, 'index.html')));
     for (const p of [...files, '/vocabulary/', '/printable-flashcards/', '/vocabulary/animals/hebrew/']) expect(page(p), p).not.toContain('href="/?utm_');
+  });
+
+  it('the first stories to read are linked from the Hebrew home, the pages of grades 1-2 and ages 6-8, and the list of readings', () => {
+    for (const p of ['/he/', '/he/grade-1/', '/he/grade-2/', '/he/english-games/ages-6-8/', '/band-1/reading/']) expect(page(p), p).toContain('href="/he/first-reading/"');
+    for (const p of ['/he/grade-3/', '/es/', '/es/lecturas/']) expect(page(p), p).not.toContain('/he/first-reading/');
   });
 
   it('sitemap: every hub page is in it, the app page is not', () => {
