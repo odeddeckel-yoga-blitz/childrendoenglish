@@ -37,9 +37,9 @@ describe('the runtime', () => {
 
   it('a story plays line by line, skips a line without a clip, then the button is back to "listen"', () => {
     const b = doc.querySelector('#one [data-play]');
-    b.click(); expect(b.textContent).toBe('stop');
+    b.click(); expect(b.textContent).toBe('stop'); expect(b.className).toBe('playing');
     played[0].onended(); expect(srcs()).toEqual(['/s1', '/s2']);
-    played[1].onended(); expect(b.textContent).toBe('listen');
+    played[1].onended(); expect(b.textContent).toBe('listen'); expect(b.className).toBe('');
     expect(doc.querySelector('.on')).toBeNull();
   });
 

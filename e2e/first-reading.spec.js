@@ -71,6 +71,7 @@ test('by touch: a word says itself and lights up, a story lights up line by line
   await expect(story.locator('.fw.sel')).toHaveText('man');
   const play = story.locator('[data-play]');
   await play.tap();
+  await expect(play.locator('.ic')).toBeHidden(); // no play sign on a button that stops
   await expect(play).toHaveText('עצירה'); await expect(story.locator('.snt.on')).toHaveText('A man has a cat.');
   await expect(story.locator('.fw.sel')).toHaveCount(0);
   await page.evaluate(() => window.__a.at(-1).onended());

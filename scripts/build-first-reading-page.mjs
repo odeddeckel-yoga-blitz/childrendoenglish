@@ -24,7 +24,7 @@ const CSS = `
 .fr .snt{display:block;border-radius:12px;padding:0 2px}.fr .snt.on{background:#ffefb0}
 .fr .fw{font:500 26px/1.15 ${F};color:var(--ink);background:none;border:0;border-radius:10px;min-width:30px;min-height:46px;padding:4px 3px;cursor:pointer}
 .fr .fw:hover{background:#fff3cf}.fr .fw.sel{background:var(--sun)}
-.fr .btn{width:100%;gap:10px;font-size:20px;min-height:52px}.btn .ic{width:1em;height:1em;flex:none}
+.fr .btn{width:100%;gap:10px;font-size:20px;min-height:52px}.btn .ic{width:1em;height:1em;flex:none}.playing .ic{display:none}
 .fr-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;max-width:720px;margin:0 0 8px}.fr-tools p{margin:0;font-weight:500}.chips a.chip{min-width:52px;padding:0 14px;justify-content:center}
 .fr-end{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:26px}
 @media(max-width:359px){main h1{font-size:27px;margin-top:4px}main .lead{margin-bottom:10px}.fr{margin-top:12px}}
