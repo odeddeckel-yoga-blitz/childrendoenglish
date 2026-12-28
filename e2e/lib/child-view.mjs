@@ -253,6 +253,23 @@ export const GAMES = {
     wrong: () => { if (window.TM.busy) return []; const l = window.__cv.named(() => window.TM.dbg.solveForTest()), b = l.pop(); return b ? [...l, [...document.querySelectorAll('#spots .node')].find((n) => n !== b && +n.dataset.n !== window.TM.cur)] : []; },
     last: () => { const l = window.TM.D.LEVELS; Object.assign(window.TM.S, { lvl: l.length - 1, rd: l.at(-1).rounds.length - 1 }); window.TM.go(l.length - 1); },
   },
+  'who-is-it': {   // the first screen also calls with the loudspeaker; in the last two levels the player listens, then tells
+    start: '#hear', ask: '#pick, #say, #line, #todo, #hear', opts: '#tray:not(.rest) .t, .kid:not(.out)', say: '#say, #fact', key: () => window.WI.roundKey,
+    right: hook('WI', 'stepForTest'),
+    // "his" for a girl: the word is struck through and the voice says again who it is
+    wrong: () => {
+      if (window.WI.phase !== 'build') return [];
+      const g = window.WI.R.g, b = document.querySelector(`#tray .t[data-k="sub"][data-w="${g === 'she' ? 'his' : 'her'}"], #tray .t[data-k="sub"][data-w="${g === 'she' ? 'he' : 'she'}"]`);
+      return b ? [b] : [];
+    },
+    last: () => { Object.assign(window.WI.S, { lvl: 7, round: 5, free: '' }); window.WI.go(7); },
+  },
+  'word-in-the-wall': {
+    start: '#hear', ask: '#hearText, #tip', opts: '#board .tile, #goOn', say: '#board .said', key: () => window.WITW.roundKey,
+    ready: () => window.WITW.setStay(12000),   // both words stand there long enough for two phones
+    right: hook('WITW', 'solveForTest'), wrong: hook('WITW', 'missForTest'),
+    last: () => { window.WITW.play(10); },
+  },
   // three arcade games: no card between levels, the run ends when it is lost (or, in the forge, won)
   'word-zapper': {
     start: '#startBtn', ask: '#targetEn, #targetHe', opts: '#sayBtn', say: '#none', drawn: true, canvas: true, runs: true, key: () => String(window.WZ.dbg.score),
