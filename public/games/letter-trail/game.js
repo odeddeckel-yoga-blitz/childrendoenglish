@@ -137,7 +137,7 @@ function guide(){
       if(k > st.tr.k + 2) html += '<path class="arrow" d="M-6 -7L5 0L-6 7" transform="translate(' + (p[k][0] + x).toFixed(1) + ' ' + (p[k][1] + OY).toFixed(1) + ') rotate(' + a.toFixed(0) + ')"/>';
     }
     // the number stands above the dot, where neither hand covers it
-    html += '<g class="' + (now ? '' : 'later') + '"><circle class="start' + (now ? ' next' : '') + '" cx="' + cx + '" cy="' + cy + '" r="' + (now ? 13 : 9) + '"/>' +
+    html += '<g class="' + (now ? '' : 'later') + '"><circle class="start' + (now ? ' here' : '') + '" cx="' + cx + '" cy="' + cy + '" r="' + (now ? 13 : 9) + '"/>' +
       (all.length > 1 ? '<circle class="num" cx="' + cx + '" cy="' + (cy - 27) + '" r="12"/><text x="' + cx + '" y="' + (cy - 20.5) + '">' + (i + 1) + '</text>' : '') + '</g>';
   });
   $('guide').innerHTML = html;
@@ -284,7 +284,7 @@ function press(id){
     G.note('');
     if(R.steps[R.i] !== s){ $('trail').innerHTML = upTo(s.ch, C.letter(s.ch).s.length, 0); b = dotBtn(id); if(b) b.classList.add('on'); stepDone(what); return; }   // the letter stands there whole
     cut = C.way(s.ch).cuts[s.at - 1]; st.tr.s = cut[0]; st.tr.k = cut[1];
-    trail(); dots(); if(s.kind === 'trace') snailAt(s.ch, st.tr.s, st.tr.k);
+    trail(); guide(); dots(); if(s.kind === 'trace') snailAt(s.ch, st.tr.s, st.tr.k);
     b = dotBtn(C.seq(s)[s.at]); if(b && dotsOn) b.focus();
     return;
   }
@@ -327,27 +327,35 @@ function help(){
 
 // ---------- for parents: pencil sheets, one page a level. The same strokes, start dots and arrows, then empty lines. ----------
 function sheet(L){
-  var k = 0.38, ROW = 150, rows = [], n = L.letters.length, two = 2 * n + 2 <= 9, out = '', y = 0;
-  var lines = function(y0){ return '<path d="M0 ' + (y0 + 14) + 'H1000M0 ' + (y0 + 128) + 'H1000" stroke="#18203a" stroke-opacity=".35" stroke-width="1.2"/><path d="M0 ' + (y0 + 52) + 'H1000" stroke="#18203a" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="7 6"/><path d="M0 ' + (y0 + 90) + 'H1000" stroke="#18203a" stroke-width="2"/><path d="M4 ' + (y0 + 140) + 'h30m-8 -6l8 6l-8 6" fill="none" stroke="#18203a" stroke-opacity=".5" stroke-width="2"/>'; };
-  var glyph = function(ch, x0, y0, strong){
-    var f = C.letter(ch), g = '<g transform="translate(' + (x0 - f.box.x0 * k).toFixed(1) + ' ' + (y0 + 14) + ') scale(' + k + ')">';
+  var K = 0.38, ROW = 150, n = L.letters.length, big = n <= 4, y = 0, out = '';
+  // the four lines of a row, and at its left edge an arrow: English is written from left to right
+  var lines = function(y0, x0){ return '<path d="M' + x0 + ' ' + (y0 + 14) + 'H1000M' + x0 + ' ' + (y0 + 128) + 'H1000" stroke="#18203a" stroke-opacity=".35" stroke-width="1.2"/><path d="M' + x0 + ' ' + (y0 + 52) + 'H1000" stroke="#18203a" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="7 6"/><path d="M' + x0 + ' ' + (y0 + 90) + 'H1000" stroke="#18203a" stroke-width="2"/><path d="M' + (x0 + 6) + ' ' + (y0 + 71) + 'h26m-8 -6l8 6l-8 6" fill="none" stroke="#18203a" stroke-opacity=".55" stroke-width="2"/>'; };
+  // a letter: strong = with the number of every stroke at its start dot and arrows along it; pale = to write over, start dots only
+  var glyph = function(ch, x0, y0, k, strong){
+    var f = C.letter(ch), g = '<g transform="translate(' + (x0 - f.box.x0 * k).toFixed(1) + ' ' + y0 + ') scale(' + k + ')">';
+    f.s.forEach(function(q){ var p = q.p; g += q.dot ? '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="9" fill="' + (strong ? '#18203a' : '#c5c9d6') + '"/>' : '<path d="M' + p.map(function(v){ return v[0].toFixed(1) + ' ' + v[1].toFixed(1); }).join('L') + '" fill="none" stroke="' + (strong ? '#18203a' : '#c5c9d6') + '" stroke-width="' + (strong ? 16 : 12) + '" stroke-linecap="round" stroke-linejoin="round"/>'; });
     f.s.forEach(function(q, i){
-      var p = q.p, j, a;
-      g += q.dot ? '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="9" fill="' + (strong ? '#18203a' : '#c5c9d6') + '"/>' : '<path d="M' + p.map(function(v){ return v[0].toFixed(1) + ' ' + v[1].toFixed(1); }).join('L') + '" fill="none" stroke="' + (strong ? '#18203a' : '#c5c9d6') + '" stroke-width="' + (strong ? 15 : 12) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-      if(strong && !q.dot) for(j = 9; j < p.length - 3; j += 13){ a = Math.atan2(p[j + 1][1] - p[j - 1][1], p[j + 1][0] - p[j - 1][0]) * 180 / Math.PI; g += '<path d="M-5 -6L4 0L-5 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + p[j][0].toFixed(1) + ' ' + p[j][1].toFixed(1) + ') rotate(' + a.toFixed(0) + ')"/>'; }
-      g += '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="' + (strong ? 17 : 9) + '" fill="' + (strong ? '#fff' : '#8a90a3') + '" stroke="#18203a" stroke-width="' + (strong ? 4 : 0) + '"/>' + (strong ? '<text x="' + p[0][0] + '" y="' + (p[0][1] + 9) + '" font-family="Arial,sans-serif" font-weight="700" font-size="25" text-anchor="middle" fill="#18203a">' + (i + 1) + '</text>' : '');
+      var p = q.p, j, a, r = k < 0.5 ? 22 : 15;   // on the small letters the number is drawn larger
+      if(strong && !q.dot) for(j = 9; j < p.length - 3; j += 13){ a = Math.atan2(p[j + 1][1] - p[j - 1][1], p[j + 1][0] - p[j - 1][0]) * 180 / Math.PI; g += '<path d="M-5 -6L4 0L-5 6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + p[j][0].toFixed(1) + ' ' + p[j][1].toFixed(1) + ') rotate(' + a.toFixed(0) + ')"/>'; }
+      g += strong ? '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="' + r.toFixed(1) + '" fill="#fff" stroke="#18203a" stroke-width="' + (r / 4).toFixed(1) + '"/><text x="' + p[0][0] + '" y="' + (p[0][1] + r * 0.52).toFixed(1) + '" font-family="Arial,sans-serif" font-weight="700" font-size="' + (r * 1.45).toFixed(1) + '" text-anchor="middle" fill="#18203a">' + (i + 1) + '</text>'
+        : '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="9" fill="#8a90a3"/>';
     });
     return { svg: g + '</g>', w: (f.box.x1 - f.box.x0) * k };
   };
-  var run = function(text, y0, copies){   // the letters once with numbers and arrows, then pale to write over, then room
-    var x = 50, s = '', c, i, g;
-    for(c = 0; c <= copies; c++){ for(i = 0; i < text.length; i++){ g = glyph(text[i], x, y0, c === 0); s += g.svg; x += g.w + (text.length > 1 ? 16 : 0); } x += text.length > 1 ? 70 : 62; }
-    return s;
+  var run = function(text, x, y0, copies, strong){
+    var s = '', c, i, g;
+    for(c = 0; c < copies; c++){ for(i = 0; i < text.length; i++){ g = glyph(text[i], x, y0 + 14, K, strong); s += g.svg; x += g.w + (text.length > 1 ? 16 : 0); } x += text.length > 1 ? 70 : 62; }
+    return { svg: s, x: x };
   };
-  L.letters.split('').forEach(function(ch){ rows.push(lines(y) + run(ch, y, two ? 4 : 3)); y += ROW; if(two){ rows.push(lines(y)); y += ROW; } });
-  rows.push(lines(y) + run(L.word, y, 1)); y += ROW; rows.push(lines(y)); y += ROW;
-  out = '<div class="pg"><h2 lang="en" dir="ltr">Letter Trail: ' + T(L.id) + '</h2><p' + (LANG === 'he' ? ' dir="rtl"' : '') + '>' + T('sheetHow') + '</p><svg viewBox="0 0 1000 ' + y + '" preserveAspectRatio="xMidYMin meet">' + rows.join('') + '</svg><small lang="en" dir="ltr">childrendoenglish.com/games/letter-trail/</small></div>';
-  return out;
+  L.letters.split('').forEach(function(ch){
+    var m;
+    if(big){   // a large model at the left, beside it a row to write over and an empty row
+      out += glyph(ch, 20, y + 22, 0.82, true).svg + lines(y, 250) + run(ch, 300, y, 4, false).svg + lines(y + ROW, 250); y += 2 * ROW;
+    } else { m = run(ch, 50, y, 1, true); out += lines(y, 0) + m.svg + run(ch, m.x + 10, y, 2, false).svg; y += ROW; }
+  });
+  out += lines(y, 0) + run(L.word, 50, y, 1, true).svg + run(L.word, 50 + run(L.word, 50, y, 1, true).x, y, 1, false).svg; y += ROW;
+  if(n !== 4){ out += lines(y, 0); y += ROW; }
+  return '<div class="pg"><h2 lang="en" dir="ltr">Letter Trail: ' + T(L.id) + '</h2><p' + (LANG === 'he' ? ' dir="rtl"' : '') + '>' + T('sheetHow') + '</p><svg viewBox="0 0 1000 ' + y + '" preserveAspectRatio="xMidYMin meet">' + out + '</svg><small lang="en" dir="ltr">childrendoenglish.com/games/letter-trail/</small></div>';
 }
 function print(levels){ $('sheets').innerHTML = levels.map(sheet).join(''); try{ window.print(); }catch(e){} }
 

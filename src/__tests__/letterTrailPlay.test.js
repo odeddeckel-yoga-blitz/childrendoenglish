@@ -81,7 +81,10 @@ describe('watch, then trace: the hand on the pad', () => {
   it('first the word and the letter are shown by the snail; a touch ends the show; the traced letter leads to the start dot alone', async () => {
     const p = await open();
     expect(p.$('#task').textContent).toBe(p.T('trace')); expect(p.$('#gap').innerHTML).toBe('<b>c</b>at'); expect(p.$('#pic').getAttribute('src')).toBe('/images/cat.webp');
-    expect(p.$('#model').innerHTML).toContain('<path'); expect(p.$('#guide').innerHTML).toContain('class="start next"');
+    expect(p.$('#model').innerHTML).toContain('<path'); expect(p.$('#guide').innerHTML).toContain('class="start here"');
+    // ".next" inside #app is, for every test that walks the games, the button that goes on: the beating start dot once had that name,
+    // and the walk tapped it for a minute instead of answering (first run on GitHub)
+    expect(p.$('#app .next, #nextBtn')).toBe(null); expect(GAME.files['game.js'] + GAME.files['index.html']).not.toMatch(/class="[^"]*\bnext\b|' next'|\.next\b/);
     p.$('#hear').click(); await p.pass(300);
     expect(p.plays).toEqual([expect.stringContaining('/audio/cat.mp3')]); expect(p.$('#trail').classList.contains('show')).toBe(true); expect(p.LT().waits).toBe(true);
     await p.pass(400); expect(p.$('#trail').innerHTML).toContain('<path');   // the snail is on its way
