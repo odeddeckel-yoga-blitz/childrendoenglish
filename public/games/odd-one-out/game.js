@@ -240,7 +240,7 @@ function next(){
   S.round++;
   if(S.round<ROUNDS) return renderRound();
   beacon('g_lvl',GAME);
-  var st=S.score===ROUNDS?3:S.score>=6?2:1;
+  var st=S.score===ROUNDS?3:S.score>=6?2:1; if(window.CDE_GO) CDE_GO.done(S.lvl,st);
   try{ var best=JSON.parse(localStorage.getItem('cde_oo_best')||'{}'); var k=LEVELS[S.lvl].id; if(!(best[k]>=st)){ best[k]=st; localStorage.setItem('cde_oo_best',JSON.stringify(best)); } }catch(e){}
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
@@ -261,10 +261,10 @@ function renderEnd(){
   var miss=0; for(var k in S.misses) miss+=S.misses[k];
   box.appendChild(el('p',null,T(miss?'endSome':'allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button'; again.id='againBtn';
-  again.addEventListener('click',function(){ S.misses={}; startLevel(0); });
+  again.addEventListener('click',function(){ S.misses={}; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
-  if(window.CDE_END) CDE_END({game:GAME,again:again,good:miss<=6});
+  if(window.CDE_END) CDE_END({game:GAME,again:again,good:window.CDE_GO?CDE_GO.fair(miss,6):miss<=6});
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
@@ -273,7 +273,7 @@ CT.chips(GAME,{after:document.getElementById('startBtn'),now:TOPIC,pick:function
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;
-  startLevel(0);
+  startLevel(window.CDE_GO?CDE_GO.at():0);
 });
 
 // test/debug contract (Playwright spec; no gameplay shortcuts — solveForTest taps the real card)

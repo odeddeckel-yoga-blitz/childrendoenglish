@@ -172,9 +172,10 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 [data-page] .hl{color:#7A1FA2;}
 [data-page][data-game="beginning-sounds"] .opt .word{overflow-x:clip;}
 
-/* topic buttons under Play */
-.cde-topics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin:0 auto 16px;}
-.cde-topics button{min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid #18203a;background:#fff;color:#18203a;font:600 16px/1.1 Fredoka,"Fredoka F","Trebuchet MS",Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:0;width:auto;}
+/* topic buttons under Play; the row of levels (go-on.js) for a child who comes back */
+:is(.cde-topics,.cde-levels){display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin:0 auto 16px;}
+.cde-levels{align-items:center;font:600 17px/1.1 Fredoka,"Fredoka F","Trebuchet MS",Arial,sans-serif;color:#18203a;} .cde-levels button{min-width:44px;justify-content:center;}
+:is(.cde-topics,.cde-levels) button{min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid #18203a;background:#fff;color:#18203a;font:600 16px/1.1 Fredoka,"Fredoka F","Trebuchet MS",Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:0;width:auto;}
 .cde-topics button[aria-pressed="true"]{background:#18203a;color:#fff;}
 
 .cde-why bdi{display:inline-block;} /* he, she, it in a Hebrew line: one piece */
@@ -196,7 +197,7 @@ html[data-page]{--bg0:var(--page);--bg1:var(--page);--ink:#18203a;--dim:#2F3B58;
 #cdeCard{position:fixed;inset:0;z-index:2147483000;background:rgba(24,32,58,.72);display:flex;overflow-y:auto;padding:12px;}
 #cdeCard>div{margin:auto;width:100%;max-width:440px;background:#fff;color:#18203a;border-radius:28px;padding:18px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font-family:Rubik,"Rubik F","Segoe UI",Arial,sans-serif;}
 #cdeCard h2{margin:0;font:600 30px/1.1 Fredoka,"Fredoka F","Trebuchet MS",Arial,sans-serif;} #cdeCard .cde-on{width:100%;min-height:64px;font-size:24px;border-radius:22px;}
-:is(.cde-topics button,.cde-btn,.cde-gc,#cdePause,#cdeChip):focus-visible{outline:4px solid #1c6fb8;outline-offset:3px;}
+:is(.cde-topics button,.cde-levels button,.cde-btn,.cde-gc,#cdePause,#cdeChip):focus-visible{outline:4px solid #1c6fb8;outline-offset:3px;}
 .cde-paused *{animation-play-state:paused !important;}
 /* the home button gives its words up to the offer on a phone (the icon stays); wider, the offer hangs under the pause button */
 @media(max-width:600px){.cde-chip #homePill:not(.leave){max-width:46px;overflow:hidden;white-space:nowrap;padding-inline:13px;gap:30px;}}

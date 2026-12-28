@@ -8,7 +8,7 @@ import { gameIds, read } from './helpers/gamePage.js';
 describe('start screens', () => {
   it.each(gameIds)('%s', (id) => {
     const html = read(`${id}/index.html`), doc = new DOMParser().parseFromString(html, 'text/html'), menu = doc.getElementById('menu'), btn = doc.getElementById('startBtn');
-    const kids = [...menu.children];
+    const kids = [...menu.children].filter((k) => k.tagName !== 'SCRIPT');   // go-on.js stands right after Play
     expect(kids[0].className).toBe('stk'); expect(kids[1].tagName).toBe('H1'); expect(kids[2]).toBe(btn);
     expect(btn.hasAttribute('data-l10n')).toBe(true);
     if (GAME_TOPICS[id] && !['feelings', 'shopping-list', 'robot-chef'].includes(id)) {

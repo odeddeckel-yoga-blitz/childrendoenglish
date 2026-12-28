@@ -149,7 +149,7 @@ function next(){
   S.round++;
   if(S.round<S.items.length) return render();
   beacon('g_lvl','letter-twins');
-  var stars=S.score===S.items.length?3:S.score>=S.items.length-2?2:1;
+  var stars=S.score===S.items.length?3:S.score>=S.items.length-2?2:1; if(window.CDE_GO) CDE_GO.done(S.lvl,stars);
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp','letter-twins'); return renderEnd(); }
   var box=el('div','card');
@@ -170,7 +170,7 @@ function renderEnd(){
   if(worst){ box.appendChild(el('p',null,T('hardest'))); var w=el('p','hard',worst.letters.join(' · ')); w.setAttribute('dir','ltr'); box.appendChild(w); }
   else box.appendChild(el('p',null,T('allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button';
-  again.addEventListener('click',function(){ S.misses={}; startLevel(0); });
+  again.addEventListener('click',function(){ S.misses={}; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
   if(window.CDE_END) CDE_END({game:'letter-twins',again:again,good:true});
@@ -180,12 +180,12 @@ function renderEnd(){
 // track picker on the menu (the start button plays the picked track)
 var picks=document.querySelectorAll('[data-track]');
 function markTrack(){ for(var i=0;i<picks.length;i++) picks[i].setAttribute('aria-pressed', String(picks[i].getAttribute('data-track')===TRACK)); }
-for(var i=0;i<picks.length;i++) picks[i].addEventListener('click',function(){ TRACK=this.getAttribute('data-track'); markTrack(); });
+for(var i=0;i<picks.length;i++) picks[i].addEventListener('click',function(){ TRACK=this.getAttribute('data-track'); markTrack(); if(window.CDE_GO) CDE_GO.topic(TRACK); });
 markTrack();
 
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start','letter-twins'); }
   document.getElementById('menu').hidden=true;
-  startLevel(0);
+  startLevel(window.CDE_GO?CDE_GO.at():0);
 });
 })();

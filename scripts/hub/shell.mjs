@@ -153,7 +153,7 @@ ${alternates.map(([l, p]) => `  <link rel="alternate" hreflang="${l}" href="${SI
   <meta name="twitter:description" content="${esc(description)}" />
   <meta name="twitter:image" content="${SITE}${image}" />
 ${head}${preloads(lang)}
-${first ? '  <link rel="preload" as="script" href="/games/fit.js" />\n  <link rel="preload" as="script" href="/hub-first.js" />\n' : ''}${schemas.map((s) => `  <script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`).join('\n')}
+${first ? ['games/fit', 'games/go-on', 'word-mem', 'hub-first'].map((f) => `  <link rel="preload" as="script" href="/${f}.js" />\n`).join('') : ''}${schemas.map((s) => `  <script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`).join('\n')}
   <style>
   ${CSS}${css}
   </style>

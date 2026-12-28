@@ -162,7 +162,7 @@ function next(){
   S.round++;
   if(S.round<ROUNDS) return renderRound();
   beacon('g_lvl',GAME);
-  var st=S.score===ROUNDS?3:S.score>=6?2:1;
+  var st=S.score===ROUNDS?3:S.score>=6?2:1; if(window.CDE_GO) CDE_GO.done(S.lvl,st);
   try{ var best=JSON.parse(localStorage.getItem('cde_fe_best')||'{}'); var k=LEVELS[S.lvl].id; if(!(best[k]>=st)){ best[k]=st; localStorage.setItem('cde_fe_best',JSON.stringify(best)); } }catch(e){}
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
@@ -182,10 +182,10 @@ function renderEnd(){
   box.appendChild(elh('h2',null,T('allDone')));
   box.appendChild(el('p',null,T(S.misses?'endSome':'allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button'; again.id='againBtn';
-  again.addEventListener('click',function(){ S.misses=0; startLevel(0); });
+  again.addEventListener('click',function(){ S.misses=0; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
-  if(window.CDE_END) CDE_END({game:GAME,again:again,good:S.misses<=6});
+  if(window.CDE_END) CDE_END({game:GAME,again:again,good:window.CDE_GO?CDE_GO.fair(S.misses,6):S.misses<=6});
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
@@ -193,7 +193,7 @@ if(window.CDE_WAY) CDE_WAY.topic('feelings');   // the whole game is this topic
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;
-  startLevel(0);
+  startLevel(window.CDE_GO?CDE_GO.at():0);
 });
 
 // test/debug contract (Playwright spec; no gameplay shortcuts — solveForTest taps the real option)
