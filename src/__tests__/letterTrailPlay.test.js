@@ -95,6 +95,28 @@ describe('watch, then trace: the hand on the pad', () => {
     expect(p.errors).toEqual([]);
     p.w.close();
   });
+  it('the snail stands behind the point that is written, never on the path to come, and the start dots and numbers are drawn over it', async () => {
+    const p = await open(); await p.start();
+    expect([...p.$('#paper').children].map((g) => g.id).filter(Boolean)).toEqual(['model', 'ink', 'trail', 'over', 'snail', 'guide']);
+    for (const [l, r, ch] of [[0, 0, 'c'], [2, 5, 't'], [4, 0, 'h'], [1, 0, 'o'], [3, 5, 'm']]) {
+      await p.to(l, r); expect(p.LT().step).toMatchObject({ kind: 'trace', ch });
+      const pts = p.path(ch)[0];
+      for (const upTo of [1, Math.floor(pts.length / 3), Math.floor(pts.length * 0.7)]) {
+        if (upTo > 1) await p.draw([pts.slice(0, upTo)]);
+        const k = p.LT().tr.k, [, tx, ty] = p.$('#snail').getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/).map(Number), mid = [tx + 28, ty + 22];
+        const here = pts[k], ahead = pts[Math.min(k + 3, pts.length - 1)], back = pts[Math.max(0, Math.min(k, pts.length - 4))];
+        const along = (mid[0] - here[0]) * (ahead[0] - back[0]) + (mid[1] - here[1]) * (ahead[1] - back[1]);
+        expect(along, `${ch} at ${k}: the snail is behind`).toBeLessThan(0);
+      }
+    }
+    p.w.close();
+  });
+  it('planted: a snail that walks ahead of the point lies on the path to come', async () => {
+    const p = await open(changed('game.js', "- 36 * dx / d - 28", "+ 36 * dx / d - 28")); await p.start();
+    const pts = p.path('c')[0], [, tx, ty] = p.$('#snail').getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/).map(Number);
+    expect((tx + 28 - pts[0][0]) * (pts[3][0] - pts[0][0]) + (ty + 22 - pts[0][1]) * (pts[3][1] - pts[0][1])).toBeGreaterThan(0);
+    p.w.close();
+  });
   const hands = async (game) => {
     const p = await open(game); await p.start();
     const pts = p.path('c')[0], half = Math.floor(pts.length / 2), out = {};
