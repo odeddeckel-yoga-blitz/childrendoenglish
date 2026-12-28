@@ -7,6 +7,7 @@ import { GAME_TOPICS } from '../data/gameTopics.js';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../data/arcadeGames.js';
 import { CATEGORIES } from '../data/words.js';
 import { render as renderTopics } from '../../scripts/gen-game-topics.mjs';
+import { GAME_ONLY_TOPICS } from '../../scripts/gen-word-bank.mjs';
 import { GE_GAMES, GE_ITEMS } from '../../api/land.js';
 import { openGame, closeGame, gameIds, read, tick } from './helpers/gamePage.js';
 
@@ -22,7 +23,7 @@ describe('which game comes next', () => {
     for (const g of LISTED) expect(G[g.id]?.n, g.id).toBe(g.name);
     for (const id of Object.keys(G)) expect(fs.existsSync(`public${G[id].p}.webp`), id).toBe(true);
     expect(read('game-topics.js')).toBe(renderTopics());
-    for (const [id, ts] of Object.entries(GAME_TOPICS)) { expect(G[id], id).toBeTruthy(); for (const t of ts) expect(CATEGORIES, `${id} ${t}`).toContain(t); }
+    for (const [id, ts] of Object.entries(GAME_TOPICS)) { expect(G[id], id).toBeTruthy(); for (const t of ts) expect([...CATEGORIES, ...GAME_ONLY_TOPICS], `${id} ${t}`).toContain(t); }
     for (const g of Object.values(G)) for (const l of ['en', 'he', 'es']) expect(g[l], `${g.n} ${l}`).toBeTruthy();
   });
 
@@ -42,7 +43,7 @@ describe('which game comes next', () => {
       }
       const again = W.next(from, { topic, visit });   // everything was played: the one from longest ago, never this one
       expect(again.id).not.toBe(from);
-      expect(again.id).toBe(visit[1]);
+      if (can.length >= 3 || !topic) expect(again.id).toBe(visit[1]); else expect(visit).not.toContain(again.id);   // two games of one topic (actions) do not take turns for ever
     }
   });
 

@@ -85,6 +85,7 @@ function header(){
   return h;
 }
 
+if(window.CDE_WAY) CDE_WAY.topic('actions');   // the whole game is this topic: Word Zapper has it too
 function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(i); renderRound(); }
 
 function renderRound(){
