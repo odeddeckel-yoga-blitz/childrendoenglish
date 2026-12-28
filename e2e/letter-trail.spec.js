@@ -111,11 +111,13 @@ for (const lang of ['en', 'he']) {
     await told(page, 'word');
     let inked = null;
     for (const ch of 'dad') { await draw(page, hand(ch, {}, ch.charCodeAt(0))); if (ch === 'a') await shot(page, `${lang}-360-6-word`); await page.waitForFunction((c) => window.LT.waits || window.LT.step.ch !== c || window.CDE_GAME.busy, ch); await page.waitForFunction(() => !window.LT.waits || !document.getElementById('card').hidden, null, { timeout: 15000 });
-      if (ch === 'a') inked = await page.evaluate(() => { const b = (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; }; return { frames: [...document.querySelectorAll('#gap .slot.own svg')].map(b), ink: [...document.querySelectorAll('#gap .slot.own svg')].map((s) => b(s.querySelector('path:not(.base)'))) }; }); }
+      if (ch === 'a') inked = await page.evaluate(() => { const b = (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; }; return { frames: [...document.querySelectorAll('#gap .slot.own svg')].map(b), lines: [...document.querySelectorAll('#gap .slot.own svg')].map((s) => s.querySelector('.base').getBoundingClientRect().width <= s.getBoundingClientRect().width + 1), ink: [...document.querySelectorAll('#gap .slot.own svg')].map((s) => b(s.querySelector('path:not(.base)'))) }; }); }
     // the child's own d and a stood in one frame, on one baseline: the ink of a begins lower than the ink of d and ends at the same height
     expect(inked.frames[0].top).toBeCloseTo(inked.frames[1].top, 0); expect(inked.frames[0].height).toBeCloseTo(inked.frames[1].height, 0);
     expect(inked.ink[1].top - inked.ink[0].top).toBeGreaterThan(inked.frames[0].height * 0.25); expect(Math.abs(inked.ink[1].bottom - inked.ink[0].bottom)).toBeLessThan(inked.frames[0].height * 0.12);
+    expect(inked.lines, 'the baseline of a small letter is as wide as its slot, not as the screen').toEqual([true, true]);
     await expect(page.locator('#card .card')).toBeVisible({ timeout: 15000 });
+    expect(await page.evaluate(() => [...document.querySelectorAll('#gap .slot.own svg')].map((s) => s.querySelector('.base').getBoundingClientRect().width <= s.getBoundingClientRect().width + 1))).toEqual([true, true, true]);   // the finished word behind the card
     // thirteen stars: all of them on the card, on this phone and on the smallest one
     for (const [w, h] of [[360, 640], [320, 568]]) {
       await page.setViewportSize({ width: w, height: h });

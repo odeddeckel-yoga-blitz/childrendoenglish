@@ -247,6 +247,8 @@ describe('what to do stays in sight, and nothing is said over the picture', () =
     expect(boxes).toHaveLength(2);
     for (const b of boxes) { expect(b[1]).toBe(32); expect(b[3]).toBe(216); }   // from above the top line (40) to below the baseline (240), whatever the letter
     expect(p.$('#gap .slot svg').innerHTML).toContain('class="base"');
+    // the baseline is as long as its slot, so as long as the word: it once ran across the whole screen, through the picture
+    for (const s of p.$('#gap').querySelectorAll('.slot svg')) { const [x, , w] = s.getAttribute('viewBox').split(' ').map(Number), [, from, to] = s.querySelector('.base').getAttribute('d').match(/^M([-\d.]+) [-\d.]+H([-\d.]+)$/).map(Number); expect([from, to]).toEqual([x, x + w]); }
     await p.to(1, 8); await p.draw(p.hand('d')); await p.pass(4000);   // dog: g hangs below the line
     expect(p.$('#gap .slot svg').getAttribute('viewBox').split(' ').map(Number).slice(1).filter((_, i) => i !== 1)).toEqual([32, 316]);
     p.w.close();
