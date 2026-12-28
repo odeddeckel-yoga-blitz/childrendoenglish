@@ -15,7 +15,10 @@
     if (marked) { marked.el.classList.remove(marked.cls); marked = null; }
     if (el) { el.classList.add(cls); marked = { el: el, cls: cls }; }
   }
-  function label(btn, on) { btn.querySelector('span').textContent = root.getAttribute(on ? 'data-t-stop' : 'data-t-play'); }
+  function label(btn, on) {
+    btn.querySelector('span').textContent = root.getAttribute(on ? 'data-t-stop' : 'data-t-play');
+    btn.classList.toggle('playing', on); // the play sign goes while the button says stop
+  }
   function quiet() { if (player) { player.onended = player.onerror = null; player.pause(); player = null; } }
   function stop() {
     quiet();
