@@ -34,7 +34,7 @@ const faults = (page) => page.evaluate(() => {
     if (r.height < 43.5 || r.width < (word ? 29.5 : 43.5)) bad.push(`too small: ${n} ${Math.round(r.width)}x${Math.round(r.height)}`);
     if (e.scrollWidth > e.clientWidth + 1) bad.push(`cut off: ${n}`);
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    if (!top || !(e.contains(top) || top.contains(e))) bad.push(`under something: ${n}`);
+    if (!top || !e.contains(top)) bad.push(`under something: ${n}`);
   }
   scrollTo(0, 0);
   return bad;
