@@ -18,7 +18,7 @@
    G.voice(clips, then)  G.say()  G.show()  G.note(text, ms)  G.warm(clips)  G.T  G.el  G.btn  G.S
 
    Rules kept here: one Audio element, never the device's voice; the words of the task are not on the screen until a wrong try,
-   "show the words", or a clip that cannot be heard, and every new round is tried aloud again; after a level the NEXT LEVEL
+   "show the words", or a clip that cannot be heard (no file, blocked, a sound output that hangs), and every new round is tried aloud again; after a level the NEXT LEVEL
    leads, another game is a small offer below it; no timer, no lives; nothing is lost.
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start / g_lvl / g_cmp @ id, ge @ id_next. */
 (function(){
@@ -61,25 +61,42 @@ window.CDE_SHELL = function(o){
 
   // ---- one voice: a list of clips, one after the other. A new list cuts the last one. ----
   var ch = null, now = 0, after = null, cap = null;
+  // A device whose sound output hangs: the clip is loaded and "plays", but its time stays at 0 and no end or error ever comes.
+  // watch() sees it after STUCK ms with enough of the clip there (a slow line is still loading, so it is not that). Then the game goes
+  // on as with the sound off, words shown, and tries again with the next round (SHORT ms are enough then, and its words stand there
+  // at once) or when the child taps to hear. The first clip that moves brings everything back.
+  var STUCK = 1500, SHORT = 400, STEP = 100, stuck = false, mute = false, eye = null;   // stuck: do not ask for clips now · mute: the last clip hung
+  function moved(){ stuck = mute = false; }
+  function watch(id, dead){
+    var t = 0; clearTimeout(eye);
+    eye = setTimeout(function tick(){
+      if(id !== now) return;
+      if(ch.currentTime > 0){ moved(); return; }
+      t = ch.readyState >= 3 && !ch.paused ? t + STEP : 0;
+      if(t >= (mute ? SHORT : STUCK)){ stuck = mute = true; ch.pause(); dead(); } else eye = setTimeout(tick, STEP);
+    }, STEP);
+  }
   function voice(list, then){
     var id = ++now; clearTimeout(cap); after = then || null; list = [].concat(list || []);
     (function next(i){
       if(id !== now) return;
-      clearTimeout(cap);
+      clearTimeout(cap); clearTimeout(eye);
       if(i >= list.length){ var f = after; after = null; if(f) f(); return; }
-      if(!S.snd){ if(ch) ch.pause(); cap = setTimeout(function(){ next(list.length); }, 300); return; }
+      if(!S.snd || stuck){ if(ch) ch.pause(); cap = setTimeout(function(){ next(list.length); }, 300); return; }
       var past = false, on = function(){ if(!past && id === now){ past = true; next(i + 1); } };
       var bad = function(){ if(!past && id === now){ show(); on(); } };   // blocked, no file, a slow line: now the words have to say it
       try{
         if(!ch) ch = new Audio();
         ch.onplaying = function(){ if(!past && id === now){ clearTimeout(cap); cap = setTimeout(on, 8000); } };
-        ch.onended = on; ch.onerror = bad; ch.src = list[i];
+        ch.onended = function(){ moved(); on(); }; ch.onerror = bad; ch.src = list[i];
         var p = ch.play(); if(p && p.catch) p.catch(function(e){ if(!e || e.name !== 'AbortError') bad(); });
       }catch(e){ bad(); }
-      if(!past) cap = setTimeout(bad, 4000);
+      if(past || id !== now) return;
+      cap = setTimeout(bad, 4000);
+      watch(id, function(){ past = true; show(); next(list.length); });
     })(0);
   }
-  function hush(){ now++; after = null; clearTimeout(cap); if(ch) try{ ch.pause(); }catch(e){} }
+  function hush(){ now++; after = null; clearTimeout(cap); clearTimeout(eye); if(ch) try{ ch.pause(); }catch(e){} }
   var AC = null;
   function chime(){
     if(!S.snd) return;
@@ -105,8 +122,8 @@ window.CDE_SHELL = function(o){
   var task = { say: [], text: '', tr: '' }, shown = false, heard = false, started = false, busy = false, aloud = false, roundId = 0, idle = null;
   function later(fn, ms){ var my = roundId; return setTimeout(function(){ if(my === roundId) fn(); }, ms); }
   function start(){ if(started) return; started = true; beacon('g_start', o.id); warm([]); }
-  function ask(t){ task = t; shown = !S.snd; heard = false; bar(); warm(t.say); if(aloud && started) say(); }
-  function say(){ start(); heard = true; bar(); voice(task.say); }
+  function ask(t){ task = t; shown = !S.snd || mute; heard = false; bar(); warm(t.say); if(aloud && started) say(); }
+  function say(){ start(); stuck = false; heard = true; bar(); voice(task.say); }
   function show(){ if(!shown){ shown = true; bar(); } }
   function ready(){ if(busy) return false; start(); if(!heard && !shown){ say(); return false; } heard = true; rest(); return true; }
   function bar(){
@@ -124,7 +141,7 @@ window.CDE_SHELL = function(o){
 
   // ---- rounds and levels ----
   function enter(speak){
-    roundId++; busy = false; hush(); closeCard(); note(''); aloud = !!speak;
+    roundId++; busy = stuck = false; hush(); closeCard(); note(''); aloud = !!speak;
     $('lvl').innerHTML = STAR + '<span dir="auto">' + T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.round + 1) + '/' + L[S.lvl].rounds + '</bdi></span>';
     o.deal(); save(); rest();
   }
@@ -182,7 +199,7 @@ window.CDE_SHELL = function(o){
   $('show').addEventListener('click', function(){ if(busy) return; start(); show(); rest(); $('hear').focus(); });
   $('tr').addEventListener('click', function(){ var t = $('trans'); t.hidden = !t.hidden; t.lang = LANG; t.dir = RTL ? 'rtl' : 'ltr'; $('tr').setAttribute('aria-expanded', String(!t.hidden)); rest(); });
   $('help').hidden = !o.help; $('help').textContent = '?'; $('help').setAttribute('aria-label', T('help')); $('help').addEventListener('click', function(){ if(busy) return; start(); o.help(); rest(); });
-  $('snd').addEventListener('click', function(){ S.snd = !S.snd; save(); soundIcon(); if(S.snd) return; if(!busy) show(); var f = after; hush(); if(f) f(); });
+  $('snd').addEventListener('click', function(){ S.snd = !S.snd; stuck = mute = false; save(); soundIcon(); if(S.snd) return; if(!busy) show(); var f = after; hush(); if(f) f(); });
   $('lvl').addEventListener('click', function(){ if(!busy) levelList(); });
   $('card').addEventListener('click', function(e){ if(e.target === $('card') && $('closeBtn')) shut(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('card').hidden && $('closeBtn')) shut(); });

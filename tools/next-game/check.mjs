@@ -4,7 +4,8 @@
 //   rules   one defensible answer per choice · no simple rule wins · nobody finishes by blind tapping · no sound-alikes by ear
 //   texts   no words for the body · every text key is used, asked for and there in en, he, es · every clip exists
 //   page    played to the end in three languages by tapping · the task is not on the screen before it was heard · one clip that
-//           fails brings the words and does not silence the game
+//           fails brings the words and does not silence the game · clips that hang (a sound output that stands still) cost one short
+//           look, bring the words, are tried again in the next round, and the first one that moves brings normal play back
 //   left    what is still the starter's, and where the game is not registered yet (--draft: listed, not a fault)
 // Each check has a planted fault in src/__tests__/gameStarter.test.js. The two limits below are our choice, not measured.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -139,7 +140,7 @@ export function checkTexts(game) {
 }
 
 // ---------- the page, in jsdom with a clock of its own: nothing waits for real ----------
-export async function openPage(game, lang, { broken = () => false, saved = null } = {}) {
+export async function openPage(game, lang, { broken = () => false, hangs = () => false, load = 20, saved = null } = {}) {
   const html = game.files['index.html'].replace(/<script[\s\S]*?<\/script>/g, '');
   const w = new JSDOM(html, { runScripts: 'outside-only', url: `https://x.test/games/${game.id}/?lang=${lang}` }).window;
   if (w.document.readyState !== 'complete') await new Promise((r) => { w.addEventListener('load', r); });
@@ -162,12 +163,20 @@ export async function openPage(game, lang, { broken = () => false, saved = null 
   if (saved) w.localStorage.setItem(...saved);
   w.fetch = () => Promise.resolve({ ok: false, blob: () => null, json: () => null });
   w.Audio = class {
+    constructor() { this.paused = true; this.readyState = 0; }
+    get currentTime() { return this.from == null ? 0 : (t - this.from) / 1000; }
     play() {
+      this.paused = false; this.readyState = 0; this.from = null;
       plays.push(this.src); w.clearTimeout(this.t);
       if (broken(plays.length)) { this.onerror?.(); const p = Promise.reject(Object.assign(new Error('no'), { name: 'NotSupportedError' })); p.catch(() => {}); return p; }
-      this.t = w.setTimeout(() => this.onended?.(), 600); this.onplaying?.(); return Promise.resolve();
+      const n = plays.length, begin = () => {
+        this.readyState = 4; this.onplaying?.(); if (hangs(n)) return;   // it says "playing", its time stays at 0, no end and no error
+        this.from = t; this.t = w.setTimeout(() => { this.paused = true; this.onended?.(); }, 600);
+      };
+      this.t = w.setTimeout(begin, load);
+      return Promise.resolve();
     }
-    pause() { w.clearTimeout(this.t); }
+    pause() { this.paused = true; this.from = null; w.clearTimeout(this.t); }
   };
   const state = (v) => Object.defineProperty(w.document, 'readyState', { value: v, configurable: true });
   state('loading');
@@ -186,7 +195,7 @@ const has = (text, word) => new RegExp(`(^|[^\\p{L}])${word.replace(/[^\p{L} ]/g
 export async function checkPage(game) {
   const out = new Set(), safe = async (name, f) => { try { await f(); } catch (e) { out.add(`page | ${name}: ${e.message}`); } };   // a page that throws is a fault, not the end of the check
   for (const lang of LANGS) await safe(lang, () => playThrough(game, lang, out));
-  if (!out.has(DEAD)) await safe('a clip that fails', () => failedClip(game, out));
+  if (!out.has(DEAD)) { await safe('a clip that fails', () => failedClip(game, out)); await safe('a clip that hangs', () => stuckClip(game, out)); }
   return [...out];
 }
 const DEAD = 'page | it does not start: no window.CDE_GAME';
@@ -230,6 +239,22 @@ async function failedClip(game, out) {
   if (G.roundKey === at) out.add('failed clip | the game stops after a clip that failed');
   else if (p.plays.length === n) out.add('failed clip | after one clip that failed the game stays silent');
   else if (read) out.add('failed clip | after one clip that failed the next round is written, not said');
+  p.w.close();
+}
+
+// a device whose sound output hangs: every clip is loaded and "plays", but stands still. Later it wakes up.
+export async function stuckClip(game, out) {
+  const round = async (p) => { const at = p.G.roundKey; let ms = 0; while (p.G.roundKey === at && ms < 60000) { p.G.dbg.solveForTest(); await p.pass(100); ms += 100; } return ms; };
+  const quiet = await openPage(game, 'en'); quiet.$('#snd').click(); await quiet.pass(300); const off = await round(quiet); quiet.w.close();
+  let hang = true; const p = await openPage(game, 'en', { hangs: () => hang }), { G, $ } = p, first = G.task;
+  $('#hear').click(); await p.pass(2000);
+  if (!p.shown('#tray').includes(first)) out.add('stuck clip | two seconds after a clip that hangs the words are not there');
+  const ms = await round(p), n = p.plays.length;
+  if (ms > off + 500) out.add(`stuck clip | a round takes ${(ms / 1000).toFixed(1)} seconds of waiting for clips nobody hears, ${(off / 1000).toFixed(1)} with the sound off`);
+  await p.pass(1000); hang = false; await round(p); await p.pass(1000); if (!$('#card').hidden) return p.w.close();   // a level of two rounds: nothing more to see
+  if (n === p.plays.length) out.add('stuck clip | after a clip that hung the game stays silent');
+  await round(p); await p.pass(1000);
+  if (G.shown) out.add('stuck clip | the sound is back, but the next round is written, not said');
   p.w.close();
 }
 
