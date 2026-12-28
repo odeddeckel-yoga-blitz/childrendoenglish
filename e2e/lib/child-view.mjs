@@ -195,7 +195,7 @@ function rules() {
 
 // ---- the games. right / wrong run in the page and return the controls to touch, in order ([] = not now). ----
 const hook = (g, fn) => new Function(`return __cv.named(() => window.${g}.dbg.${fn}())`);
-// the twelve games with one build: a menu, .opt answers, a line under them, a card after each level
+// the games with one build: a menu, .opt answers, a line under them, a card after each level
 const base = { start: '#startBtn', ask: '#app .hud-label, #app .tip, #app .feedback', opts: '#app .opt', say: '#app .feedback', key: () => `${document.querySelector('#app .hud-level')?.textContent}/${document.querySelectorAll('#app .dot.done').length}` };
 const twelve = (g, more = {}) => ({ ...base, right: hook(g, 'solveForTest'), wrong: hook(g, more.miss || 'missForTest'), ...more });
 
@@ -212,6 +212,9 @@ export const GAMES = {
   'sentence-builder': twelve('SB', { opts: '#app .tile' }),
   'letter-drop': twelve('LD', { miss: 'wrongForTest', opts: '#app .none', canvas: true, falling: true, ready: () => window.LD.LEVELS.forEach((l) => { l.fall /= 6; l.gap /= 6; }) }),
   'picture-bingo': twelve('PB', { miss: 'wrongForTest', ask: '#fb, #sayBtn', opts: '#app .sq, #notOn', say: '#fb', key: () => document.querySelector('#hud')?.getAttribute('data-call') }),
+  'where-is-it': twelve('GR', { key: () => window.GR.roundKey }),
+  'pronoun-swap': twelve('GR', { key: () => window.GR.roundKey }),
+  'yesterday-i': twelve('GR', { key: () => window.GR.roundKey }),
   'word-memory': {
     ...base, ask: '#app .tip', opts: '#app .mc:not(.done)', say: '#wmMoves', key: () => String(window.WM.dbg.state.found),
     right: hook('WM', 'solveForTest'),

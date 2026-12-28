@@ -26,6 +26,17 @@ describe('which game comes next', () => {
     for (const g of Object.values(G)) for (const l of ['en', 'he', 'es']) expect(g[l], `${g.n} ${l}`).toBeTruthy();
   });
 
+  it('in Hebrew every English word of a card is marked as English, in every game that can come next', () => {
+    openGame('opposites', '?lang=he');
+    const W = window.CDE_WAY; let marked = 0;
+    for (const id of Object.keys(W.GAMES)) for (const kind of ['next', 'other']) {
+      const { box } = W.gameCard({ id, topic: '' }, kind), why = box.querySelector('.cde-why'); expect(why.textContent, id).toBe(W.GAMES[id].he);
+      for (const b of box.querySelectorAll('[lang="en"]')) { if (b.closest('.cde-why')) marked++; expect(b.getAttribute('dir'), id).toBe('ltr'); b.remove(); }
+      expect(box.textContent, id).not.toMatch(/[A-Za-z]/);
+    }
+    expect(marked).toBeGreaterThan(3);
+  });
+
   it('from every game, with every topic: another game, with that topic when one exists, nothing twice in a visit', () => {
     openGame('opposites');
     const W = window.CDE_WAY, ids = Object.keys(W.GAMES);
