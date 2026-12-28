@@ -44,8 +44,12 @@
   #road i.now::after{content:"";position:absolute;left:50%;bottom:6px;width:24px;height:18px;translate:-50% 0;background:url(snail.svg) center/contain no-repeat;}
   /* what the game says stands in the bar (game.js, todo); the bubble is kept for screen readers and not painted */
   #clue{top:0;left:0;right:auto;width:1px;height:1px;max-width:none;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-  #todo{display:block;} .listen #task{display:none;} #bar:not(.listen) #task{font-size:16px;font-weight:500;color:#48506b;margin-top:1px;}
-  #todo.msg{display:inline-block;background:var(--ink);color:#fff;border-radius:12px;padding:3px 10px;} #bar:not(.listen) p{font-size:18px;}
+  #todo{display:block;} .listen #task{display:none;} 
+  /* the word is shown: the instruction keeps a row of its own, the English word stands in the row of the buttons. Beside the
+     buttons the instruction had 130 px on a small phone and ran to five lines, which took the room of the pad. */
+  #bar:not(.listen) p{display:contents;} #bar:not(.listen) #todo{flex:1 1 100%;font-size:18px;font-weight:600;line-height:1.2;} #bar:not(.listen) #trans{flex:1 1 100%;}
+  #bar:not(.listen) #task{flex:1;min-width:0;font-size:17px;font-weight:600;color:#48506b;}
+  #todo.msg{display:inline-block;background:var(--ink);color:#fff;border-radius:12px;padding:3px 10px;}
 
   #tray{padding:0 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;min-height:0;container-type:size;}
   /* as large as its row: the smaller of its width and what its height allows (older browsers: an estimate of that) */
