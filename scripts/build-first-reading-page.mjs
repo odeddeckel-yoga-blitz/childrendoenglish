@@ -27,6 +27,7 @@ const CSS = `
 .fr .btn{width:100%;gap:10px;font-size:20px;min-height:52px}.btn .ic{width:1em;height:1em;flex:none}
 .fr-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;max-width:720px;margin:0 0 8px}.fr-tools p{margin:0;font-weight:500}.chips a.chip{min-width:52px;padding:0 14px;justify-content:center}
 .fr-end{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:26px}
+@media(max-width:359px){main h1{font-size:27px;margin-top:4px}main .lead{margin-bottom:10px}.fr{margin-top:12px}}
 .print-only{display:none}
 @media print{.wrap{padding:0}main>:not(.print-only),.skip{display:none!important}body{background:#fff}.print-only{display:block}@page{size:A4 portrait;margin:12mm}
 .fr-name{margin-bottom:6mm;border-bottom:1.5px solid #64748b;width:70mm}.fr-print{break-inside:avoid;margin-bottom:8mm}.fr-print h2{margin:0;font-size:18pt}.fr-print h2,.fr-print .en{text-align:left}.fr-print .en{font:500 17pt/1.6 ${F};margin:1mm 0 2mm;color:#000}.fr-draw{border:1.5px solid #64748b;border-radius:3mm;height:56mm}.fr-print:nth-of-type(2n+1):not(:first-of-type){break-before:page}}`;
