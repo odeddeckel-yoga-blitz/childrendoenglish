@@ -1,6 +1,7 @@
 // Word Zapper: the topic Actions (the 16 verbs of Simon Says) and numbers that sound alike (owner 12-25).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'fs';
+import crypto from 'crypto';
 import { openGame, closeGame, read, tick } from './helpers/gamePage.js';
 import { WORDS } from '../data/words.js';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../data/arcadeGames.js';
@@ -13,11 +14,19 @@ const to = async (tier) => { for (let i = 0; i < 200 && window.WZ.dbg.tier < tie
 const pairs = (ids) => ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [a, b]));
 
 describe('Actions', () => {
+  it('"clap" is shown and said as one word, with a clip that was heard right; Simon Says keeps "clap your hands"', () => {
+    openGame('simon-says'); expect(window.SIMON_DATA.ACTIONS.clap.say).toBe('clap your hands');
+    openGame('word-zapper'); const a = window.CDE_TOPICS.actions.find((x) => x.id === 'act-clap');
+    expect([a.en, a.short, a.clip]).toEqual(['clap', 'clap', '/games/word-zapper/audio/clap.mp3']);
+    const [head, row] = read('../../briefs/voice-provenance/word-zapper-heard.csv').trim().split('\n').map((l) => l.split(',')), r = Object.fromEntries(head.map((h, i) => [h, row[i]]));
+    expect([r.file, r.text, r.voice.split(' @')[0], +r.of]).toEqual([`public${a.clip}`, 'clap', 'en_GB-jenny_dioco-medium', 6]); expect(+r.right).toBeGreaterThanOrEqual(5);   // the voice of the other 15
+    expect(crypto.createHash('sha1').update(fs.readFileSync(`public${a.clip}`)).digest('hex')).toBe(r.sha1);
+  });
   it('are the 16 actions of Simon Says, with its drawings, its recordings and a meaning in both languages', () => {
     openGame('simon-says'); const D = window.SIMON_DATA, A = window.CDE_TOPICS?.actions || (openGame('word-zapper'), window.CDE_TOPICS.actions);
     expect(A.map((a) => a.id).sort()).toEqual(Object.keys(D.ACTIONS).map((k) => `act-${k}`).sort());
     for (const a of A) {
-      expect(a.en, a.id).toBe(D.ACTIONS[a.id.slice(4)].say);
+      expect(a.en, a.id).toBe(a.id === 'act-clap' ? 'clap' : D.ACTIONS[a.id.slice(4)].say);
       for (const f of [a.src, a.clip]) expect(fs.existsSync(`public${f}`), f).toBe(true);
       expect(a.he && a.es, a.id).toBeTruthy(); expect([1, 2, 3]).toContain(a.lv); expect(a.short.length).toBeLessThanOrEqual(6);
       expect(WORDS.some((w) => w.id === a.id)).toBe(false);
@@ -36,7 +45,7 @@ describe('Actions', () => {
       window.WZ.dbg.solveForTest(); await tick(900);
     }
     expect(met.size).toBeGreaterThanOrEqual(12); expect(noted).toEqual([]);   // not words of the app: nothing to review there
-    expect(g.said.length).toBeGreaterThan(40); const clips = window.CDE_TOPICS.actions.map((a) => a.clip.split('/').pop()); for (const s of g.said) expect(clips).toContain(s); expect(g.said).toContain('clap-your-hands.mp3');
+    expect(g.said.length).toBeGreaterThan(40); const clips = window.CDE_TOPICS.actions.map((a) => a.clip.split('/').pop()); for (const s of g.said) expect(clips).toContain(s); expect(g.said).toContain('clap.mp3');
   });
   it('never fall in another run; ?words= wins', async () => {
     openGame('word-zapper'); expect(window.WZ.dbg.pool.some((x) => x.startsWith('act-'))).toBe(false);

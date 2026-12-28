@@ -1,0 +1,2 @@
+file,text,voice,sha1,right,of,evidence
+public/games/word-zapper/audio/clap.mp3,clap,en_GB-jenny_dioco-medium @1.1,b496f21faff5e68d914ed81cddac16b19f121e87,6,6,scripts/word_ear.py: 6 of 6 hearings (tiny.en / base.en / small.en with two windows each) wrote clap

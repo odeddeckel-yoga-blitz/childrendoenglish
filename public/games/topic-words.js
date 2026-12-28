@@ -9,7 +9,7 @@
  *                           longest ago come first, so nothing comes back soon
  *   sort(topic), partners(topic)   words that fit this topic only, and the topics it can be told apart from (nearest last)
  *   spell(topic,a,b)        one-word words of a..b letters
- *   actions                 the 16 actions of Simon Says as words: its drawings and its recordings, never mixed with the word list (ids act-*)
+ *   actions                 the 16 actions of Simon Says as words: its drawings and its recordings ("clap" has its own), never mixed with the word list (ids act-*)
  *   byEar(a,b)              two numbers that sound alike (13 and 30) and may meet in Word Zapper's numbers topic from level 3
  *   fit[game](topic)        does this game find enough fair words? scripts/gen-word-bank.mjs builds the topic table from these
  *   chips(game,opts)        the row of topic buttons under Play
@@ -18,9 +18,10 @@
   'use strict';
   var B=window.CDE_BANK, by={}, ALL=B.words.map(function(r){ return by[r[0]]={id:r[0],en:r[1],he:r[2],es:r[3],t:B.topics[r[4]],lv:r[5],drawn:!!(r[6]&1),skip:!!(r[6]&2),mixed:!!(r[6]&4)}; });
   var bad={}; Object.keys(B.clash).forEach(function(a){ B.clash[a].forEach(function(b){ bad[a+' '+b]=bad[b+' '+a]=1; }); });
-  /* the topic 'actions' (12-25): not a topic of the word list. [action, what the recording says, short form for a word card, he, es, level] */
+  /* the topic 'actions' (12-25): not a topic of the word list. [action, what the recording says, short form for a word card, he, es, level, own recording].
+     "clap" is one word here; Simon Says says "clap your hands" */
   var ACTIONS=[
-    ["clap", "clap your hands", "clap", "למחוא כפיים", "aplaudir", 1],
+    ["clap", "clap", "", "למחוא כפיים", "aplaudir", 1, "/games/word-zapper/audio/clap.mp3"],
     ["run", "run", "", "לרוץ", "correr", 1],
     ["sleep", "sleep", "", "לישון", "dormir", 1],
     ["dance", "dance", "", "לרקוד", "bailar", 1],
@@ -30,14 +31,14 @@
     ["ride", "ride a bike", "ride", "לרכוב על אופניים", "montar en bicicleta", 1],
     ["walk", "walk", "", "ללכת", "caminar", 2],
     ["laugh", "laugh", "", "לצחוק", "reír", 2],
-    ["wave", "wave", "", "לנופף לשלום", "saludar con la mano", 2],
+    ["wave", "wave", "", "לנופף לשלום", "saludar", 2],
     ["hug", "hug", "", "לחבק", "abrazar", 2],
     ["write", "write your name", "write", "לכתוב את השם", "escribir tu nombre", 2],
     ["yawn", "yawn", "", "לפהק", "bostezar", 3],
-    ["wink", "wink", "", "לקרוץ", "guiñar un ojo", 3],
+    ["wink", "wink", "", "לקרוץ", "guiñar", 3],
     ["sneeze", "sneeze", "", "להתעטש", "estornudar", 3]
   ].map(function(r){ return {id:'act-'+r[0],en:r[1],short:r[2]||r[1],he:r[3],es:r[4],lv:r[5],t:'actions',drawn:true,
-    src:'/games/simon-says/img/'+r[0]+'.webp',clip:'/games/simon-says/audio/'+r[1].replace(/ /g,'-')+'.mp3'}; });
+    src:'/games/simon-says/img/'+r[0]+'.webp',clip:r[6]||'/games/simon-says/audio/'+r[1].replace(/ /g,'-')+'.mp3'}; });
   [['run','walk'],['laugh','cry'],['yawn','sleep']].forEach(function(p){ bad['act-'+p[0]+' act-'+p[1]]=bad['act-'+p[1]+' act-'+p[0]]=1; });   // as in Simon Says (SIMILAR)
   /* Numbers that sound alike. Only pairs whose two recordings a listener can tell apart (12-25: whisper base.en and
      small.en, clean and with noise at 20 and 10 dB, never took one for the other) */
