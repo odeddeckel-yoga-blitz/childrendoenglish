@@ -1,6 +1,6 @@
 import { useState, lazy, Suspense } from 'react';
 const LetterPicker = lazy(() => import('./LetterPicker'));
-import { ArrowLeft, Lock, Image, Type, Volume2, Headphones } from 'lucide-react';
+import { ArrowLeft, Image, Type, Volume2, Headphones } from 'lucide-react';
 import { LEVELS } from '../data/levels';
 import NamedIcon from './NamedIcon';
 import { getWordsByLevel } from '../data/words';
@@ -66,7 +66,8 @@ const allModes = [
 ];
 
 export default function LevelSelect({ stats, lang = 'en', canRead = true, knownLetters = null, onChangeLetters, onStartQuiz, onBack }) {
-  // Default to first unlocked level
+  // Every level is open. unlockedLevels is now only a soft hint:
+  // the tab starts on the highest level the child has reached, but any tab can be picked.
   const [selectedLevel, setSelectedLevel] = useState(() => {
     const unlocked = LEVELS.filter(l => stats.unlockedLevels.includes(l.id));
     return unlocked.length > 0 ? unlocked[unlocked.length - 1].id : 'beginner';
@@ -118,7 +119,6 @@ export default function LevelSelect({ stats, lang = 'en', canRead = true, knownL
       {/* Level tabs */}
       <div className="flex gap-2">
         {LEVELS.map((level) => {
-          const unlocked = stats.unlockedLevels.includes(level.id);
           const active = selectedLevel === level.id;
           const colors = levelColorMap[level.color];
           const localName = t(levelNameKey[level.id], lang);
@@ -127,26 +127,21 @@ export default function LevelSelect({ stats, lang = 'en', canRead = true, knownL
           return (
             <button
               key={level.id}
-              onClick={() => unlocked && setSelectedLevel(level.id)}
-              disabled={!unlocked}
+              onClick={() => setSelectedLevel(level.id)}
               aria-current={active ? 'true' : undefined}
               className={`flex-1 rounded-xl py-2.5 px-2 text-center transition-all ${
                 active
                   ? `${colors.activeBg} ${colors.activeText} shadow-md`
-                  : unlocked
-                    ? `${colors.bg} ${colors.text} hover:shadow-xs border ${colors.border}`
-                    : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                  : `${colors.bg} ${colors.text} hover:shadow-xs border ${colors.border}`
               }`}
             >
               <span className="text-lg block">
-                {unlocked ? <NamedIcon name={level.icon} className="w-5 h-5 mx-auto" /> : <Lock className="w-4 h-4 mx-auto" aria-hidden="true" />}
+                <NamedIcon name={level.icon} className="w-5 h-5 mx-auto" />
               </span>
               <span className="text-xs font-bold block mt-0.5">{localName}</span>
-              {unlocked && (
-                <span className={`text-[10px] block ${active ? 'text-white/90' : 'text-slate-600 dark:text-slate-300'}`}>
-                  {wordCount} {t('words', lang)}
-                </span>
-              )}
+              <span className={`text-[10px] block ${active ? 'text-white/90' : 'text-slate-600 dark:text-slate-300'}`}>
+                {wordCount} {t('words', lang)}
+              </span>
             </button>
           );
         })}

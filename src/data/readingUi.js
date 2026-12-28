@@ -42,7 +42,7 @@ export const READING_UI = {
     printQr: 'Scan to hear the text and see what each word means. Free, no sign-up.',
     footerNote: 'We wrote these texts for Children Do English. The audio is a computer voice.',
     band1Note: 'Levels 2–3 are our first texts: every word in them is on the Band I list of the Ministry of Education (the list itself is not copied here).',
-    morePractice: 'You can practise the words with the printable picture flashcards.',
+    morePractice: 'You can practice the words with the printable picture flashcards.',
     landingLink: 'Short English reading texts in 5 levels, with audio and questions',
   },
   he: {

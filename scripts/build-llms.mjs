@@ -78,7 +78,7 @@ The site has ${some(f.games.length, 'game')}. Each one is a single page that sta
 Game of the day when this file was made: ${f.day.name} (${u(f.day.path)}).` : ''}
 [All games](${u('/games/')}), [all games in Hebrew](${u('/he/english-games/')}).
 
-${f.games.map((g) => `- [${g.name}](${u(g.path)}): practises ${g.skill.charAt(0).toLowerCase() + g.skill.slice(1)}. ${g.who.replace(' · ', ', ')}. Free, no sign-up.`).join('\n')}
+${f.games.map((g) => `- [${g.name}](${u(g.path)}): practices ${g.skill.charAt(0).toLowerCase() + g.skill.slice(1)}. ${g.who.replace(' · ', ', ')}. Free, no sign-up.`).join('\n')}
 
 ## Games by topic
 

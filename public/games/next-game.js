@@ -51,6 +51,11 @@
     'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'Three Blue Cats',s:'sentences',e:3,en:'Tap English words and the world does what they say.',he:'לוחצים על מילים באנגלית והעולם עושה מה שאמרתם.',es:'Toca palabras en inglés y el mundo hace lo que dicen.'},
     'robot-chef':{p:'/games/robot-chef/shot',n:'Robot Chef',s:'sentences',e:4,en:'Tell the robot what to cook, in English.',he:'אומרים לרובוט באנגלית מה לבשל.',es:'Dile al robot en inglés qué cocinar.'},
     'treasure-map':{p:'/games/treasure-map/shot',n:'Treasure Map',s:'listening',e:3,en:'Hear the way in English and find the treasure.',he:'שומעים את הדרך באנגלית ומוצאים את האוצר.',es:'Escucha el camino en inglés y encuentra el tesoro.'},
+    'who-is-it':{p:'/games/who-is-it/shot',n:'Who Is It?',s:'sentences',e:4,en:'Ask in English and find the secret child.',he:'שואלים באנגלית ומוצאים מי זה.',es:'Pregunta en inglés y descubre quién es.'},
+    'word-in-the-wall':{p:'/games/word-in-the-wall/shot',n:'Word in the Wall',s:'letters',e:4,en:'Hear the wall, change one letter, run through.',he:'שומעים מה הקיר אומר, מחליפים אות אחת ועוברים.',es:'Escucha el muro, cambia una letra y pasa.'},
+    'where-is-it':{p:'/games/where-is-it/shot',n:'Where Is It?',s:'sentences',e:3,en:'In, on or under? Find where the cat is.',he:'in, on או under? מוצאים איפה החתול.',es:'¿In, on o under? Encuentra dónde está el gato.'},
+    'pronoun-swap':{p:'/games/pronoun-swap/shot',n:'Pronoun Swap',s:'sentences',e:4,en:'Swap the names for he, she, it or they.',he:'מחליפים את השמות ב-he, she, it או they.',es:'Cambia los nombres por he, she, it o they.'},
+    'yesterday-i':{p:'/games/yesterday-i/shot',n:'Yesterday I',s:'sentences',e:5,en:'Yesterday or now? Pick the right verb.',he:'אתמול או עכשיו? בוחרים את הפועל הנכון.',es:'¿Ayer o ahora? Elige el verbo correcto.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
   var TOPIC={
@@ -194,13 +199,19 @@
   function icon(name){ return window.CDE_IC?window.CDE_IC(name):''; }
   function link(cls,to,ic,text){ var a=el('a',cls); a.href=to; a.innerHTML=ic?icon(ic):''; a.appendChild(document.createTextNode(text)); return a; }
   function dir(n){ if(LANG==='he') n.setAttribute('dir','rtl'); return n; }
+  // the line about a game; the English words in a Hebrew line (in, on · he, she) are marked and keep their own direction
+  function whyLine(text){
+    var w=el('span','cde-why'); if(LANG!=='he'){ w.textContent=text; return w; }
+    text.split(/([A-Za-z]+(?:,? [A-Za-z]+)*)/).forEach(function(p,i){ if(!p) return; if(i%2){ var b=el('bdi','',p); b.setAttribute('lang','en'); b.setAttribute('dir','ltr'); w.appendChild(b); } else w.appendChild(document.createTextNode(p)); });
+    return w;
+  }
   // the card for one game: picture, one line why, name, button. kind = 'next' (end card) or 'other' (pause, offer)
   function gameCard(p,kind){
     var g=GAMES[p.id], main=kind==='next', box=dir(el('div','cde-nx')), im=el('img'); im.src=g.p+'.webp'; im.alt=''; im.width=88; im.height=88; im.decoding='async';
     box.appendChild(im);
     box.appendChild(el('span','cde-lead',L[kind+(p.easier?'E':p.topic?'T':'N')]));
     var nm=el('bdi','cde-name',g.n+(p.topic&&LANG==='en'?': '+topicName(p.topic):'')); nm.setAttribute('lang','en'); nm.setAttribute('dir','ltr'); box.appendChild(nm);
-    box.appendChild(el('span','cde-why',g[LANG]));
+    box.appendChild(whyLine(g[LANG]));
     var a=link('cde-btn'+(main?' go':''),href(p.id,p.topic),'play',kind==='next'?L.play:L.playIt); quiet(a); box.appendChild(a);   // the end card's tap is counted there (ge _next)
     return {box:box,go:a};
   }

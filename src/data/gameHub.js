@@ -26,6 +26,10 @@ const C = { blue: '#bfe0ff', yellow: '#ffd968', orange: '#ffcf9e', pink: '#ffc1d
 
 // THE DAY Robot Chef and Treasure Map go live. Set this one line on the real day; until then they count as new anyway.
 export const PAIR_SINCE = '2026-12-28';
+// the same for Who Is It? and Word in the Wall
+export const WHO_WALL_SINCE = '2026-12-29';
+// the same for the three grammar games
+export const GRAMMAR_SINCE = '2026-12-30';
 
 export const GAME_HUB = {
   'word-zapper': { skill: 'listening', grades: [1, 6], hard: 3, color: C.blue, pics: ['rocket', 'cow', 'apple'], en: 'Hear it, zap it!', he: 'שומעים מילה ותופסים את התמונה' },
@@ -50,6 +54,11 @@ export const GAME_HUB = {
   'three-blue-cats': { since: '2026-12-27', skill: 'sentences', grades: [2, 6], hard: 3, color: C.green, pics: ['@blueCat', '@blueCat', '@blueCat'], en: 'Tell the world what to do', he: 'אומרים לעולם מה לעשות' },
   'robot-chef': { since: PAIR_SINCE, skill: 'sentences', grades: [2, 6], hard: 4, color: C.orange, pics: ['@robot', 'cake', 'tomato'], en: 'Tell the robot what to cook', he: 'אומרים לרובוט מה לבשל' },
   'treasure-map': { since: PAIR_SINCE, skill: 'listening', grades: [2, 6], hard: 3, color: C.blue, pics: ['@house', '@tree', '@key'], en: 'Hear the way, find the treasure', he: 'שומעים את הדרך ומוצאים אוצר' },
+  'who-is-it': { since: WHO_WALL_SINCE, skill: 'sentences', grades: [2, 6], hard: 4, color: C.yellow, pics: ['@girlhat', '@boyglasses', '@girlred'], en: 'Ask and find the child', he: 'שואלים ומוצאים את הילד או הילדה' },
+  'word-in-the-wall': { since: WHO_WALL_SINCE, skill: 'letters', grades: [2, 6], hard: 4, color: C.blue, pics: ['@blockH', '@blockU', '@blockT'], en: 'Change one letter, run through', he: 'מחליפים אות אחת ועוברים את הקיר' },
+  'where-is-it': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [2, 5], hard: 3, color: C.blue, pics: ['@catBox', '@ballTable', '@bookChair'], en: 'In, on, under: find the cat', he: 'איפה החתול? in, on או under' },
+  'pronoun-swap': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [3, 6], hard: 4, color: C.mint, pics: ['boy', 'girl', '@swap'], en: 'He, she, it or they?', he: 'he, she, it או they?' },
+  'yesterday-i': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [4, 6], hard: 5, color: C.coral, pics: ['@calBack', 'soccer', '@calNow'], en: 'Yesterday or now? Pick the verb', he: 'אתמול או עכשיו? בוחרים את הפועל' },
 };
 
 export const fitsGrades = (id, grades) => {

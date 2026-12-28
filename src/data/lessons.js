@@ -74,10 +74,11 @@ function buildLessons() {
 export const LESSONS = buildLessons();
 
 /**
- * Get lesson status based on word progress
- * @returns 'completed' | 'in-progress' | 'available' | 'locked'
+ * Get lesson status based on word progress.
+ * No lesson is ever locked; the list order is only a recommended order.
+ * @returns 'completed' | 'in-progress' | 'available'
  */
-export function getLessonStatus(lesson, wordProgress, lessonIndex, allLessons = LESSONS) {
+export function getLessonStatus(lesson, wordProgress) {
   const wp = wordProgress || {};
   // completed = every word KNOWN: first-try right on two different days (spaced-repetition.js isKnownCard)
   const mastered = lesson.wordIds.filter(id => isKnownCard(wp[id])).length;
@@ -85,13 +86,5 @@ export function getLessonStatus(lesson, wordProgress, lessonIndex, allLessons = 
 
   if (mastered === lesson.wordIds.length) return 'completed';
   if (seen > 0) return 'in-progress';
-  if (lessonIndex === 0) return 'available';
-
-  // Lock if previous lesson is neither completed nor in-progress
-  const prev = allLessons[lessonIndex - 1];
-  if (prev) {
-    const prevStatus = getLessonStatus(prev, wp, lessonIndex - 1, allLessons);
-    if (prevStatus !== 'completed' && prevStatus !== 'in-progress') return 'locked';
-  }
   return 'available';
 }
