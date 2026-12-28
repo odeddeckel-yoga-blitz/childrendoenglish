@@ -52,6 +52,16 @@ const model = (ch) => C.letter(ch).s.map((s) => (s.dot ? [s.p[0], s.p[0]] : s.p.
 const hand = (ch, how = {}, seed = 1) => write(C, ch, { at: [C.ox(ch), OY], shaky: 2, ...how }, random(seed));
 const go = (page, lvl, round) => page.evaluate(([l, r]) => { const g = window.CDE_GAME; g.S.lvl = l; g.S.round = r; g.go(l); }, [lvl, round]);
 const step = (page) => page.evaluate(() => `${window.LT.step.kind} ${window.LT.step.ch}`);
+/** the line that says what to do: in sight, in the bar, with the text of this step in the page's language */
+const told = async (page, key) => { await expect(page.locator('#todo')).toBeVisible(); await expect(page.locator('#todo')).toHaveText(await page.evaluate((k) => window.CDE_T(k), key)); };
+/** boxes that lie on each other or leave the screen: [] when all is well */
+const clash = (page, sels) => page.evaluate((list) => {
+  const out = [], box = list.map((s) => [s, document.querySelector(s)]).filter(([, e]) => e && e.getClientRects().length).map(([s, e]) => [s, e.getBoundingClientRect()]);
+  for (const [s, r] of box) if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5 || r.width < 2 || r.height < 2) out.push(`${s} leaves the screen: ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+  for (let i = 0; i < box.length; i++) for (let j = i + 1; j < box.length; j++) { const [a, x] = box[i], [b, y] = box[j]; if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) out.push(`${a} lies on ${b}`); }
+  return out;
+}, sels);
+const PARTS = ['#world .top', '#pic', '#road', '#bar', '#pad'];
 
 for (const lang of ['en', 'he']) {
   test(`a first visit, ${lang}, 360 px: watch, trace, the start dot, the lines, from memory, then the word and the card`, async ({ page }) => {
@@ -75,28 +85,44 @@ for (const lang of ['en', 'he']) {
     expect(await page.evaluate(() => window.LT.tr.k)).toBe(k);
     await draw(page, [model('c')[0].slice(Math.floor(model('c')[0].length * 0.5))]);
     await calm(page); expect(await step(page)).toBe('dot c');
+    await told(page, 'dot'); await page.click('#show'); await told(page, 'dot'); await expect(page.locator('#task')).toHaveText('cat');   // the word beside it, the instruction stays
     await expect(page.locator('#guide .start')).toHaveCount(1);
     const dot = await page.locator('#guide .start').boundingBox(), start = px(model('c')[0][0]);
     expect(Math.hypot(dot.x + dot.width / 2 - start[0], dot.y + dot.height / 2 - start[1])).toBeLessThan(6);   // the dot is where the letter starts
     await shot(page, `${lang}-360-3-start-dot`);
     await draw(page, hand('c', { scale: 0.9 }));
     await page.waitForFunction(() => window.CDE_GAME.roundKey === '0:1', null, { timeout: 15000 }); await calm(page);
-    expect(await step(page)).toBe('copy c');
+    expect(await step(page)).toBe('copy c'); await told(page, 'copy');
     await draw(page, hand('c', { slant: 0.15 })); await page.waitForFunction(() => window.LT.step.kind === 'mem'); await calm(page);
-    await shot(page, `${lang}-360-4-memory`);
+    await shot(page, `${lang}-360-4-memory`); await told(page, 'mem');
     await expect(page.locator('#gap .slot.here')).toHaveCount(1); await expect(page.locator('#model path')).toHaveCount(0); await expect(page.locator('#guide *')).toHaveCount(0);
     // backwards first: the game says so in the child's language, shows the model over the letter, and the lines are empty again
     await draw(page, hand('c', { back: 'all' })); await page.click('#check');
-    await expect(page.locator('#clue')).toHaveText({ en: 'The other way round. Watch the arrows.', he: 'לכיוון השני. הסתכלו על החיצים.' }[lang]);
+    await expect(page.locator('#todo.msg')).toHaveText({ en: 'The other way round. Watch the arrows.', he: 'לכיוון השני. הסתכלו על החיצים.' }[lang]);
+    expect((await page.locator('#clue').boundingBox()).width).toBeLessThanOrEqual(1);   // no bubble over the picture
     await expect(page.locator('#over path')).toHaveCount(1);
     await shot(page, `${lang}-360-5-memory-model-over`);
     await calm(page); await expect(page.locator('#ink path')).toHaveCount(0); expect(await page.evaluate(() => window.CDE_GAME.roundKey)).toBe('0:1');
+    await expect(page.locator('#todo.msg')).toHaveCount(0, { timeout: 8000 }); await told(page, 'mem'); await expect(page.locator('#task')).toHaveText('_at');
     await draw(page, hand('c', { scale: 1.15, clumsy: 6 }, 3));
     await page.waitForFunction(() => window.CDE_GAME.roundKey === '0:2', null, { timeout: 15000 });
     // the word at the end of the level
     await go(page, 0, 8); await calm(page);
-    for (const ch of 'dad') { await draw(page, hand(ch, {}, ch.charCodeAt(0))); if (ch === 'a') await shot(page, `${lang}-360-6-word`); await page.waitForFunction((c) => window.LT.waits || window.LT.step.ch !== c || window.CDE_GAME.busy, ch); await page.waitForFunction(() => !window.LT.waits || !document.getElementById('card').hidden, null, { timeout: 15000 }); }
+    await told(page, 'word');
+    let inked = null;
+    for (const ch of 'dad') { await draw(page, hand(ch, {}, ch.charCodeAt(0))); if (ch === 'a') await shot(page, `${lang}-360-6-word`); await page.waitForFunction((c) => window.LT.waits || window.LT.step.ch !== c || window.CDE_GAME.busy, ch); await page.waitForFunction(() => !window.LT.waits || !document.getElementById('card').hidden, null, { timeout: 15000 });
+      if (ch === 'a') inked = await page.evaluate(() => { const b = (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; }; return { frames: [...document.querySelectorAll('#gap .slot.own svg')].map(b), ink: [...document.querySelectorAll('#gap .slot.own svg')].map((s) => b(s.querySelector('path:not(.base)'))) }; }); }
+    // the child's own d and a stood in one frame, on one baseline: the ink of a begins lower than the ink of d and ends at the same height
+    expect(inked.frames[0].top).toBeCloseTo(inked.frames[1].top, 0); expect(inked.frames[0].height).toBeCloseTo(inked.frames[1].height, 0);
+    expect(inked.ink[1].top - inked.ink[0].top).toBeGreaterThan(inked.frames[0].height * 0.25); expect(Math.abs(inked.ink[1].bottom - inked.ink[0].bottom)).toBeLessThan(inked.frames[0].height * 0.12);
     await expect(page.locator('#card .card')).toBeVisible({ timeout: 15000 });
+    // thirteen stars: all of them on the card, on this phone and on the smallest one
+    for (const [w, h] of [[360, 640], [320, 568]]) {
+      await page.setViewportSize({ width: w, height: h });
+      expect(await page.evaluate(() => { const c = document.querySelector('#card .card').getBoundingClientRect(); return [...document.querySelectorAll('#card .stars span')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < c.left || r.right > c.right || r.left < 0 || r.right > innerWidth; }).length; }), `stars off the card at ${w}`).toBe(0);
+      await expect(page.locator('#card .stars span')).toHaveCount(13);
+    }
+    await page.setViewportSize({ width: 360, height: 640 });
     await expect(page.locator('#nextLevelBtn')).toContainText('o g q');
     await page.waitForTimeout(400); await shot(page, `${lang}-360-7-level-end`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -130,6 +156,47 @@ test('320 px: the pad is as wide as the phone allows, everything is on the first
   await shot(page, 'en-320-start-dot');
 });
 
+for (const lang of ['he', 'es']) test(`320 x 568, ${lang}: buttons, picture, path, task bar and pad never lie on each other, with every instruction and the longest thing the game says`, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, lang);
+  expect(await clash(page, PARTS)).toEqual([]);   // the first screen
+  await page.click('#hear'); await page.waitForFunction(() => window.LT.waits); await calm(page);
+  expect(await clash(page, PARTS)).toEqual([]);
+  const sizes = [];
+  for (const [l, r] of [[0, 0], [0, 1], [0, 4], [0, 8], [8, 0], [5, 0], [7, 0]]) {   // trace, the lines, from memory, the word, a capital, umbrella, juice
+    await go(page, l, r); await calm(page);
+    for (const shown of [false, true]) {
+      if (shown) await page.click('#show');
+      expect(await clash(page, PARTS), `task ${l}:${r}${shown ? ', the word shown' : ''}`).toEqual([]);
+      // the picture is whole and below the buttons, the word beside it is inside the garden
+      expect(await page.evaluate(() => { const w = document.querySelector('#world').getBoundingClientRect(), t = document.querySelector('#world .top').getBoundingClientRect(), out = []; for (const s of ['#pic', '#gap']) { const r = document.querySelector(s).getBoundingClientRect(); if (r.top < t.bottom - 1 || r.bottom > w.bottom + 1 || r.left < w.left - 1 || r.right > w.right + 1) out.push(s); } const p = document.querySelector('#pic').getBoundingClientRect(); if (p.height < 56 || Math.abs(p.width - p.height) > 1) out.push(`picture ${Math.round(p.width)}x${Math.round(p.height)}`); return out; }), `task ${l}:${r}`).toEqual([]);
+      sizes.push((await page.locator('#pad').boundingBox()).width);
+    }
+  }
+  // the longest line the game can say, in the bar: still nothing on anything, and no bubble
+  const longest = await page.evaluate(() => { const s = window.CDE_STRINGS[window.CDE_LANG], text = ['off', 'notDot', 'direction', 'order', 'other', 'dotGone', 'unclear', 'back'].map((k) => s[k].replace('{x}', 'W')).sort((a, b) => b.length - a.length)[0], c = document.getElementById('clue'); c.textContent = text; c.hidden = false; return text; });
+  await expect(page.locator('#todo.msg')).toHaveText(longest);
+  expect(await clash(page, PARTS)).toEqual([]); expect((await page.locator('#clue').boundingBox()).width).toBeLessThanOrEqual(1);
+  sizes.push((await page.locator('#pad').boundingBox()).width);
+  expect(Math.min(...sizes), 'the pad stays large').toBeGreaterThanOrEqual(250);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && scrollY === 0)).toBe(true);
+  await shot(page, `${lang}-320-longest-message`);
+});
+
+test('where a stroke goes back over itself (d, n, p, m) no two arrows lie on each other, at the start and on the way', async ({ page }) => {
+  await open(page); await page.click('#hear'); await page.waitForFunction(() => window.LT.waits); await calm(page);
+  for (const [l, r, ch] of [[0, 5, 'd'], [3, 2, 'n'], [4, 5, 'p'], [3, 5, 'm']]) {
+    await go(page, l, r); await page.waitForFunction(() => window.LT.waits).catch(() => {}); await calm(page);
+    expect(await step(page)).toBe(`trace ${ch}`);
+    for (const part of [0, 0.4, 0.7]) {
+      if (part) await draw(page, [model(ch)[0].slice(0, Math.floor(model(ch)[0].length * part))]);
+      const near = await page.evaluate(() => { const a = [...document.querySelectorAll('#guide .arrow')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); let min = 999; for (const x of a) for (const y of a) if (x !== y) min = Math.min(min, Math.hypot(x[0] - y[0], x[1] - y[1])); return [a.length, min]; });
+      expect(near[1], `${ch} at ${part}: ${near[0]} arrows`).toBeGreaterThan(12);
+    }
+    await shot(page, `en-360-arrows-${ch}`);
+  }
+});
+
 test('with the keyboard, and for a hand that cannot draw: dots in the order of the pencil; from memory none of them glows', async ({ page }) => {
   await open(page); await page.click('#hear'); await page.waitForFunction(() => window.LT.waits); await calm(page);
   await page.keyboard.press('Tab');
@@ -144,7 +211,7 @@ test('with the keyboard, and for a hand that cannot draw: dots in the order of t
   // a tap on a wrong dot says so and loses nothing
   const wrong = await page.evaluate(() => { const s = window.LT.step, right = window.CDE_RULES.seq(s)[s.at]; return [...document.querySelectorAll('#dots button')].find((b) => b.dataset.id !== right).dataset.id; });
   await page.click(`#dots [data-id="${wrong}"]`);
-  await expect(page.locator('#clue')).toHaveText('Not this dot.'); expect(await page.evaluate(() => window.CDE_GAME.roundKey)).toBe('0:4');
+  await expect(page.locator('#todo.msg')).toHaveText('Not this dot.'); expect(await page.evaluate(() => window.CDE_GAME.roundKey)).toBe('0:4');
 });
 
 test('on paper: one page for a level with its letters, start dots, arrows and empty lines, and nothing of the game', async ({ page }) => {
