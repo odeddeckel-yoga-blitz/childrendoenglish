@@ -41,7 +41,8 @@ export function openGame(id, search = '', { skip = [] } = {}) {
 
   document.documentElement.className = ''; document.documentElement.removeAttribute('dir');
   document.body.innerHTML = html.slice(html.indexOf('<body'), html.indexOf('</body>')).replace(/<body[^>]*>/, '').replace(/<script[^>]*src=[^>]*><\/script>/g, '');
-  for (const [, src] of html.matchAll(/<script src="(\.[^"]+)" defer><\/script>/g)) {
+  // a script without defer (go-on.js) runs while the page is read, so before the others
+  for (const src of [/<script src="(\.[^"]+)"><\/script>/g, /<script src="(\.[^"]+)" defer><\/script>/g].flatMap((re) => [...html.matchAll(re)].map((m) => m[1]))) {
     if (skip.some((s) => src.endsWith(s))) continue;
     new Function(read(path.join(id, src)))();
   }
@@ -51,7 +52,7 @@ export function closeGame() {
   undo.reverse().forEach((f) => f()); undo = [];
   document.body.innerHTML = ''; document.head.querySelectorAll('style,script').forEach((s) => s.remove());
   document.documentElement.className = '';
-  for (const k of ['CDE_WAY', 'CDE_NOW', 'CDE_LEVEL', 'CDE_END', 'CDE_STRINGS', 'CDE_LANG', 'CDE_GAME_TOPICS', 'CDE_BANK', 'CDE_WORDMEM', 'CDE_WORD', 'cdeSay', 'cdeSayDone', 'cdeHush', 'cdePreload', 'cdeWatch', 'cdeNoSound', 'CDE_DRAWN',
+  for (const k of ['CDE_GO', 'CDE_WAY', 'CDE_NOW', 'CDE_LEVEL', 'CDE_END', 'CDE_STRINGS', 'CDE_LANG', 'CDE_GAME_TOPICS', 'CDE_BANK', 'CDE_WORDMEM', 'CDE_WORD', 'cdeSay', 'cdeSayDone', 'cdeHush', 'cdePreload', 'cdeWatch', 'cdeNoSound', 'CDE_DRAWN',
     'WZ', 'SF', 'CC', 'OO', 'WM', 'OPP', 'TF', 'FE', 'SB', 'BS', 'SS', 'LD', 'SL', 'ML', 'PB', 'S', 'GR', 'GR_BANK', 'CDE_GRAMMAR', 'WI_SCENE']) delete window[k];
 }
 export const tick = async (ms = 0) => { await vi.advanceTimersByTimeAsync(ms); };

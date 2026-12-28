@@ -148,7 +148,7 @@ function render(again){
     S.missed=true;
     var hs=app.querySelector('.hearts'); if(hs) hs.parentNode.replaceChild(hearts(),hs);
     var s2=slotEl(S.pos); s2.textContent=need; s2.className='slot shown';
-    if(S.hearts<=0){ S.over=true; stop(); beacon('ld','l'+(S.lvl+1)+'_over'); fb.innerHTML=T('overTitle'); if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,fail:true}); return setTimeout(function(){ if(live()) render(true); }, 1400); }
+    if(S.hearts<=0){ S.over=true; stop(); beacon('ld','l'+(S.lvl+1)+'_over'); fb.innerHTML=T('overTitle'); if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,fail:true}); if(window.CDE_GO) CDE_GO.done(S.lvl,0); return setTimeout(function(){ if(live()) render(true); }, 1400); }
     var parts=T('nowCatch').split('{L}');
     fb.textContent='';
     parts.forEach(function(p,j){ fb.appendChild(document.createTextNode(p)); if(j<parts.length-1){ var b=el('b','en',need); b.setAttribute('lang','en'); fb.appendChild(b); } });
@@ -219,7 +219,7 @@ function next(){
   roundId++; stop();
   S.round++;
   if(S.round<ROUNDS) return render();
-  beacon('g_lvl',GAME);
+  beacon('g_lvl',GAME); if(window.CDE_GO) CDE_GO.done(S.lvl,S.score>=ROUNDS-1?2:1);
   app.textContent=''; field=null;
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
   var box=el('div','card');
@@ -238,10 +238,10 @@ function renderEnd(){
   box.appendChild(elh('h2',null,T('allDone')));
   box.appendChild(el('p',null,T(S.misses?'endSome':'allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button'; again.id='againBtn';
-  again.addEventListener('click',function(){ S.misses=0; startLevel(0); });
+  again.addEventListener('click',function(){ S.misses=0; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
-  if(window.CDE_END) CDE_END({game:GAME,again:again,good:S.misses<=4});
+  if(window.CDE_END) CDE_END({game:GAME,again:again,good:window.CDE_GO?CDE_GO.fair(S.misses,4):S.misses<=4});
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
@@ -250,7 +250,7 @@ CT.chips(GAME,{after:document.getElementById('startBtn'),now:TOPIC,pick:function
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;
-  startLevel(0);
+  startLevel(window.CDE_GO?CDE_GO.at():0);
 });
 
 /* ---------- test/debug contract (real input paths only) ---------- */

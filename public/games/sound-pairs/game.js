@@ -282,7 +282,7 @@ function nextRound(){
   S.round++;
   if(S.round<ROUNDS) return renderRound();
   beacon('g_lvl','sound-pairs');
-  var stars=S.score===ROUNDS?3:S.score>=6?2:1;
+  var stars=S.score===ROUNDS?3:S.score>=6?2:1; if(window.CDE_GO) CDE_GO.done(S.lvl,stars);
   try{ var best=JSON.parse(localStorage.getItem('cde_sp_best')||'{}'); var k=LEVELS[S.lvl].id; if(!(best[k]>=stars)){ best[k]=stars; localStorage.setItem('cde_sp_best',JSON.stringify(best)); } }catch(e){}
   app.textContent='';
   var last=S.lvl===LEVELS.length-1;
@@ -305,7 +305,7 @@ function renderEnd(){
   if(worst){ box.appendChild(el('p',null,T('hardest'))); var w=el('p','hard',worst.label[LANG]||worst.label.en); w.setAttribute('dir','ltr'); box.appendChild(w); }
   else box.appendChild(el('p',null,T('allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button';
-  again.addEventListener('click',function(){ S.misses={}; startLevel(0); });
+  again.addEventListener('click',function(){ S.misses={}; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
   if(window.CDE_END) CDE_END({game:'sound-pairs',again:again,good:true}); // all levels done → next game leads
@@ -315,6 +315,6 @@ function renderEnd(){
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start','sound-pairs'); }
   document.getElementById('menu').hidden=true;
-  startLevel(0);
+  startLevel(window.CDE_GO?CDE_GO.at():0);
 });
 })();

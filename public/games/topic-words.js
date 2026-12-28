@@ -118,9 +118,10 @@
     [''].concat(W.topicsOf(game)).forEach(function(t){
       var b=document.createElement('button'), n=t?W.topicName(t):ANY[L]; b.type='button'; b.setAttribute('data-topic',t||'mixed'); b.setAttribute('aria-pressed',String(t===now));
       b.innerHTML=t&&window.CDE_IC?window.CDE_IC(ICON[t]):''; b.appendChild(document.createTextNode(n.charAt(0).toUpperCase()+n.slice(1)));
-      b.addEventListener('click',function(){ now=t; [].forEach.call(box.children,function(c){ c.setAttribute('aria-pressed',String(c===b)); }); o.pick(t); });
+      b.addEventListener('click',function(){ now=t; [].forEach.call(box.children,function(c){ c.setAttribute('aria-pressed',String(c===b)); }); o.pick(t); if(window.CDE_GO) window.CDE_GO.topic(t); });
       box.appendChild(b);
     });
+    if(window.CDE_GO) window.CDE_GO.topic(now);   // each topic has its own place (go-on.js)
     if(!box.parentNode) o.after.parentNode.insertBefore(box,o.after.nextSibling);
     return box;
   }

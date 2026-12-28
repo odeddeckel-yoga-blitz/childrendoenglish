@@ -17,7 +17,7 @@ export function hubData(ranked, { snap, lang, idsOf }) {
     })),
     topics: Object.fromEntries(Object.keys(TOPICS).map((c) => [c, topicName(c, lang)])),
     day: dayTurns(ranked, snap),
-    txt: Object.fromEntries(['cont', 'tryNext', 'again', 'myWords', 'myWordsP'].map((k) => [k, say(lang, k)])),
+    txt: Object.fromEntries(['cont', 'tryNext', 'myWords', 'myWordsP', 'due', 'level'].map((k) => [k, say(lang, k)])),
   };
 }
 
@@ -44,6 +44,8 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
 <section class="back" id="back" aria-label="${say(lang, 'back').replace(/<[^>]+>/g, '')}" data-hub='${JSON.stringify(hubData(ranked, { snap, lang, idsOf })).replace(/&/g, '&amp;').replace(/'/g, '&#39;')}'><div class="back-h"><p>${say(lang, 'back')}</p><button type="button" id="fresh" data-h="fresh">${say(lang, 'fresh')}</button></div><div class="back-r" id="back-r" data-h="back"></div></section>
 <template id="days">${others.map((id) => dayCard(byId[id], lang, false)).join('')}</template><div id="day"></div>
 <script src="/games/fit.js"></script>
+<script src="/games/go-on.js"></script>
+<script src="/word-mem.js"></script>
 <script src="/hub-first.js"></script>
 ${dayCard(main, lang, true)}
 <h2 id="start">${say(lang, 'startH')}</h2><p>${say(lang, 'startP')}</p>

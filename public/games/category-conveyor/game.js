@@ -333,6 +333,7 @@ function levelUp(){
     toast(CDE_IC('zap')+' ' + L10N('lv','LV ') + S.level + ' — ' + (bins().length) + L10N('bins',' BINS!'));
     learnBeacon('g_lvl');
     if(window.CDE_LEVEL) CDE_LEVEL({game:'category-conveyor',level:S.level-1});
+    if(window.CDE_GO) CDE_GO.done(S.level-2, 3);
   } else {
     toast(L10N('fasterBelt',CDE_IC('zap')+' FASTER BELT!'));
   }
@@ -341,6 +342,7 @@ function levelUp(){
 
 function gameOver(){
   S.playing = false;
+  if(window.CDE_GO) CDE_GO.done(S.level-1, 0);
   learnBeacon('g_cmp');
   try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
   const isBest = S.score > 0 && S.score > S.runStartBest;
@@ -549,10 +551,11 @@ function show(s){
 }
 
 /* ---------------- lifecycle ---------------- */
-function start(){
+// from = levels already behind this child (go-on.js): the bins of that level, on the slow belt of a new run
+function start(from = 0){
   Object.assign(S, {
     playing:true, items:[], parts:[], flights:[], shake:0, beltOff:0,
-    score:0, shields:3, level:1, streak:0, combo:0, fastStreak:0, sortedInLevel:0,
+    score:0, shields:3, level:1 + from, streak:0, combo:0, fastStreak:0, sortedInLevel:0,
     speedMul:1, spawnT:0.2, spawnInt:3.6, sorted:0, lastWordId:null, lastOk:false,
   });
   S.runStartBest = S.best; newRun();
@@ -569,10 +572,10 @@ function toggleMute(){
   if(muted){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
 }
 
-$('startBtn').addEventListener('click', start);
+$('startBtn').addEventListener('click', () => start(window.CDE_GO ? CDE_GO.at() : 0));
 CDE_WAY.topic(TOPIC);
 CT.chips('category-conveyor', { after:$('startBtn'), now:TOPIC, pick(t){ TOPIC = t; CDE_WAY.topic(t); } });
-$('againBtn').addEventListener('click', start);
+$('againBtn').addEventListener('click', () => start(window.CDE_GO ? CDE_GO.from() : 0));
 $('mute').addEventListener('click', toggleMute);
 /* keyboard: 1-4 tap the bins left-to-right */
 window.addEventListener('keydown', e => {
