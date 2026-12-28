@@ -24,6 +24,28 @@
       });
     } catch (e) {}
   };
+  /* A device whose sound output hangs: a clip is loaded and "plays", but its time stays at 0 and neither an end nor an error
+   * ever comes. cdeWatch(clip, giveUp) looks at one clip: after STUCK ms like that nobody waits for it any more, and for the
+   * clips after it SHORT ms are enough. The time a clip needs to load does not count (a slow line is not a hanging output).
+   * Every clip is still asked for, so the first one that moves brings everything back.
+   * cdeNoSound(fn): fn runs when a child cannot hear this round's word: at once if that is known already. One fn at a time,
+   * so a round's own replaces the one before. */
+  var STUCK = 1500, SHORT = 400, STEP = 100, hangs = false, dead = null, eye = null, unheard = null;
+  window.cdeWatch = function (c, giveUp) {
+    var still = 0; dead = null; clearTimeout(eye);
+    eye = setTimeout(function look() {
+      if (c.ended || c.currentTime > 0) { hangs = false; dead = null; return; }
+      if (c.error || (c.paused && c.readyState >= 3)) return;
+      still = c.readyState >= 3 ? still + STEP : 0;
+      if (dead !== c && still >= (hangs ? SHORT : STUCK)) {
+        var first = !hangs; hangs = true; dead = c;
+        if (first && unheard) unheard();
+        if (giveUp) giveUp();
+      }
+      eye = setTimeout(look, STEP);   // it may still start: a headset that wakes up late
+    }, STEP);
+  };
+  window.cdeNoSound = function (fn) { unheard = fn; if (hangs && fn) fn(); };
   /* src (optional): play this file instead of /audio/<word>.mp3 (True or False's sentence clips). */
   window.cdeSay = function (text, fallback, src) {
     try {
@@ -39,26 +61,29 @@
       clip.__cdeFail = fail;
       clip.addEventListener('error', fail, { once: true });
       var p = clip.play();
+      window.cdeWatch(clip);
       /* NotAllowedError = blocked autoplay (TTS would be blocked too); AbortError = this clip was cut by the next
        * cdeSay — neither is a load failure, and a fallback there spoke the device voice over the new word (11-07). */
       if (p && p.catch) p.catch(function (e) { if (!e || (e.name !== 'NotAllowedError' && e.name !== 'AbortError')) fail(); });
     } catch (e) { if (fallback) fallback(); }
   };
-  /* cb once the word (clip or TTS) has finished, or after capMs; at once if nothing is playing. A round must not
-   * start while the last word is still playing (kit §8g; 11-07 speech-sync: on a slow line Spelling Forge's reveal
-   * word ran ~330 ms into the next round). */
+  /* cb once the word (clip or TTS) has finished or cannot be heard (cdeWatch), or after capMs; at once if nothing is playing.
+   * A round must not start while the last word is still playing (kit §8g; 11-07 speech-sync: on a slow line Spelling
+   * Forge's reveal word ran ~330 ms into the next round). */
   /* Stop the current word now (a screen the child left must not keep talking). */
   window.cdeHush = function () {
+    clearTimeout(eye);
     try { if (clip) clip.pause(); } catch (e) {}
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   };
   window.cdeSayDone = function (capMs, cb) {
     var tts = function () { try { return !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch (e) { return false; } };
-    var playing = clip && !clip.ended && !clip.error && (!clip.paused || clip.readyState < 3);
-    if (!playing && !tts()) return cb();
+    var go = function () { if (clip && dead === clip) try { clip.pause(); } catch (e) {} cb(); };   // it must not wake up over what comes next
+    var playing = clip && dead !== clip && !clip.ended && !clip.error && (!clip.paused || clip.readyState < 3);
+    if (!playing && !tts()) return go();
     var fired = false, poll = null, t = null;
-    var done = function () { if (fired) return; fired = true; clearTimeout(t); clearInterval(poll); cb(); };
+    var done = function () { if (fired) return; fired = true; clearTimeout(t); clearInterval(poll); go(); };
     t = setTimeout(done, capMs);
-    poll = setInterval(function () { if ((!clip || clip.ended || clip.error || (clip.paused && clip.readyState >= 3)) && !tts()) done(); }, 80);
+    poll = setInterval(function () { if ((!clip || dead === clip || clip.ended || clip.error || (clip.paused && clip.readyState >= 3)) && !tts()) done(); }, 80);
   };
 })();

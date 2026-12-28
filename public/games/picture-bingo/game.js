@@ -173,6 +173,7 @@ function render(){
   else if(lv.decoys) fb.textContent=T('tip3');
 }
 
+function sayText(s,lang){ var t=sayBtn.querySelector('span'); t.textContent=s; t.lang=lang; t.dir=lang==='he'?'rtl':'ltr'; }
 function nextCall(){
   token++; var my=token;
   var lv=levelOf(S.lvl);
@@ -188,6 +189,13 @@ function nextCall(){
   callLbl.textContent=T('call')+' '+S.callNo;
   if(!(S.lvl===0&&S.callNo===1)&&!(lv.decoys&&S.callNo===1)) fb.textContent='';
   S.busy=false;
+  sayText(T('again'),LANG);
+  // the clips cannot be heard on this device (word-audio.js): the word stands on the loudspeaker button; misses before that do not count
+  var was=[S.misses,S.totalMisses];
+  if(window.cdeNoSound) cdeNoSound(function(){
+    if(my!==token) return;
+    sayText(en(w),'en'); S.misses=was[0]; S.totalMisses=was[1]; S.wmMiss=false;
+  });
   // the new call number is painted first, then the word is spoken (never the other way round)
   requestAnimationFrame(function(){ setTimeout(function(){
     if(my!==token) return;

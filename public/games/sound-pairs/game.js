@@ -112,6 +112,7 @@ function play(word, done){
     clip=new Audio('/audio/pairs/'+word+'.mp3'+CLIPS);
     if(done) clip.onended=done;
     var p=clip.play(); if(p&&p.catch) p.catch(function(){ if(done) done(); });
+    if(window.cdeWatch){ var c=clip; cdeWatch(c,function(){ c.onended=null; if(done) done(); }); }
   }catch(e){ if(done) done(); }
 }
 function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
@@ -220,7 +221,7 @@ function renderRound(){
   say.addEventListener('click',function(){ play(r.target); });
   app.appendChild(say);
   var opts=el('div','opts');
-  var answered=false;
+  var answered=false, bad=null, written=false;
   r.order.forEach(function(w){
     var b=el('button','opt'); b.type='button'; b.setAttribute('data-word',w);
     b.appendChild(el('span','opt-en',w));
@@ -228,17 +229,17 @@ function renderRound(){
     b.addEventListener('click',function(){
       if(answered) return; answered=true;
       var ok=w===r.target;
-      if(!lv.quiet) beacon('mp',lv.id+'_'+(ok?'ok':'no'));
+      if(!lv.quiet&&!written) beacon('mp',lv.id+'_'+(ok?'ok':'no'));
       if(ok){
         S.score++; b.classList.add('ok');
         fb.innerHTML=T('right');
         setTimeout(function(){ if(live()) nextRound(); }, 900);
       } else {
         S.misses[lv.id]=(S.misses[lv.id]||0)+1;
-        b.classList.add('no');
+        b.classList.add('no'); bad=b;
         var right=opts.querySelector('[data-word="'+r.target+'"]'); right.classList.add('ok');
         fb.textContent='';
-        fb.appendChild(document.createTextNode(T('youHeard')+' '));
+        if(!written) fb.appendChild(document.createTextNode(T('youHeard')+' '));
         fb.appendChild(el('b','en',r.target));
         fb.appendChild(document.createTextNode(' — '+T('notWord')+' '));
         fb.appendChild(el('b','en',r.other));
@@ -266,6 +267,12 @@ function renderRound(){
   var fb=el('p','feedback'); fb.setAttribute('role','status'); app.appendChild(fb);
   var row=el('div','row'); app.appendChild(row);
   if(S.round===0) app.appendChild(el('p','tip',T('tip')));
+  // the clips cannot be heard on this device (word-audio.js): the word stands under the loudspeaker; a miss before that does not count
+  if(window.cdeNoSound) cdeNoSound(function(){
+    if(!live()) return;
+    if(!answered){ written=true; var w=el('p','opt-en',r.target); w.id='written'; w.lang='en'; w.style.margin='0 0 14px'; app.insertBefore(w,opts); }
+    if(bad){ bad.classList.remove('no'); bad=null; S.misses[lv.id]--; S.score++; }
+  });
   setTimeout(function(){ if(live()) play(r.target); }, 250);
 }
 
