@@ -151,6 +151,7 @@ test('level 3: the player taps the children who do not fit; one who fits stays a
   await page.locator(`.kid[data-i="${i}"]`).click();
   await expect(page.locator('#fact')).toHaveText(/^S?[Hh]e .+\. (He|She) stays\.$/);
   await expect(page.locator(`.kid[data-i="${i}"]`)).not.toHaveClass(/out/);
+  await page.waitForFunction(() => document.querySelectorAll('.kid:not(.out)').length === WI.on.length);   // the boys (or girls) of the first sentence sit down one after the other
   const before = await page.locator('.kid.out').count();
   await page.evaluate(() => WI.dbg.stepForTest());
   await expect(page.locator('.kid.out')).toHaveCount(before + 1);
