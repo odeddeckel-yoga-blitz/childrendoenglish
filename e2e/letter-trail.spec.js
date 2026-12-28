@@ -11,8 +11,14 @@ import { fitProblems, leak } from './lib/game-checks.mjs';
 const { C } = loadGame();
 const URL = '/games/letter-trail/index.html', SHOTS = process.env.LT_SHOTS, OY = 40;
 test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, deviceScaleFactor: 1 });
+// the sizes are set here, so one project is enough
+test.beforeEach(async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'runs once, in the phone project');
+  await page.emulateMedia({ reducedMotion: 'reduce' });   // the pulsing button and the beating start dot never stand still for Playwright
+});
 
 async function open(page, lang = 'en', save = null) {
+  // (with reduced motion the snail shows a whole stroke at a time instead of walking it)
   const seen = { errs: [] };
   page.on('pageerror', (e) => seen.errs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) seen.errs.push(m.text()); });
@@ -65,7 +71,7 @@ for (const lang of ['en', 'he']) {
     await shot(page, `${lang}-360-2-trace`);
     expect(await page.evaluate(() => window.LT.tr.k)).toBeGreaterThan(15);
     const px = await at(page), k = await page.evaluate(() => window.LT.tr.k);
-    await draw(page, [[[30, 60], [330, 70], [30, 330]]]);   // off the path: nothing moves, nothing is lost
+    await draw(page, [[[20, 60], [340, 60], [340, 330]]]);   // off the path, round the edge of the pad: nothing moves, nothing is lost
     expect(await page.evaluate(() => window.LT.tr.k)).toBe(k);
     await draw(page, [model('c')[0].slice(Math.floor(model('c')[0].length * 0.5))]);
     await calm(page); expect(await step(page)).toBe('dot c');
@@ -113,11 +119,11 @@ test('320 px: the pad is as wide as the phone allows, everything is on the first
   const client = await page.context().newCDPSession(page), px = await at(page), pts = model('c')[0].map(px);
   const touch = (type, list) => client.send('Input.dispatchTouchEvent', { type, touchPoints: list.map(([x, y], id) => ({ x, y, id, radiusX: 8, radiusY: 8 })) });
   // one finger traces half; a second finger comes down and both move: only the first one writes
-  await touch('touchStart', [pts[0]]); for (const q of pts.slice(1, 30)) await touch('touchMove', [q]);
-  const k = await page.evaluate(() => window.LT.tr.k); expect(k).toBeGreaterThan(15);
-  await touch('touchStart', [pts[29], px([300, 320])]); await touch('touchMove', [pts[29], px([300, 60])]); await touch('touchMove', [pts[29], px([40, 60])]);
+  await touch('touchStart', [pts[0]]); for (const q of pts.slice(1, 15)) await touch('touchMove', [q]);
+  const k = await page.evaluate(() => window.LT.tr.k); expect(k).toBeGreaterThan(15); expect(await step(page)).toBe('trace c');
+  await touch('touchStart', [pts[14], px([300, 320])]); await touch('touchMove', [pts[14], px([300, 60])]); await touch('touchMove', [pts[14], px([40, 60])]);
   expect(await page.evaluate(() => window.LT.tr.k)).toBe(k);
-  for (const q of pts.slice(30)) await touch('touchMove', [q, px([40, 60])]);
+  for (const q of pts.slice(15)) await touch('touchMove', [q, px([40, 60])]);
   await touch('touchEnd', []);
   await calm(page); expect(await step(page)).toBe('dot c');
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
