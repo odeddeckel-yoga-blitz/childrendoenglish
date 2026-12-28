@@ -10,7 +10,8 @@
    lines, starts and directions true. */
 window.CDE_DATA = (function(){
   'use strict';
-  var BOWL = 'M87,122 A48,150,48,50,-35,-325';   // the "c" that a, d, g and q begin with
+  // the "c" that a, d, g and q begin with: it comes round to where the stem stands (96), so the stem is one upright line
+  var BOWL = 'M87,122 A48,150,48,50,-35,-360', ROUND = 'M48,100 A48,150,48,50,-90,-450';
   var LETTERS = {
     a: [BOWL + ' L96,100 L96,200'],
     b: ['M10,0 L10,200 L10,150 A55,150,45,50,180,540'],
@@ -66,12 +67,21 @@ window.CDE_DATA = (function(){
     Z: ['M10,0 L110,0 L10,200 L110,200']
   };
   var ALSO = {
-    q: [[BOWL + ' L96,100 L96,300']],                                                   // no flick
+    // in two parts, as many schools teach them: the round part from the top, a lift, the stem
+    a: [[ROUND, 'M96,100 L96,200']], d: [[ROUND, 'M96,0 L96,200']], g: [[ROUND, 'M96,100 L96,250 A51,250,45,45,0,150']],
+    q: [[BOWL + ' L96,100 L96,300'], [ROUND, 'M96,100 L96,294 L120,268'], [ROUND, 'M96,100 L96,300']],   // no flick · in two parts
+
     y: [['M10,100 L10,160 A50,160,40,40,180,0 L90,100 L90,255 A50,255,40,42,0,150']],   // round, with a hook
     k: [['M10,0 L10,200', 'M80,100 L12,152', 'M12,152 L85,200']],                       // three strokes
     u: [['M10,100 L10,160 A50,160,40,40,180,0 L90,100']],                               // no last line down
     I: [['M45,0 L45,200']],                                                             // one line
     J: [['M80,0 L80,150 A40,150,40,50,0,170', 'M40,0 L120,0']]                          // with a bar
+  };
+  // A round letter may begin anywhere, as long as it goes the right way round. Taken when o is asked; never the reason to call
+  // somebody's c an o (a c is nearly an o begun at three o'clock).
+  var ANY = {
+    o: [['M100,150 A50,150,50,50,0,-360'], ['M50,200 A50,150,50,50,90,-270'], ['M0,150 A50,150,50,50,180,-180']],
+    O: [['M145,100 A75,100,70,100,0,-360'], ['M75,200 A75,100,70,100,90,-270'], ['M5,100 A75,100,70,100,180,-180']]
   };
   // word: [Hebrew, Spanish, clip]; taken from src/data (word-bank.js), every one has a picture in /images/
   var WORDS = {
@@ -121,5 +131,5 @@ window.CDE_DATA = (function(){
     plan.push({ kind: 'word', word: L.word });
     L.plan = plan; L.rounds = plan.length; L.pick = 'trace';
   });
-  return { LETTERS: LETTERS, ALSO: ALSO, WORDS: WORDS, KEY: KEY, LEVELS: LEVELS };
+  return { LETTERS: LETTERS, ALSO: ALSO, ANY: ANY, WORDS: WORDS, KEY: KEY, LEVELS: LEVELS };
 })();

@@ -22,12 +22,17 @@ var G = window.CDE_SHELL({
   help: help
 });
 var S = G.S, T = G.T, IC = window.CDE_IC;
-// what this game keeps beside the level: only letters and a day
+// What this game keeps beside the level: the letters learnt (in the order they were last asked), the letters that were hard, and
+// the day of the last game. Not in Spanish or Arabic: those privacy pages do not name it (the same rule as ../fit.js). There
+// the game plays the same; only the letters of earlier days do not come back first.
+var KEEPS = !window.CDE_FIT || window.CDE_FIT.keeps(LANG), K = { known: '', shaky: '', day: 0 };
 (function(){
   var old = {}, letters = function(v){ return typeof v === 'string' && /^[A-Za-z]{0,52}$/.test(v) ? v : ''; };
   try{ old = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){}
-  S.known = letters(old.known); S.shaky = letters(old.shaky); S.day = old.day > 20000000 && old.day < 99999999 ? Math.floor(old.day) : 0;
+  if(KEEPS) K = { known: letters(old.known), shaky: letters(old.shaky), day: old.day > 20000000 && old.day < 99999999 ? Math.floor(old.day) : 0 };
+  keep();
 })();
+function keep(){ if(KEEPS){ S.known = K.known; S.shaky = K.shaky; S.day = K.day; } }   // S is what the shell saves
 function today(){ var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 function has(list, ch){ return list.indexOf(ch) >= 0; }
 function later(fn, ms){ var my = gen; return setTimeout(function(){ if(my === gen) fn(); }, ms); }
@@ -36,10 +41,10 @@ function calm(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)
 // ---------- a task and its steps ----------
 function deal(){
   var warm = '';
-  // on a later day: two letters from before come first, the shaky ones before the oldest
-  if(S.day && S.day !== today() && S.known) warm = S.known.split('').filter(function(ch){ return has(S.shaky, ch); }).concat(S.known.split('').filter(function(ch){ return !has(S.shaky, ch); })).slice(0, 2).join('');
-  S.day = today();
-  R = C.deal(S.lvl, S.round, Math.random, { shaky: S.shaky, warm: warm });
+  // on a later day: two letters from before come first, the hard ones before the ones asked longest ago
+  if(K.day && K.day !== today() && K.known) warm = C.warmUp(K.known, K.shaky);
+  K.day = today(); keep();
+  R = C.deal(S.lvl, S.round, Math.random, { shaky: K.shaky, old: K.known, warm: warm });
   if(R.kind === 'word') R.steps.forEach(function(s, i){ if(!s.warm) s.slot = i - warm.length; });
   mine = {};
   road(); stepIn();
@@ -49,12 +54,12 @@ function big(ch){ return ch !== ch.toLowerCase(); }
 function slotOf(s){ var i, x; if(s.slot != null) return s.slot; for(i = R.i; i < R.steps.length; i++){ x = R.steps[i]; if(x.slot != null) return x.slot; } return -1; }
 function stepIn(){
   var s = C.now(R), w = wordOf(s), text, kind;
-  gen++; stopPen();
+  gen++; stopPen(); $('check').classList.remove('call');
   st = { tr: C.tracer(s.ch), strokes: [], cur: null, wait: false, show: false, timer: null, quiet: null };
   if(R.kind === 'word' && !s.warm) text = s.kind === 'mem' ? R.word.slice(0, slotOf(s)) + '_'.repeat(R.word.length - slotOf(s)) : R.word;
   else if(s.kind !== 'mem') text = w;
   else text = big(s.ch) ? s.ch.toLowerCase() : w.replace(s.ch, '_');
-  kind = s.warm ? 'warm' : s.kind !== 'mem' ? s.kind : R.kind === 'word' ? 'word' : big(s.ch) ? 'big' : 'mem';
+  kind = s.warm && !big(s.ch) ? 'warm' : s.kind !== 'mem' ? s.kind : R.kind === 'word' ? 'word' : big(s.ch) ? 'big' : 'mem';
   D.LEVELS[S.lvl].pick = SAY[kind].pick; todo();
   G.ask({ say: [D.WORDS[w][2]], text: text, tr: LANG === 'en' ? '' : D.WORDS[w][LANG === 'he' ? 0 : 1] });
   key(); pad();
@@ -72,9 +77,10 @@ function todo(){
 }
 function wake(){ if(live) return; live = true; if(st && st.due){ st.due = false; demo(); } }
 function learnt(s, clean){
-  if((R.kind === 'alone' || R.kind === 'quick') && !has(S.known, s.ch)) S.known += s.ch;
-  if(s.helped || s.back || s.again){ if(!has(S.shaky, s.ch)) S.shaky += s.ch; }
-  else if(clean && s.kind === 'mem' && R.kind !== 'alone' && R.kind !== 'quick') S.shaky = S.shaky.replace(s.ch, '');
+  if(s.kind === 'mem' || s.helped) K.known = C.asked(K.known, s.ch, R.kind === 'alone' || R.kind === 'quick');   // asked just now: it goes to the end of the row
+  if(s.helped || s.back || s.again){ if(!has(K.shaky, s.ch)) K.shaky += s.ch; }
+  else if(clean && s.kind === 'mem' && R.kind !== 'alone' && R.kind !== 'quick') K.shaky = K.shaky.replace(s.ch, '');
+  keep();
 }
 // the letter of this step is written
 function stepDone(how){
@@ -84,7 +90,7 @@ function stepDone(how){
   if(how === 'done'){ tools(); road(true); G.done([D.WORDS[wordOf(s)][2]]); return; }
   later(stepIn, dotsOn || !live ? 350 : 500);
 }
-function whyText(why, like){ return why === 'other' ? T('other').replace('{x}', like) : why === 'dot' ? T('dotGone') : why === 'direction' ? T('direction') : why === 'order' ? T('order') : T('unclear'); }
+function whyText(why, like){ return why === 'other' ? T('other').replace('{x}', like) : why === 'dot' ? T('dotGone') : why === 'direction' ? T('direction') : why === 'order' ? T('order') : why === 'way' ? T('way') : T('unclear'); }
 // not yet: true = the path comes back (the second time), false = the same lines once more
 function notYet(){
   var s = C.now(R), kind = s.kind, what;
@@ -142,6 +148,20 @@ function snailAt(ch, si, k){
   if(s.dot || d < 2){ dx = 1; dy = 0; d = 1; }
   $('snail').innerHTML = SNAIL; $('snail').setAttribute('transform', 'translate(' + (p[0] + ox(ch) - 36 * dx / d - 28).toFixed(1) + ' ' + (p[1] + OY - 36 * dy / d - 22).toFixed(1) + ') scale(.82)');
 }
+// Where the number of each stroke stands: at its start, and when an earlier stroke starts on the same point or near it (A, B, D,
+// E, F, M, N, P, R, the bars of I), beside that number, on the side its own start lies. r = how large a number is drawn.
+function numbers(all, r){
+  var at = [];
+  all.forEach(function(q, i){
+    var x = q.p[0][0], y = q.p[0][1], turn, j;
+    for(turn = 0; turn < 6; turn++){
+      for(j = 0; j < i; j++) if(Math.abs(at[j][1] - y) < 2 * r && Math.abs(at[j][0] - x) < 2 * r + 2){ x = at[j][0] + (q.p[0][0] < all[j].p[0][0] ? -1 : 1) * (2 * r + 4); break; }
+      if(j === i) break;
+    }
+    at.push([x, y]);
+  });
+  return at;
+}
 function guide(){
   var s = C.now(R), all = C.letter(s.ch).s, x = ox(s.ch), html = '', from = st.tr.s;
   if(s.kind !== 'trace' && s.kind !== 'dot'){ $('guide').innerHTML = ''; return; }
@@ -161,8 +181,10 @@ function guide(){
       }
     }
     // the number stands above the dot, where neither hand covers it
+    // ... and beside the number of an earlier stroke that starts on the same point (A, B, D, E, F, M, N, P, R)
+    var nx = numbers(all, 12)[i][0] + x;
     html += '<g class="' + (now ? '' : 'later') + '"><circle class="start' + (now ? ' here' : '') + '" cx="' + cx + '" cy="' + cy + '" r="' + (now ? 13 : 9) + '"/>' +
-      (all.length > 1 ? '<circle class="num" cx="' + cx + '" cy="' + (cy - 27) + '" r="12"/><text x="' + cx + '" y="' + (cy - 20.5) + '">' + (i + 1) + '</text>' : '') + '</g>';
+      (all.length > 1 ? '<circle class="num" cx="' + nx + '" cy="' + (cy - 27) + '" r="12"/><text x="' + nx + '" y="' + (cy - 20.5) + '">' + (i + 1) + '</text>' : '') + '</g>';
   });
   $('guide').innerHTML = html;
 }
@@ -185,7 +207,7 @@ function pad(){
 // ---------- watch: the snail writes the letter ----------
 function demo(then){
   var s = C.now(R), f = C.letter(s.ch), d = { s: 0, k: 0 }, my = gen, slow = calm();
-  st.show = true; $('trail').classList.add('show'); st.tr = C.tracer(s.ch); guide();
+  st.show = true; st.kept = null; $('trail').classList.add('show'); st.tr = C.tracer(s.ch); guide();
   (function tick(){
     if(my !== gen || !st.show) return;
     var q = f.s[d.s];
@@ -197,22 +219,38 @@ function demo(then){
     setTimeout(tick, 30);
   })();
 }
-function endDemo(){ var s = C.now(R); st.show = false; st.tr = C.tracer(s.ch); $('trail').classList.remove('show'); trail(); guide(); snailAt(s.ch, 0, 0); }
+function endDemo(){ var s = C.now(R), t = C.tracer(s.ch); if(st.kept){ t.s = st.kept.s; t.k = st.kept.k; } st.kept = null; st.show = false; st.tr = t; $('trail').classList.remove('show'); trail(); guide(); snailAt(s.ch, t.s, t.k); }
+// the snail shows once more the stroke that is to be written, from where the trail stands; what is traced stays
+function showWay(){
+  var s = C.now(R), keep = { s: st.tr.s, k: st.tr.k }, q = C.letter(s.ch).s[keep.s], d = keep.k, my = gen, slow = calm();
+  if(st.show || !q || q.dot) return;
+  stopPen(); st.show = true; st.kept = keep; $('trail').classList.add('show');
+  (function tick(){
+    if(my !== gen || !st.show) return;
+    if(d >= q.p.length - 1){ later(function(){ if(st.show) endDemo(); }, 500); return; }
+    d = slow ? q.p.length - 1 : Math.min(q.p.length - 1, d + 2);
+    $('trail').innerHTML = upTo(s.ch, keep.s, d); snailAt(s.ch, keep.s, d);
+    setTimeout(tick, 30);
+  })();
+}
 // after a letter written alone: the model, written by the snail over the child's own letter
-function model(s, then){
+// (true: at its own size on the lines, to show how tall the letter is)
+function model(s, then, true_){
   var f = C.letter(s.ch), d = { s: 0, k: 0 }, my = gen, b = f.box, kb, k = 1, dx = ox(s.ch), dy = OY, all = [].concat.apply([], st.strokes);
-  if(all.length){   // laid over what was written: its size and its place, within reason
+  if(all.length && !true_){   // laid over what was written: its size and its place, within reason
     kb = C.box(all); k = Math.min(1.5, Math.max(0.45, Math.max(kb.x1 - kb.x0, kb.y1 - kb.y0) / Math.max(b.x1 - b.x0, b.y1 - b.y0)));
     dx = (kb.x0 + kb.x1) / 2 - k * (b.x0 + b.x1) / 2; dy = (kb.y0 + kb.y1) / 2 - k * (b.y0 + b.y1) / 2;
   }
   var draw = function(){ $('over').innerHTML = '<g transform="translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ') scale(' + k.toFixed(3) + ')">' + f.s.map(function(q, i){ return i < d.s ? line(q.p, 0, 0) : i === d.s && d.k > 0 ? line(q.p.slice(0, d.k + 1), 0, 0) : ''; }).join('') + '</g>'; };
-  $('ink').classList.add('under'); $('guide').innerHTML = '';
+  // the snail writes it: it stands at the point that is written, as in the show
+  var snail = function(){ var q = f.s[Math.min(d.s, f.s.length - 1)], p = q.p[d.s >= f.s.length ? q.p.length - 1 : Math.min(d.k, q.p.length - 1)]; $('snail').innerHTML = SNAIL; $('snail').setAttribute('transform', 'translate(' + (dx + k * p[0] - 50).toFixed(1) + ' ' + (dy + k * p[1] - 44).toFixed(1) + ') scale(.82)'); };
+  $('ink').classList.add('under'); $('guide').innerHTML = ''; snail();
   (function tick(){
     if(my !== gen) return;
     var q = f.s[d.s];
-    if(!q){ later(then, 900); return; }
-    if(q.dot || d.k >= q.p.length - 1){ d.s++; d.k = 0; draw(); setTimeout(tick, 160); return; }
-    d.k = calm() ? q.p.length - 1 : Math.min(q.p.length - 1, d.k + 4); draw(); setTimeout(tick, 30);
+    if(!q){ later(function(){ $('snail').innerHTML = ''; then(); }, true_ ? 2600 : 900); return; }
+    if(q.dot || d.k >= q.p.length - 1){ d.s++; d.k = 0; draw(); snail(); setTimeout(tick, 160); return; }
+    d.k = calm() ? q.p.length - 1 : Math.min(q.p.length - 1, d.k + 4); draw(); snail(); setTimeout(tick, 30);
   })();
 }
 
@@ -221,11 +259,16 @@ function busy(){ return window.CDE_GAME.busy || !$('card').hidden || !st || st.w
 function where(e){ var r = $('pad').getBoundingClientRect(); return [(e.clientX - r.left) * W / (r.width || W), (e.clientY - r.top) * H / (r.height || H)]; }
 function stopPen(){ if(pen !== null){ try{ $('pad').releasePointerCapture(pen.id); }catch(e){} } pen = null; if(st){ clearTimeout(st.timer); clearTimeout(st.quiet); } }
 function lead(x, y){
-  var s = C.now(R), from = pen.last || [x, y], n = Math.max(1, Math.ceil(C.far(from, [x, y]) / 6)), i, moved = false, dx = ox(s.ch);
+  var s = C.now(R), from = pen.last || [x, y], n = Math.max(1, Math.ceil(C.far(from, [x, y]) / 6)), i, moved = false, dx = ox(s.ch), k0 = st.tr.s * 1000 + st.tr.k;
   for(i = 1; i <= n; i++) if(C.follow(st.tr, from[0] + (x - from[0]) * i / n - dx, from[1] + (y - from[1]) * i / n - OY, TOL)) moved = true;
   pen.last = [x, y];
+  if(st.tr.s * 1000 + st.tr.k !== k0) pen.wrote = true;
+  // the stroke is being written from its far end, or the round the other way: said at once, and the snail shows it again
+  if(!pen.wrote && !pen.told && C.against(st.tr, [pen.from[0] - dx, pen.from[1] - OY], [x - dx, y - OY], TOL)){
+    pen.told = true; clearTimeout(st.quiet); G.note(T('direction'), 3600); showWay(); return;
+  }
   if(!moved) return;
-  clearTimeout(st.quiet); $('snail').classList.remove('wait'); G.note('');
+  clearTimeout(st.quiet); $('snail').classList.remove('wait'); if(!pen.told) G.note('');
   trail(); guide(); snailAt(s.ch, st.tr.s, st.tr.k);
   if(C.traced(st.tr)){ stopPen(); stepDone(C.pass(R)); } else waits();
 }
@@ -242,7 +285,8 @@ function down(e){
   if(window.CDE_GAME.busy) return;
   G.ready();   // the word is said at the first touch; the stroke counts all the same
   var s = C.now(R), p = where(e);
-  pen = { id: e.pointerId, type: e.pointerType, last: null }; if(e.pointerType === 'pen') penAt = Date.now();
+  pen = { id: e.pointerId, type: e.pointerType, last: null, from: p }; if(e.pointerType === 'pen') penAt = Date.now();
+  C.lift(st.tr);
   try{ $('pad').setPointerCapture(e.pointerId); }catch(err){}
   clearTimeout(st.timer);
   if(s.kind === 'trace'){ lead(p[0], p[1]); if(pen) waits(); return; }
@@ -264,22 +308,32 @@ function up(e){
   if(pen === null || e.pointerId !== pen.id) return;
   var s = C.now(R);
   if(pen.type === 'pen') penAt = Date.now();
-  stopPen(); $('snail').classList.remove('wait');
+  stopPen(); $('snail').classList.remove('wait'); C.lift(st.tr);
   if(s.kind === 'trace' || !st.cur) return;
   st.strokes.push(st.cur); st.cur = null; ink(); tools();
-  // right: taken after a moment (a bar or a dot may still come). Not yet: the child gets time, or says "I am done".
-  if(C.judge(s.ch, st.strokes, SMALL).ok) st.timer = later(read, 700); else st.timer = later(read, 2600);
+  // Right: taken after a moment (a bar or a dot may still come). A possible beginning of the letter (the line of t before its bar,
+  // the round of a before its stem): the game waits, however long the child thinks; after a while it says how to go on, and
+  // never reads, wipes or counts it. The yellow button is the child's way to say "I am done". Anything else is read after a pause.
+  var r = C.judge(s.ch, st.strokes, SMALL);
+  if(r.ok) st.timer = later(read, 700);
+  else if(r.why !== 'direction' && r.why !== 'order' && C.begun(s.ch, st.strokes, SMALL)) st.timer = later(function(){ G.note(T('goOn'), 6000); $('check').classList.add('call'); }, 9000);
+  else st.timer = later(read, 2600);
 }
 function read(){
   var s = C.now(R), r;
   if(busy() || !st.strokes.length) return;
   clearTimeout(st.timer);
   r = C.judge(s.ch, st.strokes, SMALL);
+  $('check').classList.remove('call');
+  if(r.why === 'dot'){ G.note(T('dotGone'), 3600); return; }   // the line stays: the dot can still be added, and nothing is counted
   st.wait = true; tools();
   if(r.ok){
     if(s.slot != null) mine[s.slot] = st.strokes;
     key(true);
-    var how = C.pass(R); model(s, function(){ stepDone(how); });
+    // a capital written as small as a small letter: taken, with a word about its size and the model at its full height
+    var low = big(s.ch) && (function(){ var b = C.box([].concat.apply([], st.strokes)); return b.y1 - b.y0 < 130; })(), how = C.pass(R);
+    if(low) G.note(T('size'), 3400);
+    model(s, function(){ stepDone(how); }, low);
     return;
   }
   // the model over the child's letter is the answer; then the lines are empty again
@@ -362,7 +416,8 @@ function sheet(L){
       var p = q.p, j, a, r = k < 0.5 ? 22 : 15;   // on the small letters the number is drawn larger
       // on paper all arrows are there at once: each stands a little to the left of its way, so up and down the stem of d they are side by side
       if(strong && !q.dot) for(j = 9; j < p.length - 3; j += 13){ a = Math.atan2(p[j + 1][1] - p[j - 1][1], p[j + 1][0] - p[j - 1][0]); g += '<path d="M-4 -4L3 0L-4 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + (p[j][0] + 4.2 * Math.sin(a)).toFixed(1) + ' ' + (p[j][1] - 4.2 * Math.cos(a)).toFixed(1) + ') rotate(' + (a * 180 / Math.PI).toFixed(0) + ')"/>'; }
-      g += strong ? '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="' + r.toFixed(1) + '" fill="#fff" stroke="#18203a" stroke-width="' + (r / 4).toFixed(1) + '"/><text x="' + p[0][0] + '" y="' + (p[0][1] + r * 0.52).toFixed(1) + '" font-family="Arial,sans-serif" font-weight="700" font-size="' + (r * 1.45).toFixed(1) + '" text-anchor="middle" fill="#18203a">' + (i + 1) + '</text>'
+      var nx = numbers(f.s, r)[i][0];   // a second stroke from the same point: its number stands beside the first
+      g += strong ? '<circle class="num" cx="' + nx + '" cy="' + p[0][1] + '" r="' + r.toFixed(1) + '" fill="#fff" stroke="#18203a" stroke-width="' + (r / 4).toFixed(1) + '"/><text x="' + nx + '" y="' + (p[0][1] + r * 0.52).toFixed(1) + '" font-family="Arial,sans-serif" font-weight="700" font-size="' + (r * 1.45).toFixed(1) + '" text-anchor="middle" fill="#18203a">' + (i + 1) + '</text>'
         : '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="9" fill="#8a90a3"/>';
     });
     return { svg: g + '</g>', w: (f.box.x1 - f.box.x0) * k };
@@ -386,7 +441,7 @@ function print(levels){ $('sheets').innerHTML = levels.map(sheet).join(''); try{
 
 // ---------- the page's own buttons ----------
 $('wipe').innerHTML = IC('rotate-ccw'); $('wipe').setAttribute('aria-label', T('wipe')); $('check').innerHTML = IC('check'); $('check').setAttribute('aria-label', T('check'));
-$('wipe').addEventListener('click', function(){ if(busy()) return; clearTimeout(st.timer); st.strokes = []; st.cur = null; pad(); });
+$('wipe').addEventListener('click', function(){ if(busy()) return; clearTimeout(st.timer); $('check').classList.remove('call'); st.strokes = []; st.cur = null; pad(); });
 $('check').addEventListener('click', read);
 $('mode').addEventListener('click', function(){ wake(); if(st.show) endDemo(); setDots(!dotsOn); });
 $('hear').addEventListener('click', wake); $('show').addEventListener('click', function(){ wake(); if(st && !st.wait) key(); });

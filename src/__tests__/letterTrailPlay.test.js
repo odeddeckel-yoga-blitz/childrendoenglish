@@ -185,7 +185,7 @@ describe('writing alone', () => {
   };
   it('backwards: "the other way round", the lines are empty again; the second time the path comes back, and nothing is lost', async () => {
     const r = await alone(GAME, (p) => p.hand('c', { back: 'all' }), 2);
-    expect(r.notes[0]).toBe('The other way round. Watch the arrows.'); expect(r.kinds).toEqual(['mem', 'trace again']); expect(r.key).toBe('0:1');
+    expect(r.notes[0]).toBe('The other way round. Watch the snail.'); expect(r.kinds).toEqual(['mem', 'trace again']); expect(r.key).toBe('0:1');
     expect(r.p.$('#task').textContent).toBe(r.p.T('trace'));
     await r.p.trace('c'); await r.p.pass(700); expect(r.p.kind()).toBe('mem');
     await r.p.draw(r.p.hand('c')); await r.p.pass(6000);
@@ -193,7 +193,7 @@ describe('writing alone', () => {
     r.p.w.close();
   });
   it('another letter is named, a missing dot is missed, a scribble is looked at together; "I am done" asks at once and "rub out" costs nothing', async () => {
-    let r = await alone(GAME, (p) => p.hand('a')); expect(r.notes).toEqual(['This is a. Watch the snail.']); r.p.w.close();
+    let r = await alone(GAME, (p) => p.hand('a')); expect(r.notes).toEqual(['You wrote a. Watch the snail.']); r.p.w.close();
     r = await alone(GAME, () => [[[60, 60], [300, 90], [80, 200], [310, 300], [100, 120], [250, 330]]]); expect(r.notes).toEqual(['Let\'s look at it together.']); expect(r.kinds).toEqual(['mem']);
     const p = r.p;
     await p.draw(p.hand('a')); p.$('#wipe').click(); await p.pass(5000);
@@ -206,7 +206,7 @@ describe('writing alone', () => {
     const p = await open(GAME, 'he'); await p.start(); await p.to(2, 6);   // alone: t
     expect(p.LT().step.ch).toBe('t'); expect(p.$('#tray').dir).toBe('ltr'); expect(p.w.getComputedStyle(p.$('#world')).direction).toBe('ltr');
     await p.draw(p.hand('t', { back: [1] })); await p.pass(2700);
-    expect(p.note()).toBe('לכיוון השני. הסתכלו על החיצים.');
+    expect(p.note()).toBe('לכיוון השני. הסתכלו על החילזון.');
     p.w.close();
   });
   it('planted: a page that takes whatever was written passes the letter written backwards', async () => {
@@ -269,6 +269,141 @@ describe('what to do stays in sight, and nothing is said over the picture', () =
       }
     }
     p.w.close();
+  });
+});
+
+describe('after the review of 12-28: a pause, the direction while tracing, what is said, the numbers', () => {
+  const said = (p) => (p.$('#todo').classList.contains('msg') ? p.$('#todo').textContent : '');
+  const where = (ch) => { for (let l = 0; l < D.LEVELS.length; l++) { const r = D.LEVELS[l].plan.findIndex((t) => t.letter === ch && (t.kind === 'quick' || t.kind === 'learn')); if (r >= 0) return [l, r]; } return null; };
+  it('a child who stops to think loses nothing: the first line of t waits, after a long while a hint, never a wipe, never a lost try', async () => {
+    const p = await open(); await p.start(); await p.to(2, 6);   // t alone: the lines, then from memory
+    expect(p.LT().step).toMatchObject({ kind: 'copy', ch: 't' });
+    const t = p.hand('t');
+    await p.draw([t[0]]); await p.pass(5000);
+    expect([said(p), p.LT().ink, p.LT().step.miss, p.kind()]).toEqual(['', 1, 0, 'copy']); expect(p.$('#ink').innerHTML).toContain('<path');
+    await p.pass(6000);
+    expect([said(p), p.LT().ink, p.LT().step.miss]).toEqual([p.T('goOn'), 1, 0]); expect(p.$('#check').classList.contains('call')).toBe(true);
+    await p.pass(20000); expect([p.LT().ink, p.LT().step.miss, p.kind()]).toEqual([1, 0, 'copy']);   // and it goes on waiting
+    await p.draw([t[1]]); await p.pass(4000);
+    expect(p.kind()).toBe('mem');
+    // the button says "I am done" early: a t without its bar is then read as it stands
+    await p.draw([t[0]]); p.$('#check').click(); await p.pass(200); expect(said(p)).not.toBe(''); expect(p.LT().step.miss + p.LT().step.back).toBe(0);
+    await p.pass(6000); expect(p.LT().step.miss).toBe(1);
+    p.w.close();
+  });
+  it('i without its dot: "the dot is missing", the line stays and the dot can be added; no try is lost', async () => {
+    const p = await open(); await p.start(); await p.to(2, 3);
+    expect(p.LT().step).toMatchObject({ kind: 'copy', ch: 'i' });
+    const i = p.hand('i');
+    await p.draw([i[0]]); p.$('#check').click(); await p.pass(300);
+    expect(said(p)).toBe(p.T('dotGone')); await p.pass(5000);
+    expect([p.LT().ink, p.LT().step.miss, p.kind()]).toEqual([1, 0, 'copy']);
+    await p.draw([i[1]]); await p.pass(4000); expect(p.kind()).toBe('mem');
+    p.w.close();
+  });
+  it('tracing teaches the direction: the bar of t from the right is not taken, the game says so at once and the snail shows that stroke again; nothing traced is lost', async () => {
+    const p = await open(GAME, 'he'); await p.start(); await p.to(2, 5);
+    expect(p.LT().step).toMatchObject({ kind: 'trace', ch: 't' });
+    const [stem, bar] = p.path('t');
+    await p.draw([stem]); expect(p.LT().tr).toMatchObject({ s: 1, k: 0 });
+    p.ptr('pointerdown', ...bar.at(-1)); p.ptr('pointerup', ...bar.at(-1)); await p.pass(100);   // one touch on the far end
+    expect(p.LT().tr).toMatchObject({ s: 1, k: 0 }); expect(p.kind()).toBe('trace');
+    await p.draw([bar.slice().reverse()]); await p.pass(100);
+    expect(p.LT().tr).toMatchObject({ s: 1, k: 0 }); expect(p.kind()).toBe('trace');
+    expect(said(p)).toBe('לכיוון השני. הסתכלו על החילזון.'); expect(p.$('#snail').innerHTML).not.toBe(''); expect(p.$('#trail').classList.contains('show')).toBe(true);
+    await p.pass(4000);
+    expect(p.$('#trail').classList.contains('show')).toBe(false); expect(p.LT().tr).toMatchObject({ s: 1, k: 0 }); expect(p.$('#trail').innerHTML).toContain('<path');   // the stem is still there
+    await p.draw([bar]); await p.pass(700); expect(p.kind()).toBe('dot');
+    // a line from the bottom up, and o with the clock
+    await p.to(2, 0); await p.draw([p.path('l')[0].slice().reverse()]); await p.pass(100);
+    expect(said(p)).toBe('לכיוון השני. הסתכלו על החילזון.'); expect(p.LT().tr).toMatchObject({ s: 0, k: 0 });
+    await p.to(1, 0); await p.draw([p.path('o')[0].slice().reverse()]); await p.pass(100);
+    expect(said(p)).toBe('לכיוון השני. הסתכלו על החילזון.'); expect(p.kind()).toBe('trace');
+    p.w.close();
+  });
+  it('what is said names only what is on the pad: no arrows outside the printed sheet, and the snail is there whenever it is named', async () => {
+    const all = (lang) => Object.entries(new Function('window', `${GAME.files['l10n.js']}; return window.CDE_STRINGS`)({})[lang]);
+    for (const lang of ['en', 'he', 'es']) expect(all(lang).filter(([k, v]) => k !== 'sheetHow' && /arrow|חיצ|חץ|flecha/i.test(v)).map(([k]) => k), lang).toEqual([]);
+    const snail = /snail|חילזון|caracol/;
+    for (const lang of ['en', 'he', 'es']) {
+      const p = await open(GAME, lang); await p.start(); await p.to(0, 1);
+      await p.draw(p.hand('c')); await p.pass(4000);
+      for (const strokes of [p.hand('c', { back: 'all' }), p.hand('a')]) {
+        await p.draw(strokes); p.$('#check').click(); await p.pass(400);
+        expect(said(p), lang).toMatch(snail); expect(p.$('#snail').innerHTML, `${lang}: "${said(p)}" and no snail`).not.toBe('');
+        await p.pass(6000);
+        if (p.kind() !== 'mem') break;
+      }
+      p.w.close();
+    }
+  });
+  it('another letter is told as "You wrote a", never as "This is a"; a right picture written another way is not called another letter', async () => {
+    const p = await open(); await p.start(); await p.to(4, 3);   // b alone
+    expect(p.LT().step).toMatchObject({ kind: 'copy', ch: 'b' });
+    await p.draw(p.hand('d')); p.$('#check').click(); await p.pass(300);
+    expect(said(p)).toBe('You wrote d. Watch the snail.');
+    await p.pass(6000);
+    const b = C.letter('b').s[0].p, bowl = b.slice(Math.floor(b.length * 0.45)).reverse(), at = ([x, y]) => [x + C.ox('b'), y + OY];
+    await p.draw([b.slice(0, 51).map(at), bowl.map(at)]); p.$('#check').click(); await p.pass(300);   // the stem, then the bowl the other way round
+    expect(said(p)).toBe(p.T('way')); expect(said(p)).not.toMatch(/You wrote/);
+    p.w.close();
+  });
+  it('the number 1 of a stroke stays readable beside the 2 that starts on the same point: on the pad and on the sheet', async () => {
+    const p = await open(); await p.start();
+    for (const ch of 'ABDEFMNPR') {
+      await p.to(...where(ch)); expect(p.LT().step).toMatchObject({ kind: 'trace', ch });
+      const nums = [...p.$('#guide').querySelectorAll('text')].map((t) => [t.textContent, +t.getAttribute('x'), +t.getAttribute('y')]);
+      expect(nums.map((n) => n[0]).slice(0, 2), ch).toEqual(['1', '2']);
+      for (const a of nums) for (const b of nums) if (a !== b) expect(Math.hypot(a[1] - b[1], a[2] - b[2]), `${ch}: ${a[0]} and ${b[0]} on the pad`).toBeGreaterThanOrEqual(24);
+    }
+    for (const L of D.LEVELS) {
+      const page = new p.w.DOMParser().parseFromString(p.LT().sheet(L), 'text/html');
+      for (const g of page.querySelectorAll('svg > g')) {
+        const c = [...g.querySelectorAll('circle.num')].map((x) => [+x.getAttribute('cx'), +x.getAttribute('cy'), +x.getAttribute('r')]);
+        for (const a of c) for (const b of c) if (a !== b) expect(Math.hypot(a[0] - b[0], a[1] - b[1]), `sheet ${L.letters}: two numbers on each other`).toBeGreaterThanOrEqual(a[2] + b[2]);
+      }
+      expect(page.querySelectorAll('circle.num').length).toBe(page.querySelectorAll('svg text').length);
+    }
+    p.w.close();
+  });
+  it('a capital written small is taken, with a word about its size and the model at its full height', async () => {
+    const p = await open(); await p.start(); await p.to(10, 0);   // C: trace, then from memory
+    await p.trace('C'); await p.pass(700); expect(p.LT().step).toMatchObject({ kind: 'mem', ch: 'C' });
+    await p.draw(write(C, 'c', { at: [C.ox('c'), OY] }, random(1))); await p.pass(900);
+    expect(said(p)).toBe(p.T('size'));
+    const g = p.$('#over g').getAttribute('transform'); expect(g).toBe(`translate(${C.ox('C').toFixed(1)} ${OY.toFixed(1)}) scale(1.000)`);
+    await p.pass(8000); expect(p.G.roundKey).toBe('10:1');
+    p.w.close();
+  });
+  it('letters come back by turns: on later days the ones asked longest ago, the hard ones first; in Spanish nothing but the level is kept', async () => {
+    const d = new Date(), today = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    let save = JSON.stringify({ lvl: 2, round: 0, done: [0, 1], snd: true, known: 'cadogq', shaky: '', day: 20261201 }); const seen = [];
+    for (let day = 0; day < 3; day++) {
+      const p = await open(GAME, 'en', { saved: [KEY, save] }); await p.start();
+      const warm = p.LT().R.steps.filter((x) => x.warm).map((x) => x.ch); seen.push(warm.join(''));
+      for (const ch of warm) { await p.draw(p.hand(ch)); await p.pass(4000); }
+      save = JSON.stringify({ ...JSON.parse(p.w.localStorage.getItem(KEY)), ...{ known: p.G.S.known, day: 20261201 } });
+      p.w.close();
+    }
+    expect(seen).toEqual(['ca', 'do', 'gq']);
+    let p = await open(GAME, 'en', { saved: [KEY, JSON.stringify({ lvl: 2, round: 0, done: [], snd: true, known: 'cadogq', shaky: 'g', day: 20261201 })] });
+    expect(p.LT().R.steps.filter((x) => x.warm).map((x) => x.ch).join('')).toBe('gc'); p.w.close();
+    // Spanish (and Arabic): their privacy pages do not name the letters, so they are not kept there
+    p = await open(GAME, 'es', { saved: [KEY, JSON.stringify({ lvl: 0, round: 1, done: [], snd: true, known: 'ca', shaky: 'a', day: 20261201 })] }); await p.start();
+    expect(p.LT().R.steps.map((x) => x.kind)).toEqual(['copy', 'mem']);
+    await p.draw(p.hand('c')); await p.pass(4000); await p.draw(p.hand('c')); await p.pass(6000);
+    expect(p.G.roundKey).toBe('0:2'); expect(Object.keys(JSON.parse(p.w.localStorage.getItem(KEY))).sort()).toEqual(['done', 'lvl', 'round', 'snd']);
+    p.w.close();
+    expect(today).toBeGreaterThan(20261201);
+  });
+  it('the privacy page names what is kept, in English and in Hebrew, in the paragraph on what is stored', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs'), line = (f) => readFileSync(`src/utils/${f}`, 'utf8').split('\n').filter((l) => /^\s*privacyStorageDesc:/.test(l));
+    expect(line('i18n.js')[0]).toMatch(/Letter Trail the letters learnt, the letters that were hard and the day of the last game/);
+    expect(line('i18n-he.js')[0]).toMatch(/Letter Trail האותיות שנלמדו, האותיות שהיו קשות ויום המשחק האחרון/);
+    // the other languages' pages do not change now, so nothing of it is kept there
+    for (const f of readdirSync('src/utils').filter((x) => /^i18n-(?!he)\w+\.js$/.test(x))) expect(line(f).join(''), f).not.toMatch(/Letter Trail/);
+    expect(line('i18n.js').slice(1).join('')).not.toMatch(/Letter Trail/);
+    expect(GAME.files['game.js']).toMatch(/var KEEPS = !window\.CDE_FIT \|\| window\.CDE_FIT\.keeps\(LANG\)/);
   });
 });
 
