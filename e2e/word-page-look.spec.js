@@ -1,9 +1,11 @@
 // The word page in the look of the hub (scripts/word-page-look.mjs), as built, from dist/ (run `npm run build` first). For a
 // child on a phone: the logo and the site's own header, "Hear" as the first thing to tap, an answer you can see to a right and
-// a wrong tap, and the one big link after them.
+// a wrong tap, and the one big link after them. Every word page has this look; all of them at four widths: word-page-fit.spec.js.
 import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { WORDS } from '../src/data/words.js';
+import { PAGES_HOLD } from '../src/data/pagesHold.js';
 import { WORD_PAGE_LOOK } from '../scripts/word-page-look.mjs';
 
 const DIST = join(process.cwd(), 'dist');
@@ -86,8 +88,11 @@ test('a wrong and a right tap both show and say what happened', async ({ page })
   await expect(page.locator('.wa-cta')).toBeHidden();
 });
 
-test('only the words of the switch have the new look', async () => {
-  test.skip(WORD_PAGE_LOOK === 'all');
-  expect(built(CAT)).toContain('class="hh"');
-  for (const p of ['/vocabulary/animals/dog/', '/vocabulary/feelings/nervous/']) expect(built(p), p).not.toContain('class="hh"');
+test('every word page has the look, and none is left on the plain page', async () => {
+  expect(WORD_PAGE_LOOK).toBe('all');
+  const faults = WORDS.filter((w) => !PAGES_HOLD.has(w.id)).filter((w) => {
+    const html = built(`/vocabulary/${w.category}/${w.id}/`);
+    return !html.includes('<header class="hh"><a class="logo"') || (html.match(/<h1[ >]/g) || []).length !== 1 || !html.includes('>computer voice<') || html.includes('wa-band') || /practise/i.test(html);
+  });
+  expect(faults.map((w) => w.id)).toEqual([]);
 });

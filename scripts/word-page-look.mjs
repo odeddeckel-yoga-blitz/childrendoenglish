@@ -10,7 +10,7 @@ import { TOPICS } from './hub/text.mjs';
 import { thumbSet } from './build-thumbs.mjs';
 import { boldWord, categoryNoun, categoryPhrase, categoryShort, creditHtml, definitionLine, esc, ICON, pickQuizRound } from './word-page-a.mjs';
 
-export const WORD_PAGE_LOOK = ['cat'];
+export const WORD_PAGE_LOOK = 'all';
 export const hasNewLook = (id, look = WORD_PAGE_LOOK) => look === 'all' || look.includes(id);
 
 const F = 'Fredoka,"Fredoka F","Trebuchet MS",Arial,sans-serif';
@@ -51,14 +51,23 @@ const LOOK_CSS = `
 @media print{.mini-quiz,.wa-cta,.wa-hear,.wa-voice{display:none!important}}
 `.trim();
 
-/** What the <head> gets after the title, description and structured data, which stay as they are. */
-export const lookHead = () => `
+// The hub's own parts that no word page has (cards of games, panels, "play on" row): their rules stay out of the 563 word pages.
+const NOT_HERE = /\.(stk|games|g|new|two|pan|mini|six|shr|q|prose|back|back-h|back-r|b|lead|tag|alt|main)(?![\w-])|\[aria-(pressed|current)/;
+export const hubCssFor = (css, notHere = NOT_HERE) => css.replace(/([^{}]+)\{([^{}]*)\}/g, (rule, sel, body) => {
+  if (sel.trim().startsWith('@')) return rule;
+  const keep = sel.split(',').filter((s) => !notHere.test(s));
+  return keep.length ? `${keep.join(',')}{${body}}` : (sel.match(/^\s*/)[0]);
+});
+const HEAD = `
   <meta name="theme-color" content="#fff8e8" />
 ${preloads('en')}
   <style>
-  ${CSS}
+  ${hubCssFor(CSS).replace(/\n\s*(?=\n)/g, '')}
   ${LOOK_CSS.replace(/\n/g, '\n  ')}
   </style>`;
+
+/** What the <head> gets after the title, description and structured data, which stay as they are. */
+export const lookHead = () => HEAD;
 
 const photo = (id, size, rest) => `<img src="/images/${id}.webp" ${thumbSet(id)} alt="" width="${size}" height="${size}" loading="lazy" ${rest}decoding="async">`;
 

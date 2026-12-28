@@ -16,7 +16,7 @@ export const ABOUT = {
     makerTitle: 'Who makes it',
     makerMe: 'I am Oded Deckelbaum, a software engineer and a parent. I build and run Children Do English myself.',
     makerWhy: 'Why: I could not find an English vocabulary app for my own kids that was free, had no ads and focused on real learning, so I made one.',
-    makerHow: 'How it is made: every word has a picture, a short definition and an example sentence. The audio is a computer voice (Piper text-to-speech, voice “Jenny (Dioco)”), the same on every device. Some pictures are photos by other photographers, used under their licences; pictures and voices are listed on the [[/image-credits/|Image credits]] page.',
+    makerHow: 'How it is made: every word has a picture, a short definition and an example sentence. The audio is a computer voice (Piper text-to-speech, voice “Jenny (Dioco)”), the same on every device. Some pictures are photos by other photographers, used under their licenses; pictures and voices are listed on the [[/image-credits/|Image credits]] page.',
     makerContact: 'Questions or ideas? Email info@childrendoenglish.com.',
     factsTitle: 'Facts at a glance',
     privacyTitle: 'Privacy',

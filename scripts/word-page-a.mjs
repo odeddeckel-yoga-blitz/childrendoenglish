@@ -1,3 +1,5 @@
+// Since 12-28 every English word page has the look of the hub (scripts/word-page-look.mjs), which takes its texts, credit and quick
+// check from the helpers here; the plain body below is what a word gets that WORD_PAGE_LOOK leaves out.
 // Word page, Option A (step 4, mockup a "cat" / "nervous", owner OK 11-08). Served to half of each category's word
 // pages (src/data/wordPageVariant.js); the other half keep today's page. What changes against today's page:
 // - the blue banner is cut to breadcrumb + H1 (no Hebrew-first banner for every visitor);
@@ -35,13 +37,26 @@ export const categoryPhrase = (slug) => {
 // "Practice Animals", "Practice Food", "Practice Everyday Objects".
 export const categoryShort = (displayName) => displayName.split(' & ')[0];
 
+// Pictures in which a child can also see the word (all 563 rounds looked at on 12-28): the family has a dad and a mom in it, the
+// meadow has trees, the tennis match is in a stadium. Never two answers in one quick check. On top of CONFUSABLE_PAIRS (words.js).
+const ALSO_SHOWN = Object.entries({
+  dad: 'family', mom: 'family', grandpa: 'family dad', grandma: 'family mom', boy: 'family', girl: 'family', nurse: 'doctor vet', doctor: 'vet',
+  hand: 'boy girl', glasses: 'grandma grandpa', cartoon: 'king queen boy girl mom dad angel family doctor', ear: 'mechanic baby', knife: 'cook_verb',
+  tree: 'meadow forest jungle hammock path', plant: 'jungle meadow grass leaf flower', earth: 'sand', kayak: 'canoe',
+  wall: 'dining-room living-room bedroom kitchen bathroom lamp fireplace shower', bottle: 'fridge', purple: 'indigo violet', violet: 'indigo',
+  jacket: 'raincoat hoodie', button: 'jacket shirt vest', paper: 'notebook newspaper drawing book', whiteboard: 'drawing',
+  rope: 'gymnastics climbing', stadium: 'tennis soccer', 'board-game': 'dice', sad: 'embarrassed lonely',
+}).flatMap(([a, more]) => more.split(' ').map((b) => [a, b]));
+const shownIn = new Set(ALSO_SHOWN.flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]));
+export const twoAnswers = (a, b) => collides(a, b) || shownIn.has(`${a.id} ${b.id}`);
+
 /**
  * The quiz round: the word + 2 distractors, all of the word's picture style (photo / drawn), none colliding with the
- * word or with each other (same text, same Hebrew gloss, a CONFUSABLE pair). Same category first; when a category has
+ * word or with each other (same text, same Hebrew gloss, a CONFUSABLE pair, a picture that also shows the word). Same category first; when a category has
  * too few pictures of that style, the rest of the site's words of that style fill in. Deterministic (hash of the id),
  * order rotated so the answer is not always first.
  */
-export function pickQuizRound(word, categoryWords, allWords, { styleOf = pictureStyle, collide = collides } = {}) {
+export function pickQuizRound(word, categoryWords, allWords, { styleOf = pictureStyle, collide = twoAnswers } = {}) {
   const style = styleOf(word.id);
   const h = hashOf(word.id);
   const picked = [word];

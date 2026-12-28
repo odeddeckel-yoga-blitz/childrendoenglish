@@ -207,7 +207,7 @@ export function buildTeachersHtml({ SITE, escapeHtml, WORDS, CATEGORIES, CATEGOR
     </section>
     <section class="card" id="band1">
       <h2>Band I word lists</h2>
-      <p>${band.total} of our words are on the Ministry of Education's Band I list. Practise or print them by topic, or easiest first.</p>
+      <p>${band.total} of our words are on the Ministry of Education's Band I list. Practice or print them by topic, or easiest first.</p>
       <div class="counts">
         <div data-level="pre"><b>${band.pre}</b><span>Pre-Band I</span></div>
         <div data-level="c1"><b>${band.c1}</b><span>Core I</span></div>

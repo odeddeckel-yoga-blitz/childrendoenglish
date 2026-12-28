@@ -1,10 +1,11 @@
 // Word page Option A (step 4, mockup a "cat" / "nervous") on EVERY word page (owner 11-16 dropped the A/B; the split
 // code in src/data/wordPageVariant.js stays behind WORD_PAGE_ROLLOUT). Runs on the BUILT pages in dist/ (served through a
 // route like page-depth.spec.js; run `npm run build` first). Checks, per the mockup notes: one audio control labelled
-// "computer voice", quiz + example + CTA above the fold on a phone (360×800) and a Chromebook (1366×768), Hebrew and
+// "computer voice"; on a Chromebook (1366×768) quiz + example + CTA above the fold, on a phone (360×800) the picture, "Hear" and
+// the meaning (the order the owner approved on 12-27) with the whole quiz one short swipe below; Hebrew and
 // Spanish glosses labelled by language, a picture credit that never calls a drawing a photo, a one-style quiz round,
 // the CTA's live category count, the beacon key carrying the arm — and an old control page (dog) now on Option A.
-// The cat page has the look of the hub since 12-27: e2e/word-page-look.spec.js.
+// All word pages have the look of the hub since 12-28: e2e/word-page-look.spec.js, e2e/word-page-fit.spec.js.
 import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -61,12 +62,13 @@ test('Option A is on every word page (owner 11-16: no A/B), whatever the old arm
 
 for (const pg of A_PAGES) {
   for (const [w, h] of [[360, 800], [1366, 768]]) {
-    test(`Option A ${pg.path} at ${w}×${h}: quiz, example and CTA above the fold, no sideways scroll`, async ({ page }) => {
+    test(`Option A ${pg.path} at ${w}×${h}: ${w > 1000 ? 'quiz, example and CTA' : 'picture, Hear and meaning'} above the fold, no sideways scroll`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await serve(page);
       await page.goto(pg.path);
       await expect(page.locator('body')).toHaveAttribute('data-wv', 'a');
-      for (const sel of ['.mini-quiz', '.wa-ex', '.wa-cta a']) expect(await bottom(page, sel), sel).toBeLessThanOrEqual(h);
+      for (const sel of w > 1000 ? ['.mini-quiz', '.wa-ex', '.wa-cta a'] : ['.wa-fig img', '.wa-hear', '.wa-def']) expect(await bottom(page, sel), sel).toBeLessThanOrEqual(h);
+      expect(await bottom(page, '.mini-quiz')).toBeLessThanOrEqual(1.5 * h); // one short swipe away on a phone
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
     });
   }
@@ -78,9 +80,10 @@ for (const pg of A_PAGES.slice(0, 2)) {
     await serve(page);
     await page.goto(pg.path);
     const id = pg.path.split('/')[3];
-    // banner = breadcrumb + H1 only: no Hebrew-first line for every visitor
+    // above the picture only the site's header, the breadcrumb and one H1: no Hebrew-first line for every visitor
+    await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText(id);
-    await expect(page.locator('.wa-band [lang="he"]')).toHaveCount(0);
+    await expect(page.locator('.crumb [lang="he"], h1 [lang="he"], h1 ~ [lang="he"], .day [lang="he"]')).toHaveCount(0);
     // ONE audio control, labelled computer voice
     await expect(page.locator('[data-say]')).toHaveCount(1);
     await expect(page.locator('.wa-hear')).toContainText(`Hear “${id}”`);
@@ -123,8 +126,8 @@ test('an old control page (dog) now gets Option A too, marked a for the beacon',
   await page.goto('/vocabulary/animals/dog/');
   await expect(page.locator('body')).toHaveAttribute('data-wv', 'a');
   await expect(page.locator('body')).toHaveAttribute('data-pic', 'photo');
-  await expect(page.locator('.wa-band')).toHaveCount(1);
-  await expect(page.locator('.word-hero')).toHaveCount(0);
+  await expect(page.locator('header.hh .logo')).toHaveCount(1);
+  await expect(page.locator('.wa-band, .word-hero')).toHaveCount(0);
   await expect(page.locator('[data-say]')).toHaveCount(1);
   await expect.poll(() => evs.includes('pg:vocabulary_word-a-photo')).toBe(true);
 });
