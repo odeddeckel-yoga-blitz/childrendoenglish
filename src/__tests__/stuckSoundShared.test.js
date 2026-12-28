@@ -77,6 +77,7 @@ const GAMES = [
 ];
 // how long the game goes on by itself after a right answer, for a few rounds; the child thinks for 0.8 seconds
 function pace(id, hook, answered, round = (S) => S.round) {
+  let seed = 5; const dice = vi.spyOn(Math, 'random').mockImplementation(() => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; });   // the same rounds with and without sound
   const g = open(id), G = window[g && hook], S = G.S || G.state || G.dbg.S, out = [];
   const until = (f, what) => { let t = 0; while (!f() && t < 60000) { go(50); t += 50; } expect(t, `${id}: ${what}`).toBeLessThan(60000); return t; };
   for (let i = 0; i < (/forge|bingo/.test(id) ? 2 : 4); i++) {   // Spelling Forge has 3 words a level, and 3 marks can be a bingo
@@ -85,7 +86,7 @@ function pace(id, hook, answered, round = (S) => S.round) {
     until(() => { if (!answered(S)) { G.dbg.solveForTest(); if (id === 'spelling-forge') G.forge(); } return answered(S); }, 'an answer');
     out.push(until(() => round(S) !== n && !answered(S), 'the next round'));
   }
-  closeGame(); return out;
+  dice.mockRestore(); closeGame(); return out;
 }
 describe('the next round after a right answer, on a device whose sound hangs', () => {
   it.each(GAMES)('%s: one look at most for the first word, then the usual pace', (id, hook, answered, round) => {
