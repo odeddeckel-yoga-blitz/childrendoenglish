@@ -20,6 +20,12 @@ async function returning(page, go, played, lang = 'en') {
 // follow a card of the home. By its address, not by a click: a click may show the page the browser fetched ahead (speculation rules),
 // and that one comes from the dev server, not from dist/
 const follow = async (page, link) => { await expect(link).toBeVisible(); await page.goto(await link.getAttribute('href')); };
+// how much a start screen moves for a first visit: in Hebrew the line under Start is English until the page is read, and shorter after
+const firstVisit = async (page, url) => {
+  const kept = await page.evaluate(() => { const g = localStorage.getItem('cde_go'); localStorage.removeItem('cde_go'); return g; });
+  await page.goto(url); await page.waitForLoadState('load'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); await expect(page.locator('.cde-levels')).toHaveCount(0);
+  const moved = await cls(page); await page.evaluate((g) => localStorage.setItem('cde_go', g), kept); return moved;
+};
 const cls = (page) => page.evaluate(() => window.__cls);
 const still = async (page, most = 0.02) => expect(await cls(page), (await page.evaluate(() => window.__moved)).join(' | ')).toBeLessThan(most);   // a failure names what moved
 
@@ -32,21 +38,22 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-for (const [lang, home, name, start, first] of [['en', '/', 'Opposites, level 3', 'Level 3', 'Level 1'], ['he', '/he/', 'Opposites, שלב 3', 'שלב 3', 'שלב 1']]) {
+for (const [lang, home, name, start, one] of [['en', '/', 'Opposites, level 3', 'Level 3', 'Level 1'], ['he', '/he/', 'Opposites, שלב 3', 'שלב 3', 'שלב 1']]) {
   test(`${lang}: the home names the place, one tap opens the game there, and nothing moves`, async ({ page }) => {
     await returning(page, { opposites: { '': LEVEL(2, [0, 1]) } }, { opposites: { t: Date.now() - 1000, n: 1, c: '' } }, lang);
     await page.goto(home); await page.waitForLoadState('load');
     const tile = page.locator('#back-r a').first();
     await expect(tile).toContainText(name); await expect(tile).toBeInViewport(); await expect(page.locator('#back-r a')).toHaveCount(2);
     await still(page);
-    await follow(page, tile);
+    const to = await tile.getAttribute('href'), first = await firstVisit(page, to);
+    await page.goto(to);
     await expect(page.locator('#startBtn')).toHaveText(start);
-    await page.waitForFunction(() => window.OPP); await page.evaluate(() => document.fonts.ready);
-    await still(page);
+    await page.waitForFunction(() => window.OPP); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
+    await still(page, first + 0.02);
     const row = await page.evaluate(() => { const at = (e) => e.getBoundingClientRect(); return { wide: document.documentElement.scrollWidth - innerWidth, low: Math.max(...[...document.querySelectorAll('#startBtn,.cde-levels button')].map((e) => at(e).bottom)), small: [...document.querySelectorAll('.cde-levels button')].filter((e) => at(e).width < 44 || at(e).height < 44).length, n: document.querySelectorAll('.cde-levels button').length }; });
     expect(row.wide).toBeLessThanOrEqual(0); expect(row.low).toBeLessThanOrEqual(640); expect([row.small, row.n]).toEqual([0, 3]);
     await page.locator('#startBtn').click(); expect(await page.evaluate(() => window.OPP.S.lvl)).toBe(2);
-    await page.reload(); await page.getByRole('button', { name: first, exact: true }).click(); expect(await page.evaluate(() => window.OPP.S.lvl)).toBe(0);
+    await page.reload(); await page.getByRole('button', { name: one, exact: true }).click(); expect(await page.evaluate(() => window.OPP.S.lvl)).toBe(0);
   });
 }
 
@@ -71,9 +78,9 @@ test('a level really played is where the next visit starts; "Start fresh" on the
 for (const [id, n] of [['read-it', 10], ['word-zapper', 8], ['category-conveyor', 8], ['spelling-forge', 8], ['sound-pairs', 7]]) {
   test(`${id}: the start screen of a child who comes back, 360 px`, async ({ page }) => {
     // the same page for a first visit and for a child who comes back: the row may add no movement of its own
-    const open = async () => { await page.goto(`/games/${id}/`); await page.waitForLoadState('load'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); return cls(page); };
-    await returning(page, {}, {}); const first = await open(); await expect(page.locator('.cde-levels')).toHaveCount(0);
-    await page.evaluate((g) => localStorage.setItem('cde_go', JSON.stringify({ '': g })), { [id]: { '': LEVEL(4, [0, 1, 2, 3]) } }); await open();
+    await returning(page, { [id]: { '': LEVEL(4, [0, 1, 2, 3]) } }, {});
+    await page.goto(`/games/${id}/`); const first = await firstVisit(page, `/games/${id}/`);
+    await page.goto(`/games/${id}/`); await page.waitForLoadState('load'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
     await expect(page.locator('#startBtn')).toHaveText('Level 5'); await expect(page.locator('#startBtn')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.cde-levels button')).toHaveCount(n);
     const r = await page.evaluate(() => ({ out: [...document.querySelectorAll('.cde-levels button')].filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth || b.width < 44 || b.height < 44; }).length, one: document.elementFromPoint(...(() => { const b = document.querySelector('.cde-levels button').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })())?.textContent }));
