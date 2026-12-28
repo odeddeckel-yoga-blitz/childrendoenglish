@@ -8,9 +8,11 @@
  *   a link with ?level=                                                               that level
  *   a link with ?words=, ?class= or from the app's word path                          level 1, and nothing is kept: other words
  *   Every topic (and every letter set of Letter Twins) has its own place.
- * THE PAGE   <button id="startBtn" data-levels="3" data-topics="" data-free="keep">, then this script WITHOUT defer: the button says "Level 3"
- *   and the row stands there before anything is painted, so nothing moves. data-topics: the game has topics, and the one it opens with;
- *   data-free: it has free play after the last level; data-own-row: the page draws its own level buttons.
+ * THE PAGE   this script in the head WITHOUT defer, and <button id="startBtn" data-levels="3" data-topics="" data-free>. It waits for the
+ *   button while the page is read (an observer runs before the next paint), so the button says "Level 3" and the row stands there from
+ *   the first paint and nothing moves. (In the body, after the button, it stopped the reading there: half a page was painted, and moved.)
+ *   data-topics: the game has topics, and the one it opens with; data-free: it has free play after the last level; data-own-row: the page
+ *   draws its own level buttons.
  * THE GAME   at() where Start starts (= number of levels: free play) · done(level, stars) every ended level · topic(t) another topic was
  *   chosen · from() where "play again" starts · fair(misses, most) a good run, also when it did not start at level 1.
  * KEPT in this browser only, never sent: cde_go = { <player id, '' without one>: { <game>: { <topic, '' = all>: { l: level, d: levels done
@@ -70,11 +72,17 @@
   }
 
   /* ---------- a game page ---------- */
-  var btn=D.getElementById('startBtn'), n=btn?+btn.getAttribute('data-levels')||0:0;
-  var ID=(location.pathname.match(/^\/games\/([a-z0-9-]+)/)||[])[1]||'', topics=!!btn&&btn.hasAttribute('data-topics'), free=!!btn&&btn.hasAttribute('data-free');
-  var T=topics?Q.get('track')||Q.get('topic')||btn.getAttribute('data-topics'):''; if(T==='mixed'||!/^[a-z]{0,12}$/.test(T)) T='';
+  var ID=(location.pathname.match(/^\/games\/([a-z0-9-]+)/)||[])[1]||'', btn=null, n=0, topics=false, free=false, T='', plain='', key=null;
+  // the Start button is there, and read to its end (something stands after it)
+  function ready(){
+    if(btn) return true;
+    var b=D.getElementById('startBtn'); if(!b||(!b.nextSibling&&D.readyState==='loading')) return false;
+    btn=b; n=+b.getAttribute('data-levels')||0; topics=b.hasAttribute('data-topics'); free=b.hasAttribute('data-free'); plain=b.innerHTML; key=b.getAttribute('data-l10n');
+    if(topics) T=Q.get('track')||Q.get('topic')||b.getAttribute('data-topics'); if(T==='mixed'||!/^[a-z]{0,12}$/.test(T)) T='';
+    paint(); return true;
+  }
   var other=!!(Q.get('words')||Q.get('class')||Q.get('from')==='ladder'), asked=+Q.get('level');
-  var picked=null, first=0, ended=0, row=null, plain=btn?btn.innerHTML:'', key=btn?btn.getAttribute('data-l10n'):null;
+  var picked=null, first=0, ended=0, row=null;
 
   function start(){
     if(picked!=null) return picked;
@@ -120,5 +128,8 @@
     from:function(){ ended=0; return first<n?first:0; },          // after free play: the levels again, from the first
     fair:function(misses,most){ return misses<=most*Math.min(1,ended/n); },
     topic:function(t){ t=t==='mixed'?'':t||''; if(topics&&t!==T){ T=t; paint(); } }};
-  paint();
+  if(ID&&!ready()&&D.readyState==='loading'&&W.MutationObserver){
+    var eye=new MutationObserver(function(){ if(ready()) eye.disconnect(); }); eye.observe(D.documentElement,{childList:true,subtree:true});
+    D.addEventListener('DOMContentLoaded',function(){ ready(); eye.disconnect(); });
+  }
 })();

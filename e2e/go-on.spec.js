@@ -11,8 +11,8 @@ test.use({ viewport: { width: 360, height: 640 } });
 const LEVEL = (l, d) => ({ l, d, t: Date.now() });
 async function returning(page, go, played, lang = 'en') {
   await page.addInitScript(([g, p, l]) => {
-    window.__cls = 0; window.__top = [];
-    new PerformanceObserver((li) => { for (const e of li.getEntries()) { window.__cls += e.value; } }).observe({ type: 'layout-shift', buffered: true });
+    window.__cls = 0; window.__moved = [];
+    new PerformanceObserver((li) => { for (const e of li.getEntries()) { window.__cls += e.value; window.__moved.push(`${e.value.toFixed(3)} at ${Math.round(e.startTime)}: ` + e.sources.map((s) => { const n = s.node && (s.node.nodeType === 1 ? s.node : s.node.parentElement); return `${n ? n.id || n.className || n.tagName : '?'} ${Math.round(s.previousRect.top)}>${Math.round(s.currentRect.top)}`; }).join(', ')); } }).observe({ type: 'layout-shift', buffered: true });
     if (localStorage.getItem('seeded')) return;
     localStorage.setItem('seeded', '1'); localStorage.setItem('cde_go', JSON.stringify({ '': g })); localStorage.setItem('cde_played', JSON.stringify(p)); if (l !== 'en') localStorage.setItem('cde_lang', l);
   }, [go, played, lang]);
@@ -21,6 +21,7 @@ async function returning(page, go, played, lang = 'en') {
 // and that one comes from the dev server, not from dist/
 const follow = async (page, link) => { await expect(link).toBeVisible(); await page.goto(await link.getAttribute('href')); };
 const cls = (page) => page.evaluate(() => window.__cls);
+const still = async (page, most = 0.02) => expect(await cls(page), (await page.evaluate(() => window.__moved)).join(' | ')).toBeLessThan(most);   // a failure names what moved
 
 test.beforeEach(async ({ page }) => {
   test.skip(!existsSync(join(DIST, 'games', 'opposites', 'index.html')), 'run npm run build first');
@@ -37,11 +38,11 @@ for (const [lang, home, name, start, first] of [['en', '/', 'Opposites, level 3'
     await page.goto(home); await page.waitForLoadState('load');
     const tile = page.locator('#back-r a').first();
     await expect(tile).toContainText(name); await expect(tile).toBeInViewport(); await expect(page.locator('#back-r a')).toHaveCount(2);
-    expect(await cls(page)).toBeLessThan(0.02);
+    await still(page);
     await follow(page, tile);
     await expect(page.locator('#startBtn')).toHaveText(start);
     await page.waitForFunction(() => window.OPP); await page.evaluate(() => document.fonts.ready);
-    expect(await cls(page)).toBeLessThan(0.02);
+    await still(page);
     const row = await page.evaluate(() => { const at = (e) => e.getBoundingClientRect(); return { wide: document.documentElement.scrollWidth - innerWidth, low: Math.max(...[...document.querySelectorAll('#startBtn,.cde-levels button')].map((e) => at(e).bottom)), small: [...document.querySelectorAll('.cde-levels button')].filter((e) => at(e).width < 44 || at(e).height < 44).length, n: document.querySelectorAll('.cde-levels button').length }; });
     expect(row.wide).toBeLessThanOrEqual(0); expect(row.low).toBeLessThanOrEqual(640); expect([row.small, row.n]).toEqual([0, 3]);
     await page.locator('#startBtn').click(); expect(await page.evaluate(() => window.OPP.S.lvl)).toBe(2);
@@ -52,7 +53,7 @@ for (const [lang, home, name, start, first] of [['en', '/', 'Opposites, level 3'
 test('Word Memory: every topic has its place, and tapping a topic moves no topic button', async ({ page }) => {
   await returning(page, { 'word-memory': { food: LEVEL(1, [0]) } }, { 'word-memory': { t: Date.now() - 1000, n: 1, c: '' } });
   await page.goto('/'); await page.waitForLoadState('load'); await follow(page, page.locator('#back-r a', { hasText: 'Word Memory: Food, level 2' }));
-  await page.waitForFunction(() => window.WM); await expect(page.locator('#startBtn')).toHaveText('Level 2'); expect(await cls(page)).toBeLessThan(0.02);
+  await page.waitForFunction(() => window.WM); await expect(page.locator('#startBtn')).toHaveText('Level 2'); await still(page);
   const food = page.locator('[data-topic="food"]'), was = await food.boundingBox();
   await page.locator('[data-topic="home"]').click(); await expect(page.locator('#startBtn')).toHaveText('Start'); expect(await food.boundingBox()).toEqual(was);
   await food.click(); await page.locator('#startBtn').click(); expect(await page.evaluate(() => [window.WM.S.topic, window.WM.S.lvl])).toEqual(['food', 1]);
@@ -75,7 +76,7 @@ for (const [id, n] of [['read-it', 10], ['word-zapper', 8], ['category-conveyor'
     await page.evaluate((g) => localStorage.setItem('cde_go', JSON.stringify({ '': g })), { [id]: { '': LEVEL(4, [0, 1, 2, 3]) } }); await open();
     await expect(page.locator('#startBtn')).toHaveText('Level 5'); await expect(page.locator('#startBtn')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.cde-levels button')).toHaveCount(n);
-    const r = await page.evaluate(() => ({ cls: window.__cls, out: [...document.querySelectorAll('.cde-levels button')].filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth || b.width < 44 || b.height < 44; }).length, one: document.elementFromPoint(...(() => { const b = document.querySelector('.cde-levels button').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })())?.textContent }));
-    expect(r.cls).toBeLessThan(first + 0.02); expect(r.out).toBe(0); expect(r.one).toBe('1');
+    const r = await page.evaluate(() => ({ out: [...document.querySelectorAll('.cde-levels button')].filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth || b.width < 44 || b.height < 44; }).length, one: document.elementFromPoint(...(() => { const b = document.querySelector('.cde-levels button').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })())?.textContent }));
+    await still(page, first + 0.02); expect(r.out).toBe(0); expect(r.one).toBe('1');
   });
 }
