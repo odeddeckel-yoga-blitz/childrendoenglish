@@ -51,7 +51,7 @@ export function closeGame() {
   undo.reverse().forEach((f) => f()); undo = [];
   document.body.innerHTML = ''; document.head.querySelectorAll('style,script').forEach((s) => s.remove());
   document.documentElement.className = '';
-  for (const k of ['CDE_WAY', 'CDE_NOW', 'CDE_LEVEL', 'CDE_END', 'CDE_STRINGS', 'CDE_LANG', 'CDE_GAME_TOPICS', 'CDE_BANK', 'CDE_WORDMEM', 'CDE_WORD', 'cdeSay', 'cdeSayDone', 'cdeHush', 'cdePreload', 'CDE_DRAWN',
+  for (const k of ['CDE_WAY', 'CDE_NOW', 'CDE_LEVEL', 'CDE_END', 'CDE_STRINGS', 'CDE_LANG', 'CDE_GAME_TOPICS', 'CDE_BANK', 'CDE_WORDMEM', 'CDE_WORD', 'cdeSay', 'cdeSayDone', 'cdeHush', 'cdePreload', 'cdeWatch', 'cdeNoSound', 'CDE_DRAWN',
     'WZ', 'SF', 'CC', 'OO', 'WM', 'OPP', 'TF', 'FE', 'SB', 'BS', 'SS', 'LD', 'SL', 'ML', 'PB', 'S']) delete window[k];
 }
 export const tick = async (ms = 0) => { await vi.advanceTimersByTimeAsync(ms); };

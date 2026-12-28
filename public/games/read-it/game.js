@@ -55,6 +55,7 @@ function play(word, done){
     clip=new Audio('/audio/cvc/'+word+'.mp3'+(CLIP_V[word]?'?v='+CLIP_V[word]:''));
     if(done) clip.onended=done;
     var p=clip.play(); if(p&&p.catch) p.catch(function(){ if(done) done(); });
+    if(window.cdeWatch){ var c=clip; cdeWatch(c,function(){ c.onended=null; if(done) done(); }); }
   }catch(e){ if(done) done(); }
 }
 function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
@@ -112,7 +113,7 @@ function render(){
   var live=function(){ return my===roundId; };
   app.textContent='';
   app.appendChild(header(item));
-  var answered=false, fb, row;
+  var answered=false, bad=null, written=false, fb, row;
   var opts=el('div', item.kind==='r'?'opts photos':'opts words');
   if(item.kind==='r'){
     var w=el('div','big-word',item.target); w.setAttribute('dir','ltr'); w.id='readWord';
@@ -129,7 +130,7 @@ function render(){
     b.addEventListener('click',function(){
       if(answered) return; answered=true;
       var ok=c===item.target;
-      beacon('cvc', lv.id+'_'+item.kind+'_'+(ok?'ok':'no'));
+      if(!written) beacon('cvc', lv.id+'_'+item.kind+'_'+(ok?'ok':'no'));
       var right=opts.querySelector('[data-word="'+item.target+'"]');
       if(ok){
         S.score++; b.classList.add('ok'); fb.innerHTML=T('right');
@@ -138,10 +139,10 @@ function render(){
         return;
       }
       S.misses[lv.id]=(S.misses[lv.id]||0)+1;
-      b.classList.add('no'); right.classList.add('ok');
+      b.classList.add('no'); bad=b; right.classList.add('ok');
       fb.textContent='';
       var at=diffAt(item.target,c);
-      fb.appendChild(document.createTextNode(T(item.kind==='h'?'youHeard':'itSays')+': ')); fb.appendChild(spelled(item.target,at));
+      fb.appendChild(document.createTextNode(T(item.kind==='h'&&!written?'youHeard':'itSays')+': ')); fb.appendChild(spelled(item.target,at));
       if(item.kind==='h'){ fb.appendChild(document.createTextNode(' · '+T('youPicked')+': ')); fb.appendChild(spelled(c,at)); }
       play(item.target, function(){ if(item.kind==='h' && live()) setTimeout(function(){ if(live()) play(c); },350); });
       var nx=elh('button','next',T('next')); nx.type='button'; nx.addEventListener('click',next);
@@ -153,6 +154,12 @@ function render(){
   fb=el('p','feedback'); fb.setAttribute('role','status'); app.appendChild(fb);
   row=el('div','row'); app.appendChild(row);
   if(S.round===0 && S.lvl===STRAND_START[STRAND(lv)]) app.appendChild(el('p','tip',T(['tip','tip2','tip3'][STRAND(lv)-1])));
+  // the clips cannot be heard on this device (word-audio.js): the word stands under the loudspeaker; a miss before that does not count
+  if(window.cdeNoSound) cdeNoSound(function(){
+    if(item.kind!=='h'||!live()) return;
+    if(!answered){ written=true; var w=el('p','opt-en',item.target); w.id='written'; w.lang='en'; w.style.margin='0 0 14px'; app.insertBefore(w,opts); }
+    if(bad){ bad.classList.remove('no'); bad=null; S.misses[lv.id]--; S.score++; }
+  });
   if(item.kind==='h') setTimeout(function(){ if(live()) play(item.target); }, 250);
 }
 

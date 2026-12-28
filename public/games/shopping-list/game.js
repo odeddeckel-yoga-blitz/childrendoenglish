@@ -145,6 +145,8 @@ function render(){
     say(need);
   }
 
+  // the words cannot be heard on this device (word-audio.js): the list is written above the basket
+  if(window.cdeNoSound) cdeNoSound(function(){ if(!live()) return; var l=h.querySelector('.hud-label'); l.textContent=r.list.join(', '); l.lang='en'; l.dir='ltr'; });
   setTimeout(function(){ if(live()) readList(); }, 400);
 }
 

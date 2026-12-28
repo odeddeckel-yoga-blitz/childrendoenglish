@@ -190,6 +190,13 @@ function buildRound(){
   renderSlots(); renderPad(); refreshForge();
   setStatus(listenOnly?CDE_IC('headphones')+' '+L10N('listenForge'):L10N('tapTiles'));
   updateHUD();
+  /* listen-only round on a device where the word cannot be heard (word-audio.js): the photo says it, as on the levels before */
+  const w=S.word;
+  if(listenOnly&&window.cdeNoSound) window.cdeNoSound(()=>{
+    if(S.word!==w||S.screen!=='play') return;
+    card.classList.remove('myst'); $('heWord').style.display=$('heWord').textContent?'':'none';
+    if(!S.locked&&!S.wrongForges) setStatus(L10N('tapTiles'));
+  });
   setTimeout(()=>{ if(S.screen==='play') say(S.word.en); },350);
 }
 

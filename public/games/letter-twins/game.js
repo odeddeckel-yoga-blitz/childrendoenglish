@@ -63,6 +63,7 @@ function play(word){
     clip=new Audio('/audio/'+word+'.mp3'+(CLIP_V[word]?'?v='+CLIP_V[word]:''));
     try{ if(localStorage.getItem('cde_slow')==='1'){ clip.playbackRate=0.75; clip.preservesPitch=true; } }catch(e){}
     var p=clip.play(); if(p&&p.catch) p.catch(function(){});
+    if(window.cdeWatch) cdeWatch(clip);
   }catch(e){}
 }
 function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
@@ -109,7 +110,7 @@ function render(){
   var say=elh('button','big-say',IC('volume-2')); say.id='sayBtn'; say.type='button'; say.setAttribute('aria-label',T('again'));
   say.addEventListener('click',function(){ play(word); });
   app.appendChild(say);
-  var answered=false, fb, row;
+  var answered=false, bad=null, fb, row;
   var opts=el('div','opts letters'); opts.setAttribute('dir','ltr');
   lv.letters.forEach(function(l){
     var b=el('button','opt'); b.type='button'; b.setAttribute('data-letter',l); b.setAttribute('aria-label',l);
@@ -123,7 +124,7 @@ function render(){
       play(word);
       if(ok){ S.score++; b.classList.add('ok'); fb.innerHTML=T('right'); setTimeout(function(){ if(live()) next(); }, 1200); return; }
       S.misses[lv.id]=(S.misses[lv.id]||0)+1;
-      b.classList.add('no'); opts.querySelector('[data-letter="'+word[0]+'"]').classList.add('ok');
+      b.classList.add('no'); bad=b; opts.querySelector('[data-letter="'+word[0]+'"]').classList.add('ok');
       fb.textContent=snd ? T('sndTip').replace('{w}','\u2066'+word+'\u2069').replace('{L}','\u2066'+word[0]+'\u2069') : T('tip_'+word[0]);
       var nx=elh('button','next',T('next')); nx.type='button'; nx.addEventListener('click',next);
       row.appendChild(nx); nx.focus();
@@ -133,6 +134,12 @@ function render(){
   app.appendChild(opts);
   fb=el('p','feedback'); fb.setAttribute('role','status'); app.appendChild(fb);
   row=el('div','row'); app.appendChild(row);
+  // letter sounds on a device where the clips cannot be heard (word-audio.js): the picture says the word; a miss before that does not count
+  if(window.cdeNoSound) cdeNoSound(function(){
+    if(!snd||!live()) return;
+    im.hidden=false;
+    if(bad){ bad.classList.remove('no'); bad=null; S.misses[lv.id]--; S.score++; }
+  });
   setTimeout(function(){ if(live()) play(word); }, 250);
 }
 
