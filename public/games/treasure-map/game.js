@@ -48,23 +48,40 @@ var ch = null, now = 0, after = null, cap = null, talking = false, mute = false;
 function slug(s){ return s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function src(s){ return DIR + slug(s) + '.mp3'; }
 function wsrc(w){ return DIR + 'w-' + slug(w) + '.mp3'; }
+// A device whose sound output hangs: the clip is loaded and "plays", but its time stays at 0 and no end or error ever comes.
+// watch() sees it after STUCK ms with enough of the clip there (a slow line is still loading, so it is not that). Then the game goes on
+// as with the sound off, words shown, and tries again on the next map or when the child taps to hear.
+// The first clip that moves brings everything back.
+var STUCK = 1500, stuck = false, eye = null;
+function watch(id, dead){
+  var t = 0; if(id !== now) return; clearTimeout(eye);
+  eye = setTimeout(function tick(){
+    if(id !== now) return;
+    if(ch.currentTime > 0){ moved(); return; }
+    t = ch.readyState >= 3 && !ch.paused ? t + 250 : 0;
+    if(t >= STUCK){ stuck = true; ch.pause(); dead(); } else eye = setTimeout(tick, 250);
+  }, 250);
+}
+function moved(){ mute = stuck = false; }
 function voice(list, cb){
   var id = ++now; clearTimeout(cap); after = cb || null; talking = true; next(list.slice());
   function next(l){
     if(id !== now) return;
-    clearTimeout(cap);
+    clearTimeout(cap); clearTimeout(eye);
     if(!l.length){ talking = false; var f = after; after = null; if(f) f(); return; }
-    if(!S.snd){ if(ch) ch.pause(); cap = setTimeout(function(){ next([]); }, 300); return; }
+    if(!S.snd || stuck){ if(ch) ch.pause(); cap = setTimeout(function(){ next([]); }, 300); return; }
     var past = false, on = function(){ if(!past){ past = true; next(l.slice(1)); } }, bad = function(){ if(past || id !== now) return; mute = true; if(R) words(); on(); };
     try{
       if(!ch) ch = new Audio();
-      ch.onended = function(){ mute = false; on(); }; ch.onerror = bad; ch.src = l[0];
+      ch.onended = function(){ moved(); on(); }; ch.onerror = bad; ch.src = l[0];
       var p = ch.play(); if(p && p.catch) p.catch(function(e){ if(!e || e.name !== 'AbortError') bad(); });
     }catch(e){ bad(); }
+    if(id !== now || past) return;
+    watch(id, function(){ past = true; mute = true; if(R) words(); next([]); });
     cap = setTimeout(on, 6500);
   }
 }
-function hush(){ now++; after = null; talking = false; clearTimeout(cap); if(ch) try{ ch.pause(); }catch(e){} }
+function hush(){ now++; after = null; talking = false; clearTimeout(cap); clearTimeout(eye); if(ch) try{ ch.pause(); }catch(e){} }
 var AC = null;
 function tones(l, type, gap, len){
   if(!S.snd) return;
@@ -96,7 +113,7 @@ function later(fn, ms){ var my = roundId; return setTimeout(function(){ if(my ==
 var world = $('world'), map = $('map'), close = $('close'), pir = $('pirate');
 
 function enter(speak){
-  roundId++; busy = false; hush(); closeCard(); clue('');
+  roundId++; busy = false; stuck = false; hush(); closeCard(); clue('');
   R = C.round(spec(), S.seed + '/' + key() + '/' + twist);
   told = []; pick = null; handsOn = false; helped = 0; wait = []; miss = 0; look = null; shown = heard = false;
   kid = S.free ? S.n % A.kids : S.lvl % A.kids;
@@ -137,11 +154,11 @@ function bar(){
   if(a){
     var p0 = pending();
     if(!words()){   // one speaker for the direction of the moment, and a bead for each direction: how far he is
-      var now1 = stage === 'scene' ? l[0] : l[Math.min(p0, l.length - 1)], d = btn('part dot', A.ui('on'), 'step', function(){ if(busy) return; start(); heard = true; voice([src(C.say(now1))]); });
+      var now1 = stage === 'scene' ? l[0] : l[Math.min(p0, l.length - 1)], d = btn('part dot', A.ui('on'), 'step', function(){ if(busy) return; start(); heard = true; stuck = false; voice([src(C.say(now1))]); });
       d.setAttribute('aria-label', T('step')); d.title = T('step');
       if(l.length > 1 && heard){ say.appendChild(d); say.appendChild(el('span', 'beads', l.map(function(p, i){ return '<i class="' + (i < p0 ? 'did' : i === p0 ? 'here' : '') + '"></i>'; }).join(''))); }
     } else l.forEach(function(p, i){
-      var b = btn('part' + (stage === 'map' && i < p0 && p.t !== 'start' ? ' did' : ''), '', '', function(){ if(busy) return; start(); heard = true; voice([src(C.say(p))]); });
+      var b = btn('part' + (stage === 'map' && i < p0 && p.t !== 'start' ? ' did' : ''), '', '', function(){ if(busy) return; start(); heard = true; stuck = false; voice([src(C.say(p))]); });
       b.lang = 'en'; b.dir = 'ltr'; b.textContent = C.say(p); say.appendChild(b); say.appendChild(document.createTextNode(' '));
     });
     say.lang = 'en'; say.dir = 'ltr'; $('trans').textContent = LANG === 'en' ? '' : l.map(function(p){ return C.tr(p, LANG); }).join(' ');
@@ -477,7 +494,7 @@ function shut(){ closeCard(); $(backTo).focus(); }
 function go(lvl, free){ S.free = !!free; if(!free){ S.rd = lvl === S.lvl ? S.rd : 0; S.lvl = lvl; } twist = 0; over = false; start(); enter(true); }
 function stars(){ var s = el('div', 'stars'); s.setAttribute('aria-hidden', 'true'); D.LEVELS.forEach(function(l, i){ s.appendChild(el('span', '', A.ui(S.done.indexOf(i) >= 0 ? 'star' : 'starOff'))); }); return s; }
 function name(l){ return T(l.id === 'all' ? 'mix' : l.id); }
-function finds(list, tap){ var g = el('div', 'finds'); list.forEach(function(f){ var n = f.split('|')[0], e = tap ? btn('fi', pic(f), '', function(){ voice([src(C.found(n))]); }) : el('span', 'fi', pic(f)); if(tap){ var w = el('span', 'nm'); w.lang = 'en'; w.dir = 'ltr'; w.textContent = n; e.appendChild(w); } g.appendChild(e); }); return g; }
+function finds(list, tap){ var g = el('div', 'finds'); list.forEach(function(f){ var n = f.split('|')[0], e = tap ? btn('fi', pic(f), '', function(){ stuck = false; voice([src(C.found(n))]); }) : el('span', 'fi', pic(f)); if(tap){ var w = el('span', 'nm'); w.lang = 'en'; w.dir = 'ltr'; w.textContent = n; e.appendChild(w); } g.appendChild(e); }); return g; }
 function levelCard(n, last){
   var box = openCard(last ? T('allDone') : T('done').replace('{n}', n + 1), 'end'), free = btn('ghost', T('free'), 'freeBtn', function(){ go(0, true); });
   box.appendChild(stars()); var g = finds(S.found.slice(-6)); g.classList.add('few'); g.setAttribute('aria-hidden', 'true'); box.appendChild(g);
@@ -516,7 +533,7 @@ function shelf(){
 
 // ---- buttons ----
 function soundIcon(){ $('snd').innerHTML = A.ui(S.snd ? 'on' : 'off'); $('snd').setAttribute('aria-pressed', String(S.snd)); $('snd').setAttribute('aria-label', T('sound')); }
-$('hearIcon').innerHTML = A.ui('on'); $('hear').addEventListener('click', function(){ if(busy) return; start(); sayAll(); });
+$('hearIcon').innerHTML = A.ui('on'); $('hear').addEventListener('click', function(){ if(busy) return; start(); stuck = false; sayAll(); });
 $('help').innerHTML = A.ui('help'); $('help').setAttribute('aria-label', T('help'));
 $('hands').innerHTML = A.ui('hands'); $('hands').setAttribute('aria-label', T('hands')); $('hands').title = T('hands'); $('hands').setAttribute('aria-pressed', 'false');
 $('again').innerHTML = A.ui('again'); $('again').setAttribute('aria-label', T('again')); $('again').title = T('again');
@@ -524,7 +541,7 @@ $('ahead').innerHTML = A.ui('face'); $('toldRow').setAttribute('aria-label', T('
 $('words').innerHTML = '<span lang="en">abc</span>'; $('words').setAttribute('aria-label', T('words')); $('words').title = T('words');
 $('words').addEventListener('click', function(){ if(busy) return; start(); words(true); });
 $('tr').addEventListener('click', function(){ var t = $('trans'); t.hidden = !t.hidden; t.lang = LANG; t.dir = LANG === 'he' ? 'rtl' : 'ltr'; $('tr').setAttribute('aria-expanded', String(!t.hidden)); layout(); });
-$('snd').addEventListener('click', function(){ S.snd = !S.snd; save(); if(!S.snd) words(); if(!S.snd && ch) ch.pause(); soundIcon(); if(!S.snd && talking){ var f = after; now++; after = null; talking = false; clearTimeout(cap); if(f) f(); } });
+$('snd').addEventListener('click', function(){ S.snd = !S.snd; stuck = false; save(); if(!S.snd) words(); if(!S.snd && ch) ch.pause(); soundIcon(); if(!S.snd && talking){ var f = after; now++; after = null; talking = false; clearTimeout(cap); if(f) f(); } });
 $('lvl').addEventListener('click', function(){ if(!busy) levelList(); });
 $('shelf').addEventListener('click', function(){ if(!busy) shelf(); });
 $('card').addEventListener('click', function(e){ if(e.target === $('card') && $('closeBtn')) shut(); });

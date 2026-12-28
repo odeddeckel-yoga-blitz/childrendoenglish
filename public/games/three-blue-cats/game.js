@@ -47,24 +47,41 @@ var CLIP_V={socks:2,panda:2,pizza:2,'a-hundred':2,bake:2,bear:2,cannon:2,cereal:
 function wordSrc(w){ return D.OWN.indexOf(w) >= 0 ? '/games/three-blue-cats/audio/w-' + slug(w) + '.mp3' : '/audio/' + slug(w) + '.mp3' + (CLIP_V[slug(w)] ? '?v=' + CLIP_V[slug(w)] : ''); }
 function wishSrc(w){ return '/games/three-blue-cats/audio/' + slug(w.en) + '.mp3'; }
 var late = null, heard = false;   // heard: the girl's voice has started for this wish
-function finish(id){ if(id !== now) return; clearTimeout(cap); clearTimeout(late); var f = after; after = null; if(f) f(); }
+function finish(id){ if(id !== now) return; clearTimeout(cap); clearTimeout(late); clearTimeout(eye); var f = after; after = null; if(f) f(); }
 // no sound came (blocked, a missing file, a slow line): the sentence has to say it
 function silent(id){ if(id === now && !busy) showWords(); }
+// A device whose sound output hangs: the clip is loaded and "plays", but its time stays at 0 and no end or error ever comes.
+// watch() sees it after STUCK ms with enough of the clip there (a slow line is still loading, so it is not that). Then the game goes on
+// as with the sound off, words shown, and tries again with the next wish (free play: the next word) or when the child taps to hear.
+// The first clip that moves brings everything back.
+var STUCK = 1500, stuck = false, eye = null;
+function watch(id, dead){
+  var t = 0; if(id !== now) return; clearTimeout(eye);
+  eye = setTimeout(function tick(){
+    if(id !== now) return;
+    if(ch.currentTime > 0){ moved(); return; }
+    t = ch.readyState >= 3 && !ch.paused ? t + 250 : 0;
+    if(t >= STUCK){ stuck = true; ch.pause(); dead(); } else eye = setTimeout(tick, 250);
+  }, 250);
+}
+var mute = false;   // no sound came out: the next wish shows its words at once, until a clip moves
+function moved(){ mute = stuck = false; }
 function voice(src, cb, isWish){
-  var id = ++now; after = cb || null; clearTimeout(cap); clearTimeout(late);
-  if(!S.snd){ if(ch) ch.pause(); cap = setTimeout(function(){ finish(id); }, 300); return; }
+  var id = ++now; after = cb || null; clearTimeout(cap); clearTimeout(late); clearTimeout(eye);
+  if(!S.snd || stuck){ if(ch) ch.pause(); cap = setTimeout(function(){ finish(id); }, 300); return; }
   try{
     if(!ch) ch = new Audio();
     ch.onplaying = function(){ if(id !== now) return; clearTimeout(late); if(isWish){ heard = true; bar(); } };
-    ch.onended = function(){ finish(id); };
+    ch.onended = function(){ moved(); finish(id); };
     ch.onerror = function(){ silent(id); finish(id); };
     ch.src = src;
     if(isWish) late = setTimeout(function(){ silent(id); }, 4000);
     var p = ch.play(); if(p && p.catch) p.catch(function(e){ if(!e || e.name !== 'AbortError'){ silent(id); finish(id); } });
+    watch(id, function(){ mute = true; silent(id); finish(id); });
   }catch(e){ silent(id); }
   cap = setTimeout(function(){ finish(id); }, 6000);
 }
-function hush(){ now++; after = null; clearTimeout(cap); clearTimeout(late); if(ch) try{ ch.pause(); }catch(e){} }
+function hush(){ now++; after = null; clearTimeout(cap); clearTimeout(late); clearTimeout(eye); if(ch) try{ ch.pause(); }catch(e){} }
 var AC = null;
 function chime(){
   if(!S.snd) return;
@@ -218,7 +235,7 @@ function warmLevel(){
 }
 function tapWord(k, w){
   if(busy) return;
-  start(); clue(0);
+  start(); clue(0); if(S.free) stuck = false;
   var was = P[k] === w, g = wish();
   P = C.tap(P, k, w, { prep: words('prep'), at: words('at'), scene: scene, goal: g && g.g });
   marks(); draw(); rest();
@@ -282,7 +299,7 @@ function showWish(speak){
   var w = wish();
   $('wishBar').classList.remove('done'); clue(0); $('help').hidden = !w;
   $('trans').hidden = true; $('tr').setAttribute('aria-expanded', 'false');
-  shown = !S.snd; heard = false; wrong = []; bar();
+  stuck = false; shown = !S.snd || mute; heard = false; wrong = []; bar();
   $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + (w ? T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.wish + 1) + '/' + level().wishes.length + '</bdi>' : T('freeTitle')) + '</span>';
   marks(); draw(); fit(); rest();
   if(speak && w && started) voice(wishSrc(w), null, true);
@@ -307,7 +324,7 @@ function help(){
   var w = wish(); if(!w || busy) return;
   var m = C.missing(P, w.g); if(!m) return;
   if(clueKey !== m.w){ clueKey = m.w; clueStep = 0; }
-  clueStep = Math.min(2, clueStep + (S.snd ? 1 : 2)); clue(clueStep); rest(); if(started) voice(wordSrc(m.w));
+  clueStep = Math.min(2, clueStep + (S.snd && !stuck ? 1 : 2)); clue(clueStep); rest(); if(started) voice(wordSrc(m.w));
   // bring the right row's words into reach on a phone, without marking one
   var b = document.querySelector('#tray .t[data-w="' + m.w + '"]'), r = b && b.closest('.row');
   if(r && r.scrollWidth > r.clientWidth) r.scrollLeft = b.offsetLeft - r.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2;
@@ -368,14 +385,14 @@ function shut(){ closeCard(); rest(); $('lvl').focus(); }
 // ---- buttons ----
 function soundIcon(){ $('snd').innerHTML = A.ui(S.snd ? 'on' : 'off'); $('snd').setAttribute('aria-pressed', String(S.snd)); $('snd').setAttribute('aria-label', T('sound')); }
 $('hearIcon').innerHTML = A.ui('on'); $('hear').setAttribute('aria-label', T('hear'));
-$('hear').addEventListener('click', function(){ if(busy) return; start(); rest(); if(wish()) voice(wishSrc(wish()), null, true); });
+$('hear').addEventListener('click', function(){ if(busy) return; start(); rest(); stuck = false; if(wish()) voice(wishSrc(wish()), null, true); });
 $('show').addEventListener('click', function(){ if(busy) return; showWords(); rest(); ($('tr').hidden ? $('hear') : $('tr')).focus(); });
 $('help').innerHTML = A.ui('help'); $('help').setAttribute('aria-label', T('help')); $('help').addEventListener('click', function(){ start(); help(); });
 $('clear').innerHTML = A.ui('clear'); $('clear').setAttribute('aria-label', T('clear'));
 $('clear').addEventListener('click', function(){ if(busy) return; hush(); P = {}; clue(0); marks(); draw(); rest(); });
 $('tr').addEventListener('click', function(){ if(!wish() || !shown) return; var t = $('trans'); t.hidden = !t.hidden; t.lang = LANG; t.dir = LANG === 'he' ? 'rtl' : 'ltr'; $('tr').setAttribute('aria-expanded', String(!t.hidden)); fit(); draw(); rest(); });
 $('keep').addEventListener('click', function(){ if(busy || !P.thing) return; hush(); keepIt(); marks(); draw(); $('say').textContent = T('kept'); chime(); });
-$('snd').addEventListener('click', function(){ S.snd = !S.snd; save(); if(!S.snd && ch) ch.pause(); if(!S.snd && after) finish(now); soundIcon(); if(!S.snd && !busy) showWords(); });
+$('snd').addEventListener('click', function(){ S.snd = !S.snd; mute = stuck = false; save(); if(!S.snd && ch) ch.pause(); if(!S.snd && after) finish(now); soundIcon(); if(!S.snd && !busy) showWords(); });
 $('lvl').addEventListener('click', function(){ if(!busy) levelList(); });
 $('card').addEventListener('click', function(e){ if(e.target === $('card') && $('closeBtn')) shut(); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('card').hidden && $('closeBtn')) shut(); });
