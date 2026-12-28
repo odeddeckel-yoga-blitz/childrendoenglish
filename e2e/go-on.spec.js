@@ -17,6 +17,9 @@ async function returning(page, go, played, lang = 'en') {
     localStorage.setItem('seeded', '1'); localStorage.setItem('cde_go', JSON.stringify({ '': g })); localStorage.setItem('cde_played', JSON.stringify(p)); if (l !== 'en') localStorage.setItem('cde_lang', l);
   }, [go, played, lang]);
 }
+// follow a card of the home. By its address, not by a click: a click may show the page the browser fetched ahead (speculation rules),
+// and that one comes from the dev server, not from dist/
+const follow = async (page, link) => { await expect(link).toBeVisible(); await page.goto(await link.getAttribute('href')); };
 const cls = (page) => page.evaluate(() => window.__cls);
 
 test.beforeEach(async ({ page }) => {
@@ -35,7 +38,7 @@ for (const [lang, home, name, start, first] of [['en', '/', 'Opposites, level 3'
     const tile = page.locator('#back-r a').first();
     await expect(tile).toContainText(name); await expect(tile).toBeInViewport(); await expect(page.locator('#back-r a')).toHaveCount(2);
     expect(await cls(page)).toBeLessThan(0.02);
-    await tile.click(); await page.waitForURL(/\/games\/opposites\//);
+    await follow(page, tile);
     await expect(page.locator('#startBtn')).toHaveText(start);
     await page.waitForFunction(() => window.OPP); await page.evaluate(() => document.fonts.ready);
     expect(await cls(page)).toBeLessThan(0.02);
@@ -48,7 +51,7 @@ for (const [lang, home, name, start, first] of [['en', '/', 'Opposites, level 3'
 
 test('Word Memory: every topic has its place, and tapping a topic moves no topic button', async ({ page }) => {
   await returning(page, { 'word-memory': { food: LEVEL(1, [0]) } }, { 'word-memory': { t: Date.now() - 1000, n: 1, c: '' } });
-  await page.goto('/'); await page.locator('#back-r a', { hasText: 'Word Memory: Food, level 2' }).click();
+  await page.goto('/'); await page.waitForLoadState('load'); await follow(page, page.locator('#back-r a', { hasText: 'Word Memory: Food, level 2' }));
   await page.waitForFunction(() => window.WM); await expect(page.locator('#startBtn')).toHaveText('Level 2'); expect(await cls(page)).toBeLessThan(0.02);
   const food = page.locator('[data-topic="food"]'), was = await food.boundingBox();
   await page.locator('[data-topic="home"]').click(); await expect(page.locator('#startBtn')).toHaveText('Start'); expect(await food.boundingBox()).toEqual(was);
@@ -66,11 +69,13 @@ test('a level really played is where the next visit starts; "Start fresh" on the
 // the games with the fullest start screens: the row of levels is whole and Start stays on the first screen
 for (const [id, n] of [['read-it', 10], ['word-zapper', 8], ['category-conveyor', 8], ['spelling-forge', 8], ['sound-pairs', 7]]) {
   test(`${id}: the start screen of a child who comes back, 360 px`, async ({ page }) => {
-    await returning(page, { [id]: { '': LEVEL(4, [0, 1, 2, 3]) } }, {});
-    await page.goto(`/games/${id}/`); await page.waitForLoadState('load'); await page.evaluate(() => document.fonts.ready);
+    // the same page for a first visit and for a child who comes back: the row may add no movement of its own
+    const open = async () => { await page.goto(`/games/${id}/`); await page.waitForLoadState('load'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); return cls(page); };
+    await returning(page, {}, {}); const first = await open(); await expect(page.locator('.cde-levels')).toHaveCount(0);
+    await page.evaluate((g) => localStorage.setItem('cde_go', JSON.stringify({ '': g })), { [id]: { '': LEVEL(4, [0, 1, 2, 3]) } }); await open();
     await expect(page.locator('#startBtn')).toHaveText('Level 5'); await expect(page.locator('#startBtn')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.cde-levels button')).toHaveCount(n);
     const r = await page.evaluate(() => ({ cls: window.__cls, out: [...document.querySelectorAll('.cde-levels button')].filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth || b.width < 44 || b.height < 44; }).length, one: document.elementFromPoint(...(() => { const b = document.querySelector('.cde-levels button').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })())?.textContent }));
-    expect(r.cls).toBeLessThan(0.05); expect(r.out).toBe(0); expect(r.one).toBe('1');
+    expect(r.cls).toBeLessThan(first + 0.02); expect(r.out).toBe(0); expect(r.one).toBe('1');
   });
 }
