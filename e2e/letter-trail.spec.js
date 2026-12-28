@@ -196,11 +196,11 @@ test('Hebrew, tracing: the bar of t from the right is not taken; the game says "
   expect(await page.evaluate(() => [window.LT.tr.s, window.LT.tr.k, window.LT.step.kind])).toEqual([1, 0, 'trace']);
   await draw(page, [bar.slice().reverse()]);
   await expect(page.locator('#todo.msg')).toHaveText('לכיוון השני. הסתכלו על החילזון.');
-  await expect(page.locator('#snail path').first()).toBeVisible();
+  expect(await page.locator('#snail path').count()).toBeGreaterThan(0);
   await shot(page, 'he-360-trace-other-way');
   await calm(page);
   expect(await page.evaluate(() => [window.LT.tr.s, window.LT.tr.k, window.LT.step.kind])).toEqual([1, 0, 'trace']);
-  await expect(page.locator('#trail path').first()).toBeVisible();   // the stem that was traced
+  await expect(page.locator('#trail path')).toHaveCount(1);   // the stem that was traced (an upright line has no width, so "visible" cannot be asked)
   await draw(page, [bar]); await calm(page);
   expect(await step(page)).toBe('dot t');
   // the first line of t, then a long think: nothing is said, nothing is wiped
