@@ -126,6 +126,9 @@ test('first screen: a large "Tap and listen" says the first sentence, then it is
   await open(page);
   await expect(page.locator('#hear')).toHaveText('Tap and listen');
   expect((await page.locator('#hear').boundingBox()).width).toBeGreaterThan(200);
+  // the one dark button of the first screen, so the large drawings do not outweigh it (e2e/child-view.spec.js)
+  expect(await page.locator('#hear').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(24, 32, 58)');
+  expect(await contrastProblems(page, '#hear')).toEqual([]);
   expect(await fitProblems(page, [...BAR, '#tray .t', '.kid'])).toEqual([]);
   await page.click('#hear');
   expect(await page.evaluate(() => window.__plays)).toEqual([await page.evaluate(() => (WI.R.g === 'she' ? 'it-is-a-girl-who-is-she.mp3' : 'it-is-a-boy-who-is-he.mp3'))]);
