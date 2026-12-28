@@ -2046,6 +2046,7 @@ const HE_ARCADE_GAMES = [
   { slug: 'where-is-it', name: 'Where Is It?', desc: 'איפה החתול? שומעים או קוראים משפט באנגלית ומוצאים את התמונה, ואחר כך בוחרים את מילת היחס: in, on, under, next to, behind או between.' },
   { slug: 'pronoun-swap', name: 'Pronoun Swap', desc: 'מחליפים שמות בכינויי גוף באנגלית: he, she, it, we ו-they, ואחר כך him, her, us ו-them. כל משפט נקרא בקול.' },
   { slug: 'yesterday-i', name: 'Yesterday I', desc: 'אתמול או עכשיו? מוצאים את מילת הזמן ובוחרים את הפועל הנכון: played או plays, was או is, stopped או stops.' },
+  { slug: 'letter-trail', name: 'Letter Trail', desc: 'לומדים לכתוב את האותיות באנגלית: חילזון מראה איפה האות מתחילה ולאיזה כיוון, עוברים עליה על המסך ואז כותבים לבד. אותיות קטנות וגדולות, 13 שלבים, ודפי עבודה לעיפרון.' },
 ];
 
 const HE_GAMES_AGES = [

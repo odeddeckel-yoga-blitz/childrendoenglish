@@ -207,6 +207,8 @@ export const onShell = {
 };
 
 export const GAMES = {
+  // on the shell; the walk presses its dots (the way without drawing), real strokes are drawn in e2e/letter-trail.spec.js
+  'letter-trail': { ...onShell, ready: () => window.LT.setDots(true) },
   'beginning-sounds': twelve('BS'),
   'feelings': twelve('FE'),
   'opposites': twelve('OPP'),
