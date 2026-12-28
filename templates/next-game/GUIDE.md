@@ -28,7 +28,7 @@ the game before it. If the placeholder is still recognisable, the game is not ma
 | No simple rule wins: a place, the longest, always the same, your own shortcuts | check: simple rule |
 | A child without any English cannot get through by tapping. One tap out of four is guessing: ask for two or more, and deal the round anew after a few wrong tries | check: blind tapping |
 | What is asked is heard first and not written on the screen. No two words that sound alike when only the ear decides | check: page, sound-alikes |
-| A clip that fails brings the words; the next round is said again | check: failed clip |
+| A clip that fails or hangs brings the words without a long wait; the next round is said again | check: failed clip, stuck clip |
 | No words for the body, in any language; no emoji; nothing from the list of removed words | check: body words; noEmoji.test.js |
 | Every text key is used and there in en, he and es; Hebrew and Spanish are read by someone who can | check: text keys; a reader |
 | Clips from one voice, recorded and checked as in `scripts/robot-chef-audio.py`; never the device's voice | your own test |

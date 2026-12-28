@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 import * as espree from 'espree';
-import { check, checkPage, checkRules, checkTexts, leftovers, openPage, readGame, sharedFile } from '../../tools/next-game/check.mjs';
+import { check, checkPage, checkRules, checkTexts, leftovers, openPage, readGame, sharedFile, stuckClip } from '../../tools/next-game/check.mjs';
 import { SHARED, create, keyOf } from '../../tools/next-game/new.mjs';
 import { PLACES, missing } from '../../tools/next-game/places.mjs';
 import { alike, bodyWords } from '../../tools/next-game/words.mjs';
@@ -100,8 +100,16 @@ describe('each check sees its fault', () => {
     expect(await page(['game-shell.js', bad, 'S.snd = false; show(); on(); } };'])).toEqual(['failed clip | after one clip that failed the game stays silent']);
     const say = ['game-shell.js', 'voice(task.say); }', 'if(!window.MUTE) voice(task.say); }'];   // only the task stays silent, the words tapped still sound
     expect(await page(['game-shell.js', bad, 'window.MUTE = 1; show(); on(); } };'], say)).toEqual(['failed clip | after one clip that failed the game stays silent']);
-    expect(await page(['game-shell.js', bad, 'window.MUTE = 1; show(); on(); } };'], ['game-shell.js', 'shown = !S.snd; heard', 'shown = !S.snd || !!window.MUTE; heard'])).toEqual(['failed clip | after one clip that failed the next round is written, not said']);
+    expect(await page(['game-shell.js', bad, 'window.MUTE = 1; show(); on(); } };'], ['game-shell.js', 'shown = !S.snd || mute; heard', 'shown = !S.snd || !!window.MUTE; heard'])).toEqual(['failed clip | after one clip that failed the next round is written, not said']);
     expect(await page(['game-shell.js', bad, 'on(); } };'])).toEqual(['failed clip | the clip failed and the words did not come']);
+  });
+  it('a clip that hangs costs one short look, brings the words, and is tried again until one moves', async () => {
+    const stuck = async (...e) => { const out = new Set(); await stuckClip(plant(...e), out); return [...out]; };   // this one check alone: the others play every page to the end
+    const reset = ['game-shell.js', 'function moved(){ stuck = mute = false; }', 'function moved(){}'];
+    expect(await stuck(['game-shell.js', 'STUCK = 1500, SHORT = 400', 'STUCK = 1e9, SHORT = 1e9'])).toEqual([expect.stringContaining('stuck clip | two seconds after'), expect.stringMatching(/^stuck clip \| a round takes \d\d\.\d seconds of waiting for clips nobody hears, [23]\.\d with the sound off$/)]);
+    expect(await stuck(['game-shell.js', 'past = true; show(); next(list.length); });', 'past = true; next(list.length); });'])).toEqual(['stuck clip | two seconds after a clip that hangs the words are not there']);
+    expect(await stuck(['game-shell.js', 'busy = stuck = false; hush();', 'busy = false; hush();'], ['game-shell.js', 'start(); stuck = false; heard', 'start(); heard'])).toContain('stuck clip | after a clip that hung the game stays silent');
+    expect(await stuck(reset)).toEqual(['stuck clip | the sound is back, but the next round is written, not said']);
   });
   it('the page: the task is not on the screen before it was heard, and right answers lead to the end', async () => {
     expect((await page(['game.js', "'<b>' + (i + 1) + '</b>'", "'<b>' + w + '</b>'"]))[0]).toMatch(/^page \| en, round 0:0: "\w+" can be read before it was heard$/);
@@ -153,6 +161,21 @@ describe('the shared shell', () => {
     await upTo(p, () => p.G.roundKey === '0:2');
     expect([p.plays, p.G.roundKey, p.G.shown]).toEqual([[], '0:2', true]);
     p.w.close();
+  });
+  it('a sound output that hangs: the words after one look, the next round written at once and still tried; a tap on the loudspeaker brings the sound back', async () => {
+    let hang = true; const p = await openPage(STARTER, 'en', { hangs: () => hang }), n = () => p.plays.length;
+    p.$('#hear').click(); await p.pass(1200); expect(p.G.shown).toBe(false); await p.pass(600); expect([p.G.shown, n()]).toEqual([true, 1]);
+    p.G.dbg.solveForTest(); await p.pass(400); expect(n(), 'known to hang: not asked in this round').toBe(1);
+    await upTo(p, () => p.G.roundKey === '0:1'); expect(p.G.shown).toBe(true); expect(n()).toBe(2);
+    hang = false; p.$('#hear').click(); await p.pass(3000); expect(n()).toBe(4);   // both words of the task
+    await upTo(p, () => p.G.roundKey === '0:2'); expect(p.G.shown).toBe(false);
+    p.w.close();
+  });
+  it('a slow line is not a hanging output, and normal play writes nothing', async () => {
+    for (const load of [20, 3000]) {
+      const p = await openPage(STARTER, 'en', { load }); p.$('#hear').click(); await p.pass(9000);
+      expect([p.plays.length, p.G.shown], `${load} ms until the sound`).toEqual([2, false]); p.w.close();
+    }
   });
   it('comes back where the child was; a broken save never stops the game', async () => {
     for (const [save, at] of [['{"lvl":1,"round":3,"done":[0],"snd":true}', '1:3'], ['{', '0:0'], ['{"lvl":9}', '0:0'], ['{"lvl":2,"round":77,"done":[1,55,"x"]}', '2:0'], ['null', '0:0'], ['{"lvl":0,"done":7}', '0:0']]) {
