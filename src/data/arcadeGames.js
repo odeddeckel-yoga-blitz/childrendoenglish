@@ -28,6 +28,10 @@ export const SPOTLIGHT_GAMES = [
   { id: 'treasure-map', name: 'Treasure Map', icon: 'map' },
   { id: 'who-is-it', name: 'Who Is It?', icon: 'search' },
   { id: 'word-in-the-wall', name: 'Word in the Wall', icon: 'brick-wall' },
+  // the three grammar games
+  { id: 'where-is-it', name: 'Where Is It?', icon: 'pin' },
+  { id: 'pronoun-swap', name: 'Pronoun Swap', icon: 'users' },
+  { id: 'yesterday-i', name: 'Yesterday I', icon: 'calendar-days' },
 ];
 
 // Games wave 2 (owner 11-07, live 11-08): on /games/ and last in the end card's next-game order, but NOT home
