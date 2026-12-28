@@ -59,9 +59,9 @@ jobs:
       - name: Build
         run: npm run build
 
-  # Playwright in 4 parallel shards: one job ran ~21 of its 25 minutes (11-18 audit), so every new spec
+  # Playwright in 6 parallel shards: one job ran ~21 of its 25 minutes (11-18 audit), so every new spec
   # risked a red main. Each shard builds dist/ itself (8 s; seo-flows and page-language read it) and runs
-  # a quarter of the tests (fullyParallel, so the split is per test, not per file).
+  # a sixth of the tests (fullyParallel, so the split is per test, not per file). 4 until 12-28: the slowest took 12.7 of its 15 minutes before five more games.
   e2e:
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-24.04  # see the pin note on the ci job
@@ -69,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
 
     steps:
       - uses: actions/checkout@v5
@@ -95,5 +95,5 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright E2E tests (shard ${{ matrix.shard }}/4)
-        run: npx playwright test --shard=${{ matrix.shard }}/4
+      - name: Run Playwright E2E tests (shard ${{ matrix.shard }}/6)
+        run: npx playwright test --shard=${{ matrix.shard }}/6
