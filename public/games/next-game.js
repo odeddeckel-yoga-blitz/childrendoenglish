@@ -56,6 +56,7 @@
     'where-is-it':{p:'/games/where-is-it/shot',n:'Where Is It?',s:'sentences',e:3,en:'In, on or under? Find where the cat is.',he:'in, on או under? מוצאים איפה החתול.',es:'¿In, on o under? Encuentra dónde está el gato.'},
     'pronoun-swap':{p:'/games/pronoun-swap/shot',n:'Pronoun Swap',s:'sentences',e:4,en:'Swap the names for he, she, it or they.',he:'מחליפים את השמות ב-he, she, it או they.',es:'Cambia los nombres por he, she, it o they.'},
     'yesterday-i':{p:'/games/yesterday-i/shot',n:'Yesterday I',s:'sentences',e:5,en:'Yesterday or now? Pick the right verb.',he:'אתמול או עכשיו? בוחרים את הפועל הנכון.',es:'¿Ayer o ahora? Elige el verbo correcto.'},
+    'letter-trail':{p:'/games/letter-trail/shot',n:'Letter Trail',s:'letters',e:1,en:'Trace a letter with the snail, then write it alone.',he:'עוברים על האות עם החילזון ואז כותבים לבד.',es:'Repasa la letra con el caracol y luego escríbela.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
   var TOPIC={
