@@ -83,7 +83,7 @@ const NAV = {
   en: { home: '/', links: [['/games/', 'navGames'], ['/games/#topics', 'navTopics'], ['/app?practice=mix', 'navLearn'], ['/teachers/', 'navTeachers']], other: ['/he/', 'he', 'עברית'] },
   he: { home: '/he/', links: [['/he/english-games/', 'navGames'], ['/he/english-games/#topics', 'navTopics'], ['/app?practice=mix&lang=he', 'navLearn'], ['/he/#teachers', 'navTeachers']], other: ['/', 'en', 'English'] },
 };
-function header(lang, alt) {
+export function header(lang, alt) {
   const n = NAV[lang];
   const [href, l, name] = [alt || n.other[0], n.other[1], n.other[2]];
   return `<header class="hh"><a class="logo" href="${n.home}">${pic('talk')}<span lang="en" dir="ltr">Children Do English</span></a>`

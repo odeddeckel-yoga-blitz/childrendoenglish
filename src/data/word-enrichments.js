@@ -1202,7 +1202,7 @@ export const ENRICHMENTS = {
   "cake": {
     "sentences": [
       "She blew out all the candles on her birthday cake in one big breath.",
-      "He helped his mum mix the batter and pour it into the cake tin.",
+      "He helped his mom mix the batter and pour it into the cake tin.",
       "The chocolate cake with rainbow sprinkles was everyone's favorite at the party."
     ],
     "funFact": "The world's largest cake weighed more than 58,000 kilograms — about as much as ten elephants! It was made in the United States in 1989.",
@@ -1222,7 +1222,7 @@ export const ENRICHMENTS = {
   "soup": {
     "sentences": [
       "She warmed her hands around the bowl of hot tomato soup on a cold winter day.",
-      "He slurped his chicken noodle soup noisily until his mum asked him to be more polite.",
+      "He slurped his chicken noodle soup noisily until his mom asked him to be more polite.",
       "The vegetable soup was filled with carrots, potatoes, and little pasta stars."
     ],
     "funFact": "People have been making soup for thousands of years! The word \"restaurant\" comes from the French word \"restaurer\" (to restore), because the first restaurants sold warm, filling soups. In space, astronauts drink soup from closed bags so the drops don't float away!",
@@ -2123,7 +2123,7 @@ export const ENRICHMENTS = {
     "sentences": [
       "I keep my socks and underwear neatly folded in the top drawer.",
       "The treasure map was hidden in the back of the old wooden drawer.",
-      "Mum always knows which drawer to find the scissors in."
+      "Mom always knows which drawer to find the scissors in."
     ],
     "funFact": "Before drawers were invented, people kept their belongings in chests that opened from the top. Drawers were a huge improvement because you could pull them out and see everything inside easily. A chest of drawers is sometimes called a \"bureau\" or \"dresser\" in different countries!",
     "collocations": [
@@ -2503,7 +2503,7 @@ export const ENRICHMENTS = {
     "sentences": [
       "We hailed a yellow taxi to get to the airport on time.",
       "The taxi driver knew every street and shortcut in the city.",
-      "Mum tapped an app on her phone to call a taxi to our house."
+      "Mom tapped an app on her phone to call a taxi to our house."
     ],
     "funFact": "The word \"taxi\" is short for \"taxicab,\" which comes from \"taximeter cabriolet\" — the taximeter was a device that measured the distance and worked out the price. New York City is famous for its yellow taxis, and London is famous for its black ones.",
     "collocations": [
@@ -2945,7 +2945,7 @@ export const ENRICHMENTS = {
       "The brightest star I can see from my garden is called Sirius.",
       "I made a wish on the first star that appeared in the evening sky."
     ],
-    "funFact": "There are more stars in the universe than grains of sand on all of Earth's beaches combined! The closest star to Earth, other than our sun, is Proxima Centauri — but it is so far away that travelling there by rocket would take over 70,000 years. When you look at a star, you are seeing light that left it years, centuries, or even thousands of years ago!",
+    "funFact": "There are more stars in the universe than grains of sand on all of Earth's beaches combined! The closest star to Earth, other than our sun, is Proxima Centauri — but it is so far away that traveling there by rocket would take over 70,000 years. When you look at a star, you are seeing light that left it years, centuries, or even thousands of years ago!",
     "collocations": [
       "star fish",
       "star light",
@@ -3975,7 +3975,7 @@ export const ENRICHMENTS = {
   },
   "dozen": {
     "sentences": [
-      "Mum bought a dozen eggs from the farmer's market.",
+      "Mom bought a dozen eggs from the farmer's market.",
       "She baked two dozen cookies for the school bake sale.",
       "There were dozens of butterflies flying in the meadow."
     ],
@@ -4077,7 +4077,7 @@ export const ENRICHMENTS = {
     "sentences": [
       "She wore a pretty yellow dress to her cousin's birthday party.",
       "The princess in the story had a sparkling blue dress that reached the floor.",
-      "Mum helped her choose a dress for the school concert."
+      "Mom helped her choose a dress for the school concert."
     ],
     "funFact": "Queen Victoria wore a white dress at her wedding in 1840 and helped to make white wedding dresses popular. In ancient Greece and Rome, both men and women wore long tunics that looked a bit like dresses.",
     "collocations": [
@@ -4337,7 +4337,7 @@ export const ENRICHMENTS = {
     "sentences": [
       "She wore her yellow raincoat and matching boots to splash in puddles.",
       "He always keeps a lightweight raincoat in his backpack just in case.",
-      "The bright orange raincoat was impossible to miss in the grey drizzle."
+      "The bright orange raincoat was impossible to miss in the gray drizzle."
     ],
     "funFact": "The raincoat was invented by a Scottish chemist named Charles Macintosh in 1824, who discovered that rubber dissolved in a liquid called naphtha could be used to waterproof fabric. That is why raincoats are sometimes still called \"mackintoshes\" or \"macs\" in Britain! Before that, people just got wet or used waxed animal skins.",
     "collocations": [
@@ -4477,7 +4477,7 @@ export const ENRICHMENTS = {
     "sentences": [
       "She used a ruler to draw a perfectly straight line in her notebook.",
       "The ruler showed that the pencil was exactly fifteen centimeters long.",
-      "He measured his desk with a ruler for his maths homework."
+      "He measured his desk with a ruler for his math homework."
     ],
     "funFact": "People used rulers more than 4,000 years ago — very old rulers made of ivory were found in the Indus Valley, in Asia! Some rulers have both centimeters and inches, because different countries use different measurement systems.",
     "collocations": [
@@ -4499,7 +4499,7 @@ export const ENRICHMENTS = {
       "He sketched a rough draft in pencil first, then went over it with pen.",
       "The pencil marks can be erased, but ink cannot."
     ],
-    "funFact": "Pencils do not actually contain lead — the grey stuff inside is graphite, mixed with clay! People in England found a lot of graphite in the 1500s and used it for writing. One pencil can draw a line many kilometers long. Astronauts on the International Space Station use special pressurized pens because pencil tips can break off and float into equipment.",
+    "funFact": "Pencils do not actually contain lead — the gray stuff inside is graphite, mixed with clay! People in England found a lot of graphite in the 1500s and used it for writing. One pencil can draw a line many kilometers long. Astronauts on the International Space Station use special pressurized pens because pencil tips can break off and float into equipment.",
     "collocations": [
       "sharp pencil",
       "pencil case",
@@ -4516,7 +4516,7 @@ export const ENRICHMENTS = {
   "eraser": {
     "sentences": [
       "She rubbed the eraser over her mistake until it completely disappeared.",
-      "He went through three erasers during the difficult maths exam.",
+      "He went through three erasers during the difficult math exam.",
       "Always have a clean eraser so it does not smudge your paper."
     ],
     "funFact": "Before rubber erasers were invented, people used small bread rolls to erase pencil marks — they would knead the bread into a ball and rub it on the paper! In 1770, people in England found that a soft material from trees could rub out pencil marks. That is how rubber got its name! In British English, an eraser is still called a \"rubber.\"",
@@ -4702,7 +4702,7 @@ export const ENRICHMENTS = {
     "funFact": "Teaching is one of the oldest professions in the world — the first formal schools appeared in ancient Sumer (modern-day Iraq) about 5,000 years ago, and teachers were among the most respected people in society. Research shows that having a great teacher can change a student's life and even increase their lifetime earnings. World Teachers' Day is celebrated every year on October 5th.",
     "collocations": [
       "class teacher",
-      "maths teacher",
+      "math teacher",
       "thank a teacher",
       "teacher's desk"
     ],
@@ -5576,7 +5576,7 @@ export const ENRICHMENTS = {
   "embarrassed": {
     "sentences": [
       "She turned red and felt embarrassed after tripping in front of everyone.",
-      "He was embarrassed when he accidentally called his teacher \"Mum.\"",
+      "He was embarrassed when he accidentally called his teacher \"Mom.\"",
       "Everyone feels embarrassed sometimes — it happens to all of us!"
     ],
     "funFact": "Many people blush when they are embarrassed — their face turns red. Charles Darwin, the famous scientist, called blushing \"the most peculiar and the most human of all expressions.\"",
@@ -5676,7 +5676,7 @@ export const ENRICHMENTS = {
   "worried": {
     "sentences": [
       "She was worried that she had forgotten to pack her homework.",
-      "He felt worried when his mum was late picking him up.",
+      "He felt worried when his mom was late picking him up.",
       "Talking to someone you trust can help when you feel worried."
     ],
     "funFact": "Everybody worries sometimes. Many people feel better after they talk about a worry with someone they trust, like a parent or a teacher. Some people like to write or draw what they are worried about.",
@@ -6175,7 +6175,7 @@ export const ENRICHMENTS = {
   },
   "thermometer": {
     "sentences": [
-      "Mum put the thermometer under his tongue to check for a fever.",
+      "Mom put the thermometer under his tongue to check for a fever.",
       "The thermometer outside read below freezing.",
       "Scientists use special thermometers to measure very high temperatures."
     ],

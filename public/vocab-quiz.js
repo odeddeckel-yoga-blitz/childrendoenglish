@@ -46,6 +46,9 @@
   } catch (e) { /* no memory on this page — practice still works */ }
   var answer = quiz.getAttribute('data-answer');
   var solved = false, tried = false;
+  // pages in the hub's look (scripts/word-page-look.mjs) also have a line of text for a wrong tap; both answers scroll into view
+  var note = quiz.querySelector('.mq-note');
+  function show(el) { if (note && el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
   // one word memory (/word-mem.js): the first tap is this word's result, kept on this device
   function remember(ok) { if (!tried) { tried = true; if (window.CDE_WORD) window.CDE_WORD(answer, ok); } }
   quiz.addEventListener('click', function (ev) {
@@ -58,11 +61,13 @@
       quiz.querySelectorAll('.mq-opt').forEach(function (b) { if (b !== opt) b.classList.add('mq-dim'); });
       var result = quiz.querySelector('.mq-result');
       if (result) result.hidden = false;
+      if (note) { note.hidden = true; show(result); }
       beacon('ans_ok', answer);
       remember(true);
     } else {
       opt.classList.add('mq-wrong');
       setTimeout(function () { opt.classList.remove('mq-wrong'); }, 600);
+      if (note) { opt.classList.add('mq-no'); note.hidden = false; show(note); }
       beacon('ans_no', answer);
       remember(false);
     }

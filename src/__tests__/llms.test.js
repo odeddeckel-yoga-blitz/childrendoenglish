@@ -18,9 +18,9 @@ describe('llms.txt and llms-full.txt', () => {
     expect(f.topics).toHaveLength(CATEGORIES.length);
     expect(txt).toMatch(/\[Practice app\]\(https:\/\/childrendoenglish\.com\/app\)/);
   });
-  it('one line for each game: what it practises, for which ages, free and without sign-up; each address is a game', () => {
+  it('one line for each game: what it practices, for which ages, free and without sign-up; each address is a game', () => {
     for (const { id, name } of GAMES) {
-      const line = txt.split('\n').filter((l) => l.startsWith(`- [${name}](https://childrendoenglish.com/games/${id}/): practises `));
+      const line = txt.split('\n').filter((l) => l.startsWith(`- [${name}](https://childrendoenglish.com/games/${id}/): practices `));
       expect(line, name).toHaveLength(1);
       expect(line[0]).toMatch(/\. Ages \d+-\d+, .+\. Free, no sign-up\.$/);
       expect(existsSync(`public/games/${id}/index.html`), id).toBe(true);

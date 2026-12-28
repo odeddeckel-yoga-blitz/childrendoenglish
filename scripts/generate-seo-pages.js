@@ -13,7 +13,8 @@ import { gameForCategory, gameFirstCard, GAME_FIRST_CSS } from './game-first.mjs
 import { DRAWN, pictureStyle } from '../src/data/imageStyle.js';
 import { PILL_CSS, buildTeachersHtml } from './build-teachers-page.mjs';
 import { wordPageLayout } from '../src/data/wordPageVariant.js';
-import { buildWordPageABody, WORD_A_CSS } from './word-page-a.mjs';
+import { buildWordPageABody, categoryPhrase, definitionLine, WORD_A_CSS } from './word-page-a.mjs';
+import { buildWordPageLookBody, hasNewLook, lookHead } from './word-page-look.mjs';
 import { addLegalRow, buildTrustPages } from './build-trust-pages.mjs';
 import { llmsFacts, llmsTxt, llmsFullHead } from './build-llms.mjs';
 import { GAME_CARDS } from './hub/game-cards.mjs';
@@ -338,13 +339,13 @@ function glanceHtml({ caption, rows, stepsHeading, steps, dir = 'ltr' }) {
 }
 const LEVEL_EN = { beginner: 'beginner', intermediate: 'intermediate', advanced: 'advanced' };
 const LEVEL_ES = { beginner: 'nivel inicial', intermediate: 'nivel intermedio', advanced: 'nivel avanzado' };
-function printGlanceEn(lower, words) {
+function printGlanceEn(lower, words, slug) {
   const sp = levelSpan(words);
   return glanceHtml({
     caption: `${escapeHtml(lower.charAt(0).toUpperCase() + lower.slice(1))} flashcards at a glance`,
     rows: [
       ['What prints', `${words.length} ${pics(words, 'adj')} flashcards (picture, English word, pronunciation, short definition, Hebrew translation), 3 across with cutting lines. The same page prints bingo cards, a word search and a picture crossword, each with an answer key.`],
-      ['How many words', `${words.length} ${escapeHtml(lower)} words${sp ? `: ${sp.counts.map(([l, n]) => `${n} ${LEVEL_EN[l]}`).join(', ')}` : ''}.`],
+      ['How many words', `${words.length} ${escapeHtml(categoryPhrase(slug))} words${sp ? `: ${sp.counts.map(([l, n]) => `${n} ${LEVEL_EN[l]}`).join(', ')}` : ''}.`],
       ['Ages and grades', sp ? `Ages ${sp.ages} (about grades ${sp.grades}). Start with the beginner words for ages 6-8.` : 'Ages 6-12.'],
     ],
     stepsHeading: `How to use the ${escapeHtml(lower)} cards in class (20 minutes)`,
@@ -429,7 +430,7 @@ function buildCategoryPage(slug, displayName, words) {
   // No-sign-up positioning (Oct 2026, site-factory Round 13): Duolingo/Busuu gate
   // signup on "practice … no sign up" queries; CDE is no-login, so lead with it.
   const title = `${displayName}: English Vocabulary for Kids — Free, No Sign-Up`;
-  const description = `Practice ${wordCount} ${displayName.toLowerCase()} words in English with ${pics(words)}, tap-to-hear audio and a quick picture quiz. Free in the browser — no sign-up, no app, no ads. Ages 6-12.`;
+  const description = `Practice ${wordCount} ${categoryPhrase(slug)} words in English with ${pics(words)}, tap-to-hear audio and a quick picture quiz. Free in the browser — no sign-up, no app, no ads. Ages 6-12.`;
 
   const breadcrumbSchema = JSON.stringify({
     '@context': 'https://schema.org',
@@ -460,18 +461,18 @@ function buildCategoryPage(slug, displayName, words) {
   // should a kid learn?" comes BEFORE the grid; the meta description stays a tease.
   const byLevel = (l) => words.filter((w) => w.level === l);
   const beg = byLevel('beginner'), adv = byLevel('advanced');
-  const lower = displayName.toLowerCase();
-  const answerFirst = `${displayName} words in English for kids: ${wordCount} words`
+  const phrase = categoryPhrase(slug); // "animal words", "food and drink words"
+  const answerFirst = `${phrase[0].toUpperCase() + phrase.slice(1)} words in English for kids: ${wordCount} words`
     + (beg.length ? `, from beginner words like ${listWords(beg, 3)}` : '')
     + (adv.length ? ` to advanced words like ${listWords(adv, 2)}` : '')
     + `. Every word has ${pics(words, 'one')}, audio, a kid-friendly definition, an example sentence and a Hebrew translation.`;
   const faqSchema = faqSchemaFor([
-    { q: `How many ${lower} words in English should a child learn?`, a: `This list has ${wordCount} ${lower} words for kids ages 6-12: ${beg.length} beginner (ages 6-8), ${byLevel('intermediate').length} intermediate (ages 9-10) and ${adv.length} advanced (ages 11-12). Start with the beginner words and add 3-5 new words a day.` },
-    beg.length ? { q: `Which ${lower} words should a beginner (ages 6-8) learn first?`, a: `Start with concrete ${lower} words a child can see and point to: ${listWords(beg, 12)}. Each one has a picture and audio on this page.` } : null,
-    adv.length ? { q: `Which ${lower} words are for ages 11-12?`, a: `Advanced ${lower} words for ages 11-12 include ${listWords(adv, 12)}.` } : null,
-    { q: `Do the ${lower} words include Hebrew and Spanish translations?`, a: `Yes. Every ${lower} word has a Hebrew translation on this page, and the Spanish version of this list is at /vocabulary/${slug}/spanish/. Audio is always in English.` },
+    { q: `How many ${phrase} words in English should a child learn?`, a: `This list has ${wordCount} ${phrase} words for kids ages 6-12: ${beg.length} beginner (ages 6-8), ${byLevel('intermediate').length} intermediate (ages 9-10) and ${adv.length} advanced (ages 11-12). Start with the beginner words and add 3-5 new words a day.` },
+    beg.length ? { q: `Which ${phrase} words should a beginner (ages 6-8) learn first?`, a: `Start with concrete ${phrase} words a child can see and point to: ${listWords(beg, 12)}. Each one has a picture and audio on this page.` } : null,
+    adv.length ? { q: `Which ${phrase} words are for ages 11-12?`, a: `Advanced ${phrase} words for ages 11-12 include ${listWords(adv, 12)}.` } : null,
+    { q: `Do the ${phrase} words include Hebrew and Spanish translations?`, a: `Yes. Every ${phrase} word has a Hebrew translation on this page, and the Spanish version of this list is at /vocabulary/${slug}/spanish/. Audio is always in English.` },
   ]);
-  const levelTableHtml = levelTable(words, `${displayName} words by level`);
+  const levelTableHtml = levelTable(words, `${phrase[0].toUpperCase() + phrase.slice(1)} words by level`);
   // Play-first top (roadmap S2): the ages pages turn ~11% of views into a play, the
   // hubs ~0%. One button straight into this topic's quiz, a 10-second try, then the list.
   const playHref = `/new-player?topic=${slug}&utm_source=seo&utm_medium=cta`;
@@ -479,8 +480,8 @@ function buildCategoryPage(slug, displayName, words) {
   // Game-first (owner 11-12, scripts/game-first.mjs): the matching game's card leads, above the app CTA and the list.
   const gameFirst = gameFirstCard(gameForCategory(ROOT, slug, words), { lang: 'en', content: 'vocab_category' });
   // The game-first card above is the page's one big play button (owner 11-12); the app link is a plain text link under it.
-  const playTop = `<a class="top-link" href="${playHref}&utm_content=vocab_category_top">Or practice ${escapeHtml(lower)} words in the app, free &mdash; no <span style="white-space:nowrap">sign-up &rarr;</span></a>
-    ${miniQuizHtml(quizPool, slug, { title: '<svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg> Try one word in 10 seconds', sub: 'Listen, then tap the right picture.', cta: `Play 10 more ${escapeHtml(lower)} words free &rarr;`, content: 'vocab_category', href: `/new-player?topic=${slug}&utm_source=seo&utm_medium=miniquiz` })}
+  const playTop = `<a class="top-link" href="${playHref}&utm_content=vocab_category_top">Or practice ${escapeHtml(phrase)} words in the app, free &mdash; no <span style="white-space:nowrap">sign-up &rarr;</span></a>
+    ${miniQuizHtml(quizPool, slug, { title: '<svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg> Try one word in 10 seconds', sub: 'Listen, then tap the right picture.', cta: `Play 10 more ${escapeHtml(phrase)} words free &rarr;`, content: 'vocab_category', href: `/new-player?topic=${slug}&utm_source=seo&utm_medium=miniquiz` })}
     <p class="how-to"><strong>For parents:</strong> tap Play, let your child listen and pick the picture for about 5 minutes, then look through the words below together. No account, no ads.</p>`;
 
   const wordCards = words
@@ -723,7 +724,7 @@ function buildWordPage(word, categorySlug, categoryDisplayName, categoryWords) {
   let enrichmentHtml = '';
   if (enrichment) {
     const levelLabel = word.level === 'beginner' ? 'beginner (ages 6-8)' : word.level === 'intermediate' ? 'intermediate (ages 9-10)' : 'advanced (ages 11-12)';
-    const aboutParagraph = `<div class="about-word"><p><strong>${escapeHtml(capitalWord)}</strong> is ${withArticle(escapeHtml(word.partOfSpeech))} in the <a href="/vocabulary/${categorySlug}/" style="color:#2563eb">${escapeHtml(categoryDisplayName.toLowerCase())}</a> category. It is ${withArticle(escapeHtml(levelLabel))} word, meaning "${escapeHtml(word.definition)}" In Hebrew, ${escapeHtml(word.word)} translates to <strong>${escapeHtml(word.hebrewTranslation)}</strong>.</p></div>`;
+    const aboutParagraph = `<div class="about-word"><p><strong>${escapeHtml(capitalWord)}</strong> is ${withArticle(escapeHtml(word.partOfSpeech))} in the <a href="/vocabulary/${categorySlug}/" style="color:#2563eb">${escapeHtml(categoryDisplayName.toLowerCase())}</a> category. It is ${withArticle(escapeHtml(levelLabel))} word, meaning "${escapeHtml(definitionLine(word))}" In Hebrew, ${escapeHtml(word.word)} translates to <strong>${escapeHtml(word.hebrewTranslation)}</strong>.</p></div>`;
 
     const sentencesHtml = enrichment.sentences && enrichment.sentences.length > 0
       ? `<div class="enrich-section"><h2>Example Sentences</h2><ul>${enrichment.sentences.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>`
@@ -785,13 +786,20 @@ function buildWordPage(word, categorySlug, categoryDisplayName, categoryWords) {
   <script type="application/ld+json">${faqSchema}</script>`;
 
   if (arm === 'a') {
-    const below = `${wordNav}
-    ${enrichmentHtml}
-    <div class="wa-faq">
+    const faq = `<div class="wa-faq">
       <h2>Questions about &ldquo;${escapeHtml(word.word)}&rdquo;</h2>
       <h3>What does &ldquo;${escapeHtml(word.word)}&rdquo; mean?</h3><p>${escapeHtml(answerFirst)}</p>
       <h3 lang="he" dir="rtl">איך אומרים ${escapeHtml(he)} באנגלית?</h3><p lang="he" dir="rtl">${escapeHtml(he)} באנגלית זה <bdi lang="en" dir="ltr">${escapeHtml(word.word)}</bdi> (<bdi dir="ltr">${escapeHtml(word.phonetic)}</bdi>).</p>
-    </div>
+    </div>`;
+    if (hasNewLook(word.id)) {
+      return `${head}${lookHead()}
+</head>
+${buildWordPageLookBody({ word, categorySlug, categoryDisplayName, categoryNames: CATEGORY_NAMES, categoryWords, allWords: WORDS, esGloss, audioFile, pic, prev: prevW, next: nextW, enrichment: enrichmentHtml, faq })}
+</html>`;
+    }
+    const below = `${wordNav}
+    ${enrichmentHtml}
+    ${faq}
     <a href="/vocabulary/${categorySlug}/" class="back-link">&larr; All ${escapeHtml(categoryDisplayName)} words</a>
     <p style="font-size:0.9rem;margin:0.75rem 0 1.5rem"><a href="/printable-flashcards/${categorySlug}/" style="color:#1d4ed8;text-decoration:none">Printable ${escapeHtml(categoryDisplayName)} flashcards</a> &middot; <a href="/vocabulary/${categorySlug}/hebrew/" style="color:#1d4ed8;text-decoration:none">${escapeHtml(categoryDisplayName)} words with Hebrew translations</a> &middot; <a href="/vocabulary/${categorySlug}/spanish/" style="color:#1d4ed8;text-decoration:none">${escapeHtml(categoryDisplayName)} words with Spanish translations</a></p>
     <div class="categories">
@@ -2934,12 +2942,12 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
 {
   const url = `${SITE}/free-english-practice/`;
   const title = 'Free English Practice Online — No Sign-Up, No App, No Ads';
-  const desc = `Start practising English words in one tap: ${pics(WORDS)}, audio and 10-word picture quizzes. No account, no email, no download — ${WORDS_N} words, free in the browser.`;
+  const desc = `Start practicing English words in one tap: ${pics(WORDS)}, audio and 10-word picture quizzes. No account, no email, no download — ${WORDS_N} words, free in the browser.`;
   const byLevel = AGE_BRACKETS.map((b) => ({ ...b, n: WORDS.filter((w) => w.level === b.level).length }));
   const cats = CATEGORIES.map((c) => ({ c, name: CATEGORY_NAMES[c] || c, n: WORDS.filter((w) => w.category === c).length })).sort((a, b) => b.n - a.n);
   const cta = (where) => `/app?utm_source=seo&utm_medium=cta&utm_content=no_signup_${where}`;
   const faq = [
-    { q: 'Can I practise English online for free without signing up?', a: `Yes. Children Do English needs no account, no email and no password. Open the page, type a nickname or skip it (it stays on your device), and the first 10-word picture quiz starts. All ${WORDS_N} words, ${CATEGORIES.length} topics and the games are free, with no ads.` },
+    { q: 'Can I practice English online for free without signing up?', a: `Yes. Children Do English needs no account, no email and no password. Open the page, type a nickname or skip it (it stays on your device), and the first 10-word picture quiz starts. All ${WORDS_N} words, ${CATEGORIES.length} topics and the games are free, with no ads.` },
     { q: 'Do I need to download an app?', a: 'No. Everything runs in the web browser on a phone, tablet or computer. If you want, you can add it to your home screen, but that is optional.' },
     { q: 'How is progress saved without an account?', a: 'Progress is saved in the browser on your device, never on our servers. Several kids can share one device with their own nicknames. Clearing the browser data erases the progress.' },
     { q: 'Who is it for?', a: `Kids aged 6-12 and other beginners. There are three levels: beginner (${byLevel[0].n} words), intermediate (${byLevel[1].n}) and advanced (${byLevel[2].n}). Translations and menus are available in Hebrew and Spanish.` },
@@ -3001,8 +3009,8 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
   <div class="breadcrumb"><a href="/">Home</a> &rsaquo; Free English practice</div>
   <div class="container">
     <div class="section">
-      <p class="answer">You can practise English vocabulary here right now, with no sign-up: open the practice, type a nickname or skip it, and a 10-word picture quiz starts. ${WORDS_N} words in ${CATEGORIES.length} topics, each with ${pics(WORDS, 'one')} and audio. It is free, has no ads, and progress stays on your device.</p>
-      <div class="cta"><a href="${cta('top')}">Start practising — no sign-up &rarr;</a></div>
+      <p class="answer">You can practice English vocabulary here right now, with no sign-up: open the practice, type a nickname or skip it, and a 10-word picture quiz starts. ${WORDS_N} words in ${CATEGORIES.length} topics, each with ${pics(WORDS, 'one')} and audio. It is free, has no ads, and progress stays on your device.</p>
+      <div class="cta"><a href="${cta('top')}">Start practicing — no sign-up &rarr;</a></div>
     </div>
 
     <div class="section">
@@ -3020,7 +3028,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
     </div>
 
     <div class="section">
-      <h2>Practise by level</h2>
+      <h2>Practice by level</h2>
       <ul>
         ${byLevel.map((b) => `<li><a href="/vocabulary/${b.slug}/">${b.level.charAt(0).toUpperCase() + b.level.slice(1)} — ages ${b.ageRange}</a>: ${b.n} words</li>`).join('\n        ')}
       </ul>
@@ -3028,12 +3036,12 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
     </div>
 
     <div class="section">
-      <h2>Practise by topic</h2>
+      <h2>Practice by topic</h2>
       <p class="topics">${cats.map((x) => `<a href="/vocabulary/${x.c}/">${escapeHtml(x.name)} (${x.n})</a>`).join(' ')}</p>
     </div>
 
     <div class="section">
-      <h2>Other free ways to practise</h2>
+      <h2>Other free ways to practice</h2>
       <ul>
         <li><a href="/games/">English vocabulary games</a> — Word Zapper, Spelling Forge and Category Conveyor, playable in the browser.</li>
         <li><a href="/printable-flashcards/">Printable flashcards</a> — every topic as a photo card set, also <a href="/printable-flashcards/spanish/">in English and Spanish</a>.</li>
@@ -3044,7 +3052,7 @@ const wordEntries = CATEGORIES.flatMap((slug) =>
     <div class="section faq">
       <h2>Questions</h2>
       ${faq.map((x) => `<h3>${escapeHtml(x.q)}</h3><p>${escapeHtml(x.a)}</p>`).join('\n      ')}
-      <div class="cta"><a href="${cta('bottom')}">Start practising &rarr;</a></div>
+      <div class="cta"><a href="${cta('bottom')}">Start practicing &rarr;</a></div>
     </div>
   </div>
 </body>
@@ -3255,7 +3263,7 @@ ${FC_SHEETS_CSS}
     <button class="print-btn" data-print>Print These Flashcards</button>
     <a class="play-online no-print" href="/?utm_source=seo&utm_medium=cta&utm_content=flashcard_top"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg> Or play these words online free &rarr;</a>
     <script defer src="/print-btn.js"></script>
-    ${printGlanceEn(lower, words)}
+    ${printGlanceEn(lower, words, slug)}
     ${howToHtml(`How to print the ${lower} flashcards`, steps)}
     <p class="lang-variant"><a href="/printable-flashcards/${slug}/spanish/">View these flashcards in English and Spanish &rarr;</a></p>
     ${printQrBlock(`${SITE}/printable-flashcards/${slug}/`, 'Scan to play these words online &mdash; free, no sign-up')}
@@ -4959,7 +4967,7 @@ console.log('llms.txt: built from the data (scripts/build-llms.mjs)');
   const gamesFaq = [
     { q: 'Are these English games really free?', a: `Yes. All ${GAMES.length} games are free, with no ads, no sign-up and nothing to install. They run in the browser on phones, tablets, Chromebooks and computers.` },
     { q: 'Which game should a young child start with?', a: 'Word Zapper. The word is spoken aloud and the child taps the matching photo, so it works before a child can read. Category Conveyor is next; Spelling Forge suits kids who already know their letters.' },
-    { q: 'What do kids learn from these games?', a: `They practise the same ${WORDS_N} everyday English words as the rest of Children Do English, each with ${pics(WORDS, 'one')} and spoken audio: listening (Word Zapper), word meaning and categories (Category Conveyor) and spelling (Spelling Forge). Sound Pairs trains the ear on sounds learners confuse, like ship / sheep and pen / pan, and Read It! practises reading short words one sound at a time.` },
+    { q: 'What do kids learn from these games?', a: `They practice the same ${WORDS_N} everyday English words as the rest of Children Do English, each with ${pics(WORDS, 'one')} and spoken audio: listening (Word Zapper), word meaning and categories (Category Conveyor) and spelling (Spelling Forge). Sound Pairs trains the ear on sounds learners confuse, like ship / sheep and pen / pan, and Read It! practices reading short words one sound at a time.` },
     { q: 'Can I use them in class?', a: 'Yes. Each game is a single page that works on a projector or on each child’s device. For a whole-class game, Class Battle lets kids join from their own devices with a room code.' },
   ];
   const gamesDir = join(distDir, 'games');
@@ -4974,7 +4982,7 @@ console.log('llms.txt: built from the data (scripts/build-llms.mjs)');
     cards: GAMES, faq: gamesFaq, ogImage: '/games/word-zapper/shot.webp',
     more: `<h2>Want step-by-step practice too?</h2>
     <p>The free <a href="/app">practice app</a> takes each group of words up a ladder: flashcards first, then listening and reading quizzes and games. Spelling and sentences are optional extras. It remembers which words your child still mixes up and brings them back. Teachers can run a live <a href="/battle/">Class Battle</a> where kids join with a room code.</p>
-    ${WORKSHEETS_HOLD ? '' : '<p>To practise on paper, print a <a href="/printable-worksheets/">worksheet from the games</a>: one page each, with the answer key on the second page.</p>'}
+    ${WORKSHEETS_HOLD ? '' : '<p>To practice on paper, print a <a href="/printable-worksheets/">worksheet from the games</a>: one page each, with the answer key on the second page.</p>'}
     <p><a href="/vocabulary/">Browse all ${WORDS_N} words</a></p>`,
   });
   writePage(join(gamesDir, 'index.html'), html);
