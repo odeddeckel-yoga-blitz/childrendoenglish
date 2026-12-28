@@ -119,6 +119,9 @@ describe('each check sees its fault', () => {
 });
 
 describe('the shared shell', () => {
+  it('the stars of the level card go to a second row instead of off the card (a game of thirteen levels on a 320 px phone)', () => {
+    expect(readFileSync(sharedFile(ROOT, 'game-shell.css'), 'utf8')).toMatch(/\.stars\{[^}]*flex-wrap:wrap[^}]*max-width:100%/);
+  });
   const upTo = async (p, stop) => { for (let i = 0; i < 400 && !stop(); i++) { p.G.dbg.solveForTest(); await p.pass(400); } };
   it('after a level the next level is the one strong button; another game is a small offer below it, now and then; the end is the shared card', async () => {
     const p = await openPage(STARTER, 'en'), card = () => p.w.document.querySelector('#card');

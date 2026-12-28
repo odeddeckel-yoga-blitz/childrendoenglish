@@ -29,7 +29,7 @@ svg{display:block;overflow:visible;}
 #card{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:rgba(24,32,58,.6);display:flex;padding:14px;overflow-y:auto;}
 .card{position:relative;margin:auto;background:var(--paper);border-radius:26px;padding:20px 18px;width:100%;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;}
 .card h2{margin:0;font-size:28px;outline-offset:4px;} .card p{font-family:Rubik,"Rubik F",system-ui,sans-serif;font-weight:400;margin:0;font-size:18px;line-height:1.35;}
-.stars{display:flex;gap:3px;} .stars svg{width:28px;} .stars span,.lv i{color:#d5cfe8;} .stars .on,.lv i.on{color:#ffb300;}
+.stars{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%;}   /* thirteen levels: two rows on a phone, never off the card */ .stars svg{width:28px;} .stars span,.lv i{color:#d5cfe8;} .stars .on,.lv i.on{color:#ffb300;}
 .primary,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:16px;padding:8px 22px;font-weight:600;font-size:19px;text-decoration:none;}
 .primary{background:var(--ink);color:#fff;} .primary.nxt{width:100%;min-height:68px;font-size:23px;} .ghost{background:var(--soft-btn);min-height:46px;font-size:17px;}
 .txt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;font-weight:600;font-size:17px;}

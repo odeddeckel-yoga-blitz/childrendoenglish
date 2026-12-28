@@ -24,22 +24,32 @@
 <link rel="stylesheet" href="../game-shell.css">
 <style>
   /* Letter Trail's own look: a garden in the morning. Everything else is game-shell.css. */
-  :root{--tray:#b9ecdf;--soft-btn:#e3f4ee;--pad:min(calc(100vw - 16px),460px,calc((100dvh - 290px)*.97));}   /* 290: the least the garden and the task bar need above the pad */
+  :root{--tray:#b9ecdf;--soft-btn:#e3f4ee;--padw:min(calc(100vw - 16px),460px);--pad:min(var(--padw),calc((100dvh - 300px)*.97));}
+  /* The rows of the page: the garden takes what is left and never less than 150 px (the buttons, the picture and the path), the
+     task bar what it needs, and the pad the rest, up to the width of the phone. So the pad is as large as the phone allows with
+     the bar as it is NOW (one line or two), and nothing lies on anything. */
+  @media(orientation:portrait),(min-height:481px){#app{grid-template-rows:minmax(150px,1fr) auto minmax(0,calc(var(--padw)*370/360 + 8px + env(safe-area-inset-bottom,0px)));}}
   /* the garden path, the picture and the pad are never mirrored: English is written from left to right */
-  #world{direction:ltr;min-height:0;}
-  #key{position:absolute;top:56px;bottom:27px;left:10px;right:10px;display:flex;align-items:center;justify-content:center;gap:12px;}
-  #pic{height:100%;max-height:120px;width:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#fff;box-shadow:0 3px 0 rgba(24,32,58,.22);}
+  #world{direction:ltr;min-height:0;display:flex;flex-direction:column;padding:56px 10px 4px;}
+  #key{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;}
+  #pic{height:100%;max-height:120px;min-height:0;width:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#fff;box-shadow:0 3px 0 rgba(24,32,58,.22);}
   #gap{display:flex;align-items:flex-end;font-family:Fredoka,"Fredoka F",sans-serif;font-weight:600;font-size:clamp(34px,11vw,54px);line-height:1;color:var(--ink);min-width:0;}
   #gap b{font-weight:600;color:#b52d33;} #gap .to{width:.7em;margin:0 .12em;align-self:center;} #gap .to svg{width:100%;}
   #gap .slot{display:inline-grid;place-items:center;width:.86em;height:1.15em;margin:0 .04em;border-bottom:4px solid var(--ink);border-radius:8px 8px 0 0;} #gap .slot.here{background:#fff;box-shadow:0 0 0 3px var(--sun);} #gap .slot svg{width:100%;height:100%;}
+  #gap .slot.own{border-bottom-color:transparent;height:1.5em;}   /* the child's own letter brings its own baseline */
   #gap .rest{display:inline-block;width:.5em;height:4px;margin:0 .05em;border-radius:2px;background:var(--ink);opacity:.45;}
   #gap.peek .slot.here{background:var(--sun);} #gap .tall{height:1.5em;}
-  #road{position:absolute;left:12px;right:12px;bottom:4px;height:24px;display:flex;align-items:flex-end;gap:3px;}
+  #road{flex:none;height:24px;margin:2px 2px 0;display:flex;align-items:flex-end;gap:3px;}
   #road i{flex:1;height:7px;border-radius:7px;background:#fff;opacity:.75;position:relative;} #road i.did{background:#4db552;opacity:1;} #road i.end{flex:none;width:16px;height:16px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px #fff;opacity:1;}
   #road i.now::after{content:"";position:absolute;left:50%;bottom:6px;width:24px;height:18px;translate:-50% 0;background:url(snail.svg) center/contain no-repeat;}
+  /* what the game says stands in the bar (game.js, todo); the bubble is kept for screen readers and not painted */
+  #clue{top:0;left:0;right:auto;width:1px;height:1px;max-width:none;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  #todo{display:block;} .listen #task{display:none;} #bar:not(.listen) #task{font-size:16px;font-weight:500;color:#48506b;margin-top:1px;}
+  #todo.msg{display:inline-block;background:var(--ink);color:#fff;border-radius:12px;padding:3px 10px;} #bar:not(.listen) p{font-size:18px;}
 
-  #tray{padding:0 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;}
-  #pad{position:relative;width:var(--pad);height:calc(var(--pad)*370/360);border-radius:22px;background:#fff;box-shadow:0 4px 0 rgba(24,32,58,.18);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;}
+  #tray{padding:0 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;min-height:0;container-type:size;}
+  /* as large as its row: the smaller of its width and what its height allows (older browsers: an estimate of that) */
+  #pad{position:relative;flex:none;width:var(--pad);width:min(100cqw,100cqh*360/370);aspect-ratio:360/370;border-radius:22px;background:#fff;box-shadow:0 4px 0 rgba(24,32,58,.18);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;}
   #paper{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;pointer-events:none;}
   #model path{fill:none;stroke:#d9dceb;stroke-width:24;stroke-linecap:round;stroke-linejoin:round;} #model circle{fill:#d9dceb;}
   #trail path,#ink path{fill:none;stroke:#18203a;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;} #trail circle,#ink circle{fill:#18203a;}
@@ -55,8 +65,8 @@
   #dots button.glow::before{background:#17693A;border-color:#17693A;width:34px;height:34px;animation:beat 1.1s infinite;} #dots button.no::before{background:#ffb8a6;} #dots button span{position:relative;}
   #sheetBtn{text-decoration:underline;text-underline-offset:3px;background:none;font-size:15px;font-weight:500;}
   #sheets{display:none;}
-  @media(min-width:760px){:root{--pad:min(460px,calc((100dvh - 300px)*.97));} #pic{max-height:150px;}}
-  @media(max-height:480px) and (orientation:landscape){:root{--pad:min(calc(50vw - 16px),calc((100dvh - 150px)*.97));} #key{bottom:30px;}}
+  @media(min-width:760px){#pic{max-height:150px;}}
+  @media(max-height:480px) and (orientation:landscape){:root{--pad:min(calc(50vw - 16px),calc((100dvh - 150px)*.97));}}
   @media print{
     @page{size:A4;margin:11mm;}
     body>*:not(#sheets){display:none!important;} body{background:#fff!important;}
@@ -80,7 +90,7 @@
       <div id="clue" role="status" hidden></div>
     </div>
     <div id="bar">
-      <p><span id="task" aria-live="polite"></span><span id="trans" hidden></span></p>
+      <p><span id="todo"></span><span id="task" aria-live="polite"></span><span id="trans" hidden></span></p>
       <button type="button" class="ibtn" id="tr" data-l10n="tr" hidden></button>
       <button type="button" class="ibtn call" id="hear"><span id="hearIcon"></span><span id="hearText"></span></button>
       <button type="button" class="ibtn" id="show" data-l10n="show">Show the words</button>

@@ -210,7 +210,7 @@ export const GAMES = {
   // on the shell; the walk presses its dots (the way without drawing), real strokes are drawn in e2e/letter-trail.spec.js.
   // A level has 9 to 12 tasks of about a dozen touches: the walk takes one of each kind (a new letter, the same letter alone,
   // a review, the word), or a level would not end within the minute the walk gives it.
-  'letter-trail': { ...onShell, ready: () => {
+  'letter-trail': { ...onShell, ask: '#hearText, #todo', say: '#todo, #task', ready: () => {
     window.LT.setDots(true);
     window.CDE_DATA.LEVELS.forEach((l) => { const p = l.plan; l.plan = [p[0], p[1], p.find((t) => t.kind === 'review'), p[p.length - 1]]; l.rounds = l.plan.length; });
   } },

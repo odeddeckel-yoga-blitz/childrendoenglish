@@ -55,11 +55,20 @@ function stepIn(){
   else if(s.kind !== 'mem') text = w;
   else text = big(s.ch) ? s.ch.toLowerCase() : w.replace(s.ch, '_');
   kind = s.warm ? 'warm' : s.kind !== 'mem' ? s.kind : R.kind === 'word' ? 'word' : big(s.ch) ? 'big' : 'mem';
-  D.LEVELS[S.lvl].pick = SAY[kind].pick;
+  D.LEVELS[S.lvl].pick = SAY[kind].pick; todo();
   G.ask({ say: [D.WORDS[w][2]], text: text, tr: LANG === 'en' ? '' : D.WORDS[w][LANG === 'he' ? 0 : 1] });
   key(); pad();
   // a new letter is shown first; the first one of a visit waits for the first touch
   if(s.kind === 'trace' && (R.kind === 'learn' || R.kind === 'quick' || s.again)){ if(live) demo(); else st.due = true; }
+}
+// The line of the bar that says what to do in this step: always there, in the child's language (the shell shows it only until the
+// word of the task is shown). What the game says ("the other way round", "Yes!") takes this line while it is said: the shell writes
+// it into #clue, which this page does not paint, because a bubble over the garden covered the picture on a small phone.
+function todo(){
+  var t = $('todo'), c = $('clue'), said = !c.hidden && c.textContent;
+  t.classList.toggle('msg', !!said);
+  if(said) t.textContent = c.textContent; else t.innerHTML = R ? T(D.LEVELS[S.lvl].pick) : '';
+  t.lang = LANG; t.dir = LANG === 'he' ? 'rtl' : 'ltr';
 }
 function wake(){ if(live) return; live = true; if(st && st.due){ st.due = false; demo(); } }
 function learnt(s, clean){
@@ -87,16 +96,19 @@ function notYet(){
 }
 
 // ---------- the picture and the word beside it ----------
-function mini(ink){
-  var b = C.box([].concat.apply([], ink)), pad2 = 10, w = Math.max(b.x1 - b.x0, 30), h = Math.max(b.y1 - b.y0, 30);
-  return '<svg viewBox="' + [b.x0 - pad2 - (w - (b.x1 - b.x0)) / 2, b.y0 - pad2 - (h - (b.y1 - b.y0)) / 2, w + 2 * pad2, h + 2 * pad2].join(' ') + '">' + ink.map(function(p){ return line(p, 0, 0, Math.max(w, h) / 9); }).join('') + '</svg>';
+// A letter the child wrote, small, for its slot in the word. Every slot of a word shows the same piece of the pad from top to bottom
+// (from above the top line to below the baseline, or to below the tail line when a letter of the word hangs down), so the small
+// letters stand on one line as they were written: a is not as tall as d. Sideways the letter stands in the middle of its slot.
+function mini(ink, word){
+  var b = C.box([].concat.apply([], ink)), y0 = OY - 8, h = (/[gjpqy]/.test(word) ? 300 : 200) + 16, w = Math.round(h * 0.86 / 1.5);
+  return '<svg viewBox="' + [Math.round((b.x0 + b.x1) / 2 - w / 2), y0, w, h].join(' ') + '"><path class="base" d="M-999 ' + (OY + 200) + 'H999" stroke="#18203a" stroke-opacity=".35" stroke-width="4"/>' + ink.map(function(p){ return line(p, 0, 0, h / 14); }).join('') + '</svg>';
 }
 function key(peek){
   var s = C.now(R), w = wordOf(s), g = $('gap'), html = '', guided = s.kind !== 'mem' || peek, at, i, here, rest, b = function(t){ return '<b>' + t + '</b>'; }, slot = function(t, cls){ return '<span class="slot ' + (cls || '') + '">' + (t || '') + '</span>'; };
   if($('pic').getAttribute('data-w') !== w){ $('pic').setAttribute('data-w', w); $('pic').src = '/images/' + w + '.webp'; }
   if(R.kind === 'word' && !s.warm){
     here = slotOf(s);
-    for(i = 0; i < R.word.length; i++) html += i < here ? slot(mine[i] ? mini(mine[i]) : R.word[i]) : i === here ? slot(guided ? b(R.word[i]) : '', 'here') : slot('');
+    for(i = 0; i < R.word.length; i++) html += i < here ? slot(mine[i] ? mini(mine[i], R.word) : R.word[i], mine[i] ? 'own' : '') : i === here ? slot(guided ? b(R.word[i]) : '', 'here') : slot('');
   } else if(big(s.ch)) html = s.ch.toLowerCase() + '<span class="to">' + IC('arrow-right') + '</span>' + slot(guided ? b(s.ch) : '', 'here tall');
   else {
     // from memory the word is heard, not read: its other letters are lines until the words are shown (a wrong try, "show the words", no sound)
@@ -133,11 +145,19 @@ function guide(){
   var s = C.now(R), all = C.letter(s.ch).s, x = ox(s.ch), html = '', from = st.tr.s;
   if(s.kind !== 'trace' && s.kind !== 'dot'){ $('guide').innerHTML = ''; return; }
   all.forEach(function(q, i){
-    var p = q.p, a, k, cx = p[0][0] + x, cy = p[0][1] + OY, now = i === from;
+    var p = q.p, a, k, end, n, j, cx = p[0][0] + x, cy = p[0][1] + OY, now = i === from;
     if(i < from || (s.kind === 'dot' && (i > 0 || st.strokes.length || st.cur))) return;
-    if(now && s.kind === 'trace' && !q.dot) for(k = 8; k < p.length - 3; k += 12){
-      a = Math.atan2(p[k + 1][1] - p[k - 1][1], p[k + 1][0] - p[k - 1][0]) * 180 / Math.PI;
-      if(k > st.tr.k + 2) html += '<path class="arrow" d="M-6 -7L5 0L-6 7" transform="translate(' + (p[k][0] + x).toFixed(1) + ' ' + (p[k][1] + OY).toFixed(1) + ') rotate(' + a.toFixed(0) + ')"/>';
+    // arrows only on the piece that is written next, as far as the next corner: where a stroke goes back over itself (the stem
+    // of d) the arrows up and the arrows down would lie on each other
+    if(now && s.kind === 'trace' && !q.dot){
+      end = C.piece(s.ch, i, st.tr.k); k = st.tr.k + 4; n = Math.max(1, Math.round((end - 2 - k) / 11));
+      for(var put = [], j = 0; j < n && end - 2 > k; j++){
+        var at = Math.round(k + (end - 2 - k) * (j + 0.5) / n);
+        if(put.some(function(o){ return C.far(o, p[at]) < 18; })) continue;   // a bowl that comes back to its stem: one arrow there
+        put.push(p[at]);
+        a = Math.atan2(p[at + 1][1] - p[at - 1][1], p[at + 1][0] - p[at - 1][0]) * 180 / Math.PI;
+        html += '<path class="arrow" d="M-6 -7L5 0L-6 7" transform="translate(' + (p[at][0] + x).toFixed(1) + ' ' + (p[at][1] + OY).toFixed(1) + ') rotate(' + a.toFixed(0) + ')"/>';
+      }
     }
     // the number stands above the dot, where neither hand covers it
     html += '<g class="' + (now ? '' : 'later') + '"><circle class="start' + (now ? ' here' : '') + '" cx="' + cx + '" cy="' + cy + '" r="' + (now ? 13 : 9) + '"/>' +
@@ -339,7 +359,8 @@ function sheet(L){
     f.s.forEach(function(q){ var p = q.p; g += q.dot ? '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="9" fill="' + (strong ? '#18203a' : '#c5c9d6') + '"/>' : '<path d="M' + p.map(function(v){ return v[0].toFixed(1) + ' ' + v[1].toFixed(1); }).join('L') + '" fill="none" stroke="' + (strong ? '#18203a' : '#c5c9d6') + '" stroke-width="' + (strong ? 16 : 12) + '" stroke-linecap="round" stroke-linejoin="round"/>'; });
     f.s.forEach(function(q, i){
       var p = q.p, j, a, r = k < 0.5 ? 22 : 15;   // on the small letters the number is drawn larger
-      if(strong && !q.dot) for(j = 9; j < p.length - 3; j += 13){ a = Math.atan2(p[j + 1][1] - p[j - 1][1], p[j + 1][0] - p[j - 1][0]) * 180 / Math.PI; g += '<path d="M-5 -6L4 0L-5 6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + p[j][0].toFixed(1) + ' ' + p[j][1].toFixed(1) + ') rotate(' + a.toFixed(0) + ')"/>'; }
+      // on paper all arrows are there at once: each stands a little to the left of its way, so up and down the stem of d they are side by side
+      if(strong && !q.dot) for(j = 9; j < p.length - 3; j += 13){ a = Math.atan2(p[j + 1][1] - p[j - 1][1], p[j + 1][0] - p[j - 1][0]); g += '<path d="M-4 -4L3 0L-4 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + (p[j][0] + 4.2 * Math.sin(a)).toFixed(1) + ' ' + (p[j][1] - 4.2 * Math.cos(a)).toFixed(1) + ') rotate(' + (a * 180 / Math.PI).toFixed(0) + ')"/>'; }
       g += strong ? '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="' + r.toFixed(1) + '" fill="#fff" stroke="#18203a" stroke-width="' + (r / 4).toFixed(1) + '"/><text x="' + p[0][0] + '" y="' + (p[0][1] + r * 0.52).toFixed(1) + '" font-family="Arial,sans-serif" font-weight="700" font-size="' + (r * 1.45).toFixed(1) + '" text-anchor="middle" fill="#18203a">' + (i + 1) + '</text>'
         : '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="9" fill="#8a90a3"/>';
     });
@@ -377,6 +398,7 @@ P.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 document.addEventListener('keydown', keys);
 if($('printAll')) $('printAll').addEventListener('click', function(){ print(D.LEVELS); });
 // the list of levels is where a parent looks: one quiet line there prints this level's sheet, in every language
+new MutationObserver(todo).observe($('clue'), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 new MutationObserver(function(){
   var box = document.querySelector('#card .list');
   if(!box || $('sheetBtn')) return;

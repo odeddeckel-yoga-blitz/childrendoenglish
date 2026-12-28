@@ -170,6 +170,18 @@ window.CDE_RULES = (function(){
   // every stroke is cut into pieces of about 90 units (120 in a tall letter); a cut moves to a corner that is near. A place that is passed twice
   // (the stem of n) is one dot.
   var SAME = 34, ways = {};
+  // where a stroke turns sharply or goes back over itself (the top of d's stem, the foot of n's): the numbers of those points
+  function corners(p){
+    var corner = [], i, a, c, turn;
+    for(i = 3; i < p.length - 3; i++){
+      a = [p[i][0] - p[i - 3][0], p[i][1] - p[i - 3][1]]; c = [p[i + 3][0] - p[i][0], p[i + 3][1] - p[i][1]];
+      turn = (a[0] * c[0] + a[1] * c[1]) / ((Math.sqrt(a[0] * a[0] + a[1] * a[1]) * Math.sqrt(c[0] * c[0] + c[1] * c[1])) || 1);
+      if(turn < 0.5){ if(corner.length && i - corner[corner.length - 1][1] <= 2) corner[corner.length - 1][1] = i; else corner.push([i, i]); }
+    }
+    return corner.map(function(q){ return Math.round((q[0] + q[1]) / 2); });
+  }
+  // the piece of stroke si that is written next from point k: it ends at the next corner, or at the end of the stroke
+  function piece(ch, si, k){ var p = letter(ch).s[si].p, c = corners(p).filter(function(i){ return i > k + 2; })[0]; return c == null ? p.length - 1 : c; }
   // a dot is named by its place on the pad, so the same name is the same place under the finger in every letter
   function dot(ch, x, y){ return { id: 'x' + (x + ox(ch)) + 'y' + y, x: x, y: y }; }
   function way(ch){
@@ -177,14 +189,9 @@ window.CDE_RULES = (function(){
     var dots = [], seq = [], cuts = [], bx = letter(ch).box, PIECE = Math.max(bx.x1 - bx.x0, bx.y1 - bx.y0) > 150 ? 120 : 90;
     var at = function(q){ var d = dots.filter(function(x){ return far([x.x, x.y], q) <= SAME; }).sort(function(a, b){ return far([a.x, a.y], q) - far([b.x, b.y], q); })[0]; if(!d){ d = dot(ch, Math.round(q[0]), Math.round(q[1])); dots.push(d); } return d; };
     var all = letter(ch).s.map(function(st){
-      var p = st.p, corner = [], cut = [], i, a, c, turn, marks, m, from, to, len, n, k, run, j;
+      var p = st.p, cut = [], marks, m, from, to, len, n, k, run, j;
       // the start, the corners and the end of a stroke are dots for certain; between two of them a dot about every PIECE units
-      for(i = 3; i < p.length - 3; i++){
-        a = [p[i][0] - p[i - 3][0], p[i][1] - p[i - 3][1]]; c = [p[i + 3][0] - p[i][0], p[i + 3][1] - p[i][1]];
-        turn = (a[0] * c[0] + a[1] * c[1]) / ((Math.sqrt(a[0] * a[0] + a[1] * a[1]) * Math.sqrt(c[0] * c[0] + c[1] * c[1])) || 1);
-        if(turn < 0.5){ if(corner.length && i - corner[corner.length - 1][1] <= 2) corner[corner.length - 1][1] = i; else corner.push([i, i]); }
-      }
-      marks = [0].concat(corner.map(function(q){ return Math.round((q[0] + q[1]) / 2); }));
+      marks = [0].concat(corners(p));
       if(p.length > 1) marks.push(p.length - 1);
       marks.forEach(function(i){ at(p[i]); });
       cut.push(0);
@@ -291,6 +298,6 @@ window.CDE_RULES = (function(){
     }
   };
 
-  return { deal: deal, look: look, tap: tap, shortcuts: shortcuts, pass: pass, miss: miss, now: now, before: before, seq: seq, opts: opts,
+  return { deal: deal, look: look, tap: tap, shortcuts: shortcuts, pass: pass, miss: miss, now: now, before: before, seq: seq, opts: opts, piece: piece,
     letter: letter, forms: forms, ox: ox, WIDE: WIDE, tracer: tracer, follow: follow, traced: traced, judge: judge, way: way, far: far, length: length, resample: resample, box: box };
 })();

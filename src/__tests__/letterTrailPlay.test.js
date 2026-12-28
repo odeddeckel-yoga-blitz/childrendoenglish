@@ -216,6 +216,60 @@ describe('writing alone', () => {
   });
 });
 
+describe('what to do stays in sight, and nothing is said over the picture', () => {
+  // the line of the bar that a child reads: its text, and whether the page's own style shows it
+  const todo = (p) => ({ text: p.$('#todo').textContent, shown: p.w.getComputedStyle(p.$('#todo')).display !== 'none' && !p.$('#todo').hidden });
+  for (const lang of ['en', 'he', 'es']) it(`${lang}: in every step the instruction stands in the bar, also after the word was shown, after a wrong try and with the sound off`, async () => {
+    const p = await open(GAME, lang); await p.start();
+    const want = async (key) => { expect(todo(p), `${key}, ${lang}`).toEqual({ text: p.T(key).replace(/<[^>]+>/g, ''), shown: true }); };
+    await want('trace'); p.$('#show').click(); await p.pass(50); await want('trace');
+    await p.trace('c'); await p.pass(700); await want('dot'); p.$('#show').click(); await p.pass(50); await want('dot'); expect(p.$('#task').textContent).toBe('cat');
+    await p.to(0, 1); await want('copy'); await p.draw(p.hand('c')); await p.pass(4000); await want('mem');
+    await p.draw(p.hand('c', { back: 'all' })); await p.pass(2700);
+    expect(todo(p)).toEqual({ text: p.T('direction'), shown: true }); expect(p.$('#todo').classList.contains('msg')).toBe(true);   // what the game says takes the line for a moment
+    await p.pass(5000); await want('mem'); expect(p.$('#todo').classList.contains('msg')).toBe(false); expect(p.$('#task').textContent).toBe('_at');
+    p.$('#snd').click(); await p.to(0, 8); await want('word'); await p.to(8, 0); await want('trace'); await p.trace('L'); await p.pass(700); await want('big');
+    expect(p.errors).toEqual([]);
+    p.w.close();
+  });
+  it('the bubble over the garden is not painted: what it says stands in the bar ("Yes!" too), and screen readers still get it', async () => {
+    const p = await open(); await p.start(); await p.to(0, 1);
+    await p.draw(p.hand('c')); await p.pass(4000); await p.draw(p.hand('c')); await p.pass(2600);
+    for (let i = 0; i < 40 && p.$('#clue').textContent !== 'Yes!'; i++) await p.pass(100);
+    expect(p.$('#clue').textContent).toBe('Yes!'); expect(p.$('#todo').textContent).toBe('Yes!');
+    expect(GAME.files['index.html']).toMatch(/#clue\{[^}]*clip-path:inset\(50%\)/); expect(p.$('#clue').getAttribute('role')).toBe('status');
+    p.w.close();
+  });
+  it('the small letters of the word keep their place on the lines: one frame from the top line to the baseline for all of them', async () => {
+    const p = await open(); await p.start(); await p.to(0, 8);
+    await p.draw(p.hand('d')); await p.pass(4000); await p.draw(p.hand('a')); await p.pass(4000);
+    const boxes = [...p.$('#gap').querySelectorAll('.slot svg')].map((s) => s.getAttribute('viewBox').split(' ').map(Number));
+    expect(boxes).toHaveLength(2);
+    for (const b of boxes) { expect(b[1]).toBe(32); expect(b[3]).toBe(216); }   // from above the top line (40) to below the baseline (240), whatever the letter
+    expect(p.$('#gap .slot svg').innerHTML).toContain('class="base"');
+    await p.to(1, 8); await p.draw(p.hand('d')); await p.pass(4000);   // dog: g hangs below the line
+    expect(p.$('#gap .slot svg').getAttribute('viewBox').split(' ').map(Number).slice(1).filter((_, i) => i !== 1)).toEqual([32, 316]);
+    p.w.close();
+  });
+  it('where a stroke goes back over itself only the arrows of the piece to come are shown: never two on one spot', async () => {
+    const p = await open(); await p.start();
+    const spots = () => [...p.$('#guide').querySelectorAll('.arrow')].map((a) => a.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number));
+    const where = { d: [0, 5], a: [0, 2], b: [4, 2], p: [4, 5], h: [4, 0], n: [3, 2], r: [3, 0], m: [3, 5], u: [5, 0] };
+    for (const [ch, [l, r]] of Object.entries(where)) {
+      await p.to(l, r); expect(p.LT().step).toMatchObject({ kind: 'trace', ch });
+      const pts = p.path(ch)[0];
+      for (const part of [0, 0.3, 0.55, 0.8]) {
+        if (part) await p.draw([pts.slice(0, Math.floor(pts.length * part))]);
+        if (p.kind() !== 'trace' || p.LT().step.ch !== ch) break;
+        const a = spots();
+        if (pts.length - p.LT().tr.k > 12) expect(a.length, `${ch} at ${part}: an arrow shows the way`).toBeGreaterThan(0);   // on the last bit the end is in sight
+        for (const x of a) for (const y of a) if (x !== y) expect(Math.hypot(x[0] - y[0], x[1] - y[1]), `${ch} at ${part}: two arrows on one spot`).toBeGreaterThan(14);
+      }
+    }
+    p.w.close();
+  });
+});
+
 describe('a clue is never the answer, and costs nothing', () => {
   it('tracing: begun, nothing written is lost; from memory: the word again and its other letters, never the letter; also after 15 quiet seconds', async () => {
     const p = await open(); await p.start();
