@@ -10,6 +10,7 @@ export const CC_CONFIG = {
     /^\/games\/[^/]+/,
     /^\/band-1\/reading\/[^/]+/,
     /^\/he\/tnufa-6-english\/[^/]+/,
+    /^\/he\/first-reading$/,
     /^\/es\/lecturas\/[^/]+/,
     /^\/tools\//,
     /^\/(learn|flashcards|daily-review|today|battle|projector|privacy|terms)(\/|$)/,
