@@ -100,8 +100,9 @@ function notYet(){
 // (from above the top line to below the baseline, or to below the tail line when a letter of the word hangs down), so the small
 // letters stand on one line as they were written: a is not as tall as d. Sideways the letter stands in the middle of its slot.
 function mini(ink, word){
-  var b = C.box([].concat.apply([], ink)), y0 = OY - 8, h = (/[gjpqy]/.test(word) ? 300 : 200) + 16, w = Math.round(h * 0.86 / 1.5);
-  return '<svg viewBox="' + [Math.round((b.x0 + b.x1) / 2 - w / 2), y0, w, h].join(' ') + '"><path class="base" d="M-999 ' + (OY + 200) + 'H999" stroke="#18203a" stroke-opacity=".35" stroke-width="4"/>' + ink.map(function(p){ return line(p, 0, 0, h / 14); }).join('') + '</svg>';
+  var b = C.box([].concat.apply([], ink)), y0 = OY - 8, h = (/[gjpqy]/.test(word) ? 300 : 200) + 16, w = Math.round(h * 0.86 / 1.5), x0 = Math.round((b.x0 + b.x1) / 2 - w / 2);
+  // the baseline from one side of the slot to the other and no further: the picture is drawn past its frame (svg, overflow)
+  return '<svg viewBox="' + [x0, y0, w, h].join(' ') + '"><path class="base" d="M' + x0 + ' ' + (OY + 200) + 'H' + (x0 + w) + '" stroke="#18203a" stroke-opacity=".35" stroke-width="4"/>' + ink.map(function(p){ return line(p, 0, 0, h / 14); }).join('') + '</svg>';
 }
 function key(peek){
   var s = C.now(R), w = wordOf(s), g = $('gap'), html = '', guided = s.kind !== 'mem' || peek, at, i, here, rest, b = function(t){ return '<b>' + t + '</b>'; }, slot = function(t, cls){ return '<span class="slot ' + (cls || '') + '">' + (t || '') + '</span>'; };
