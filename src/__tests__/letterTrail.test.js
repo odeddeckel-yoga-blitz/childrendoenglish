@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { loadGame, write, random, scribble, touch, straight } from './helpers/letterTrailHand.js';
 import { clipFile } from '../data/clipVersions.js';
+import { hand, dice, OKF, OTHER_WAY, TWO_PARTS, STRAY, BEGUN, HALF, APART } from './helpers/letterTrailKid.js';
 
 const { D, C } = loadGame();
 const ALL = Object.keys(D.LETTERS), SMALL = ALL.filter((c) => c === c.toLowerCase()), BIG = ALL.filter((c) => c !== c.toLowerCase());
@@ -141,7 +142,7 @@ describe('the reader: is what the child wrote this letter?', () => {
     const few = (C0) => { const rnd = random(2); return ['l', 'c', 'o', 't', 'x'].map((ch) => C0.judge(ch, write(C0, ch, { back: 'all' }, rnd)).ok); };
     expect(few(C)).toEqual([false, false, false, false, false]);
     // 1. the line is also read from its end: a letter written backwards is the letter
-    let b = broken('core.js', 'kid = SLANT.map(function(k){ return shape(join(raw).map(', 'kid = SLANT.map(function(k){ return shape(join(raw).reverse().map('); expect(few(b.C).slice(0, 3)).toEqual([true, true, true]);
+    let b = broken('core.js', 'kid: SLANT.map(function(k){ return shape(join(raw).map(', 'kid: SLANT.map(function(k){ return shape(join(raw).reverse().map('); expect(few(b.C).slice(0, 3)).toEqual([true, true, true]);
     // 2. no other letters are looked at: what is near enough passes (r for n, b for h, F for E); with them, none of these does
     b = broken('core.js', "if(o !== ch && M.twins.indexOf(o) < 0)", 'if(false)'); for (const [asked, written] of [['n', 'r'], ['h', 'b'], ['E', 'F'], ['u', 'v']]) { expect(b.C.judge(asked, write(b.C, written, {}, random(1))).ok, `${written} for ${asked}`).toBe(true); expect(C.judge(asked, write(C, written, {}, random(1))), `${written} for ${asked}`).toMatchObject({ ok: false, why: 'other', like: written }); }
     // 3. everything near enough passes: a scribble is a letter
@@ -151,29 +152,148 @@ describe('the reader: is what the child wrote this letter?', () => {
   });
 });
 
+// ---- the second hand: letters built apart from the game's strokes (the review of 12-28) ----
+const N = 20;
+/** how a letter is read, N times, at clumsiness 1.3: { ok, other, said: { 'other:d': 3, ... } } */
+const read = (C0, asked, strokes, o = {}, seed = 1) => {
+  const d = dice(asked.charCodeAt(0) * 977 + seed), said = {}; let ok = 0, other = 0;
+  for (let i = 0; i < N; i++) { const r = C0.judge(asked, hand(strokes, { lvl: 1.3, ...o }, d), 14), k = r.ok ? 'ok' : r.why + (r.like ? ':' + r.like : ''); said[k] = (said[k] || 0) + 1; if (r.ok) ok++; if (r.why === 'other') other++; }
+  return { ok, other, said };
+};
+const kid = (C0) => {
+  const out = { right: [0, 0], named: [0, 0], twoParts: [0, 0], stray: [0, 0], apart: [0, 0], small: [0, 0], begun: [0, 0], notBegun: [0, 0], who: [] };
+  for (const lvl of [0.5, 1, 2]) for (const ch in OKF) { const d = dice(99 + ch.charCodeAt(0)); for (let i = 0; i < 4; i++) { out.right[1]++; if (C0.judge(ch, hand(OKF[ch], { lvl }, d), 14).ok) out.right[0]++; } }
+  for (const [name, ch, st, want] of OTHER_WAY) { const r = read(C0, ch, st, {}, name.length); out.named[0] += r.other; out.named[1] += N; if (r.other > 1) out.who.push(`${name}: ${JSON.stringify(r.said)}`); if (want === 'ok' && r.ok < N) out.who.push(`${name}: taken ${r.ok}`); }
+  for (const [ch, st] of TWO_PARTS) { const r = read(C0, ch, st); out.twoParts[0] += r.ok; out.twoParts[1] += N; if (r.ok < N - 1) out.who.push(`${ch} in two parts: ${r.ok}`); }
+  for (const [name, ch, st] of STRAY) { const r = read(C0, ch, st, {}, name.length); out.stray[0] += r.ok; out.stray[1] += N; }
+  for (const grp of APART) for (const a of grp) for (const b of grp) if (a !== b) { const r = read(C0, a, OKF[b], {}, 3); out.apart[0] += r.ok; out.apart[1] += N; if (r.ok > 1) out.who.push(`${b} taken for ${a}: ${r.ok}`); }
+  for (const ch of 'cosvwxz') { const r = read(C0, ch.toUpperCase(), OKF[ch]); out.small[0] += r.ok; out.small[1] += N; }
+  for (const [ch, n] of BEGUN) { const d = dice(ch.charCodeAt(0) + n); for (let i = 0; i < 10; i++) { out.begun[1]++; if (C0.begun(ch, hand(OKF[ch].slice(0, n), { lvl: 1.3 }, d), 14)) out.begun[0]++; } }
+  for (const [ch, st] of HALF) { const d = dice(ch.charCodeAt(0)); for (let i = 0; i < 10; i++) { out.begun[1]++; if (C0.begun(ch, hand([st], { lvl: 1.3 }, d), 14)) out.begun[0]++; } }
+  for (const [ask, wr] of [['t', 'o'], ['E', 'O'], ['a', 'x'], ['d', 'z'], ['n', 's'], ['A', 'S']]) { const d = dice(7); for (let i = 0; i < 10; i++) { out.notBegun[1]++; if (C0.begun(ask, hand(OKF[wr], { lvl: 1.3 }, d), 14)) out.notBegun[0]++; } }
+  for (const ch of 'tElAH') { const d = dice(3); for (let i = 0; i < 10; i++) { out.notBegun[1]++; if (C0.begun(ch, hand([OKF[ch][0].slice().reverse()], { lvl: 1.3 }, d), 14)) out.notBegun[0]++; } }
+  return out;
+};
+describe('the reader and a hand of its own (letters not made from the game\'s strokes)', () => {
+  const r = kid(C);
+  it('prints what it measured', () => {
+    console.info('Letter Trail, the second hand:\n' + [['right letters taken', r.right], ['right picture written another way, CALLED another letter', r.named], ['a d g q in two parts taken', r.twoParts], ['with a stray mark taken', r.stray],
+      ['another letter of the same group taken', r.apart], ['c o s v w x z small for the capital taken', r.small], ['beginnings seen as beginnings', r.begun], ['not a beginning, seen as one', r.notBegun]].map(([k, v]) => `  ${k}: ${v[0]}/${v[1]}`).join('\n'));
+    expect(r.who).toEqual([]);
+  });
+  it('ordinary letters pass, the letters of a group stay apart (b d p q · a d q g o · b h n r ...), small for a capital is taken', () => {
+    expect(r.right[0] / r.right[1]).toBeGreaterThan(0.99); expect(r.apart[0] / r.apart[1]).toBeLessThan(0.005); expect(r.small[0] / r.small[1]).toBeGreaterThan(0.97);
+  });
+  it('a finished picture that is the asked letter is not called another letter; o begun anywhere the right way round is simply taken', () => {
+    expect(r.named[0] / r.named[1]).toBeLessThan(0.02);
+    for (const [name, ch, st, want] of OTHER_WAY) if (!want) expect(read(C, ch, st, {}, name.length).ok, `${name}: it is still not the way to write it`).toBe(0);
+    // and a real other letter keeps its name
+    for (const [asked, written] of [['d', 'b'], ['q', 'p'], ['h', 'n'], ['a', 'd'], ['o', 'a'], ['F', 'E']]) { const said = read(C, asked, OKF[written]).said; expect((said[`other:${written}`] || 0) + (said[`other:${written.toUpperCase()}`] || 0), `${written} for ${asked}: ${JSON.stringify(said)}`).toBeGreaterThanOrEqual(N - 3); }   // the rest: "let's look at it together", when stroke and picture do not agree
+  });
+  it('a d g q in two parts are taken; one stray touch or short mark apart from the letter is left out, but a dot over a line is an i', () => {
+    expect(r.twoParts).toEqual([4 * N, 4 * N]); expect(r.stray[0] / r.stray[1]).toBeGreaterThan(0.8);
+    expect(C.judge('c', [...hand(OKF.c, {}, dice(2)), [[230, 60], [231, 62]]], 14)).toMatchObject({ ok: true, stray: true });
+    expect(read(C, 'l', OKF.i).ok).toBe(0); expect(read(C, 'l', OKF.t).ok).toBe(0); expect(read(C, 'o', OKF.Q).ok + read(C, 'F', OKF.E).ok).toBe(0);
+  });
+  it('the first strokes of a letter, or half a stroke, are a beginning; another letter or a stroke from its end is not', () => {
+    expect(r.begun).toEqual([r.begun[1], r.begun[1]]); expect(r.notBegun[0] / r.notBegun[1]).toBeLessThan(0.03);
+    expect(C.begun('t', [], 14)).toBe(true);
+  });
+  it('the stem of a, d, g and q is one upright line, on the pad and on the sheet (both are drawn from this data)', () => {
+    for (const ch of 'adgq') { const p = C.letter(ch).s[0].p, at = p.findIndex((q) => Math.abs(q[0] - 96) < 0.6 && Math.abs(q[1] - 150) < 3), rest = p.slice(at), end = rest.findIndex((q, i) => i > 30 && q[1] >= (ch === 'g' ? 249 : ch === 'q' ? 293 : 199.5)), stem = rest.slice(0, end); expect(at, ch).toBeGreaterThan(40); expect(Math.max(...stem.map((q) => Math.abs(q[0] - 96))), `${ch}: the stem leans`).toBeLessThan(1); }
+  });
+  it('planted: without the picture a right b is called d again; without the second form a in two parts fails; a stem that leans is seen', () => {
+    let b = broken('core.js', "    if(r.why === 'other'){\n      if(pic.best === ch && (pic.sure", "    if(false){\n      if(pic.best === ch && (pic.sure");
+    expect(OTHER_WAY.reduce((n, [name, ch, st]) => n + read(b.C, ch, st, {}, name.length).other, 0)).toBeGreaterThan(40);
+    b = broken('data.js', "a: [[ROUND, 'M96,100 L96,200']], ", ''); expect(read(b.C, 'a', TWO_PARTS[0][1]).ok).toBeLessThan(N - 3);
+    b = broken('core.js', 'if(small.length && !(pic.best !== ch', 'if(false && !(pic.best !== ch'); expect(b.C.judge('c', [...hand(OKF.c, {}, dice(2)), [[230, 60], [231, 62]]], 14).ok).toBe(false);
+    b = broken('core.js', 'for(i = 0; i < starts[ch].length; i++) if(near(starts[ch][i]) <= OK) return true;', ''); expect(b.C.begun('t', hand([OKF.t[0]], {}, dice(1)), 14)).toBe(false);
+    b = broken('data.js', "var BOWL = 'M87,122 A48,150,48,50,-35,-360'", "var BOWL = 'M87,122 A48,150,48,50,-35,-325'"); expect(b.C.letter('d').s[0].p.some((q) => q[1] < 90 && Math.abs(q[0] - 96) > 2)).toBe(true);
+  });
+});
+
+// ---- letters come back by turns ----
+describe('review: every learnt letter comes back', () => {
+  /** a child who plays every task once and writes everything right: which letters were asked in a review, and the row at the end */
+  const through = (C0, order = true) => {
+    let known = ''; const seen = {};
+    D.LEVELS.forEach((L, l) => L.plan.forEach((t, r) => {
+      const R = C0.deal(l, r, random(l * 100 + r), { shaky: '', old: order ? known : '' });
+      for (const st of R.steps) if (st.kind === 'mem') { if (t.kind === 'review') seen[st.ch] = (seen[st.ch] || 0) + 1; known = C0.asked(known, st.ch, t.kind === 'alone' || t.kind === 'quick'); }
+    }));
+    return { known, never: ALL.filter((ch) => !seen[ch]), most: Math.max(...Object.values(seen)) };
+  };
+  it('on the way through the 13 levels the small letters come back in the reviews, and capitals among them; no letter five times', () => {
+    const r = through(C);
+    expect(r.known.split('').sort().join('')).toBe(ALL.slice().sort().join(''));
+    // There are fewer places in the reviews than letters: on the way all small letters but the last ones come back, and in every
+    // review of a level of capitals one capital. The others are first in the row for the later days (next test).
+    expect(r.never.filter((ch) => ch === ch.toLowerCase() && !D.LEVELS[7].letters.includes(ch)), `small letters never asked again: ${r.never.join('')}`).toEqual([]);
+    expect(26 - r.never.filter((ch) => ch !== ch.toLowerCase()).length).toBeGreaterThanOrEqual(10);
+    expect(r.most).toBeLessThanOrEqual(6);
+  });
+  it('on later days all 52 come round, two a day, and a hard letter comes first', () => {
+    let known = through(C).known; const days = [];
+    for (let day = 0; day < 26; day++) { const w = C.warmUp(known, ''); days.push(w); for (const ch of w) known = C.asked(known, ch); }
+    expect(new Set(days.join('')).size).toBe(52); expect(new Set(days).size).toBe(26);
+    expect(C.warmUp('cadogq', 'gq')).toBe('gq'); expect(C.warmUp('cadogq', 'q')).toBe('qc'); expect(C.asked('cad', 'c')).toBe('adc'); expect(C.asked('cad', 'x')).toBe('cad'); expect(C.asked('cad', 'x', true)).toBe('cadx');
+  });
+  it('planted: picked by chance, as it was, many letters never come back', () => {
+    expect(through(C, false).never.length).toBeGreaterThan(8);
+  });
+});
+
 // ---- the finger on the path ----
 const run = (C0, ch, points, tol = 34, tr = C0.tracer(ch)) => { for (const [x, y] of points) C0.follow(tr, x, y, tol); return tr; };
-const along = (C0, ch, off = 0, rnd = random(9)) => C0.letter(ch).s.flatMap((s) => (s.dot ? [s.p[0]] : s.p.filter((_, i) => i % 2 === 0 || i === s.p.length - 1)).map(([x, y]) => [x + (rnd() * 2 - 1) * off, y + (rnd() * 2 - 1) * off]));
-describe('the trace step: the finger leads, the snail waits', () => {
-  it('every letter can be traced, also by a hand that wanders 24 units off the line; 70 units off, nothing moves', () => {
-    for (const ch of ALL) { expect(C.traced(run(C, ch, along(C, ch))), ch).toBe(true); expect(C.traced(run(C, ch, along(C, ch, 24))), `${ch}, shaky`).toBe(true); }
+/** the points of a letter's path as a finger passes them; off = a slow wander to the side of that many units, with a tremor of a sixth of it */
+const along = (C0, ch, off = 0, rnd = random(9)) => C0.letter(ch).s.flatMap((s) => { const ph = rnd() * 6.3; return (s.dot ? [s.p[0], s.p[0]] : s.p.filter((_, i) => i % 2 === 0 || i === s.p.length - 1)).map(([x, y], i) => [x + off * Math.sin(i / 5 + ph) + (rnd() * 2 - 1) * off / 6, y + off * Math.cos(i / 6 + ph) + (rnd() * 2 - 1) * off / 6]); });
+/** one stroke of a letter written from its end to its start, with the finger lifted before and after */
+const backwards = (C0, tr, si) => { C0.lift(tr); for (const q of C0.letter(tr.ch).s[si].p.slice().reverse()) C0.follow(tr, q[0], q[1], 34); C0.lift(tr); };
+describe('the trace step: the finger leads, the snail waits, and only the right direction counts', () => {
+  it('every letter can be traced, also by a hand that wanders 20 units to the side and trembles; 70 units off, nothing moves', () => {
+    for (const ch of ALL) { expect(C.traced(run(C, ch, along(C, ch))), ch).toBe(true); expect(C.traced(run(C, ch, along(C, ch, 20))), `${ch}, wandering`).toBe(true); }
     for (const ch of 'colsS') expect(run(C, ch, along(C, ch).map(([x, y]) => [x + 70, y + 70])), ch).toMatchObject({ s: 0, k: 0 });
   });
-  it('backwards does not work, a stroke cannot be begun at its end, and a crossing is no short cut', () => {
-    for (const ch of 'lcosztvw') expect(C.traced(run(C, ch, along(C, ch).reverse())), ch).toBe(false);
-    expect(run(C, 'l', [[20, 200], [20, 190]])).toMatchObject({ s: 0, k: 0 });
-    const x = run(C, 'x', [[10, 100], [50, 150], [10, 200]]); expect(x.s).toBe(0);   // down the first slope, then off to the left: still on stroke 1
-    expect(C.traced(run(C, 't', [...along(C, 't').slice(-20), ...along(C, 't').slice(0, 20)]))).toBe(false);   // the bar before the line
+  it('no letter of the 52 can be traced with backward strokes, however often they are written', () => {
+    const got = [];
+    for (const ch of ALL) {
+      const tr = C.tracer(ch), n = C.letter(ch).s.length;
+      for (let round = 0; round < 8 && !C.traced(tr); round++) for (let si = 0; si < n; si++) backwards(C, tr, si);
+      // Where a stroke runs back over itself, writing it from its end does go down and up the stem the right way (n, m, p, r, and a
+      // few points of a): that much is traced and no more. A stroke without such a place does not get beyond its first points.
+      const p = C.letter(ch).s[0].p, turns = C.piece(ch, 0, 0) < p.length - 1;
+      if (tr.s > 0 || C.traced(tr) || tr.k > (turns ? p.length * 0.8 : Math.max(4, p.length / 6))) got.push(`${ch}: stroke ${tr.s + 1}, point ${tr.k} of ${p.length}`);
+    }
+    expect(got).toEqual([]);
+  });
+  it('a touch is not a stroke: one touch at the far end and still taps along the way write nothing', () => {
+    for (const ch of ALL) C.letter(ch).s.forEach((s, si) => {
+      if (s.dot || C.far(s.p[0], s.p.at(-1)) < 40) return;
+      const tr = C.tracer(ch); tr.s = si; C.follow(tr, ...s.p.at(-1), 34); C.follow(tr, ...s.p.at(-1), 34); C.lift(tr);
+      expect([tr.s, tr.k], `${ch}, stroke ${si + 1}: a touch on its far end`).toEqual([si, 0]);
+    });
+    for (const ch of 'tlLTcoE') { const tr = C.tracer(ch); for (let n = 0; n < 6; n++) for (const s of C.letter(ch).s) for (const f of [0, 0.5, 1]) { C.lift(tr); const q = s.p[Math.round((s.p.length - 1) * f)]; C.follow(tr, q[0], q[1], 34); C.follow(tr, q[0] + 1, q[1], 34); } expect(C.traced(tr), `${ch}: taps`).toBe(false); expect(tr.s, ch).toBe(0); }
+  });
+  it('a stroke against its direction is seen as that: the bar from right to left, the line from the bottom up, round with the clock', () => {
+    const ends = (ch, si, a, b) => { const p = C.letter(ch).s[si].p, tr = C.tracer(ch); tr.s = si; return C.against(tr, p[Math.round((p.length - 1) * a)], p[Math.round((p.length - 1) * b)], 34); };
+    for (const [ch, si] of [['t', 1], ['f', 1], ['A', 2], ['E', 1], ['E', 2], ['F', 2], ['H', 2], ['T', 1], ['I', 1], ['l', 0], ['t', 0], ['x', 0], ['H', 0], ['T', 0]]) { expect(ends(ch, si, 1, 0.4), `${ch}, stroke ${si + 1}, from its end`).toBe(true); expect(ends(ch, si, 0, 0.6), `${ch}, stroke ${si + 1}, the right way`).toBe(false); }
+    for (const ch of 'oOcC') { expect(ends(ch, 0, 0.3, 0.05), `${ch} with the clock`).toBe(true); expect(ends(ch, 0, 0.05, 0.3), ch).toBe(false); }
+    expect(C.against(C.tracer('t'), [300, 300], [200, 300], 34)).toBe(false);   // far from the letter: not a stroke at all
+  });
+  it('a crossing is no short cut, and the bar does not count before the line', () => {
+    const x = run(C, 'x', [[10, 100], [30, 125], [50, 150], [30, 175], [10, 200]]); expect(x.s).toBe(0);   // down the first slope, then off to the left: still on stroke 1
+    expect(C.traced(run(C, 't', [...along(C, 't').slice(-20), ...along(C, 't').slice(0, 20)]))).toBe(false);
   });
   it('a lifted finger goes on where it stopped, and nothing is lost by leaving the path', () => {
     const pts = along(C, 'm'), tr = run(C, 'm', pts.slice(0, 30)), k = tr.k;
     expect(k).toBeGreaterThan(20);
-    run(C, 'm', [[300, 300], [0, 0], [200, 50]], 34, tr); expect(tr.k).toBe(k);
-    expect(C.traced(run(C, 'm', pts.slice(28), 34, tr))).toBe(true);
+    C.lift(tr); run(C, 'm', [[300, 300], [0, 0], [200, 50]], 34, tr); expect(tr.k).toBe(k);
+    C.lift(tr); expect(C.traced(run(C, 'm', pts.slice(26), 34, tr))).toBe(true);
   });
-  it('planted: a path that can be taken from anywhere lets the finger go backwards', () => {
-    const b = broken('core.js', 'var LOOK = 12;', 'var LOOK = 999;');
-    expect(b.C.traced(run(b.C, 'l', along(b.C, 'l').reverse()))).toBe(true);
+  it('planted: a path that does not ask for the direction of the movement can be written backwards', () => {
+    const cheat = (C0) => { const out = []; for (const ch of 'tlEoc') { const tr = C0.tracer(ch), n = C0.letter(ch).s.length; for (let round = 0; round < 8 && !C0.traced(tr); round++) for (let si = 0; si < n; si++) backwards(C0, tr, si); if (tr.s > 0 || C0.traced(tr) || tr.k > Math.max(4, C0.letter(ch).s[0].p.length / 6)) out.push(ch); } return out; };
+    expect(cheat(C)).toEqual([]);
+    expect(cheat(broken('core.js', 'if(d[0] * v[0] + d[1] * v[1] > 0.5 * dl * Math.sqrt(v[0] * v[0] + v[1] * v[1])) best = j;', 'best = j;').C).length).toBeGreaterThan(0);
   });
 });
 

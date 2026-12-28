@@ -41,30 +41,53 @@ window.CDE_RULES = (function(){
   // the pad is 360 units wide and a letter stands in its middle: ox(ch) is added to every x of the letter
   var WIDE = 360;
   function ox(ch){ var b = letter(ch).box; return Math.round((WIDE - (b.x0 + b.x1)) / 2); }
-  function forms(ch){ return [letter(ch)].concat((D.ALSO[ch] || []).map(function(t, i){ return made[ch + i] || (made[ch + i] = form(t)); })); }
+  // every form of a letter that counts as right: the one that is shown, the other school forms, and (any) other places to begin a round letter
+  function forms(ch, any){ return [letter(ch)].concat((D.ALSO[ch] || []).concat(any && D.ANY[ch] || []).map(function(t, i){ return made[ch + i] || (made[ch + i] = form(t)); })); }
 
   // ---------- the trace step: a finger leads along the path ----------
-  // tr = { ch, s: the stroke being written, k: how far along it }. The finger must be near the next piece of the path (never
-  // further ahead than LOOK points, so a stroke cannot be begun at its end or cut short where two lines cross). Away from the
-  // path nothing happens: what is written stays, and a lifted finger goes on from there.
-  var LOOK = 12;
-  function tracer(ch){ return { ch: ch, s: 0, k: 0 }; }
+  // tr = { ch, s: the stroke being written, k: how far along it, at: where the finger was when the trail last moved on }.
+  // The trail moves on only when the finger MOVES, the way the stroke goes, and is near the next few points of the path: never
+  // further ahead than LOOK points, and a stroke begins at its start. So a touch moves nothing, a stroke cannot be taken from its
+  // far end, and writing it backwards gets nowhere: this step is there to teach the direction. Away from the path nothing
+  // happens: what is written stays, and a lifted finger (lift) goes on from there.
+  var LOOK = 5, FIRST = 3, MOVED = 3, TAIL = 12;
+  function tracer(ch){ return { ch: ch, s: 0, k: 0, at: null }; }
+  function lift(tr){ tr.at = null; }
   function follow(tr, x, y, tol){
-    var all = letter(tr.ch).s, st = all[tr.s], moved = false, j, best, p;
+    var all = letter(tr.ch).s, st = all[tr.s], here = [x, y], j, best = -1, p, d, v, dl;
     if(!st) return false;
     p = st.p;
-    if(st.dot){ if(far(p[0], [x, y]) > tol * 1.3) return false; tr.s++; tr.k = 0; return true; }
-    for(;;){
-      best = -1;
-      for(j = tr.k + 1; j <= Math.min(p.length - 1, tr.k + LOOK); j++) if(far(p[j], [x, y]) <= tol) best = j;
-      if(best < 0) break;
-      tr.k = best; moved = true;
+    if(st.dot){ if(far(p[0], here) > tol * 1.3) return false; tr.s++; tr.k = 0; tr.at = here; return true; }
+    if(!tr.at){ tr.at = here; return tr.k === 0 && far(p[0], here) <= tol; }   // the finger has come down: on the start dot or not, nothing is written yet
+    if(tr.k === 0 && far(p[0], here) <= tol && far(p[0], tr.at) > tol){ tr.at = here; return true; }   // it has slid on to the start of the next stroke: the same as coming down there
+    d = [x - tr.at[0], y - tr.at[1]]; dl = Math.sqrt(d[0] * d[0] + d[1] * d[1]);
+    if(dl < MOVED) return false;
+    if(dl > TAIL){ tr.at = [x - d[0] * TAIL / dl, y - d[1] * TAIL / dl]; d = [x - tr.at[0], y - tr.at[1]]; dl = TAIL; }   // the direction of the last 12 units of movement
+    for(j = tr.k + 1; j <= Math.min(p.length - 1, tr.k + (tr.k ? LOOK : FIRST)); j++){
+      if(far(p[j], here) > tol) continue;
+      v = [p[j][0] - p[tr.k][0], p[j][1] - p[tr.k][1]];
+      if(d[0] * v[0] + d[1] * v[1] > 0.5 * dl * Math.sqrt(v[0] * v[0] + v[1] * v[1])) best = j;
     }
-    if(!moved && tr.k === 0 && far(p[0], [x, y]) <= tol) moved = true;   // on the start dot
+    if(best < 0) return false;
+    tr.k = best;
     if(tr.k >= p.length - 2){ tr.s++; tr.k = 0; }
-    return moved;
+    return true;
   }
   function traced(tr){ return tr.s >= letter(tr.ch).s.length; }
+  // The finger went from a to b along the stroke that is to be written, but against its direction (a bar from right to left,
+  // a line from the bottom up, a round letter with the clock). Looked at on the piece that comes next, then on the whole stroke.
+  function against(tr, a, b, tol){
+    var st = letter(tr.ch).s[tr.s], p, end, i, m = -1, best = 1e9, f, t, d;
+    if(!st || st.dot || far(a, b) < 25) return false;
+    p = st.p; end = piece(tr.ch, tr.s, tr.k);
+    for(i = tr.k; i <= end; i++){ f = far(p[i], b); if(f < best){ best = f; m = i; } }
+    if(best > tol){ best = 1e9; for(i = 0; i < p.length; i++){ f = far(p[i], b); if(f < best){ best = f; m = i; } } }
+    if(best > tol) return false;
+    for(i = 0, f = 1e9; i < p.length; i++) f = Math.min(f, far(p[i], a));
+    if(f > tol) return false;
+    t = [p[Math.min(m + 2, p.length - 1)][0] - p[Math.max(m - 2, 0)][0], p[Math.min(m + 2, p.length - 1)][1] - p[Math.max(m - 2, 0)][1]]; d = [b[0] - a[0], b[1] - a[1]];
+    return d[0] * t[0] + d[1] * t[1] < -0.5 * far(a, b) * Math.sqrt(t[0] * t[0] + t[1] * t[1]);
+  }
 
   // ---------- the reader ----------
   // Everything written is joined into ONE line in the order it was written (a lifted pencil becomes a straight link, so
@@ -121,17 +144,19 @@ window.CDE_RULES = (function(){
   function build(){
     models = {};
     Object.keys(D.LETTERS).forEach(function(ch){
-      var f = forms(ch);
+      var f = forms(ch, true), named = forms(ch).length;
       models[ch] = {
         right: f.map(function(x){ return shape(join(points(x))); }),
+        named: named,   // the first forms: those by which the letter is recognised when ANOTHER letter was asked
         wrong: [].concat.apply([], f.map(wrongWays)).map(function(w){ return { why: w.why, shape: shape(w.path) }; }),
-        bare: f[0].s.some(function(s){ return s.dot; }) ? shape(join(points(f[0]).filter(function(p, i){ return !f[0].s[i].dot; }))) : null
+        bare: f[0].s.some(function(s){ return s.dot; }) ? shape(join(points(f[0]).filter(function(p, i){ return !f[0].s[i].dot; }))) : null,
+        pic: f.map(function(x){ return cloud(points(x)); })
       };
     });
     // letters that are one shape: the two cases of a letter, and what comes out the same after sizing (l and the plain I)
     Object.keys(models).forEach(function(a){
       models[a].twins = Object.keys(models).filter(function(b){
-        return b !== a && (b.toLowerCase() === a.toLowerCase() || models[a].right.some(function(x){ return models[b].right.some(function(y){ return apart(x, y) < TWIN; }); }));
+        return b !== a && (b.toLowerCase() === a.toLowerCase() || models[a].right.slice(0, models[a].named).some(function(x){ return models[b].right.slice(0, models[b].named).some(function(y){ return apart(x, y) < TWIN; }); }));
       });
     });
   }
@@ -140,30 +165,108 @@ window.CDE_RULES = (function(){
     for(pass = 0; pass < 2 && r.length > 2; pass++){ o = r.map(function(q){ return q.slice(); }); for(i = 1; i < r.length - 1; i++){ r[i] = [(o[i - 1][0] + 2 * o[i][0] + o[i + 1][0]) / 4, (o[i - 1][1] + 2 * o[i][1] + o[i + 1][1]) / 4]; } }
     return r;
   }
-  /* judge(ch, strokes, min) → { ok, why, like }. strokes = [[[x, y], ...], ...] as written, in any unit; min = the size below
-     which it is only a touch (in that unit). why: '' right · 'direction' · 'order' · 'other' (like = the letter it is) ·
-     'dot' (the dot is missing) · 'unclear' (no letter: a touch, a line, a scribble). A clumsy letter is still the letter. */
-  function judge(ch, strokes, min){
-    if(!models) build();
-    var all = join(strokes.filter(function(s){ return s.length; })), b, size, raw, dots = 0, kid, M = models[ch], near, cf, ca, co, like = '', why = '', o, i, v;
-    if(!all.length) return { ok: false, why: 'unclear', like: '' };
+  // what was written, made ready: a small stroke becomes a dot, the others are smoothed. null = only a touch.
+  function ready(strokes, min){
+    var list = strokes.filter(function(s){ return s.length; }), all = join(list), b, size, dots = 0, ext = [], raw;
+    if(!all.length) return null;
     b = box(all); size = Math.max(b.x1 - b.x0, b.y1 - b.y0);
-    if(size < (min || 14)) return { ok: false, why: 'unclear', like: '' };
-    raw = strokes.filter(function(s){ return s.length; }).map(function(s){
-      var sb = box(s), ext = Math.max(sb.x1 - sb.x0, sb.y1 - sb.y0);
-      if(ext < DOT * size && strokes.length > 1){ dots++; return [[(sb.x0 + sb.x1) / 2, (sb.y0 + sb.y1) / 2]]; }
+    if(size < (min || 14)) return null;
+    raw = list.map(function(s, i){
+      var sb = box(s); ext[i] = Math.max(sb.x1 - sb.x0, sb.y1 - sb.y0);
+      if(ext[i] < DOT * size && list.length > 1){ dots++; return [[(sb.x0 + sb.x1) / 2, (sb.y0 + sb.y1) / 2]]; }
       return smooth(s, size / 50);
     });
-    kid = SLANT.map(function(k){ return shape(join(raw).map(function(p){ return [p[0] + k * (p[1] - b.y0), p[1]]; })); });
-    // upright first; what is far off upright is not looked at slanted
-    near = function(m){ var best = apart(kid[0], m), j; if(best > FAR) return best; for(j = 1; j < kid.length; j++) best = Math.min(best, apart(kid[j], m)); return best; };
+    return { list: list, raw: raw, ext: ext, dots: dots, size: size, b: b,
+      kid: SLANT.map(function(k){ return shape(join(raw).map(function(p){ return [p[0] + k * (p[1] - b.y0), p[1]]; })); }) };
+  }
+  // upright first; what is far off upright is not looked at slanted
+  function nearness(P){ return function(m){ var best = apart(P.kid[0], m), j; if(best > FAR) return best; for(j = 1; j < P.kid.length; j++) best = Math.min(best, apart(P.kid[j], m)); return best; }; }
+  function read(ch, P){
+    var M = models[ch], near = nearness(P), cf, ca, co, like = '', why = '', o, i, v, bare;
     cf = Math.min.apply(null, M.right.map(near));
     ca = 1e9; for(i = 0; i < M.wrong.length; i++){ v = near(M.wrong[i].shape); if(v < ca){ ca = v; why = M.wrong[i].why; } }
-    co = 1e9; for(o in models) if(o !== ch && M.twins.indexOf(o) < 0){ v = Math.min.apply(null, models[o].right.map(near)); if(v < co){ co = v; like = o; } }
-    if(M.bare && !dots && near(M.bare) <= OK && near(M.bare) < cf) return { ok: false, why: 'dot', like: '', cost: cf };
-    if(cf <= Math.min(ca, co) + NEARER) return cf <= OK ? { ok: true, why: '', like: '', cost: cf } : { ok: false, why: 'unclear', like: '', cost: cf };
-    if(co < ca) return co <= OK ? { ok: false, why: 'other', like: like, cost: cf } : { ok: false, why: 'unclear', like: '', cost: cf };
-    return ca <= OK ? { ok: false, why: why, like: '', cost: cf } : { ok: false, why: 'unclear', like: '', cost: cf };
+    co = 1e9; for(o in models) if(o !== ch && M.twins.indexOf(o) < 0){ v = Math.min.apply(null, models[o].right.slice(0, models[o].named).map(near)); if(v < co){ co = v; like = o; } }
+    if(M.bare && !P.dots){ bare = near(M.bare); if(bare <= OK && bare < cf) return { ok: false, why: 'dot', like: '', cost: cf, co: co }; }
+    if(cf <= Math.min(ca, co) + NEARER) return cf <= OK ? { ok: true, why: '', like: '', cost: cf, co: co } : { ok: false, why: 'unclear', like: '', cost: cf, co: co };
+    if(co < ca) return co <= OK ? { ok: false, why: 'other', like: like, cost: cf, co: co } : { ok: false, why: 'unclear', like: '', cost: cf, co: co };
+    return ca <= OK ? { ok: false, why: why, like: '', cost: cf, co: co } : { ok: false, why: 'unclear', like: '', cost: cf, co: co };
+  }
+  // The finished PICTURE, whatever the order and the direction it was written in: points along the ink, brought to one size.
+  var CLOUD = 40, SEEN = 0.075;
+  function cloud(strokes){
+    var total = 0, pts = [], b, s, cx, cy;
+    strokes.forEach(function(p){ total += length(p); });
+    strokes.forEach(function(p){ var n = total ? Math.max(1, Math.round(CLOUD * length(p) / total)) : 1; if(length(p) < 1){ pts.push(p[0]); return; } resample(p, n + 1).forEach(function(q){ pts.push(q); }); });
+    b = box(pts); s = Math.max(b.x1 - b.x0, b.y1 - b.y0) || 1; cx = (b.x0 + b.x1) / 2; cy = (b.y0 + b.y1) / 2;
+    return pts.map(function(q){ return [(q[0] - cx) / s, (q[1] - cy) / s]; });
+  }
+  function unlike(A, B){
+    var one = function(X, Y){ var sum = 0, i, j, m; for(i = 0; i < X.length; i++){ m = 1e9; for(j = 0; j < Y.length; j++) m = Math.min(m, far(X[i], Y[j])); sum += m; } return sum / X.length; };
+    return (one(A, B) + one(B, A)) / 2;
+  }
+  // which letter is the picture nearest to? { is: how far from ch, best: the nearest letter (ch itself and its twins count as ch), far: how far that is }
+  function picture(ch, P){
+    var mine = cloud(P.raw), M = models[ch], is = Math.min.apply(null, M.pic.map(function(c){ return unlike(mine, c); })), best = ch, d = is, rival = 1e9, o, v;
+    for(o in models) if(o !== ch && M.twins.indexOf(o) < 0){ v = Math.min.apply(null, models[o].pic.map(function(c){ return unlike(mine, c); })); rival = Math.min(rival, v); if(v < d){ d = v; best = o; } }
+    return { is: is, best: best, far: d, sure: is <= 0.85 * rival };   // sure: clearly nearer to ch than to any other letter
+  }
+  /* judge(ch, strokes, min) → { ok, why, like }. strokes = [[[x, y], ...], ...] as written, in any unit; min = the size below
+     which it is only a touch (in that unit). why: '' right · 'direction' · 'order' · 'other' (like = the letter it is) ·
+     'way' (the picture is the letter, but it was begun or put together another way) · 'dot' (the dot is missing) ·
+     'unclear' (no letter: a touch, a line, a scribble). A clumsy letter is still the letter.
+     One stray touch or one short extra mark is left out (stray: true), unless with it the writing plainly is another letter
+     (a line with a dot over it is i, not l). */
+  var STRAY = 0.45, GAP = 0.06, PLAIN = 0.035, CLEAR = 0.1;
+  function judge(ch, strokes, min){
+    if(!models) build();
+    var P = ready(strokes, min), r, pic, small, tries, i, Q, a;
+    if(!P) return { ok: false, why: 'unclear', like: '' };
+    r = read(ch, P);
+    if(r.ok) return r;
+    pic = picture(ch, P);
+    // a mark is stray when it is small and stands apart from the rest of the writing (the bar of t and the tail of Q touch)
+    small = [];
+    P.list.forEach(function(st, k){
+      var rest = join(P.list.filter(function(x, n){ return n !== k; })), a = box(st), b;
+      if(!rest.length || P.ext[k] >= STRAY * P.size) return;
+      b = box(rest);
+      if(a.y1 < b.y0 && (a.x0 + a.x1) / 2 > b.x0 - 0.2 * P.size && (a.x0 + a.x1) / 2 < b.x1 + 0.2 * P.size) return;   // straight above the rest: the dot of an i, not a stray mark
+      if(Math.max(a.x0 - b.x1, b.x0 - a.x1, a.y0 - b.y1, b.y0 - a.y1) > GAP * P.size) small.push(k);
+    });
+    // ... unless with it the writing is another letter, by its picture alone or by its picture and its strokes together (i for l)
+    if(small.length && !(pic.best !== ch && pic.far <= PLAIN) && !(r.why === 'other' && (pic.best === r.like || models[r.like].twins.indexOf(pic.best) >= 0))){
+      tries = small.map(function(k){ return [k]; }); if(small.length > 1) tries.push(small);
+      for(i = 0; i < tries.length; i++){
+        Q = ready(P.list.filter(function(s, k){ return tries[i].indexOf(k) < 0; }), min);
+        if(Q){ a = read(ch, Q); if(a.ok){ a.stray = true; return a; } }
+      }
+    }
+    // What is said never calls a letter another letter when its finished picture is nearest to the letter that was asked: then
+    // only the way it was written differs. And another letter is named only when the picture says so too.
+    if(r.why === 'other'){
+      if(pic.best === ch && (pic.sure || r.co > CLEAR)){ r.why = 'way'; r.like = ''; }
+      else if(r.co > CLEAR && pic.best !== r.like && models[r.like].twins.indexOf(pic.best) < 0){ r.why = 'unclear'; r.like = ''; }   // (a plain p for q is named as it is)
+    } else if(r.why === 'unclear' && pic.sure && pic.is <= SEEN) r.why = 'way';
+    return r;
+  }
+  /* begun(ch, strokes, min): is what is written a possible BEGINNING of the letter: its first strokes, or a stroke as far as
+     somewhere in its middle (the stem of t before its bar, the round part of a before its stem)? Then the game waits. */
+  var CUTS = [0.25, 0.4, 0.5, 0.6, 0.75], starts = {};
+  function begun(ch, strokes, min){
+    if(!models) build();
+    var P = ready(strokes, min), near, i;
+    if(!P) return true;   // a touch: nothing yet
+    near = nearness(P);
+    if(!starts[ch]) starts[ch] = [].concat.apply([], forms(ch, true).map(function(f){
+      var s = points(f), out = [];
+      s.forEach(function(p, k){
+        if(k) out.push(shape(join(s.slice(0, k))));
+        if(p.length > 8) CUTS.forEach(function(c){ out.push(shape(join(s.slice(0, k).concat([p.slice(0, Math.max(2, Math.round(p.length * c)))])))); });
+      });
+      return out;
+    }));
+    for(i = 0; i < starts[ch].length; i++) if(near(starts[ch][i]) <= OK) return true;
+    return false;
   }
 
   // ---------- without drawing: a letter as dots to press in order ----------
@@ -239,8 +342,13 @@ window.CDE_RULES = (function(){
     for(l = 0; l <= level; l++) for(r = 0; r < D.LEVELS[l].plan.length; r++){ p = D.LEVELS[l].plan[r]; if(l === level && r >= round) return out; if(p.kind === 'alone' || p.kind === 'quick') out += p.letter; }
     return out;
   }
-  /* deal(level, round, rnd, own) → a task. own (the page's, optional): { shaky: 'bd', warm: 'ca' }: the letters that went back
-     to tracing come first in a review; warm = letters asked before anything else, on a later day. */
+  /* deal(level, round, rnd, own) → a task. own (the page's, optional): { shaky: 'bd', old: 'cadog', warm: 'ca' }: the letters
+     that went back to tracing come first in a review, then the letters in the order they were last asked (old, oldest first);
+     warm = letters asked before anything else, on a later day. */
+  // the row of learnt letters after ch was written from memory: ch goes to its end (learn: it joins the row if it is new)
+  function asked(known, ch, learn){ return known.indexOf(ch) < 0 ? (learn ? known + ch : known) : known.replace(ch, '') + ch; }
+  // the letters to begin a later day with: the hard ones first, then the ones asked longest ago
+  function warmUp(known, shaky){ var k = known.split(''); return k.filter(function(ch){ return shaky.indexOf(ch) >= 0; }).concat(k.filter(function(ch){ return shaky.indexOf(ch) < 0; })).slice(0, 2).join(''); }
   function deal(level, round, rnd, own){
     var p = D.LEVELS[level].plan[round], steps = [], pool, pick;
     own = own || {};
@@ -249,8 +357,13 @@ window.CDE_RULES = (function(){
     else if(p.kind === 'quick') steps = [step('trace', p.letter), step('mem', p.letter)];
     else if(p.kind === 'word') steps = p.word.split('').map(function(ch){ return step('mem', ch); });
     else {
+      // the letters that went back to tracing first, then the ones asked longest ago (own.old, oldest first), then any other
       pool = before(level, round).split('');
-      pick = mixed(pool.filter(function(ch){ return (own.shaky || '').indexOf(ch) >= 0; }), rnd).concat(mixed(pool.filter(function(ch){ return (own.shaky || '').indexOf(ch) < 0; }), rnd));
+      var hard = function(ch){ return (own.shaky || '').indexOf(ch) >= 0; }, old = (own.old || '').split('').filter(function(ch){ return pool.indexOf(ch) >= 0 && !hard(ch); });
+      // of the two, one is new: the one asked longest ago among the letters of this level and the level before (or the capitals
+      // would wait until all 26 small letters had come round again)
+      var fresh = before(level, round).slice(level ? before(level - 1, 0).length : 0), first = old.filter(function(ch){ return fresh.indexOf(ch) >= 0; }).slice(0, 1);
+      pick = mixed(pool.filter(hard), rnd).concat(first).concat(old.filter(function(ch){ return first.indexOf(ch) < 0; })).concat(mixed(pool.filter(function(ch){ return !hard(ch) && old.indexOf(ch) < 0; }), rnd));
       steps = pick.slice(0, 2).map(function(ch){ return step('mem', ch); });
     }
     (own.warm || '').split('').reverse().forEach(function(ch){ var s = step('mem', ch); s.warm = true; steps.unshift(s); });
@@ -298,6 +411,6 @@ window.CDE_RULES = (function(){
     }
   };
 
-  return { deal: deal, look: look, tap: tap, shortcuts: shortcuts, pass: pass, miss: miss, now: now, before: before, seq: seq, opts: opts, piece: piece,
-    letter: letter, forms: forms, ox: ox, WIDE: WIDE, tracer: tracer, follow: follow, traced: traced, judge: judge, way: way, far: far, length: length, resample: resample, box: box };
+  return { deal: deal, look: look, tap: tap, shortcuts: shortcuts, pass: pass, miss: miss, now: now, before: before, seq: seq, opts: opts, piece: piece, asked: asked, warmUp: warmUp,
+    letter: letter, forms: forms, ox: ox, WIDE: WIDE, tracer: tracer, follow: follow, lift: lift, against: against, traced: traced, judge: judge, begun: begun, way: way, far: far, length: length, resample: resample, box: box };
 })();

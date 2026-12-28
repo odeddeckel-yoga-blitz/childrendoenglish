@@ -98,7 +98,7 @@ for (const lang of ['en', 'he']) {
     await expect(page.locator('#gap .slot.here')).toHaveCount(1); await expect(page.locator('#model path')).toHaveCount(0); await expect(page.locator('#guide *')).toHaveCount(0);
     // backwards first: the game says so in the child's language, shows the model over the letter, and the lines are empty again
     await draw(page, hand('c', { back: 'all' })); await page.click('#check');
-    await expect(page.locator('#todo.msg')).toHaveText({ en: 'The other way round. Watch the arrows.', he: 'לכיוון השני. הסתכלו על החיצים.' }[lang]);
+    await expect(page.locator('#todo.msg')).toHaveText({ en: 'The other way round. Watch the snail.', he: 'לכיוון השני. הסתכלו על החילזון.' }[lang]);
     expect((await page.locator('#clue').boundingBox()).width).toBeLessThanOrEqual(1);   // no bubble over the picture
     await expect(page.locator('#over path')).toHaveCount(1);
     await shot(page, `${lang}-360-5-memory-model-over`);
@@ -183,6 +183,31 @@ for (const lang of ['he', 'es']) test(`320 x 568, ${lang}: buttons, picture, pat
   expect(Math.min(...sizes), 'the pad stays large').toBeGreaterThanOrEqual(250);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && scrollY === 0)).toBe(true);
   await shot(page, `${lang}-320-longest-message`);
+});
+
+test('Hebrew, tracing: the bar of t from the right is not taken; the game says "the other way" at once, the snail shows the stroke, and the stem stays', async ({ page }) => {
+  await open(page, 'he'); await page.click('#hear'); await page.waitForFunction(() => window.LT.waits); await calm(page);
+  await go(page, 2, 5); await page.waitForFunction(() => window.LT.waits).catch(() => {}); await calm(page);
+  expect(await step(page)).toBe('trace t');
+  const [stem, bar] = model('t');
+  await draw(page, [stem]);
+  expect(await page.evaluate(() => [window.LT.tr.s, window.LT.tr.k])).toEqual([1, 0]);
+  const px = await at(page); await page.mouse.click(...px(bar.at(-1)));   // one touch on the far end of the bar
+  expect(await page.evaluate(() => [window.LT.tr.s, window.LT.tr.k, window.LT.step.kind])).toEqual([1, 0, 'trace']);
+  await draw(page, [bar.slice().reverse()]);
+  await expect(page.locator('#todo.msg')).toHaveText('לכיוון השני. הסתכלו על החילזון.');
+  await expect(page.locator('#snail path').first()).toBeVisible();
+  await shot(page, 'he-360-trace-other-way');
+  await calm(page);
+  expect(await page.evaluate(() => [window.LT.tr.s, window.LT.tr.k, window.LT.step.kind])).toEqual([1, 0, 'trace']);
+  await expect(page.locator('#trail path').first()).toBeVisible();   // the stem that was traced
+  await draw(page, [bar]); await calm(page);
+  expect(await step(page)).toBe('dot t');
+  // the first line of t, then a long think: nothing is said, nothing is wiped
+  await draw(page, [hand('t')[0]]); await page.waitForTimeout(4000);
+  await expect(page.locator('#todo.msg')).toHaveCount(0); await expect(page.locator('#ink path')).toHaveCount(1);
+  expect(await page.evaluate(() => window.LT.step.miss)).toBe(0);
+  await draw(page, [hand('t')[1]]); await page.waitForFunction(() => window.CDE_GAME.roundKey === '2:6', null, { timeout: 15000 });
 });
 
 test('where a stroke goes back over itself (d, n, p, m) no two arrows lie on each other, at the start and on the way', async ({ page }) => {

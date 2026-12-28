@@ -27,7 +27,7 @@ const KEYS = {
   cde_tm: 'progress', // Treasure Map: level, map, finished levels and the found treasures; no text a child typed
   cde_wi: 'progress', // Who Is It?: level, round, finished levels, sound
   cde_witw: 'progress', // Word in the Wall: level, words the child has been, best run; no text a child typed
-  cde_letter_trail: 'progress', // Letter Trail: level, task, finished levels, sound, letters learnt, shaky letters, day of the last game; no stroke a child drew
+  cde_letter_trail: 'progress', // Letter Trail: level, task, finished levels, sound; in English and Hebrew also the letters learnt, the letters that were hard and the day of the last game (named on those privacy pages; not kept in Spanish or Arabic). No stroke a child drew
   cde_wi_best: 'progress', cde_ps_best: 'progress', cde_yi_best: 'progress', // the three grammar games: best stars per level
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
   cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
