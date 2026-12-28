@@ -120,10 +120,22 @@ describe('the note in this browser (cde_go)', () => {
   it('sends nothing', () => { const s = read('go-on.js'); expect(s).not.toMatch(/sendBeacon|fetch\(|XMLHttpRequest|\/api\//); });
 });
 
+describe('while the page is read', () => {
+  it('waits for the whole Start button, then the label and the row are there before the next paint', async () => {
+    vi.useRealTimers(); keep({ l: 1, d: [0] }); window.history.replaceState(null, '', '/games/opposites/'); document.body.innerHTML = '';
+    const loading = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+    new Function(read('go-on.js'))();
+    const b = document.createElement('button'); b.id = 'startBtn'; b.dataset.levels = '3'; b.setAttribute('data-l10n', 'start'); document.body.append(b); await Promise.resolve();
+    b.append('Start'); expect(b.textContent).toBe('Start');
+    document.body.append(' '); await Promise.resolve();   // one microtask: an observer's turn, before anything is painted
+    expect(label()).toBe('Level 2'); expect(row()).toEqual(['1', '2', '3']); loading.mockRestore();
+  });
+});
+
 describe('every game with a start screen', () => {
   const level = () => window.WZ ? window.WZ.dbg.tier : window.CC ? window.CC.dbg.level : window.SF ? window.SF.state.level : window.GR ? window.GR.S.lvl + 1 : +$('.hud, #wmHud, .hud-level').textContent.match(/\d+/)[0];
   const hub = [...gameIds];
-  it('is on this list by itself', () => { expect(hub.length).toBeGreaterThanOrEqual(22); for (const id of hub) { const h = read(`${id}/index.html`); expect(h, id).toMatch(/id="startBtn" data-levels="\d+"[^>]*>.*<\/button>\n\s*<script src="\.\.\/go-on\.js"><\/script>/); } });
+  it('is on this list by itself', () => { expect(hub.length).toBeGreaterThanOrEqual(22); for (const id of hub) { const h = read(`${id}/index.html`); expect(h, id).toMatch(/id="startBtn" data-levels="\d+"/); expect(h.slice(0, h.indexOf('</head>')), `${id}: in the head, not deferred`).toContain('<script src="../go-on.js"></script>'); } });
   it.each(hub)('%s: opens at the saved level, and says so', async (id) => {
     openGame(id); const n = +$('#startBtn').dataset.levels, topic = $('#startBtn').dataset.topics || '';
     $('#startBtn').click(); await tick(50); const all = $('#app .hud-level, #wmHud'), of = all && all.textContent.match(/\d+ of (\d+)/); if (of) expect(+of[1], 'data-levels').toBe(n); expect(level()).toBe(1);

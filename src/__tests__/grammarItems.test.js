@@ -124,7 +124,6 @@ describe('the game pages', () => {
     expect(ld[0].name).toBe(TITLE[g].split(': ')[1]); expect(ld[0].url).toBe(`https://childrendoenglish.com/games/${g}/`);
     expect(doc.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(ld[0].url);
     const src = [...doc.querySelectorAll('body script')].map((s) => s.getAttribute('src'));
-    expect(src.shift()).toBe('../go-on.js');   // before anything is painted, right after Start
     const order = ['../cde-l10n.js', '../next-game.js', '../word-audio.js', '../end-card.js', './l10n.js', './items.js', '../grammar-engine.js', './game.js'].map((s) => src.indexOf(s));
     expect(order).toEqual([...order].sort((a, b) => a - b)); expect(order[0]).toBe(0);
     expect(html).not.toMatch(/<script>|\son[a-z]+=|noindex|native|recorded (by|voice)|human voice/i);
