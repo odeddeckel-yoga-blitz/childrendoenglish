@@ -122,9 +122,12 @@ function upTo(ch, si, k){
   var x = ox(ch);
   return C.letter(ch).s.map(function(s, i){ return i < si ? line(s.p, x, OY) : i === si && k > 0 ? line(s.p.slice(0, k + 1), x, OY) : ''; }).join('');
 }
+// the snail comes behind the point that is being written, so it never lies on the piece of path that is still to come
 function snailAt(ch, si, k){
-  var all = C.letter(ch).s, s = all[Math.min(si, all.length - 1)], p = s.p[si >= all.length ? s.p.length - 1 : Math.min(k, s.p.length - 1)];
-  $('snail').innerHTML = SNAIL; $('snail').setAttribute('transform', 'translate(' + (p[0] + ox(ch) - 50).toFixed(1) + ' ' + (p[1] + OY - 44).toFixed(1) + ') scale(.82)');
+  var all = C.letter(ch).s, s = all[Math.min(si, all.length - 1)], i = si >= all.length ? s.p.length - 1 : Math.min(k, s.p.length - 1), p = s.p[i];
+  var a = s.p[Math.min(i + 3, s.p.length - 1)], b = s.p[Math.max(0, Math.min(i, s.p.length - 4))], dx = a[0] - b[0], dy = a[1] - b[1], d = Math.sqrt(dx * dx + dy * dy) || 1;
+  if(s.dot || d < 2){ dx = 1; dy = 0; d = 1; }
+  $('snail').innerHTML = SNAIL; $('snail').setAttribute('transform', 'translate(' + (p[0] + ox(ch) - 36 * dx / d - 28).toFixed(1) + ' ' + (p[1] + OY - 36 * dy / d - 22).toFixed(1) + ') scale(.82)');
 }
 function guide(){
   var s = C.now(R), all = C.letter(s.ch).s, x = ox(s.ch), html = '', from = st.tr.s;
