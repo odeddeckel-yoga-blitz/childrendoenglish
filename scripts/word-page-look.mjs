@@ -49,6 +49,7 @@ const LOOK_CSS = `
 @media(min-width:900px){.wl{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"hero quiz" "gloss cta" "ex cta";gap:16px;align-items:start}.wl .day{grid-area:hero}.wa-gloss{grid-area:gloss}.wa-ex{grid-area:ex}.mini-quiz{grid-area:quiz}.wa-cta{grid-area:cta}.wl-more{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(min-width:621px){.words{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 @media(max-width:620px){.wa-gl{padding:10px}.wa-gl span{font-size:clamp(17px,5.4vw,24px)}.wl .day{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px}.wa-fig img{width:min(100%,180px);margin:auto}.wa-credit{text-align:center;margin-top:8px}.wa-ipa,.wa-def{text-align:center}.wa-hear,.wa-voice{max-width:none}.wa-voice{margin-top:6px}.wa-ipa{margin-top:4px}.mini-quiz{padding:12px}.mini-quiz h2{font-size:20px}}
+@media(max-width:359px){.w{font-size:13.5px;padding-inline:2px}.wa-gl{padding:10px 6px}.wa-gl span{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.mq-opt.mq-wrong{animation:none}}
 @media print{.mini-quiz,.wa-cta,.wa-hear,.wa-voice{display:none!important}}
 `.trim();
