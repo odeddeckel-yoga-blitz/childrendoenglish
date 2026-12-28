@@ -34,6 +34,8 @@ const GAME_ES = {
   'three-blue-cats': 'Toca palabras en inglés y el mundo dibujado hace lo que dicen.',
   'robot-chef': 'Escucha qué quiere cada niño y dile al robot, en inglés, qué cocinar.',
   'treasure-map': 'Escucha el camino en inglés (Turn left at the bank) y lleva al pirata al tesoro.',
+  'who-is-it': 'Pregunta en inglés (¿pelo rojo?, ¿sombrero verde?) y descubre quién es.',
+  'word-in-the-wall': 'Escucha la palabra del muro y cambia una letra para pasar: vocales cortas, sh, ch y ee.',
 };
 
 export function buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collides, CATEGORIES, CATEGORY_NAMES_ES, ES_GLOSSES, GAMES, READINGS }) {
