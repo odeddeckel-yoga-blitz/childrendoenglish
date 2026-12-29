@@ -10,6 +10,7 @@ import { t } from '../utils/i18n';
 import { getLightningSecs } from '../utils/arcade';
 import { isSoundEnabled } from '../utils/storage';
 import useSoundFallback from '../hooks/useSoundFallback';
+import useWordSound from '../hooks/useWordSound';
 
 /**
  * ⚡ Lightning Round — 60s "how many can you solve" rush (kidsdomath crossover).
@@ -83,6 +84,8 @@ export default function LightningRound({ words, mode, level, knownLetters = null
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useWordSound(`${phase}:${qIndex}`);
 
   // Build / rebuild the shuffled question order. Reshuffles each full cycle,
   // avoiding an immediate back-to-back repeat of the same word (qkey idea).

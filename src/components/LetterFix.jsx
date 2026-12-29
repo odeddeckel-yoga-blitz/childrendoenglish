@@ -4,6 +4,7 @@ import { t } from '../utils/i18n';
 import { letterFixPlan } from '../utils/learningCycle';
 import { getImageUrl } from '../utils/images';
 import { speakWord } from '../utils/sound';
+import useWordSound from '../hooks/useWordSound';
 
 /**
  * Letter Fix — the missing-letter spelling scaffold (ladder steps lf1/lf2/lf3).
@@ -14,6 +15,7 @@ import { speakWord } from '../utils/sound';
  */
 function LetterFixRound({ words = [], mode = 'easy', lang = 'en', onResult, onComplete, onBack }) {
   const [idx, setIdx] = useState(0);
+  useWordSound(idx);
   const [blankPos, setBlankPos] = useState(0); // which blank is being filled (double mode)
   const [fills, setFills] = useState([]);      // chosen letters so far
   const [wrongPick, setWrongPick] = useState(null);
