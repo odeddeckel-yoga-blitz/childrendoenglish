@@ -7,12 +7,13 @@ import { SW_FALLBACK_ALLOW, SW_IMAGE_RE, SW_AUDIO_RE, APP_SHELL, swCacheCaps } f
 import { audioCacheName } from './sw-audio-cache.js';
 import { WORD_COUNT } from './src/data/wordCount.js';
 import { STEP_COUNT } from './src/data/stepCount.js';
+import { startHtml } from './scripts/start-html.mjs';
 
 // index.html's prerendered copy and meta write the one word count as %WORD_COUNT% and the steps of a set as %STEP_COUNT% (persona P5:
 // the same number as the app and every generated page; it was a stale hand-typed 480).
 const wordCountHtml = () => ({
   name: 'cde-word-count',
-  transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%WORD_COUNT%', String(WORD_COUNT)).replaceAll('%STEP_COUNT%', String(STEP_COUNT)) },
+  transformIndexHtml: { order: 'pre', handler: (html) => startHtml(html).replaceAll('%WORD_COUNT%', String(WORD_COUNT)).replaceAll('%STEP_COUNT%', String(STEP_COUNT)) },
 });
 
 // Runtime-cache caps follow the real file counts (sw-routes.js; 1.5x headroom, swCacheCaps.test.js).
@@ -97,8 +98,8 @@ export default defineConfig({
         start_url: '/app',
         short_name: 'KidsEnglish',
         description: 'Fun English vocabulary learning for kids ages 6-12',
-        theme_color: '#2563eb',
-        background_color: '#eff6ff',
+        theme_color: '#fff8e8',
+        background_color: '#fff8e8',
         display: 'standalone',
         orientation: 'portrait',
         categories: ['education', 'games', 'kids'],

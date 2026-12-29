@@ -7,6 +7,7 @@ let held = null;
 vi.mock('../utils/sound', () => ({
   playSound: vi.fn(),
   speakWord: vi.fn(),
+  stopWordAudio: vi.fn(),
   whenWordAudioDone: (_ms, cb) => { held = cb; }, // the word is "still playing" until the test calls held()
   isTTSAvailable: () => true,
   initTTS: vi.fn(),

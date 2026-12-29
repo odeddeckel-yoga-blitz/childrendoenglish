@@ -6,6 +6,7 @@ import { FACES, preloads } from './fonts.mjs';
 import { T, TOPICS } from './text.mjs';
 import { GAME_HUB, GRADE_GROUPS } from '../../src/data/gameHub.js';
 import { gameOnTopic, topicPath } from '../../src/data/topicPages.js';
+import { NAV } from '../../src/data/siteNav.js';
 
 export const SITE = 'https://childrendoenglish.com';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -79,10 +80,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid #1c
 `.trim().replace(/\n/g, '\n  ');
 
 const ui = (lang) => (lang === 'he' ? 'he' : 'en');
-const NAV = {
-  en: { home: '/', links: [['/games/', 'navGames'], ['/games/#topics', 'navTopics'], ['/app?practice=mix', 'navLearn'], ['/teachers/', 'navTeachers']], other: ['/he/', 'he', 'עברית'] },
-  he: { home: '/he/', links: [['/he/english-games/', 'navGames'], ['/he/english-games/#topics', 'navTopics'], ['/app?practice=mix&lang=he', 'navLearn'], ['/he/#teachers', 'navTeachers']], other: ['/', 'en', 'English'] },
-};
 export function header(lang, alt) {
   const n = NAV[lang];
   const [href, l, name] = [alt || n.other[0], n.other[1], n.other[2]];

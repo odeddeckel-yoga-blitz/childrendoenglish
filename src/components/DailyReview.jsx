@@ -8,6 +8,7 @@ import { haptic } from '../utils/haptic';
 import { t } from '../utils/i18n';
 import { HINT_EXTRA_MS } from '../utils/l1Hint';
 import useL1Hint from '../hooks/useL1Hint';
+import useWordSound from '../hooks/useWordSound';
 import MissHelp from './MissHelp';
 
 const MAX_REVIEW = 10;
@@ -27,7 +28,7 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
   const [results, setResults] = useState([]);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [phase, setPhase] = useState('quiz'); // 'quiz' | 'summary'
-  const feedbackTimeout = useRef(null);
+  const { sayLater, goOn } = useWordSound(`${phase}:${currentIndex}`);
   const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
 
   const currentWord = reviewWords.current[currentIndex];
@@ -42,9 +43,6 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     setImgLoaded(false);
     clearHint();
   }, [currentIndex, currentWord, phase, clearHint]);
-
-  // Cleanup on unmount
-  useEffect(() => () => clearTimeout(feedbackTimeout.current), []);
 
   const advance = useCallback((newResults, newScore) => {
     if (currentIndex + 1 >= total) {
@@ -81,13 +79,11 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     } else {
       playSound('wrong');
       haptic('error');
-      setTimeout(() => speakWord(currentWord.word), 600);
+      sayLater(currentWord.word, 600);
     }
 
-    feedbackTimeout.current = setTimeout(() => {
-      advance(newResults, newScore);
-    }, 1200 + (hint ? HINT_EXTRA_MS : 0));
-  }, [answered, currentWord, results, score, onAnswer, advance, noteL1]);
+    goOn(1200 + (hint ? HINT_EXTRA_MS : 0), () => advance(newResults, newScore));
+  }, [answered, currentWord, results, score, onAnswer, advance, noteL1, sayLater, goOn]);
 
   const handleSkip = useCallback(() => {
     if (answered) return;
@@ -100,10 +96,8 @@ export default function DailyReview({ words, stats, lang = 'en', canRead: _canRe
     onAnswer?.(currentWord.id, false); // skipped counts as wrong
     const hint = noteL1(currentWord, false);
 
-    feedbackTimeout.current = setTimeout(() => {
-      advance(newResults, score);
-    }, 1200 + (hint ? HINT_EXTRA_MS : 0));
-  }, [answered, currentWord, results, score, onAnswer, advance, noteL1]);
+    goOn(1200 + (hint ? HINT_EXTRA_MS : 0), () => advance(newResults, score));
+  }, [answered, currentWord, results, score, onAnswer, advance, noteL1, goOn]);
 
   // Summary phase
   if (phase === 'summary') {

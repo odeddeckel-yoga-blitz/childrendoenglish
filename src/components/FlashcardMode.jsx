@@ -4,7 +4,8 @@ import { WORDS } from '../data/words';
 import { filterByKnownLetters } from '../utils/letterFilter';
 import { spacedRepetitionSort, updateWordSR } from '../utils/spaced-repetition';
 import { getImageUrl } from '../utils/images';
-import { speakWord, stopWordAudio } from '../utils/sound';
+import { speakWord } from '../utils/sound';
+import useWordSound from '../hooks/useWordSound';
 import { haptic } from '../utils/haptic';
 import { t, gloss } from '../utils/i18n';
 
@@ -30,8 +31,8 @@ export default function FlashcardMode({ stats, lang = 'en', words: customWords, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIdx, finished]);
 
-  // A new card stops the last card's word (11-07 speech-sync: a quick "Know it" left ~0.6 s of it over the next picture)
-  useEffect(() => stopWordAudio, [currentIdx]);
+  // A new card, and the end of the deck, stop the last card's word (11-07: a quick "Know it" left ~0.6 s of it over the next picture)
+  useWordSound(finished ? 'end' : currentIdx);
 
   // The word is spoken each time the card flips to its word side, for readers too: a flashcard is where a child hears a new
   // word for the first time (speakWord follows the sound switch)

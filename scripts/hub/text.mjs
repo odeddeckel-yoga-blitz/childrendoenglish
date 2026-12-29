@@ -1,5 +1,7 @@
 // Every word a visitor reads on the hub pages, English and Hebrew side by side, so a reader can check one file.
 // {n} {topic} {game} are filled in; Hebrew values go through heb() in shell.mjs, which wraps them so a line never reorders.
+import { NAV_WORDS } from '../../src/data/siteNav.js';
+
 export const TOPICS = {
   animals: { art: 'cat', en: 'Animals', games: 'Animal games', words: 'animal words', he: 'חיות' },
   food: { art: 'apple', en: 'Food', games: 'Food games', words: 'food words', he: 'אוכל' },
@@ -18,7 +20,7 @@ export const TOPICS = {
 
 export const T = {
   en: {
-    navGames: 'Games', navTopics: 'Topics', navLearn: 'Learn words', navTeachers: 'Teachers', navLabel: 'Main', skip: 'Skip to content',
+    ...NAV_WORDS.en,
     h1: 'English games for kids',
     lead: 'Free. No ads, no sign-up. Tap and play.',
     gradeLabel: 'Your grade', gradeAll: 'All',
@@ -56,7 +58,7 @@ export const T = {
     crumbGames: 'Games', crumbLabel: 'You are here',
   },
   he: {
-    navGames: 'משחקים', navTopics: 'נושאים', navLearn: 'תרגול מילים', navTeachers: 'למורים', navLabel: 'תפריט ראשי', skip: 'דילוג לתוכן',
+    ...NAV_WORDS.he,
     lead: 'בחינם. בלי פרסומות ובלי הרשמה. לוחצים ומשחקים.',
     gradeLabel: 'הכיתה שלך', gradeAll: 'כל הכיתות',
     dayTag: 'משחק היום', play: 'לשחק',

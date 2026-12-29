@@ -1,4 +1,3 @@
-import { Star, ArrowRight } from 'lucide-react';
 import ArcadeIcon from './ArcadeIcon';
 import spotlight from '../data/spotlight.json';
 import { getWordById } from '../data/words';
@@ -19,29 +18,22 @@ export default function SpotlightCards({ lang = 'en', onOpenWord }) {
   const g = spotlight.game || null;
   if (!w && !g) return null;
   const wordGloss = w ? gloss(w, lang) : '';
-  const card = 'glass rounded-2xl p-3 flex flex-col gap-1 text-start hover:shadow-lg active:scale-[0.98] transition-all';
-  const label = 'text-[11px] font-semibold uppercase tracking-wide text-slate-400';
   return (
-    <section aria-label={t('spotlightTitle', lang)} className="space-y-2" data-testid="spotlight">
-      <p className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
-        <Star className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> {t('spotlightTitle', lang)}
-      </p>
-      <div className="grid grid-cols-2 gap-3">
+    <section aria-label={t('spotlightTitle', lang)} data-testid="spotlight">
+      <p className="f" style={{ fontSize: 20, margin: '4px 0 8px' }}>{t('spotlightTitle', lang)}</p>
+      <div className="two">
         {w && (() => {
           const inner = (
             <>
-              <img src={w.imageUrl} alt="" width="56" height="56" loading="lazy" decoding="async"
-                   className="w-14 h-14 rounded-xl object-cover bg-slate-100 dark:bg-slate-700" />
-              <p className={label}>{t('spotlightWord', lang)}</p>
-              <p className="font-bold text-slate-800 dark:text-slate-100 leading-tight">{w.word}</p>
-              {wordGloss && <p className="text-sm text-slate-500 dark:text-slate-300 leading-tight">{wordGloss}</p>}
+              <img src={w.imageUrl} alt="" width="52" height="52" loading="lazy" decoding="async" className="object-cover" />
+              <span><small>{t('spotlightWord', lang)}</small><b lang="en" dir="ltr">{w.word}</b>{wordGloss && <small>{wordGloss}</small>}</span>
             </>
           );
           return onOpenWord ? (
             <button
               type="button"
               onClick={() => { sendLearn('spot', 'w_' + w.id); onOpenWord(w); }}
-              className={card}
+              className="t col"
               data-spot="word"
             >
               {inner}
@@ -50,7 +42,7 @@ export default function SpotlightCards({ lang = 'en', onOpenWord }) {
             <a
               href={`/vocabulary/${w.category}/${w.id}/`}
               onClick={() => sendLearn('spot', 'w_' + w.id)}
-              className={card}
+              className="t col"
               data-spot="word"
             >
               {inner}
@@ -61,14 +53,11 @@ export default function SpotlightCards({ lang = 'en', onOpenWord }) {
           <a
             href={`/games/${g.id}/`}
             onClick={() => sendLearn('spot', 'g_' + g.id)}
-            className={card}
+            className="t col"
             data-spot="game"
           >
-            <span className="w-14 h-14 rounded-xl bg-linear-to-br from-emerald-500 to-emerald-600
-                             flex items-center justify-center text-white" aria-hidden="true"><ArcadeIcon id={g.id} className="w-7 h-7" /></span>
-            <p className={label}>{t('spotlightGame', lang)}</p>
-            <p className="font-bold text-slate-800 dark:text-slate-100 leading-tight">{g.name}</p>
-            <p className="text-sm text-emerald-600 dark:text-emerald-300 leading-tight">{t('spotlightPlay', lang)} <ArrowRight className="w-4 h-4 inline -mt-0.5 rtl:-scale-x-100" aria-hidden="true" /></p>
+            <span className="p" style={{ background: '#c9efb8', color: '#18203a' }} aria-hidden="true"><ArcadeIcon id={g.id} className="w-full h-full p-1.5" /></span>
+            <span><small>{t('spotlightGame', lang)}</small><b lang="en" dir="ltr">{g.name}</b><small className="play">{t('spotlightPlay', lang)}</small></span>
           </a>
         )}
       </div>

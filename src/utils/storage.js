@@ -205,6 +205,12 @@ export const statsKey = (id) => (id ? PLAYER_PREFIX + id : LEGACY_STATS_KEY);
 export const statsRaw = (id) => { try { return localStorage.getItem(statsKey(id)); } catch { return null; } };
 
 /** Load stats for a player. Defaults to active player if no id given. */
+/** The language the app opens in: ?lang= of the link, else the one saved with the player (or before there was one). */
+export const firstLang = () => {
+  const asked = new URLSearchParams(window.location.search).get('lang');
+  return ['he', 'es', 'ar'].includes(asked) ? asked : loadStats()?.uiLanguage || 'en';
+};
+
 export const loadStats = (playerId) => {
   const registry = loadPlayerRegistry();
   const id = playerId || registry?.activePlayerId;
