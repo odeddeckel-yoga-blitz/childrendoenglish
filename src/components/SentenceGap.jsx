@@ -3,6 +3,7 @@ import { ArrowLeft, Volume2 } from 'lucide-react';
 import { t } from '../utils/i18n';
 import { getImageUrl } from '../utils/images';
 import { speakWord } from '../utils/sound';
+import useWordSound from '../hooks/useWordSound';
 import { WORDS } from '../data/words';
 
 /**
@@ -19,6 +20,7 @@ function blankSentence(word) {
 
 export default function SentenceGap({ words = [], lang = 'en', onResult, onComplete, onBack }) {
   const [idx, setIdx] = useState(0);
+  useWordSound(idx);
   const [picked, setPicked] = useState(null);
   const [solved, setSolved] = useState(false);
   const [missed, setMissed] = useState(false);

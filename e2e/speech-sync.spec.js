@@ -12,6 +12,9 @@ async function cold(page) {
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 300, downloadThroughput: 200 * 1024, uploadThroughput: 100 * 1024 });
 }
+/** What was heard. The empty line that unlocks the speech engine on the first tap (utils/sound.js) says nothing. */
+const heard = (page) => page.evaluate(() => window.__sync.filter((x) => x.src !== 'tts:'));
+
 async function newPlayer(page) {
   await page.addInitScript(() => localStorage.setItem('childrendoenglish-analytics-consent', 'declined'));
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
@@ -26,6 +29,9 @@ async function newPlayer(page) {
 }
 
 // Real audio OUTPUT is needed (the clips must play and end): CI runners have none, so this is a local gate (11-07).
+// The clips play into Chromium's own silent output, whose clock always runs: a Mac whose sound output hangs (lid closed, 12-29)
+// never ends a clip, and every word then read as "still playing". SYNC_DEVICE=1 uses the machine's own output.
+test.use({ launchOptions: { args: process.env.SYNC_DEVICE ? [] : ['--disable-audio-output'] } });
 test.skip(!!process.env.CI, 'needs real audio output');
 
 for (const mode of ['warm', 'cold']) {
@@ -45,7 +51,7 @@ for (const mode of ['warm', 'cold']) {
       await page.getByRole('button', { name: /Know It/ }).first().click();
     }
     await page.waitForTimeout(1500);
-    const log = await page.evaluate(() => window.__sync);
+    const log = await heard(page);
     if (process.env.SYNC_DUMP) console.log(JSON.stringify(log.map((x) => [x.e, x.src, Math.round(x.t)])));
     const r = checkSpeech(log);
     expect(r.spoken).toBeGreaterThan(mode === 'cold' ? 1 : 2);
@@ -65,7 +71,7 @@ for (const mode of ['warm', 'cold']) {
       if (await opt.count()) await opt.click();
     }
     await page.waitForTimeout(2000);
-    const log = await page.evaluate(() => window.__sync);
+    const log = await heard(page);
     if (process.env.SYNC_DUMP) console.log(JSON.stringify(log.map((x) => [x.e, x.src, Math.round(x.t)])));
     const r = checkSpeech(log);
     expect(r.spoken).toBeGreaterThan(2);
@@ -85,7 +91,7 @@ for (const mode of ['warm', 'cold']) {
       await page.waitForFunction(() => !SF.state.locked, null, { timeout: 15000 }).catch(() => {});
     }
     await page.waitForTimeout(2000);
-    const log = await page.evaluate(() => window.__sync);
+    const log = await heard(page);
     if (process.env.SYNC_DUMP) console.log(JSON.stringify(log.map((x) => [x.e, x.src, Math.round(x.t)])));
     const r = checkSpeech(log);
     expect(r.problems).toEqual([]);

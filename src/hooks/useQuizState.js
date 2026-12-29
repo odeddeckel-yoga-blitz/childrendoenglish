@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { getDistractors } from '../data/words';
 import { fisherYatesShuffle } from '../utils/shuffle';
 import { playSound, speakWord, whenWordAudioDone } from '../utils/sound';
+import useWordSound from './useWordSound';
 import { haptic } from '../utils/haptic';
 import { t } from '../utils/i18n';
 import { analytics } from '../utils/analytics';
@@ -30,6 +31,7 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const feedbackTimeout = useRef(null);
+  const { sayLater } = useWordSound(currentIndex); // the word stops when the question changes or the quiz closes
   const advanceToken = useRef(0); // bumped by quit/unmount so a pending advance (waiting on the word) is dropped
   // Advance after the feedback beat, but never while the replayed word is still playing (cap 1.8 s more).
   // A first-language hint (repeat miss, utils/l1Hint.js) gets extra time to be read.
@@ -84,7 +86,7 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
   }, [currentIndex, currentWord, clearHint]);
 
   // Cleanup timeout on unmount
-  useEffect(() => () => { clearTimeout(feedbackTimeout.current); advanceToken.current++; }, []);
+  useLayoutEffect(() => () => { clearTimeout(feedbackTimeout.current); advanceToken.current++; }, []); // layout: before the stopped word reports its end
 
   const handleAnswer = useCallback((option) => {
     if (answered) return;
@@ -124,7 +126,7 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
       playSound('wrong');
       haptic('error');
       if (speakDelay > 0) {
-        setTimeout(() => speakWord(currentWord.word), speakDelay);
+        sayLater(currentWord.word, speakDelay);
       } else if (speakOnCorrect) {
         speakWord(currentWord.word);
       }
@@ -139,7 +141,7 @@ export default function useQuizState({ words, mode, lang = 'en', wordProgress, o
       retries: retriesRef.current.slice(),
       arcade: { ...arcadeRef.current },
     })), hint ? HINT_EXTRA_MS : 0, correct ? CORRECT_PAUSE_MS : MISS_PAUSE_MS);
-  }, [answered, currentWord, item, isRetry, scoreTotal, score, streak, answers, onComplete, onAnswer, mode, lang, speakOnCorrect, speakDelay, advance, advanceLater, noteResult, noteL1]);
+  }, [answered, currentWord, item, isRetry, scoreTotal, score, streak, answers, onComplete, onAnswer, mode, lang, speakOnCorrect, speakDelay, sayLater, advance, advanceLater, noteResult, noteL1]);
 
   const handleSkip = useCallback(() => {
     if (answered) return;
