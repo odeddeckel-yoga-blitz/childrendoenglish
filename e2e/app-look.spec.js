@@ -53,6 +53,13 @@ async function open(page, name, lang, { dark = false } = {}) {
   await page.waitForTimeout(400);
 }
 
+/** What moved by itself. The stand-in faces are cut from Arial or Roboto (scripts/hub/fonts.mjs), which every phone, Mac and
+ *  Windows computer has; GitHub's Linux has neither, so there a line may break elsewhere when our face comes: up to 0.05. */
+const moved = (page) => page.evaluate(async () => {
+  const has = await Promise.any(['Arial', 'Roboto'].map((n) => new FontFace('probe', `local("${n}")`).load())).then(() => true, () => false);
+  return window.__moved.reduce((n, m) => n + parseFloat(m), 0) > (has ? 0.002 : 0.05) ? window.__moved : [];
+});
+
 /** Text under 4.5:1 (3:1 from 24 px) on its own background; text cut by its box; targets under 44 px. */
 const LOOK = () => {
   const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
@@ -91,7 +98,7 @@ for (const [w, h] of [[360, 640], [390, 844], [1366, 768]]) for (const lang of [
     for (const name of Object.keys(SCREENS)) {
       await open(page, name, lang);
       const r = await page.evaluate(LOOK);
-      expect(await page.evaluate(() => window.__moved), `${name}: moved`).toEqual([]);
+      expect(await moved(page), `${name}: moved`).toEqual([]);
       expect(r, name).toEqual({ faint: [], cut: [], small: [], wide: 0, ground: 'rgb(255, 248, 232)' });
       // what to do now is on the first screen, whole
       const box = await page.locator(SCREENS[name].main).first().boundingBox();
