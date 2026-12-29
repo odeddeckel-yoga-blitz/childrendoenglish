@@ -6,6 +6,7 @@ import { FACES, preloads } from './fonts.mjs';
 import { T, TOPICS } from './text.mjs';
 import { GAME_HUB, GRADE_GROUPS } from '../../src/data/gameHub.js';
 import { gameOnTopic, topicPath } from '../../src/data/topicPages.js';
+import { NAV } from '../../src/data/siteNav.js';
 
 export const SITE = 'https://childrendoenglish.com';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -79,14 +80,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid #1c
 `.trim().replace(/\n/g, '\n  ');
 
 const ui = (lang) => (lang === 'he' ? 'he' : 'en');
-const NAV = {
-  en: { home: '/', links: [['/games/', 'navGames'], ['/games/#topics', 'navTopics'], ['/app?practice=mix', 'navLearn'], ['/teachers/', 'navTeachers']], other: ['/he/', 'he', 'עברית'] },
-  // the Spanish pages have no hub of their own: their games are on /es/primaria/ (used by the grammar pages)
+// the words and links of the header: one table with the app (src/data/siteNav.js). The Spanish pages in the look of the hub
+// have no hub of their own: their games are on /es/primaria/ (used by the grammar pages), so they keep this header; the app's
+// Spanish header (siteNav's es, the one of the Spanish pages) stays as it is.
+const HUB_NAV = {
+  ...NAV,
   es: { home: '/es/', links: [['/es/primaria/#games-h', 'navGames'], ['/es/fichas/', 'navSheets'], ['/printable-flashcards/spanish/', 'navCards'], ['/app?practice=mix&lang=es', 'navLearn']], other: ['/', 'en', 'English'] },
-  he: { home: '/he/', links: [['/he/english-games/', 'navGames'], ['/he/english-games/#topics', 'navTopics'], ['/app?practice=mix&lang=he', 'navLearn'], ['/he/#teachers', 'navTeachers']], other: ['/', 'en', 'English'] },
 };
 export function header(lang, alt) {
-  const n = NAV[lang];
+  const n = HUB_NAV[lang];
   const [href, l, name] = [alt || n.other[0], n.other[1], n.other[2]];
   return `<header class="hh"><a class="logo" href="${n.home}">${pic('talk')}<span lang="en" dir="ltr">Children Do English</span></a>`
     + `<nav class="site-head" aria-label="${say(lang, 'navLabel')}">${n.links.map(([h, k]) => `<a href="${esc(h)}">${say(lang, k)}</a>`).join('')}</nav>`

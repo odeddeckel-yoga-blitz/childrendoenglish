@@ -10,6 +10,11 @@
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
 
+  /* The home page's heading face has the weights 500 and 600 */
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+  --font-weight-black: 600;
+
   /* Custom animations (formerly tailwind.config.js theme.extend) */
   --animate-slide-up: slide-up 0.4s ease-out;
   --animate-fade-in: fade-in 0.3s ease-out;
@@ -86,28 +91,20 @@
   --shadow-card: 0 4px 16px rgba(37, 99, 235, 0.06);
 }
 
-/* Static gradient background */
-.app-bg {
-  background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 40%, #f5f3ff 70%, #fef3c7 100%);
+/* The look of the home page (scripts/hub/shell.mjs) on every screen of the app (12-29). The first screens have rules of their own
+   (src/start.css, which also holds the values --ink, --card …); the others keep their layout and take the colours here: the names
+   Tailwind uses for blue and grey get the home page's navy, cream and sand. At night the names keep their own colours. */
+:root:not(.dark) {
+  --color-blue-50: #fff3cf; --color-blue-100: #ffe9a3; --color-blue-200: #e6dcc4; --color-blue-300: #b9ab86;
+  --color-blue-400: #4a5270; --color-blue-500: #18203a; --color-blue-600: #18203a; --color-blue-700: #0f1528; --color-blue-800: #18203a;
+  --color-indigo-500: #2c3763; --color-indigo-600: #18203a;
+  --color-slate-50: #fff8e8; --color-slate-100: #f8eed4; --color-slate-200: #e6dcc4; --color-slate-300: #cfc3a4;
+  --color-slate-400: #4a5270; --color-slate-500: #4a5270; --color-slate-600: #4a5270; --color-slate-700: #2a3353; --color-slate-800: #18203a;
 }
+:is(h1, h2, h3, button, .font-black, .font-bold, .font-semibold) { font-family: Fredoka, "Fredoka F", "Trebuchet MS", Arial, sans-serif; }
 
-/* Dark mode background */
-.dark .app-bg {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #1a1a2e 70%, #1e293b 100%);
-}
-
-/* Glassmorphism */
-.glass {
-  background: rgba(255, 255, 255, 0.7);
-  /* lightningcss (Tailwind 4) auto-prefixes; hand-written -webkit- duplicate
-     made it drop the standard property, so keep only the standard one */
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-.dark .glass {
-  background: rgba(30, 41, 59, 0.8);
-  border: 1px solid rgba(71, 85, 105, 0.4);
-}
+/* Cards */
+.glass { background: var(--card); border: 1px solid var(--line); }
 
 /* Dark mode overrides */
 .dark body { color: #e2e8f0; }
@@ -272,7 +269,7 @@ button:focus-visible,
 [role="button"]:focus-visible,
 a:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -284,7 +281,6 @@ a:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .app-bg { background-size: 100% 100%; }
 }
 
 /* Practice ladder: gentle pulse for the current step chip */

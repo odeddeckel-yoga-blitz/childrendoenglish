@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Map, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { t } from '../utils/i18n';
 import { sendLearn } from '../utils/learnBeacon';
 import { knownTopicCounts, hasEarlierProgress, todayKey } from '../utils/mastery';
@@ -21,8 +21,8 @@ export default function MasteryMap({ wordMap, wordProgress, words, lang, onPickT
     // topics the child has started first, then the rest in our own order
     .sort((a, b) => (b.n.mastered + b.n.learning > 0) - (a.n.mastered + a.n.learning > 0));
   return (
-    <section role="group" aria-labelledby="cdeMmTitle" data-m1="map" data-testid="mastery-map" className="glass rounded-2xl p-4">
-      <h2 id="cdeMmTitle" className="font-bold text-slate-800 dark:text-slate-100 mb-3"><Map className="w-5 h-5 inline -mt-0.5" aria-hidden="true" /> {t('masteryTitle', lang)}</h2>
+    <section role="group" aria-labelledby="cdeMmTitle" data-m1="map" data-testid="mastery-map" className="box">
+      <h2 id="cdeMmTitle" style={{ fontSize: 20, margin: '2px 0 10px' }}>{t('masteryTitle', lang)}</h2>
       <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
         {rows.map(({ c, n }) => {
           const done = n.mastered === n.total;

@@ -29,7 +29,7 @@ const defaultProps = {
 describe('Menu', () => {
   it('renders the app name and tagline', () => {
     render(<Menu {...defaultProps} />);
-    expect(screen.getByText('Children Do English')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Children Do English' })).toBeInTheDocument(); // the logo says it too
     expect(screen.getByText('Build your vocabulary!')).toBeInTheDocument();
   });
 

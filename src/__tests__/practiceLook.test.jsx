@@ -20,15 +20,28 @@ describe('the style sheet', () => {
     expect(loose('.practice-look a, .glass { color: red }')).toEqual(['.glass']); // the check can fail
   });
   it('uses the hub\'s faces, letter for letter', () => { expect(css).toContain(FACES); });
-  it('the page is cream before the app has loaded, for a practice link only', () => {
-    const run = (search) => {
-      const cls = [], head = [];
-      new Function('window', 'document', readFileSync('public/practice-first.js', 'utf8'))({ location: { search } }, { documentElement: { classList: { add: (c) => cls.push(c) } }, createElement: () => ({}), head: { appendChild: (l) => head.push(l.href) } });
-      return [cls, head];
+  it('the page knows its look before the app has loaded: practice, a player, the language, the night', () => {
+    const run = (url, saved = {}, night = false) => {
+      const cls = [], head = [], html = { classList: { add: (c) => cls.push(c) } }, u = new URL(url, 'https://x.test');
+      const store = { getItem: (k) => saved[k] ?? null };
+      new Function('window', 'document', 'localStorage', readFileSync('public/practice-first.js', 'utf8'))(
+        { location: { search: u.search, pathname: u.pathname }, matchMedia: () => ({ matches: night }) },
+        { documentElement: html, createElement: () => ({}), head: { appendChild: (l) => head.push(l.href.slice(7, -6)) } }, store);
+      return { cls, head, dir: html.dir };
     };
-    expect(run('?practice=animals')).toEqual([['practice-look'], ['/fonts/fredoka-latin.woff2', '/fonts/rubik-latin.woff2']]);
-    expect(run('?practice=mix&lang=he')[1]).toContain('/fonts/rubik-hebrew.woff2');
-    for (const q of ['', '?topic=animals', '?practice=']) expect(run(q)).toEqual([[], []]);
+    const latin = ['fredoka-latin', 'rubik-latin'], hebrew = ['fredoka-latin', 'fredoka-hebrew', 'rubik-hebrew'];
+    const player = { 'childrendoenglish-players': '{"players":[{"id":"a"}]}' };
+    expect(run('/app?practice=animals')).toEqual({ cls: ['practice-look'], head: latin });
+    expect(run('/app?practice=mix&lang=he')).toEqual({ cls: ['practice-look', 'wait-nav'], head: hebrew, dir: 'rtl' });
+    for (const u of ['/app', '/app?topic=animals', '/app?practice=']) expect(run(u)).toEqual({ cls: [], head: latin }); // the start page itself
+    expect(run('/app', player).cls).toEqual(['wait']); // no start page for a child who has a player
+    expect(run('/new-player').cls).toEqual(['wait']);
+    expect(run('/app?lang=he')).toEqual({ cls: ['wait', 'wait-nav'], head: hebrew, dir: 'rtl' });
+    expect(run('/app', { ...player, cde_lang: 'he' })).toEqual({ cls: ['wait', 'wait-nav'], head: hebrew, dir: 'rtl' });
+    expect(run('/app', { 'childrendoenglish-stats': '{"uiLanguage":"es"}' }).cls).toEqual(['wait', 'wait-nav']);
+    expect(run('/app', {}, true).cls).toEqual(['dark']);
+    expect(run('/app', { 'childrendoenglish-dark': 'false' }, true).cls).toEqual([]);
+    expect(run('/app', { 'childrendoenglish-dark': 'true' }).cls).toEqual(['dark']);
     expect(readFileSync('index.html', 'utf8')).toMatch(/<script src="\/practice-first\.js"><\/script>[\s\S]*<div data-shell/);
   });
 });
