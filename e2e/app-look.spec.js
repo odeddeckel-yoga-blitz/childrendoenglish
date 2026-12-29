@@ -91,7 +91,8 @@ const LOOK = () => {
   return { faint, cut, small, wide: Math.max(0, document.documentElement.scrollWidth - innerWidth), ground: getComputedStyle(document.querySelector('.app-bg')).backgroundColor };
 };
 
-for (const [w, h] of [[360, 640], [390, 844], [1366, 768]]) for (const lang of ['en', 'he']) {
+for (const [w, h] of [[360, 640], [390, 844], [1366, 768]]) for (const lang of ['en', 'he']) test.describe(() => {
+  test.use({ isMobile: w < 800, hasTouch: w < 800 });   // a phone's scroll bar takes no width
   test(`${w}x${h} ${lang}: still, whole, readable, big enough for a finger`, async ({ page }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: w, height: h });
@@ -106,7 +107,7 @@ for (const [w, h] of [[360, 640], [390, 844], [1366, 768]]) for (const lang of [
       await expect(page.locator('html')).toHaveAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
     }
   });
-}
+});
 
 test('at night: readable, and dark from the first picture on', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
