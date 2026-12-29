@@ -11,7 +11,8 @@ const pages = readdirSync(GAMES).map((d) => join(GAMES, d, 'index.html')).filter
 describe('game page home pill tap target', () => {
   it('finds the game pages', () => { expect(pages.length).toBeGreaterThan(18); });
   for (const f of pages) {
-    const html = readFileSync(f, 'utf8');
+    // the grammar games share ../grammar.css, so their rule is there
+    const page = readFileSync(f, 'utf8'), html = page.includes('../grammar.css') ? page + readFileSync(join(GAMES, 'grammar.css'), 'utf8') : page;
     if (!/id="homePill"/.test(html)) continue;
     it(`${f.split('/games/')[1]} keeps #homePill at min-height 44px`, () => {
       const look = /sticker\.css/.test(html) ? readFileSync(join(GAMES, 'sticker.css'), 'utf8') : '';

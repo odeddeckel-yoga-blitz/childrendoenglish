@@ -89,4 +89,8 @@ export const T = {
     all: 'כל המשחקים', skillLabel: 'משחקים לפי מיומנות', topicRow: 'משחקים לפי נושא',
     crumbGames: 'משחקים', crumbLabel: 'המיקום באתר',
   },
+  // only the frame of a page (scripts/build-grammar-pages.mjs)
+  es: {
+    navGames: 'Juegos', navSheets: 'Fichas', navCards: 'Tarjetas', navLearn: 'Practicar', navLabel: 'Menú', skip: 'Saltar al contenido', crumbLabel: 'Ruta de navegación',
+  },
 };

@@ -1,10 +1,22 @@
 // Our own drawings for the hub pages: 100x100, flat shapes, one palette, no outlines. No emojis (owner 12-25).
 // Made for Children Do English; the animals and things come from the same set as the Three Blue Cats game.
+import { child } from '../art/who-is-it.mjs';
+import { WHERE_ART } from '../art/grammar.mjs';
 const K='#18203a',r=(x,y,w,h,q,f,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${t}/>`,c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`,l=(d,f,w)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,tx=(s,x,y,z,f)=>`<text x="${x}" y="${y}" font-family="Fredoka,sans-serif" font-weight="600" font-size="${z}" fill="${f}" text-anchor="middle">${s}</text>`;
 const face = (more, mouth, shirt = '#3f9bea') => `<ellipse cx="50" cy="46" rx="34" ry="34" fill="#5a3825"/><rect x="22" y="46" width="14" height="30" rx="7" fill="#5a3825"/><rect x="64" y="46" width="14" height="30" rx="7" fill="#5a3825"/><path d="M20 100 Q22 78 50 78 T80 100Z" fill="${shirt}"/><ellipse cx="50" cy="52" rx="25" ry="25" fill="#e9b48a"/><path d="M24 46 Q30 26 52 26 T76 46 Q60 44 50 36 Q42 46 24 46Z" fill="#5a3825"/>${more}${mouth}`;
 const eyes = c(41, 54, 3.4, K) + c(59, 54, 3.4, K);
 
+const bust = (k) => `<svg x="0" y="-4" width="100" height="104" viewBox="0 -10 100 104">${child({ hatk: 0, low: 0, hat: null, ...k })}</svg>`;
+
+// a calendar leaf; m = what stands on it
+const leaf = (top, m) => r(12, 16, 76, 74, 10, '#fff') + `<path d="M12 40 V26 Q12 16 22 16 H78 Q88 16 88 26 V40Z" fill="${top}"/>` + r(28, 8, 8, 18, 4, K) + r(64, 8, 8, 18, 4, K) + m;
+const inner = (body) => body.replace('<svg ', '<svg style="overflow:hidden" ');
 export const ART = {
+  // the grammar games: scenes of Where Is It?, a swap, yesterday and now
+  catBox: inner(WHERE_ART['cat-in-box']), ballTable: inner(WHERE_ART['ball-under-table']), bookChair: inner(WHERE_ART['book-on-chair']),
+  swap: l('M18 42 Q24 18 50 18 Q68 18 78 32', '#8b6be0', 9) + p('M88 22 L84 48 L62 34Z', '#8b6be0') + l('M82 58 Q76 82 50 82 Q32 82 22 68', '#ff9533', 9) + p('M12 78 L16 52 L38 66Z', '#ff9533'),
+  calBack: leaf('#8b6be0', l('M66 76 Q74 54 52 54 H36', K, 7) + p('M24 54 L42 42 V66Z', K)),
+  calNow: leaf('#ec4a48', c(50, 65, 17, '#ffd23f') + c(50, 65, 7, K)),
   frog: `<ellipse cx="22" cy="82" rx="18" ry="10" fill="#2c8443"/><ellipse cx="78" cy="82" rx="18" ry="10" fill="#2c8443"/><ellipse cx="50" cy="68" rx="32" ry="24" fill="#4db552"/><ellipse cx="50" cy="78" rx="20" ry="13" fill="#a5de73"/><ellipse cx="32" cy="38" rx="13" ry="13" fill="#4db552"/><ellipse cx="68" cy="38" rx="13" ry="13" fill="#4db552"/><ellipse cx="32" cy="37" rx="8" ry="8" fill="#fff"/><ellipse cx="68" cy="37" rx="8" ry="8" fill="#fff"/><ellipse cx="33" cy="38" rx="4" ry="4" fill="#18203a"/><ellipse cx="67" cy="38" rx="4" ry="4" fill="#18203a"/><path d="M34 60 Q50 72 66 60" fill="none" stroke="#18203a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`,
   dinosaur: `<path d="M30 70 Q10 74 4 54" fill="none" stroke="#4db552" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="72" width="14" height="24" rx="7" fill="#2c8443"/><rect x="50" y="72" width="14" height="24" rx="7" fill="#2c8443"/><ellipse cx="44" cy="66" rx="26" ry="19" fill="#4db552"/><path d="M60 58 Q74 50 72 26" fill="none" stroke="#4db552" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="78" cy="20" rx="17" ry="11" fill="#4db552"/><path d="M16 54 L22 41 L29 54Z" fill="#ff9533"/><path d="M28 49 L34 36 L41 49Z" fill="#ff9533"/><path d="M41 49 L47 36 L54 49Z" fill="#ff9533"/><ellipse cx="78" cy="16" rx="3.4" ry="3.4" fill="#18203a"/><path d="M82 25 Q88 27 93 23" fill="none" stroke="#18203a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
   pizza: `<path d="M8 24 Q50 2 92 24 L52 96 Q50 99 48 96Z" fill="#ffd23f"/><path d="M6 24 Q50 0 94 24 L89 34 Q50 14 11 34Z" fill="#9a5f38"/><ellipse cx="38" cy="40" rx="8" ry="8" fill="#ec4a48"/><ellipse cx="62" cy="42" rx="8" ry="8" fill="#ec4a48"/><ellipse cx="51" cy="66" rx="8" ry="8" fill="#ec4a48"/><path transform="translate(52 54) rotate(70)" d="M0 0 C4 -3.5999999999999996 4 -9.600000000000001 0 -12 C-4 -9.600000000000001 -4 -3.5999999999999996 0 0Z" fill="#2c8443"/><path transform="translate(30 52) rotate(-30)" d="M0 0 C4 -3.3 4 -8.8 0 -11 C-4 -8.8 -4 -3.3 0 0Z" fill="#2c8443"/>`,
@@ -16,6 +28,10 @@ export const ART = {
   rainbow: `<path d="M10 82 A40 44 0 0 1 90 82" fill="none" stroke="#ec4a48" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 82 A33 37 0 0 1 83 82" fill="none" stroke="#ff9533" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 82 A26 30 0 0 1 76 82" fill="none" stroke="#ffd23f" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 82 A19 23 0 0 1 69 82" fill="none" stroke="#4db552" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 82 A12 16 0 0 1 62 82" fill="none" stroke="#3f9bea" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 82 A5 9 0 0 1 55 82" fill="none" stroke="#8b6be0" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13" cy="82" rx="10" ry="10" fill="#fff"/><ellipse cx="24" cy="85" rx="9" ry="9" fill="#fff"/><ellipse cx="87" cy="82" rx="10" ry="10" fill="#fff"/><ellipse cx="76" cy="85" rx="9" ry="9" fill="#fff"/>`,
   owl: `<path d="M22 30 L22 8 L42 20Z M78 30 L78 8 L58 20Z" fill="#6b3f26"/><ellipse cx="50" cy="56" rx="32" ry="38" fill="#9a5f38"/><ellipse cx="50" cy="70" rx="19" ry="20" fill="#dba868"/><ellipse cx="36" cy="40" rx="14" ry="14" fill="#fff"/><ellipse cx="64" cy="40" rx="14" ry="14" fill="#fff"/><ellipse cx="38" cy="41" rx="6" ry="6" fill="#18203a"/><ellipse cx="62" cy="41" rx="6" ry="6" fill="#18203a"/><path d="M44 48 H56 L50 59Z" fill="#ff9533"/><ellipse cx="20" cy="62" rx="7" ry="19" fill="#6b3f26"/><ellipse cx="80" cy="62" rx="7" ry="19" fill="#6b3f26"/><path d="M42 94 H46 M54 94 H58" fill="none" stroke="#ff9533" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
   star: `<path d="M50.0 12.0L61.8 35.8L88.0 39.6L69.0 58.2L73.5 84.4L50.0 72.0L26.5 84.4L31.0 58.2L12.0 39.6L38.2 35.8Z" fill="#ffd23f" stroke="#ffd23f" stroke-width="6" stroke-linejoin="round"/>`,
+  // three children of Who Is It?, head and shoulders
+  girlhat: bust({ g: 'she', skin: 2, hc: 'brown', hl: 'long', hs: 2, hat: 'yellow', hatk: 0, top: 'shirt', tc: 'blue' }),
+  boyglasses: bust({ g: 'he', skin: 1, hc: 'black', hl: 'short', hs: 1, gl: true, top: 'shirt', tc: 'green' }),
+  girlred: bust({ g: 'she', skin: 0, hc: 'red', hl: 'long', hs: 1, top: 'shirt', tc: 'white', feel: 'happy' }),
   // the hub's own signs
 robot:l('M50 14 V26','#5d6778',5)+c(50,11,6,'#ec4a48')+r(24,24,52,38,10,'#9aa4b5')+c(39,42,7,'#fff')+c(61,42,7,'#fff')+c(39,42,3.4,K)+c(61,42,3.4,K)+r(38,53,24,4,2,K)+r(28,66,44,28,8,'#3f9bea')+r(14,66,10,24,5,'#9aa4b5')+r(76,66,10,24,5,'#9aa4b5')+c(50,80,6,'#ffd23f'),
 num:r(6,30,42,56,10,'#ec4a48')+tx('1',27,74,46,'#fff')+r(52,16,42,56,10,'#4db552')+tx('2',73,60,46,'#fff'),
@@ -34,6 +50,9 @@ talk:p('M16 14 H84 Q96 14 96 26 V62 Q96 74 84 74 H50 L28 94 V74 H16 Q4 74 4 62 V
   print: r(22, 8, 56, 30, 4, '#fff') + r(8, 34, 84, 40, 9, '#9aa4b5') + r(22, 58, 56, 34, 4, '#fff') + l('M30 70 H70 M30 81 H58', '#9aa4b5', 4) + c(80, 46, 4, '#4db552'),
   sound: p('M12 38 H30 L54 18 V82 L30 62 H12Z', '#18203a') + l('M66 36 Q76 50 66 64 M78 26 Q94 50 78 74', '#18203a', 7),
 };
+
+// The word "hut", one block each: the picture of the game Word in the Wall.
+[['H', 'h', '#ffe27a'], ['U', 'u', '#ffc794'], ['T', 't', '#a9dcff']].forEach(([k, letter, f]) => { ART[`block${k}`] = r(6, 6, 88, 88, 20, f) + tx(letter, 50, 72, 66, K); });
 
 // Three of these are the picture of the game Three Blue Cats.
 ART.blueCat = ART.cat.replaceAll('#ff9533', '#3f9bea').replaceAll('#d9701c', '#2a63b5').replaceAll('#9a5f38', '#2a63b5');

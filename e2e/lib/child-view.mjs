@@ -195,7 +195,7 @@ function rules() {
 
 // ---- the games. right / wrong run in the page and return the controls to touch, in order ([] = not now). ----
 const hook = (g, fn) => new Function(`return __cv.named(() => window.${g}.dbg.${fn}())`);
-// the twelve games with one build: a menu, .opt answers, a line under them, a card after each level
+// the games with one build: a menu, .opt answers, a line under them, a card after each level
 const base = { start: '#startBtn', ask: '#app .hud-label, #app .tip, #app .feedback', opts: '#app .opt', say: '#app .feedback', key: () => `${document.querySelector('#app .hud-level')?.textContent}/${document.querySelectorAll('#app .dot.done').length}` };
 const twelve = (g, more = {}) => ({ ...base, right: hook(g, 'solveForTest'), wrong: hook(g, more.miss || 'missForTest'), ...more });
 
@@ -212,6 +212,9 @@ export const GAMES = {
   'sentence-builder': twelve('SB', { opts: '#app .tile' }),
   'letter-drop': twelve('LD', { miss: 'wrongForTest', opts: '#app .none', canvas: true, falling: true, ready: () => window.LD.LEVELS.forEach((l) => { l.fall /= 6; l.gap /= 6; }) }),
   'picture-bingo': twelve('PB', { miss: 'wrongForTest', ask: '#fb, #sayBtn', opts: '#app .sq, #notOn', say: '#fb', key: () => document.querySelector('#hud')?.getAttribute('data-call') }),
+  'where-is-it': twelve('GR', { key: () => window.GR.roundKey }),
+  'pronoun-swap': twelve('GR', { key: () => window.GR.roundKey }),
+  'yesterday-i': twelve('GR', { key: () => window.GR.roundKey }),
   'word-memory': {
     ...base, ask: '#app .tip', opts: '#app .mc:not(.done)', say: '#wmMoves', key: () => String(window.WM.dbg.state.found),
     right: hook('WM', 'solveForTest'),
@@ -252,6 +255,23 @@ export const GAMES = {
     right: hook('TM', 'solveForTest'),
     wrong: () => { if (window.TM.busy) return []; const l = window.__cv.named(() => window.TM.dbg.solveForTest()), b = l.pop(); return b ? [...l, [...document.querySelectorAll('#spots .node')].find((n) => n !== b && +n.dataset.n !== window.TM.cur)] : []; },
     last: () => { const l = window.TM.D.LEVELS; Object.assign(window.TM.S, { lvl: l.length - 1, rd: l.at(-1).rounds.length - 1 }); window.TM.go(l.length - 1); },
+  },
+  'who-is-it': {   // the first screen also calls with the loudspeaker; in the last two levels the player listens, then tells
+    start: '#hear', ask: '#pick, #say, #line, #todo, #hear', opts: '#tray:not(.rest) .t, .kid:not(.out)', say: '#say, #fact', key: () => window.WI.roundKey,
+    right: hook('WI', 'stepForTest'),
+    // "his" for a girl: the word is struck through and the voice says again who it is
+    wrong: () => {
+      if (window.WI.phase !== 'build') return [];
+      const g = window.WI.R.g, b = document.querySelector(`#tray .t[data-k="sub"][data-w="${g === 'she' ? 'his' : 'her'}"], #tray .t[data-k="sub"][data-w="${g === 'she' ? 'he' : 'she'}"]`);
+      return b ? [b] : [];
+    },
+    last: () => { Object.assign(window.WI.S, { lvl: 7, round: 5, free: '' }); window.WI.go(7); },
+  },
+  'word-in-the-wall': {
+    start: '#hear', ask: '#hearText, #tip', opts: '#board .tile, #goOn', say: '#board .said', key: () => window.WITW.roundKey,
+    ready: () => window.WITW.setStay(12000),   // both words stand there long enough for two phones
+    right: hook('WITW', 'solveForTest'), wrong: hook('WITW', 'missForTest'),
+    last: () => { window.WITW.play(10); },
   },
   // three arcade games: no card between levels, the run ends when it is lost (or, in the forge, won)
   'word-zapper': {

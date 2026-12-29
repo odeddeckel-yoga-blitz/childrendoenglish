@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { WORDS, CATEGORIES } from '../data/words.js';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../data/arcadeGames.js';
-import { GAME_HUB, SKILLS, GRADE_GROUPS } from '../data/gameHub.js';
+import { GAME_HUB, SKILLS, GRADE_GROUPS, WHO_WALL_SINCE, GRAMMAR_SINCE } from '../data/gameHub.js';
 import { GAME_TOPICS } from '../data/gameTopics.js';
 import { MIN_TOPIC_WORDS, gameOnTopic, howTopic, topicPath, topicSlug } from '../data/topicPages.js';
 import { gameWords } from '../../scripts/game-first.mjs';
@@ -126,10 +126,19 @@ describe('order and game of the day', () => {
     const fresh = GAMES.filter((g) => GAME_HUB[g.id].since).map((g) => g.id), old = GAMES.filter((g) => !fresh.includes(g.id));
     expect(fresh).toContain('three-blue-cats');
     const on = (d) => startHere(byPlays(GAMES, null), 6, { generatedAt: d });
-    expect(on('2027-01-10').slice(0, fresh.length).map((x) => x.game.id).sort()).toEqual([...fresh].sort());
+    // six places for every grade: the new games take them first, and with more than six new ones the others wait for a place
+    for (const key of ['all', ...GRADE_GROUPS.map((g) => g.key)]) {
+      const six = on('2027-01-10').filter((x) => x.groups.includes(key)).map((x) => x.game.id), fit = fresh.filter((id) => key === 'all' || groupsOf(id).includes(key)), n = Math.min(6, fit.length);
+      expect(six, key).toHaveLength(6); expect(six.slice(0, n).filter((id) => !fit.includes(id)), key).toEqual([]);
+    }
     expect(on('2027-01-10').find((x) => x.game.id === 'three-blue-cats').groups).toEqual(['all', 'g12', 'g3', 'g4', 'g56']);
     expect(fresh).not.toContain(on('2027-03-01')[0].game.id);
     for (const { id } of old) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(false);
+  });
+  it('games that go live together share one day, set in one place', () => {
+    for (const [day, ids] of [[WHO_WALL_SINCE, ['who-is-it', 'word-in-the-wall']], [GRAMMAR_SINCE, ['where-is-it', 'pronoun-swap', 'yesterday-i']]]) {
+      expect(day).toMatch(/^20\d\d-\d\d-\d\d$/); expect(new Set(ids.map((id) => GAME_HUB[id].since))).toEqual(new Set([day]));
+    }
   });
   it('byPlays follows the counts', () => {
     const s = { games: { 'read-it': { opens: 9 }, 'word-zapper': { opens: 3 } } };
@@ -207,6 +216,13 @@ describe('the built hub pages', () => {
   });
   it('...and a wrong link is caught', () => {
     expect(deadLinks('<a href="/games/no-such-topic/">x</a><a href="#nope">y</a><a href="/app?practice=cars">z</a><a href="/games/#nope">w</a>', has, PARTS)).toHaveLength(4);
+  });
+
+  it('a link in the text below the hub is in a sentence or a heading of its own, never a bare list entry: those are lower than a finger', () => {
+    for (const p of ALL) {
+      const d = new DOMParser().parseFromString(page(p), 'text/html');
+      expect([...d.querySelectorAll('.prose a')].filter((a) => !a.closest('p, h3, details') && !a.matches('.btn, .share')).map((a) => a.outerHTML), p).toEqual([]);
+    }
   });
 
   it('no emoji and no emoji picture; one h1; a title, a description and an address of their own', () => {

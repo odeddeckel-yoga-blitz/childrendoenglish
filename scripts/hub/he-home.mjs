@@ -9,6 +9,7 @@ import { FIRST_READING_PATH, FIRST_READING_UI } from '../../src/data/firstReadin
 import { DECODABLE_READERS } from '../../src/data/decodableReaders.js';
 import { hubPage, esc, heb, breadcrumbLd, faqLd } from './shell.mjs';
 import { homeBody } from './home.mjs';
+import { grammarLinks } from '../build-grammar-pages.mjs';
 
 const TITLE = 'לימוד אנגלית לילדים בחינם | Children Do English - אוצר מילים, חידונים ומשחקים';
 const DESC = 'אפליקציה חינמית ללימוד אנגלית לילדים בגילאי 6-12. למעלה מ-500 מילים באנגלית עם תמונות, הגייה, משפטים ותרגום לעברית. ללא פרסומות, ללא רישום.';
@@ -50,6 +51,7 @@ ${cards([
     [FIRST_READING_PATH, FIRST_READING_UI.card, FIRST_READING_UI.cardSub.replace('{n}', DECODABLE_READERS.length)],
     ...(TNUFA6_HOLD ? [] : [[TNUFA_PATH, TNUFA_UI.landingName, TNUFA_UI.homeCardSub]]),
     ...HE_SEASONAL.map((t) => [`/he/english-words/${t.slug}/`, t.query, `${t.words.length} מילים לחג, עם הגייה ותרגול`]),
+    ...grammarLinks('he').map((g) => [g.href, g.name, 'דקדוק לכיתות ד׳–ו׳: משחק ודף עבודה']),
   ])}
 <h2>רשימות מילים באנגלית ובעברית</h2>
 <div class="mini">${CATEGORIES.map((c) => `<a href="/vocabulary/${c}/hebrew/">${heb(names[c])}</a>`).join('')}</div>
