@@ -4,7 +4,7 @@
    The other screens take the same colours through Tailwind's own names (src/index.css). Dark mode stays: only the values change. */
 :root{--ink:#18203a;--soft:#4a5270;--bg:#fff8e8;--card:#fff;--sun:#ffd23f;--sky:#bfe6ff;--line:#e6dcc4;--hover:#fff3cf;--main:#18203a;--on-main:#fff;--edge:rgba(24,32,58,.28);--focus:#1c6fb8}
 .dark{--ink:#f1f5f9;--soft:#b6c2d4;--bg:#0f172a;--card:#1e293b;--line:#3d4c63;--hover:#2b3a52;--main:#ffd23f;--on-main:#18203a;--edge:rgba(0,0,0,.45);--focus:#7cc0ff}
-html{scrollbar-gutter:stable}
+html:not(.practice-look){scrollbar-gutter:stable}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font-family:Rubik,"Rubik F","Segoe UI",Arial,sans-serif}
 .app-bg{min-height:100vh;background:var(--bg)}
@@ -118,7 +118,7 @@ body{font-family:Rubik,"Rubik F","Segoe UI",Arial,sans-serif}
 .hb .box input[type=text]{width:100%;min-height:52px;margin:6px 0;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:400 20px Rubik,"Rubik F",Arial,sans-serif}
 .hb .box input[type=text]::placeholder{color:var(--soft)}
 .hb .hint{font-size:15px;line-height:1.35;color:var(--soft)}
-.hb .faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+.hb .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(44px,14%),1fr));gap:6px;margin-top:6px}
 .hb .faces button{aspect-ratio:1;min-width:0;padding:3px;border:0;border-radius:50%;background:none;box-shadow:0 0 0 1px var(--line)}
 .hb .faces button img{width:100%;height:100%}
 .hb .faces button[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 3px var(--main)}
