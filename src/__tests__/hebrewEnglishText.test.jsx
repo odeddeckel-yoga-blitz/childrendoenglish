@@ -19,7 +19,8 @@ describe('English text inside the Hebrew interface', () => {
     const { container } = render(<Menu {...base} />);
     const icon = [...container.querySelectorAll('[data-m1="letters"] [aria-hidden="true"]')].find((el) => el.textContent === 'Ab');
     expect(icon).toBeTruthy();
-    expect(icon.closest('[dir]')).toHaveAttribute('dir', 'ltr');
+    // a drawing since 12-29 (scripts/hub/art.mjs abc): the letters have fixed places, the A on the left
+    expect([...icon.querySelectorAll('text')].sort((a, b) => a.getAttribute('x') - b.getAttribute('x')).map((x) => x.textContent).join('')).toBe('Ab');
   });
 
   it('Learn Words card: sentence, definition and phonetic are left to right; the topic badge is Hebrew', () => {
