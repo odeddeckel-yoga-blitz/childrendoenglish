@@ -1,22 +1,22 @@
 {
-  "statsFrom": "2026-12-27T00:00:00.000Z",
+  "statsFrom": "2027-01-01T00:00:00.000Z",
   "gradRule": "word: ans>=30 && acc>=0.7 · game: opens>=30 && depth>=2",
   "word": {
-    "id": "skateboard",
-    "word": "skateboard",
-    "category": "toys",
-    "he": "סקייטבורד",
-    "image": "/images/skateboard.webp",
+    "id": "stadium",
+    "word": "stadium",
+    "category": "sports",
+    "he": "אצטדיון",
+    "image": "/images/stadium.webp",
     "ans": 0,
     "ok": 0,
-    "since": "2026-12-27T10:10:25.505Z"
+    "since": "2027-01-01T10:57:35.583Z"
   },
   "game": {
     "id": "sound-pairs",
     "name": "Sound Pairs",
     "emoji": "👂",
-    "opens": 141,
-    "lvl": 125,
+    "opens": 242,
+    "lvl": 162,
     "cmp": 6,
     "since": "2026-12-21T10:26:55.153Z"
   },
@@ -188,6 +188,13 @@
       "to": "skateboard",
       "reason": "graduated (ans≥30, acc≥0.7)",
       "at": "2026-12-27T10:10:25.505Z"
+    },
+    {
+      "lane": "word",
+      "from": "skateboard",
+      "to": "stadium",
+      "reason": "graduated (ans≥30, acc≥0.7)",
+      "at": "2027-01-01T10:57:35.583Z"
     }
   ]
 }
