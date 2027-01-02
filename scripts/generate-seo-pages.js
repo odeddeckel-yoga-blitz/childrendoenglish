@@ -2032,7 +2032,7 @@ const HE_TOPIC_QUERY = {
 // Standalone arcade games (public/games/), listed on the hub; ?lang=he opens them in Hebrew.
 const HE_ARCADE_GAMES = [
   { slug: 'read-it', name: 'Read It!', desc: 'קוראים מילים קצרות צליל אחרי צליל ומקישים על התמונה הנכונה, ואחר כך מילים עם e שקטה בסוף וצירופי אותיות כמו sh ו-ch — תרגול קריאה ראשון.' },
-  { slug: 'letter-twins', name: 'Letter Twins', desc: 'b או d? m או w? רואים תמונה, שומעים את המילה ובוחרים באיזו אות היא מתחילה — וגם צלילי אותיות: רק שומעים ולוחצים על האות.' },
+  { slug: 'letter-twins', name: 'Letter Twins', desc: 'b או d?\u200F m או w? רואים תמונה, שומעים את המילה ובוחרים באיזו אות היא מתחילה — וגם צלילי אותיות: רק שומעים ולוחצים על האות.' },
   { slug: 'sound-pairs', name: 'Sound Pairs', desc: 'שתי מילים שנשמעות כמעט אותו דבר: מקשיבים ובוחרים את המילה ששמעתם. מאמן את האוזן לצלילים שקשים לדוברי עברית.' },
   { slug: 'word-zapper', name: 'Word Zapper', desc: 'שומעים מילה באנגלית ותופסים את התמונה הנכונה לפני שהיא חומקת.' },
   { slug: 'spelling-forge', name: 'Spelling Forge', desc: 'שומעים מילה ובונים אותה אות אחרי אות, בזהירות מאותיות מטעות.' },
@@ -2336,7 +2336,7 @@ function buildHebrewGamesAgePage(age) {
     .join('\n        ');
 
   const topicLinks = HE_GAMES_TOPICS.map(
-    (t) => `<a href="/vocabulary/${t}/hebrew/">${escapeHtml(CATEGORY_NAMES_HE[t] || t)} — רשימת מילים בעברית</a>`
+    (t) => `<a href="/vocabulary/${t}/hebrew/">${escapeHtml(CATEGORY_NAMES_HE[t] || t)} — רשימת מילים באנגלית ובעברית</a>`
   ).join('\n        ');
 
   const flashcardLinks = HE_GAMES_TOPICS.map(
@@ -2346,7 +2346,7 @@ function buildHebrewGamesAgePage(age) {
   const body = `
   <div class="hero">
     <h1>משחקי אנגלית לגילאי ${age.ages}</h1>
-    <p class="subtitle">רמת ${age.levelHe}, מותאם לכיתות ${age.grades} — <span style="direction:ltr;display:inline-block">${levelWords.length}</span> מילים באנגלית עם תמונות, שמע ותרגום לעברית.</p>
+    <p class="subtitle">רמת ${age.levelHe}, מותאמת לכיתות ${age.grades} — <span style="direction:ltr;display:inline-block">${levelWords.length}</span> מילים באנגלית עם תמונות, שמע ותרגום לעברית.</p>
     <a href="/new-player?lang=he&utm_source=seo&utm_medium=cta&utm_content=he_games_${age.slug.replace(/-/g, '_')}" class="cta-btn">התחילו לשחק עכשיו &#8592;</a>
     <p class="cta-sub">בלי פרסומות &middot; בלי הרשמה &middot; חינם לגמרי</p>
   </div>
@@ -2447,7 +2447,7 @@ function buildHebrewGamesTopicPage(slug) {
     lead: `משחקים ללימוד <bdi dir="ltr">${words.length}</bdi> מילות ${hebrewName} באנגלית (<bdi lang="en" dir="ltr">${escapeHtml(displayName)}</bdi>) — עם תמונות, שמע ותרגום לעברית.`,
     intro: fillPics(HE_GAMES_TOPIC_INTROS[slug] || '', words),
     wordsHeading: `המילים בנושא ${hebrewName}: <bdi dir="ltr">${words.length}</bdi> מילים באנגלית`,
-    listLabel: `לרשימה המלאה: כל <bdi dir="ltr">${words.length}</bdi> מילות ה${hebrewName} באנגלית ובעברית`,
+    listLabel: `לרשימה המלאה: כל <bdi dir="ltr">${words.length}</bdi> המילים בנושא ${hebrewName}, באנגלית ובעברית`,
     pack: TOPIC_PACKS.includes(slug) ? topicPackPath(slug) : null,
   });
 }
@@ -4101,7 +4101,7 @@ const GUIDES = [
   <li><strong>Reading direction</strong> &mdash; Switching from right-to-left (Hebrew) to left-to-right (English) is a major cognitive shift, especially for early readers</li>
   <li><strong>Vowel systems</strong> &mdash; Hebrew has 5 vowel sounds; English has 15+. Kids often struggle with sounds like the "a" in "cat" vs. "cake" vs. "car"</li>
   <li><strong>Phonetic inconsistency</strong> &mdash; Hebrew spelling is mostly phonetic; English is famously irregular ("though," "through," "thought")</li>
-  <li><strong>False friends</strong> &mdash; Some words sound similar but mean different things. Hebrew "dog" (<span lang="he" dir="rtl">דג</span>) means "fish" in English!</li>
+  <li><strong>False friends</strong> &mdash; Some words sound similar but mean different things. The Hebrew word <span lang="he" dir="rtl">דג</span> ("dag") sounds almost like the English "dog", but it means "fish"!</li>
   <li><strong>The "th" sound</strong> &mdash; This sound doesn't exist in Hebrew and requires specific practice</li>
 </ul>
 <p>Understanding these challenges helps parents provide targeted support rather than generic vocabulary drill.</p>`,
@@ -4125,7 +4125,7 @@ const GUIDES = [
 <ul>
   <li><a href="/vocabulary/food/">Food</a> &mdash; Many international food words overlap (chocolate, pizza, banana)</li>
   <li><a href="/vocabulary/transport/">Transport</a> &mdash; Similar words (bus, taxi, helicopter)</li>
-  <li><a href="/vocabulary/sports/">Sports</a> &mdash; Shared vocabulary (football, basketball, tennis)</li>
+  <li><a href="/vocabulary/sports/">Sports</a> &mdash; Shared vocabulary (tennis, golf, hockey)</li>
 </ul>
 <p><strong>High-interest categories (most motivating):</strong></p>
 <ul>

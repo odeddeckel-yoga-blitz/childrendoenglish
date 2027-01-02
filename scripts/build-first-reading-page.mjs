@@ -49,7 +49,7 @@ export function buildFirstReadingPage({ distDir, writePage }) {
   const cards = stories.map((s, i) => {
     const [letters, example] = PATTERN_SHOW[s.upTo];
     return `<article class="fr" id="${s.slug}" style="--c:${COLORS[i % COLORS.length]}"><h2 lang="en" dir="ltr" style="text-align:left">${esc(s.title)}</h2>
-<p class="sub">${fill(U.sound, { s: letters, w: example })}</p>
+<p class="sub">${fill(letters.includes(',') ? U.sounds : U.sound, { s: letters, w: example })}</p>
 <p class="sub">${fill(U.sight, { list: s.sight.join(', ') })}</p>
 <div class="txt" lang="en" dir="ltr">${s.text.map(sentence).join(' ')}</div>
 <button type="button" class="btn" data-play>${icon('play')}<span>${esc(U.listen)}</span></button></article>`;

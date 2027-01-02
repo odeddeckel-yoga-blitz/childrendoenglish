@@ -29,7 +29,7 @@ var CHECK_SHEET_ON = true;   // on since the unit pages carry its button (owner 
     search: 'Word Search · ', searchNote: 'Find the words: left to right →, top to bottom ↓ or diagonally ↘', key: 'Answer key · ',
     cross: 'Crossword · ', crossNote: 'Write the English word for each picture.', across: 'Across →', down: 'Down ↓',
   } : {
-    calls: 'רשימת קריאה למורה · ', callsNote: 'קוראים מילה (באנגלית, או את הפירוש בעברית לאתגר) ומסמנים אותה כאן. מי שמסמן שורה, טור או אלכסון — צועק BINGO!',
+    calls: 'רשימת הקראה למורה · ', callsNote: 'קוראים מילה (באנגלית, או את הפירוש בעברית לאתגר) ומסמנים אותה כאן. מי שמסמן שורה, טור או אלכסון — צועק BINGO!',
     search: 'Word Search · ', searchNote: 'מצאו את המילים: משמאל לימין →, מלמעלה למטה ↓ או באלכסון ↘', key: 'פתרון · ',
     cross: 'Crossword · ', crossNote: 'כתבו באנגלית את המילה של כל תמונה ותרגום. מאוזן = \u2066Across →\u2069 · מאונך = \u2066Down ↓\u2069', across: 'Across →', down: 'Down ↓',
   };

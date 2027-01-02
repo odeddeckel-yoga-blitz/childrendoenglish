@@ -16,7 +16,7 @@ window.CDE_STRINGS={
       tip_d:'d: the round part comes first, then the line — like the end of the word bed.',
       tip_p:'p: the line goes down below the other letters, the round part is on the right.',
       tip_q:'q: the line goes down, the round part is on the left — and q is almost always followed by u.'},
-  he:{sub:'b או d? m או w? <b>רואים את התמונה, שומעים את המילה</b> ובוחרים באיזו אות היא מתחילה. או משחקים ב<b>צלילי אותיות</b>: רק מקשיבים ולוחצים על האות.',start:IC("play")+' מתחילים',
+  he:{sub:'b או d?\u200F m או w? <b>רואים את התמונה, שומעים את המילה</b> ובוחרים באיזו אות היא מתחילה. או משחקים ב<b>צלילי אותיות</b>: רק מקשיבים ולוחצים על האות.',start:IC("play")+' מתחילים',
       trackTwins:'b d p q',trackMnwu:'m n w u',trackSounds:IC("volume-2")+' צלילי אותיות',
       pickSound:'הקשיבו: איזו אות עושה את הצליל הראשון?',allDoneSnd:IC("trophy")+' בלשי צלילים!',
       sndTip:'הקשיבו להתחלה: {w} מתחילה בצליל של {L}.',

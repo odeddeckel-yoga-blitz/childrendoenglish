@@ -7,7 +7,7 @@ export const FIRST_READING_UI = {
   intro: '{n} סיפורים קצרים שאפשר לקרוא לבד. הסיפורים מסודרים לפי הצלילים של המשחק Read It!: בכל סיפור צליל חדש, ומילים שבנויות מהצלילים שכבר למדנו.',
   how: 'קודם קוראים לבד. נתקעתם? לחצו על המילה כדי לשמוע אותה.',
   pick: 'בחרו צליל',
-  sound: 'הצליל החדש: {s}, כמו ב-{w}',
+  sound: 'הצליל החדש: {s}, כמו ב-{w}', sounds: 'הצלילים החדשים: {s}, כמו ב-{w}',
   sight: 'מילים נפוצות שכדאי להכיר לפני הקריאה: {list}',
   listen: 'הקשיבו לסיפור', stop: 'עצירה', slow: 'לאט יותר',
   game: 'לתרגול הצלילים במשחק Read It!',
@@ -16,8 +16,8 @@ export const FIRST_READING_UI = {
   footerNote: 'את הסיפורים כתבנו אנחנו. ההשמעה היא קול ממוחשב.',
   card: 'קריאה ראשונה באנגלית', cardSub: '{n} סיפורים קצרים לקריאה לבד',
 };
-// [the letters shown, an example word every story of the pattern may use]
+// [the letters shown, an example word every story of the pattern may use: one word for each sound when there are two]
 export const PATTERN_SHOW = {
   a: ['a', 'cat'], i: ['i', 'pig'], o: ['o', 'dog'], u: ['u', 'bus'], e: ['e', 'red'],
-  a_e: ['a_e', 'cake'], i_e: ['i_e', 'kite'], o_e: ['o_e', 'phone'], sh_ch: ['sh, ch', 'ship'], th_ck: ['th, ck', 'duck'],
+  a_e: ['a_e', 'cake'], i_e: ['i_e', 'kite'], o_e: ['o_e', 'phone'], sh_ch: ['sh, ch', 'ship, chat'], th_ck: ['th, ck', 'bath, duck'],
 };

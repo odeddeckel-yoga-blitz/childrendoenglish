@@ -69,7 +69,7 @@ describe('footer legal row', () => {
     expect(addLegalRow(once, 'he', '/d/he/index.html')).toBe(once);
   });
   it('isolates Latin runs, numbers and the email inside Hebrew', () => {
-    const h = rich('בגילאי 6–12 עם Sentry, כתבו ל־info@childrendoenglish.com.', 'he');
+    const h = rich('בגילאי 6–12 עם Sentry, כתבו ל-info@childrendoenglish.com.', 'he');
     expect(h).toContain('<bdi dir="ltr">6–12</bdi>');
     expect(h).toContain('<bdi dir="ltr">Sentry</bdi>');
     expect(h).toContain('<a href="mailto:info@childrendoenglish.com" dir="ltr">info@childrendoenglish.com</a>');
