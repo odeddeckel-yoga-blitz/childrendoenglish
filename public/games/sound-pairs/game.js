@@ -138,6 +138,7 @@ function contrast(lv,pair){
 
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,miss:0,res:[],rounds:[],misses:{},started:false};
+window.S=S; // game-clicks.js reads S.lvl (0-based): the picture level is level 1
 var fails={};    // tries of a level that were not passed, one after the other
 var won={};      // levels passed in this visit
 var taught={};   // the teach screen was seen for this contrast (a level that was not passed shows it again)

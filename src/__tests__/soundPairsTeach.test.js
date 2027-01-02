@@ -300,6 +300,41 @@ describe('Sound Pairs: one order of levels, and nothing new counted or kept', ()
   });
 });
 
+// The shared counter of taps (public/games/game-clicks.js) files a tap under the level it was made on and reads that level from
+// window.S. The game kept S private, so every tap on every level was filed as level 1.
+describe('Sound Pairs: the tap counter is told which level the child is in', () => {
+  const CLICKS = readFileSync(join(ROOT, 'public', 'games', 'game-clicks.js'), 'utf8');
+  // the screens the counter files one tap under, with the game as it stands now
+  const filed = () => {
+    window.history.replaceState(null, '', '/games/sound-pairs/');
+    const on = [];
+    const add = vi.spyOn(document, 'addEventListener').mockImplementation((t, f) => on.push([t, f]));
+    const win = vi.spyOn(window, 'addEventListener').mockImplementation(() => {});
+    const tick = vi.spyOn(globalThis, 'setInterval').mockImplementation(() => 0);
+    try {
+      new Function(CLICKS)();
+      for (const [t, f] of on) if (t === 'click') f({ target: $('#sayBtn') });
+      return Object.keys(window.__cdeGameClicks());
+    } finally { add.mockRestore(); win.mockRestore(); tick.mockRestore(); delete window.__cdeGameClicks; window.history.replaceState(null, '', '/'); }
+  };
+  afterEach(() => { delete window.S; });
+
+  it('the picture level is level 1, the first listening level is level 2: the same number the child reads at the top', () => {
+    load('he'); $('#startBtn').click();
+    round();
+    expect($('#app .hud-level').textContent).toContain('1');
+    expect(filed()).toEqual(['game-l1']);
+    level(); $('#app .card .primary').click(); round();
+    expect($('#app .hud-level').textContent).toContain('2');
+    expect(window.S.lvl).toBe(1);
+    expect(filed()).toEqual(['game-l2']);
+  });
+  it('the line is written the way the counter\'s own test looks for it', () => {
+    expect(SRC).toMatch(/^var S=\{lvl:0[^\n]*$/m);
+    expect(SRC).toMatch(/^window\.S=S;/m);
+  });
+});
+
 // The whole game, played by made-up children (tools/sound-pairs-sim.mjs). In the game before, every one of these finished it.
 describe('Sound Pairs: who gets through', () => {
   const LONG = 240000;
