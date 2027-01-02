@@ -127,11 +127,15 @@ function rules() {
   // 3. after a wrong answer: a line that can be read, new since the tap, and a way to go on under the finger
   const said = (sel) => all(sel).filter(shown).map(words).join('|');
   const red = () => { const c = document.getElementById('cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] < 90 && d[i + 2] < 90) n++; return n; };
+  // a game that answers by marking what was touched (the two cards of Word Memory): the mark has to change how they look.
+  // A count that goes up is not an answer to the child, and it also goes up after a right pair.
+  const paint = (e) => { const s = getComputedStyle(e); return [s.borderTopColor, s.borderTopWidth, s.backgroundColor, s.boxShadow, s.outlineStyle, s.outlineColor, s.color, s.opacity].join(' '); };
+  const marked = ([sel, cls]) => all(sel).filter((e) => { if (!shown(e) || !e.classList.contains(cls)) return false; const a = paint(e); e.classList.remove(cls); const b = paint(e); e.classList.add(cls); return a !== b; });
   const wrong = (o, before) => {
     if (o.drawn) return red() > before + 150 ? [] : ['wrong answer: no visible reaction'];   // drawn on the canvas: the picture turns red
-    const out = [], now = all(o.say).filter((e) => shown(e) && words(e));
-    if (said(o.say) === before || !now.length) out.push('wrong answer: no visible reaction');
-    else if (!now.some((e) => !readable(e))) out.push(`wrong answer: the reaction (${name(now[0])}) is ${readable(now[0])}`);
+    const out = [], now = o.mark ? marked(o.mark) : all(o.say).filter((e) => shown(e) && words(e)), seen = o.mark ? reach : readable;
+    if ((!o.mark && said(o.say) === before) || !now.length) out.push('wrong answer: no visible reaction');
+    else if (!now.some((e) => !seen(e))) out.push(`wrong answer: the reaction (${name(now[0])}) is ${seen(now[0])}`);
     const next = all('#app .next, #nextBtn').filter(shown)[0], w = next ? reach(next) : '';
     if (w) out.push(`wrong answer: the button to go on is ${w}`);
     if (!next && !o.canvas && !all(o.opts).some((e) => shown(e) && !e.disabled)) out.push('wrong answer: no way to go on');
@@ -213,9 +217,10 @@ export const GAMES = {
   'letter-drop': twelve('LD', { miss: 'wrongForTest', opts: '#app .none', canvas: true, falling: true, ready: () => window.LD.LEVELS.forEach((l) => { l.fall /= 6; l.gap /= 6; }) }),
   'picture-bingo': twelve('PB', { miss: 'wrongForTest', ask: '#fb, #sayBtn', opts: '#app .sq, #notOn', say: '#fb', key: () => document.querySelector('#hud')?.getAttribute('data-call') }),
   'word-memory': {
-    ...base, ask: '#app .tip', opts: '#app .mc:not(.done)', say: '#wmMoves', key: () => String(window.WM.dbg.state.found),
+    ...base, ask: '#app .tip', opts: '#app .mc:not(.done)', say: '#wmMoves', mark: ['#app .mc', 'miss'], key: () => String(window.WM.dbg.state.found),
     right: hook('WM', 'solveForTest'),
-    wrong: () => { const s = window.WM.dbg.state; if (s.lock || s.up.length || s.queued.length) return []; const a = s.deck.findIndex((c) => !c.done), b = s.deck.findIndex((c) => !c.done && c.id !== s.deck[a].id); return [a, b].map((i) => document.querySelector(`#app .mc[data-i="${i}"]`)); },
+    // two cards that are not a pair. With one pair left there is no wrong answer: nothing is touched then (one card alone is not an answer)
+    wrong: () => { const s = window.WM.dbg.state; if (s.lock || s.up.length || s.queued.length) return []; const a = s.deck.findIndex((c) => !c.done), b = s.deck.findIndex((c) => !c.done && c.id !== s.deck[a].id); return a < 0 || b < 0 ? [] : [a, b].map((i) => document.querySelector(`#app .mc[data-i="${i}"]`)); },
   },
   'letter-twins': {
     ...base,
@@ -274,15 +279,25 @@ export const GAMES = {
   },
 };
 
+// what the wrong-answer rule says, asked in the page until it sees a reaction. So a game that takes a moment is waited for by what
+// it shows and not by the clock, and a reaction that lasts a moment (two marked cards, a red flash on a canvas) is judged while it
+// stands. No reaction within `ms` is the fault.
+const NONE = 'wrong answer: no visible reaction';
+export const reaction = (page, parts, before, ms = 4000) => page.waitForFunction(([o, b, none]) => { const r = window.__cv.wrong(o, b); return r.includes(none) ? null : { r: [...r, ...window.__cv.cut()] }; }, [parts, before, NONE], { timeout: ms, polling: 30 }).then((h) => h.jsonValue()).then((v) => v.r, () => [NONE]);
+
 // ---- a child at the phone ----
 export class Child {
   constructor(page, id) { this.page = page; this.id = id; this.g = GAMES[id]; this.blocked = []; }
   async tap(x, y) { await this.page.touchscreen.tap(x, y); }
-  // touch what `how` names, one after the other. false = the game was not ready within `ms`
-  async answer(how, ms = 9000) {
-    const until = Date.now() + ms;
+  // touch what `how` names, one after the other. false = the game was not ready within `ms`.
+  // `was` = the round this answer is for: asked in the page in the same breath as the answer, so a game that has gone on in the
+  // meantime is not answered again (Word Memory: the pair landed between two looks, a second pair was turned, and the "wrong
+  // answer" that followed was one card of the last pair, which is no answer at all)
+  async answer(how, ms = 9000, was) {
+    const until = Date.now() + ms, still = was === undefined ? '' : `(${this.g.key})() !== ${JSON.stringify(was)} ? -1 : `;
     for (;;) {
-      const n = await this.page.evaluate(`__cv.pick((${how})())`);
+      const n = await this.page.evaluate(`${still}__cv.pick((${how})())`);
+      if (n < 0) return false;   // the round is over
       if (n) {
         for (let i = 0; i < n; i++) {
           const p = await this.page.evaluate((k) => window.__cv.at(k), i);
@@ -301,7 +316,7 @@ export class Child {
     const was = await this.key(), until = Date.now() + ms;
     while (Date.now() < until) {
       if (await this.key() !== was || await this.page.evaluate(() => !!window.__cv.card())) return true;
-      await this.answer(this.g.right, 200); await this.page.waitForTimeout(25);
+      await this.answer(this.g.right, 200, was); await this.page.waitForTimeout(25);
     }
     return false;
   }

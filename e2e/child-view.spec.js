@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import process from 'node:process';
 import { GAME_HUB } from '../src/data/gameHub.js';
-import { SIZES, GAMES, Child, install } from './lib/child-view.mjs';
+import { SIZES, GAMES, Child, install, reaction } from './lib/child-view.mjs';
 
 test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
 // the sizes and the touch are set here, so every test runs in one of the two projects: every second one in the other, which
@@ -26,11 +26,13 @@ const UNREACHED = ['word-zapper', 'category-conveyor', 'spelling-forge'].map((ga
 const verdict = (found, listed) => [...found.filter((x) => !listed.includes(x)).map((x) => `NEW FAULT: ${x}`), ...listed.filter((x) => !found.includes(x)).map((x) => `GONE, take it off the list: ${x}`)];
 
 const SHOTS = process.env.CHILD_VIEW_SHOTS;   // a folder: keep a picture of every state
+// CHILD_VIEW_SLOW=4: the page on a processor four times slower, to find a walk that leans on the clock (not set in the gate)
+const slow = async (page) => { const rate = +process.env.CHILD_VIEW_SLOW || 0; if (rate > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate }); };
 
 async function walk(page, id, lang) {
   const g = GAMES[id], c = new Child(page, id), found = new Set(), seen = new Set(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await install(page);
+  await install(page); await slow(page);
   await page.goto(`/games/${id}/index.html?lang=${lang}`);
   await page.waitForFunction((s) => window.CDE_WAY && window.__cv.shown(document.querySelector(s)), g.start);
   await page.evaluate(() => document.fonts.ready);
@@ -45,7 +47,7 @@ async function walk(page, id, lang) {
     }
     seen.add(state);
   };
-  const parts = { ask: g.ask, opts: g.opts, say: g.say, canvas: !!g.canvas, drawn: !!g.drawn };
+  const parts = { ask: g.ask, opts: g.opts, say: g.say, canvas: !!g.canvas, drawn: !!g.drawn, mark: g.mark || null };
   // every later round, on the small phone: other words, other lengths
   const each = g.start !== '#startBtn' || g.runs ? null : async () => {
     const r = await page.evaluate((a) => window.__cv.card() ? [] : [...window.__cv.answers(a), ...window.__cv.cut()], parts);
@@ -63,10 +65,15 @@ async function walk(page, id, lang) {
     await page.waitForTimeout(60);
     const before = await page.evaluate(([s, d]) => d ? window.__cv.red() : window.__cv.said(s), [g.say, !!g.drawn]);
     if (await c.answer(g.wrong)) {
-      // the game gets a moment to answer (Word Memory turns the second card only when the first word has been said)
-      await page.waitForFunction(([s, d, b]) => d ? window.__cv.red() > b + 150 : window.__cv.said(s) !== b, [g.say, !!g.drawn, before], { timeout: 1000, polling: 30 }).catch(() => {});
-      await page.waitForTimeout(30);
-      await look('wrong', 'wrong', [parts, before], g.drawn ? SIZES.slice(0, 1) : undefined);   // a drawn flash is gone before a second size
+      // the game gets a moment to answer (Word Memory turns the second card only when the first word has been said): the rule is
+      // asked until it sees the reaction. A flash on a canvas and the mark on two cards are gone before a second size, or before
+      // a second question: what the rule said while they stood is the result, on the phone of that moment.
+      const said = await reaction(page, parts, before);
+      if (g.drawn || g.mark) {
+        for (const x of said) found.add(`${page.viewportSize().width} wrong | ${x}`);
+        if (SHOTS) await page.screenshot({ path: `${SHOTS}/${id}-${lang}-${page.viewportSize().width}-wrong.png` });
+        seen.add('wrong');
+      } else { await page.waitForTimeout(30); await look('wrong', 'wrong', [parts, before]); }
       const next = await page.evaluate(() => { const b = document.querySelector('#app .next, #nextBtn'); return !!b && window.__cv.shown(b); }), was = await c.key();
       if (next) await c.press('#app .next, #nextBtn');
       if (next ? !await page.waitForFunction(`(${g.key})() !== ${JSON.stringify(was)}`, null, { timeout: 9000 }).then(() => true, () => false) : !await c.round()) found.add('360 wrong | wrong answer: the game does not go on');
@@ -164,6 +171,43 @@ test('planted faults: the start screen, a round and a wrong answer', async ({ pa
   expect(await plant(page, rule, { css: '#app .feedback{display:none}' })).toEqual(['wrong answer: no visible reaction']);
   expect(await plant(page, rule, { lid: '#app .feedback' })).toEqual(['wrong answer: the reaction (p.feedback) is under #lid']);
   expect(await plant(page, rule, { css: '#nextBtn{margin-top:600px}' })).toEqual(['wrong answer: the button to go on is below the screen']);
+});
+
+// 01-02: this walk failed now and then with "no visible reaction" in Word Memory. The game was right and the walk was not: a round
+// went on answering after the pair had landed, so a second pair was turned, and the "wrong answer" was then one card of the last
+// pair. It passed when the count of moves happened to change in between, and failed when it did not. Both are shut here.
+test('Word Memory: a round is one pair, the wrong answer is two cards that are no pair, and a mark nobody can see is a fault', async ({ page }) => {
+  once(1); test.setTimeout(60000);
+  await install(page); await slow(page);
+  await page.goto('/games/word-memory/index.html?lang=he');
+  await page.waitForFunction(() => window.WM && window.CDE_WAY && document.querySelector('#startBtn'));
+  await page.evaluate(() => document.fonts.ready);
+  const g = GAMES['word-memory'], c = new Child(page, 'word-memory'), parts = { ask: g.ask, opts: g.opts, say: g.say, mark: g.mark };
+  const state = () => page.evaluate(() => { const s = window.WM.dbg.state; return { found: s.found, moves: s.moves }; });
+  const rest = () => page.waitForFunction(() => { const s = window.WM.dbg.state; return !s.lock && !s.up.length && !s.queued.length; });
+  await c.press('#startBtn');
+  await page.waitForSelector('#app .mc');
+  // when the word card is turned first, the pair lands a moment after the two touches: the round has to wait for it
+  expect(await c.round()).toBe(true);
+  await page.waitForTimeout(400); await rest();   // a pair too many would have landed by now
+  expect(await state()).toEqual({ found: 1, moves: 1 });
+  // and by itself: an answer for the round that is over touches nothing (before the repair it turned the next pair)
+  expect(await c.answer(g.right, 200, '0')).toBe(false);
+  expect(await page.evaluate(() => { const s = window.WM.dbg.state; return s.up.length + s.queued.length; })).toBe(0);
+  const wrongPair = async (ms) => { await rest(); const was = await state(); expect(await c.answer(g.wrong)).toBe(true); const r = await reaction(page, parts, '', ms); await rest(); return { r, moves: (await state()).moves - was.moves, found: (await state()).found - was.found }; };
+  expect(await wrongPair()).toEqual({ r: [], moves: 1, found: 0 });
+  // the same wrong pair with the mark painted like any turned card: the count of moves still goes up, and that is not a reaction
+  const off = await page.addStyleTag({ content: '[data-page] .mc.miss{border-color:#fff !important}' });
+  expect(await wrongPair(1500)).toEqual({ r: ['wrong answer: no visible reaction'], moves: 1, found: 0 });
+  await off.evaluate((s) => s.remove());
+  // the mark is a colour, so it is there with motion switched off too
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await wrongPair()).toEqual({ r: [], moves: 1, found: 0 });
+  // the same right answer, not tied to its round, turns the next pair at once: this is what a round did before the repair
+  expect(await c.answer(g.right, 200)).toBe(true); await rest();
+  // one pair left: no wrong answer can be given, and one card alone is not offered as one
+  expect((await state()).found).toBe(2);
+  expect(await page.evaluate(`(${g.wrong})().length`)).toBe(0);
 });
 
 test('planted faults: the card after a level (as it was before 12-27) and the card at the end', async ({ page }) => {
