@@ -724,7 +724,7 @@ function boot() {
   $('targetDown').addEventListener('click', () => { S.targetNudge--; render(); });
   $('targetUp').addEventListener('click', () => { S.targetNudge++; render(); });
   $('btnCheckCode').addEventListener('click', checkCode);
-  $('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkCode(); });
+  $('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) checkCode(); });
   $('btnMoreNames').addEventListener('click', renderNamePicker);
   $('sayBtn').addEventListener('click', () => { if (S.q) speak(S.q.word); });
   $('btnAgain').addEventListener('click', () => {
