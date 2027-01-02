@@ -27,6 +27,7 @@ const KEYS = {
   cde_tm: 'progress', // Treasure Map: level, map, finished levels and the found treasures; no text a child typed
   cde_wi: 'progress', // Who Is It?: level, round, finished levels, sound
   cde_witw: 'progress', // Word in the Wall: level, words the child has been, best run; no text a child typed
+  cde_letter_trail: 'progress', // Letter Trail: level, task, finished levels, sound; in English and Hebrew also the letters learnt, the letters that were hard and the day of the last game (named on those privacy pages; not kept in Spanish or Arabic). No stroke a child drew
   cde_wi_best: 'progress', cde_ps_best: 'progress', cde_yi_best: 'progress', // the three grammar games: best stars per level
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
   cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
@@ -39,7 +40,7 @@ const KEYS = {
 const BUILT = {
   'public/component-clicks.js': ['cde_internal'],
   'public/reading.js': ['cde_slow', 'cde_t6'], // data-keep="t6" on the Tnufa pages → cde_t6
-  'public/games/go-on.js': ['cde_go', 'cde_tbc', 'cde_rc', 'cde_tm', 'cde_wi', 'cde_witw'], // the five: Start fresh sets their level back
+  'public/games/go-on.js': ['cde_go', 'cde_tbc', 'cde_rc', 'cde_tm', 'cde_wi', 'cde_witw', 'cde_letter_trail'], // the six: Start fresh sets their level back
   'public/games/grammar-engine.js': ['cde_wi_best', 'cde_ps_best', 'cde_yi_best'],
 };
 

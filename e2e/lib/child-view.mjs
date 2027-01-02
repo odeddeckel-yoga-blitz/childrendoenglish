@@ -199,7 +199,21 @@ const hook = (g, fn) => new Function(`return __cv.named(() => window.${g}.dbg.${
 const base = { start: '#startBtn', ask: '#app .hud-label, #app .tip, #app .feedback', opts: '#app .opt', say: '#app .feedback', key: () => `${document.querySelector('#app .hud-level')?.textContent}/${document.querySelectorAll('#app .dot.done').length}` };
 const twelve = (g, more = {}) => ({ ...base, right: hook(g, 'solveForTest'), wrong: hook(g, more.miss || 'missForTest'), ...more });
 
+// every game made from the starter (public/games/game-shell.js) has the same test contract, so its entry is one word: '<id>': onShell
+export const onShell = {
+  start: '#hear', ask: '#hearText, #task', opts: '#tray button', say: '#clue, #task', key: () => window.CDE_GAME.roundKey,
+  right: hook('CDE_GAME', 'solveForTest'), wrong: hook('CDE_GAME', 'missForTest'),
+  last: () => { const g = window.CDE_GAME, n = g.levels.length - 1; Object.assign(g.S, { lvl: n, round: g.levels[n].rounds - 1 }); g.go(n); },
+};
+
 export const GAMES = {
+  // on the shell; the walk presses its dots (the way without drawing), real strokes are drawn in e2e/letter-trail.spec.js.
+  // A level has 9 to 12 tasks of about a dozen touches: the walk takes one of each kind (a new letter, the same letter alone,
+  // a review, the word), or a level would not end within the minute the walk gives it.
+  'letter-trail': { ...onShell, ask: '#hearText, #todo', say: '#todo, #task', ready: () => {
+    window.LT.setDots(true);
+    window.CDE_DATA.LEVELS.forEach((l) => { const p = l.plan; l.plan = [p[0], p[1], p.find((t) => t.kind === 'review'), p[p.length - 1]]; l.rounds = l.plan.length; });
+  } },
   'beginning-sounds': twelve('BS'),
   'feelings': twelve('FE'),
   'opposites': twelve('OPP'),
@@ -296,7 +310,7 @@ export const GAMES = {
 
 // ---- a child at the phone ----
 export class Child {
-  constructor(page, id) { this.page = page; this.id = id; this.g = GAMES[id]; this.blocked = []; }
+  constructor(page, id) { this.page = page; this.id = id; this.g = GAMES[id] || onShell; this.blocked = []; }
   async tap(x, y) { await this.page.touchscreen.tap(x, y); }
   // touch what `how` names, one after the other. false = the game was not ready within `ms`
   async answer(how, ms = 9000) {

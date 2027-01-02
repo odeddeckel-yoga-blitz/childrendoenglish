@@ -30,6 +30,8 @@ export const PAIR_SINCE = '2026-12-28';
 export const WHO_WALL_SINCE = '2027-01-03';
 // the same for the three grammar games
 export const GRAMMAR_SINCE = '2027-01-03';
+// the same for Letter Trail
+export const LETTER_TRAIL_SINCE = '2027-01-04';
 
 export const GAME_HUB = {
   'word-zapper': { skill: 'listening', grades: [1, 6], hard: 3, color: C.blue, pics: ['rocket', 'cow', 'apple'], en: 'Hear it, zap it!', he: 'שומעים מילה ותופסים את התמונה' },
@@ -58,6 +60,7 @@ export const GAME_HUB = {
   'word-in-the-wall': { since: WHO_WALL_SINCE, skill: 'letters', grades: [2, 6], hard: 4, color: C.blue, pics: ['@blockH', '@blockU', '@blockT'], en: 'Change one letter, run through', he: 'מחליפים אות אחת ועוברים את הקיר' },
   'where-is-it': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [2, 5], hard: 3, color: C.blue, pics: ['@catBox', '@ballTable', '@bookChair'], en: 'In, on, under: find the cat', he: 'איפה החתול? in, on או under' },
   'pronoun-swap': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [3, 6], hard: 4, color: C.mint, pics: ['boy', 'girl', '@swap'], en: 'He, she, it or they?', he: 'he, she, it או they?' },
+  'letter-trail': { since: LETTER_TRAIL_SINCE, skill: 'letters', grades: [1, 3], hard: 1, color: C.mint, pics: ['@snail', '@trailA', '@trailB'], en: 'Trace a letter, then write it', he: 'עוברים על האות ואז כותבים לבד' },
   'yesterday-i': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [4, 6], hard: 5, color: C.coral, pics: ['@calBack', 'soccer', '@calNow'], en: 'Yesterday or now? Pick the verb', he: 'אתמול או עכשיו? בוחרים את הפועל' },
 };
 
