@@ -3,9 +3,10 @@ name: Spotlight daily
 # Daily keep-or-swap loop (was hourly until 2026-10-18 — every rule is in days
 # (14d tenure, 7d no-traffic, 30d cooldown) and each run wakes the Neon compute;
 # file name kept so links/docs stay valid) for the home "Today's picks" (tools/spotlight/hourly.mjs).
-# Needs the DATABASE_URL repo secret (Neon); without it the script exits 0 and
-# does nothing. Commits only when a pick changed and its checks passed; the Vercel
-# deploy then rotates the cards.
+# Needs the DATABASE_URL repo secret (Neon); without it, or when the database cannot be read, the run ends red
+# (tools/spotlight/db-guard.mjs). It runs every day and commits only when a pick changed and its checks passed (the Vercel
+# deploy then rotates the cards), so a day without a commit is a day on which both picks were kept: the run's log says why.
+# A game stays up to 14 days (src/utils/spotlightDecide.js, maxTenureDays).
 on:
   schedule:
     - cron: '17 3 * * *'   # 03:17 UTC ≈ 06:17 Israel — cards rotate before the school day
