@@ -313,7 +313,8 @@ function learnBeacon(ev){
   try{
     if(navigator.webdriver) return;
     if(localStorage.getItem('cde_internal')==='1') return;
-    var l = 'en'; try { var sl = localStorage.getItem('cde_lang'); if (['he','es','ar'].indexOf(sl) >= 0) l = sl; } catch(e) {}
+    var l = window.CDE_LANG || 'en';   // the language shown: the ?lang= mark first, then the saved one (../cde-l10n.js)
+    try { if (localStorage.getItem('cde_lang') === 'ar' && !/[?&]lang=(he|es|en)(&|$)/.test(location.search)) l = 'ar'; } catch(e) {}   // a saved Arabic choice counts as before
     if(navigator.sendBeacon) navigator.sendBeacon('/api/land', JSON.stringify({batch:[{e:ev,i:'category-conveyor'}], l:l}));
   }catch(e){}
 }
