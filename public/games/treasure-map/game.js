@@ -32,6 +32,10 @@ try{
     S.done = (o.done || []).filter(function(i){ return !!D.LEVELS[i]; }); S.found = (o.found || []).filter(realFind);
   }
 }catch(e){}
+// A new child with grade 3, 4 or 5-6 chosen on the home page starts at the level for that grade (../grade-start.js, from src/data/gameHub.js);
+// a place kept here wins. When the first round there takes three wrong tries, the list of levels opens on the level below, once.
+var GS = window.CDE_GRADE_START, SUG = GS ? GS.own(GAME, o) : 0; if(D.LEVELS[SUG] && SUG > 0) S.lvl = SUG; else SUG = 0;
+var easier = GS ? GS.once(SUG) : function(){ return -1; };
 if(!S.seed) S.seed = fresh();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
@@ -125,7 +129,7 @@ function enter(speak){
   if(started) warmRound();
   if(speak && started) sayAll();
 }
-function redeal(){ twist++; var b = R.m === 'b'; enter(false); clue(T(b ? 'newMapTell' : 'newMap'), 3000); if(b) return; later(sayAll, 500); }
+function redeal(){ twist++; var b = R.m === 'b', low = S.free ? -1 : easier(S.lvl, false, miss); enter(false); if(low >= 0){ levelList(low); return; } clue(T(b ? 'newMapTell' : 'newMap'), 3000); if(b) return; later(sayAll, 500); }
 function sayAll(){
   var first = !heard; heard = true; if(first && R.m === 'a'){ bar(); layout(); }
   if(R.m === 'a') voice(R.parts.filter(function(p, i){ return stage === 'scene' ? p.t === 'where' : p.t !== 'where' || i === 0; }).map(function(p){ return src(C.say(p)); }), hint);
@@ -445,7 +449,7 @@ function chestOpens(c){
   clue(C.found(name), 0, true); setTimeout(function(){ if(my === roundId) voice([src(C.found(name))], on); }, 380);
 }
 function advance(){
-  over = false; busy = false; twist = 0; S.seed = fresh();
+  over = false; busy = false; twist = 0; S.seed = fresh(); easier(S.lvl, true, 0);   // the first map was found: nothing to offer
   if(S.free){ S.n++; save(); enter(true); return; }
   if(S.rd < level().rounds.length - 1){ S.rd++; save(); enter(true); return; }
   if(S.done.indexOf(S.lvl) < 0) S.done.push(S.lvl);
@@ -513,7 +517,7 @@ function levelCard(n, last){
   if(last && !box.querySelector('.cde-row')) box.appendChild(allGames());
   (box.querySelector('[data-kdm-primary]') || box.querySelector('.primary')).focus();
 }
-function levelList(){
+function levelList(low){
   backTo = 'lvl';
   var box = openCard(T('levels'), 'list'), g = el('div', 'lv');
   D.LEVELS.forEach(function(l, i){
@@ -524,6 +528,7 @@ function levelList(){
   box.appendChild(btn('primary', T('free'), 'freeBtn', function(){ go(0, true); }));
   box.appendChild(nextGame()); box.appendChild(allGames()); closeX(box);
   $('cardTitle').focus();
+  var lowBtn = low >= 0 && g.querySelector('[data-lvl="' + low + '"]'); if(lowBtn) lowBtn.focus();
 }
 function shelf(){
   backTo = 'shelf'; start();

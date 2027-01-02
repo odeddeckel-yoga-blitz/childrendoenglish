@@ -86,6 +86,9 @@ deploys on every push to main. Audit history: LEARN.md.
   `<span dir="ltr">`, and numbers too, or the line reorders.
 - "/" is the hub, static (scripts/hub/, 12-25); the app is at /app (scripts/app-shell.mjs moves it after vite build; the dev
   server still opens the app at "/"). Which game takes which topic: ONE table, src/data/gameTopics.js; a new game also needs gameHub.js.
+- Grades and first levels: ONE table, src/data/gameHub.js (`grades` = the true span, `levels`, `from` = where a new child of grade 3, 4
+  or 5-6 starts). After a change: `node scripts/gen-grade-start.mjs` (writes public/games/grade-start.js; gradeStart.test.js fails when
+  stale). No grade and grades 1-2 always start at level 1: that test walks every game for it.
 - PWA: the SW serves the app shell only for an ALLOWLIST built from vercel.json
   rewrites (sw-routes.js). A new SPA route must be a vercel.json rewrite to /app/index.html.
 - Sitemap is built by scanning dist/: a page written by writePage() is in the

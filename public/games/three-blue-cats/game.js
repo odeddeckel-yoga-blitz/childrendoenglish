@@ -30,6 +30,10 @@ try{
     Object.keys(S.world).forEach(function(k){ S.world[k] = (o.world[k] || []).filter(function(p){ return p && D.THINGS[p.thing]; }).slice(-KEEP); });
   }
 }catch(e){}
+// A new child with grade 3, 4 or 5-6 chosen on the home page starts at the level for that grade (../grade-start.js, from src/data/gameHub.js);
+// a place kept here wins. When the first round there takes three wrong tries, the list of levels opens on the level below, once.
+var GS = window.CDE_GRADE_START, SUG = GS ? GS.own(GAME, o) : 0; if(D.LEVELS[SUG] && SUG > 0) S.lvl = SUG; else SUG = 0;
+var easier = GS ? GS.once(SUG) : function(){ return -1; };
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 function beacon(ev, item){
@@ -244,6 +248,7 @@ function tapWord(k, w){
   // Listening comes before reading: a wrong word first brings her voice back, and only another wrong word the sentence.
   // (Level 1 gives the sentence at once, also to a child who has not found the loudspeaker.)
   var right = g && C.wants(g.g, k, w), again = null;
+  if(g && on && !right) slips++;
   if(g && on && !shown){
     if(!right && wrong.indexOf(w) < 0) wrong.push(w);
     if(S.lvl === 0 ? !right || !heard : wrong.length > 1) showWords();
@@ -268,7 +273,8 @@ function advance(){
   var next = level().wishes[S.wish + 1];
   if(!next || !next.c) keepIt();
   busy = false;
-  if(next){ S.wish++; save(); showWish(true); return; }
+  var low = S.free ? -1 : easier(S.lvl, false, slips);
+  if(next){ S.wish++; save(); showWish(low < 0); if(low >= 0) levelList(low); return; }
   if(S.done.indexOf(S.lvl) < 0) S.done.push(S.lvl);
   beacon('g_lvl', GAME);
   var last = S.lvl === D.LEVELS.length - 1, n = S.lvl;
@@ -285,7 +291,7 @@ function keepIt(){
 
 // ---- the wish bar ----
 // two looks: a large loudspeaker and "show the words", or the sentence with a small loudspeaker (and its translation)
-var shown = false, wrong = [];   // wrong: the words tapped for this wish that it does not ask for
+var shown = false, wrong = [], slips = 0;   // wrong: the words tapped for this wish that it does not ask for
 function bar(){
   var w = wish(), text = !w || shown;
   $('wishBar').classList.toggle('listen', !text); $('words').hidden = !text; $('show').hidden = text;
@@ -299,7 +305,7 @@ function showWish(speak){
   var w = wish();
   $('wishBar').classList.remove('done'); clue(0); $('help').hidden = !w;
   $('trans').hidden = true; $('tr').setAttribute('aria-expanded', 'false');
-  stuck = false; shown = !S.snd || mute; heard = false; wrong = []; bar();
+  stuck = false; shown = !S.snd || mute; heard = false; wrong = []; slips = 0; bar();
   $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + (w ? T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.wish + 1) + '/' + level().wishes.length + '</bdi>' : T('freeTitle')) + '</span>';
   marks(); draw(); fit(); rest();
   if(speak && w && started) voice(wishSrc(w), null, true);
@@ -368,7 +374,7 @@ function levelCard(n, last){
   if(last && !box.querySelector('.cde-row')) box.appendChild(allGames());   // the shared end card brings its own
   (box.querySelector('[data-kdm-primary]') || box.querySelector('.primary')).focus();
 }
-function levelList(){
+function levelList(low){
   var box = openCard(T('levels'), 'list'), g = el('div', 'lv');
   D.LEVELS.forEach(function(l, i){
     var b = btn('ghost' + (!S.free && i === S.lvl ? ' on' : ''), A.ui(S.done.indexOf(i) >= 0 ? 'star' : 'starOff') + '<span>' + (i + 1) + '. ' + T(l.id === 'all' ? 'mix' : l.id) + '</span>', '', function(){ go(i); });
@@ -379,6 +385,7 @@ function levelList(){
   box.appendChild(nextGame()); box.appendChild(allGames());
   var x = btn('x', IC('x'), 'closeBtn', shut); x.setAttribute('aria-label', T('close')); box.appendChild(x);
   $('cardTitle').focus();
+  var lowBtn = low >= 0 && g.querySelector('[data-lvl="' + low + '"]'); if(lowBtn) lowBtn.focus();
 }
 function shut(){ closeCard(); rest(); $('lvl').focus(); }
 

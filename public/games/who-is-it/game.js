@@ -27,6 +27,10 @@ try{
     S.done = (Array.isArray(o.done) ? o.done : []).filter(function(i, n, l){ return !!C.LEVELS[i] && l.indexOf(i) === n; });
   }
 }catch(e){}
+// A new child with grade 3, 4 or 5-6 chosen on the home page starts at the level for that grade (../grade-start.js, from src/data/gameHub.js);
+// a place kept here wins. When the first round there takes three wrong tries, the list of levels opens on the level below, once.
+var GS = window.CDE_GRADE_START, SUG = GS ? GS.own(GAME, o) : 0; if(C.LEVELS[SUG] && SUG > 0) S.lvl = SUG; else SUG = 0;
+var easier = GS ? GS.once(SUG) : function(){ return -1; };
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function beacon(ev, item){
   try{
@@ -335,7 +339,8 @@ function advance(){
   if(phase !== 'won') return; ph('');
   $('tray').classList.remove('rest');
   if(S.free){ freeN++; newRound(true); return; }
-  if(wrong >= 3 && !redo){ redo = true; newRound(true, true); return; }
+  var low = easier(S.lvl, false, wrong);
+  if(wrong >= 3 && !redo){ redo = true; newRound(low < 0, true); if(low >= 0) levelList(low); return; }
   redo = false;
   if(S.round < C.ROUNDS - 1){ S.round++; newRound(true); return; }
   if(S.done.indexOf(S.lvl) < 0) S.done.push(S.lvl);
@@ -417,7 +422,7 @@ function levelCard(n, last){
   if(last && !box.querySelector('.cde-row')) box.appendChild(allGames());   // the shared end card brings its own
   (box.querySelector('[data-kdm-primary]') || box.querySelector('.primary')).focus();
 }
-function levelList(){
+function levelList(low){
   var box = openCard(T('levels'), 'list'), g = el('div', 'lv');
   C.LEVELS.forEach(function(l, i){
     var b = btn('ghost' + (!S.free && i === S.lvl ? ' on' : ''), A.ui(S.done.indexOf(i) >= 0 ? 'star' : 'starOff') + '<span>' + (i + 1) + '. ' + T(l.id) + '</span>', '', function(){ go(i); });
@@ -429,6 +434,7 @@ function levelList(){
   box.appendChild(nextGame()); box.appendChild(allGames());
   var x = btn('x', IC('x'), 'closeBtn', shut); x.setAttribute('aria-label', T('close')); box.appendChild(x);
   $('cardTitle').focus();
+  var lowBtn = low >= 0 && g.querySelector('[data-lvl="' + low + '"]'); if(lowBtn) lowBtn.focus();
 }
 // back to the round that was on; a sentence the card cut off is taken up again
 function shut(){ closeCard(); if(phase === 'talk') redoTalk(); else rest(); $('lvl').focus(); }

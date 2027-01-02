@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import process from 'node:process';
-import { GAME_HUB } from '../src/data/gameHub.js';
+import { GAME_HUB, START_KEYS, firstLevel } from '../src/data/gameHub.js';
 import { SIZES, GAMES, Child, install, onShell } from './lib/child-view.mjs';
 
 test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
@@ -27,10 +27,11 @@ const verdict = (found, listed) => [...found.filter((x) => !listed.includes(x)).
 
 const SHOTS = process.env.CHILD_VIEW_SHOTS;   // a folder: keep a picture of every state
 
-async function walk(page, id, lang) {
+async function walk(page, id, lang, grade = '') {
   const g = GAMES[id] || onShell, c = new Child(page, id), found = new Set(), seen = new Set(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await install(page);
+  if (grade) await page.addInitScript((k) => localStorage.setItem('cde_grade', k), grade);   // chosen on the home page
   await page.goto(`/games/${id}/index.html?lang=${lang}`);
   await page.waitForFunction((s) => window.CDE_WAY && window.__cv.shown(document.querySelector(s)), g.start);
   await page.evaluate(() => document.fonts.ready);
@@ -116,6 +117,25 @@ Object.keys(GAMES).flatMap((id) => ['en', 'he', 'es'].map((lang) => [id, lang]))
     test.setTimeout(120000);
     const t0 = Date.now(), r = await walk(page, id, lang);
     if (SHOTS) fs.appendFileSync(`${SHOTS}/faults.jsonl`, JSON.stringify({ id, lang, ms: Date.now() - t0, ...r }) + '\n');
+    const mine = (l) => l.filter((k) => k.game === id && (!k.lang || k.lang.includes(lang)));
+    expect([...verdict(r.found, mine(KNOWN).flatMap((k) => k.faults)), ...verdict(r.missed.map((s) => `nobody saw the screen "${s}"`), mine(UNREACHED).flatMap((k) => k.states).map((s) => `nobody saw the screen "${s}"`))]).toEqual([]);
+  });
+});
+
+// A child who chose a grade on the home page starts some games above level 1 (src/data/gameHub.js `from`, public/games/grade-start.js).
+// Every screen must hold there too: the row of levels under Start, the longer sentences of the upper levels. Each game that starts
+// higher for some grade is walked once, for the oldest grade it has a level for; the language takes turns.
+const HIGHER = Object.keys(GAMES).map((id) => [id, START_KEYS.filter((k) => firstLevel(id, k) > 1).at(-1)]).filter(([, k]) => k);
+test('the games that start higher for a grade are on the list', () => { once(0); expect(HIGHER.length).toBeGreaterThanOrEqual(12); expect(HIGHER.map(([id]) => id)).toEqual(expect.arrayContaining(['robot-chef', 'three-blue-cats', 'treasure-map', 'spelling-forge', 'word-zapper'])); });
+HIGHER.forEach(([id, grade], n) => {
+  const lang = ['he', 'en', 'es'][n % 3];
+  test(`child view, ${grade} chosen: ${id} opens at level ${firstLevel(id, grade)}, ${lang}`, async ({ page }) => {
+    once(n);
+    test.setTimeout(120000);
+    const r = await walk(page, id, lang, grade);
+    // it did open there: the place the game kept, or the level on the screen
+    const at = await page.evaluate((game) => { const own = { 'three-blue-cats': 'cde_tbc', 'robot-chef': 'cde_rc', 'treasure-map': 'cde_tm', 'who-is-it': 'cde_wi' }[game]; return own ? JSON.parse(localStorage.getItem(own) || '{}').lvl + 1 : window.CDE_GO.from() + 1; }, id);
+    expect(at, 'the level it started at').toBeGreaterThanOrEqual(firstLevel(id, grade));
     const mine = (l) => l.filter((k) => k.game === id && (!k.lang || k.lang.includes(lang)));
     expect([...verdict(r.found, mine(KNOWN).flatMap((k) => k.faults)), ...verdict(r.missed.map((s) => `nobody saw the screen "${s}"`), mine(UNREACHED).flatMap((k) => k.states).map((s) => `nobody saw the screen "${s}"`))]).toEqual([]);
   });

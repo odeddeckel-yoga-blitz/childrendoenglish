@@ -68,7 +68,7 @@ describe('how an ended level counts', () => {
   it('an easy game cannot lift a child to the hardest ones, and failing a far too hard one says nothing', () => {
     expect(play({ l: 1, s: {} }, 'picture-bingo', ...Array(50).fill(1)).l).toBe(2);
     expect(play({ l: 4, s: {} }, 'picture-bingo', 1).l).toBe(4);
-    expect(play({ l: 2, s: {} }, 'sentence-builder', -1, -1, -1)).toEqual({ l: 2, s: {} });
+    expect(play({ l: 2, s: {} }, 'spelling-forge', -1, -1, -1)).toEqual({ l: 2, s: {} });
     expect(play({ l: 5, s: {} }, 'odd-one-out', ...Array(50).fill(-1)).l).toBe(1);
   });
 });
@@ -91,8 +91,8 @@ describe('the next game', () => {
     at.forEach((i, k) => { if (k) expect(i - at[k - 1]).toBeGreaterThan(2); });
     for (const i of at) expect(seen[i].e).toBeLessThanOrEqual(4.5);
     // after a reading game: straight to spelling with the weak spot, another reading game first without it
-    const after = (s) => F.pick(LIST.filter((g) => g.id !== 'read-it'), { l: 4, s }, { cur: game('read-it') }).s;
-    expect([after(n.s), after({})]).toEqual(['spelling', 'reading']);
+    const after = (s, l) => F.pick(LIST.filter((g) => g.id !== 'read-it'), { l, s }, { cur: game('read-it') }).s;
+    expect([after(n.s, 3), after({}, 2)]).toEqual(['spelling', 'reading']);   // each at a level where that skill has a game
     // too hard for now: no spelling game is pushed on a child at level 2
     expect(F.pick(LIST, { l: 2, s: n.s }, { cur: game('word-memory') }).s).not.toBe('spelling');
     expect(F.weak(play(n, 'letter-drop', 1), 'spelling')).toBe(false);
@@ -179,8 +179,8 @@ describe('the note in this browser (cde_fit)', () => {
   });
   it('a note cleared on the hub does not come back from a page that is still open', () => {
     localStorage.setItem('cde_grade', 'g4');
-    openGame('read-it'); tap(); level('read-it', { stars: 3 }); expect(note().l).toBe(4.25);
-    localStorage.clear(); level('read-it', { stars: 3 }); expect(note().l).toBe(2.5);   // from the start without a grade, not from 4.25
+    openGame('sound-pairs'); tap(); level('sound-pairs', { stars: 3 }); expect(note().l).toBe(4.25);
+    localStorage.clear(); level('sound-pairs', { stars: 3 }); expect(note().l).toBe(2.5);   // from the start without a grade, not from 4.25
   });
   it('Delete All removes it; the privacy page names it in English, Hebrew and Spanish', () => {
     expect(deletedByDeleteAll('cde_fit')).toBe(true);

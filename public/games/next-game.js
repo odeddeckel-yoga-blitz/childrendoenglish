@@ -6,6 +6,7 @@
  *                              outside the play area; it opens the pause card and never leaves the game by itself.
  *   CDE_WAY.next(game,opts)    the next game: never this one, never one played in this visit while another is left, the same topic
  *                              when a topic is on, near the child's level (fit.js: grade and language first, then how the levels went).
+ *                              A child of grade 3, 4 or 5-6 gets only games with a level for that grade (grade-start.js).
  *                              end-card.js uses it for the end card.
  *   CDE_WAY.classroom()        a teacher's one-tap 'Share to Google Classroom' link for the pause and end cards, as on KidsDoMath: a plain
  *                              link to Google's share page (no Google script) that carries this game, its topic and language. Only on a
@@ -37,27 +38,27 @@
     'odd-one-out':{p:'/images/banana',n:'Odd One Out',s:'meaning',e:2,en:'Find the one that does not belong.',he:'מוצאים את התמונה שלא שייכת.',es:'Encuentra la que no va con las otras.'},
     'spelling-forge':{p:'/images/duck',n:'Spelling Forge',s:'spelling',e:5,en:'Build the word letter by letter.',he:'בונים את המילה אות אחר אות.',es:'Forma la palabra letra por letra.'},
     'beginning-sounds':{p:'/images/bus',n:'Beginning Sounds',s:'letters',e:2,en:'Find the picture that starts with the letter.',he:'מוצאים את התמונה שמתחילה באות.',es:'Encuentra la imagen que empieza con la letra.'},
-    'missing-letter':{p:'/images/zebra',n:'Missing Letter',s:'spelling',e:4,top:2,en:'Put back the letter that is missing.',he:'מחזירים את האות החסרה.',es:'Pon la letra que falta.'},
-    'letter-drop':{p:'/images/fish',n:'Letter Drop',s:'spelling',e:4,top:2,en:'Catch the letters in the right order.',he:'תופסים את האותיות לפי הסדר.',es:'Atrapa las letras en orden.'},
-    'simon-says':{p:'/games/simon-says/img/dance',n:'Simon Says',s:'listening',e:1,en:'Listen: do it only when Simon says.',he:'מקשיבים, ועושים רק כשסיימון אומר.',es:'Escucha: hazlo solo si Simón lo dice.'},
+    'missing-letter':{p:'/images/zebra',n:'Missing Letter',s:'spelling',e:3,top:2,en:'Put back the letter that is missing.',he:'מחזירים את האות החסרה.',es:'Pon la letra que falta.'},
+    'letter-drop':{p:'/images/fish',n:'Letter Drop',s:'spelling',e:3,top:2,en:'Catch the letters in the right order.',he:'תופסים את האותיות לפי הסדר.',es:'Atrapa las letras en orden.'},
+    'simon-says':{p:'/games/simon-says/img/dance',n:'Simon Says',s:'listening',e:2,en:'Listen: do it only when Simon says.',he:'מקשיבים, ועושים רק כשסיימון אומר.',es:'Escucha: hazlo solo si Simón lo dice.'},
     'opposites':{p:'/games/opposites/img/big',n:'Opposites',s:'meaning',e:2,en:'Hot or cold? Find the opposite.',he:'חם או קר? מוצאים את ההפך.',es:'¿Frío o caliente? Encuentra el contrario.'},
     'feelings':{p:'/games/feelings/img/happy',n:'Feelings',s:'meaning',e:3,en:'Find the face that fits the feeling.',he:'מוצאים את הפנים שמתאימות לרגש.',es:'Encuentra la cara que corresponde a la emoción.'},
     'rhyme-time':{p:'/images/hat',n:'Rhyme Time',s:'letters',e:3,en:'Find the word that rhymes.',he:'מוצאים את המילה שמתחרזת.',es:'Encuentra la palabra que rima.'},
     'letter-twins':{p:'/images/dog',n:'Letter Twins',s:'letters',e:3,en:'Letters that look alike: pick the right one.',he:'אותיות דומות: בוחרים את הנכונה.',es:'Letras parecidas: elige la correcta.'},
     'sound-pairs':{p:'/images/sheep',n:'Sound Pairs',s:'listening',e:4,en:'Two words sound almost the same. Which one was it?',he:'שתי מילים נשמעות כמעט אותו דבר. איזו שמעתם?',es:'Dos palabras suenan casi igual. ¿Cuál fue?'},
-    'read-it':{p:'/images/pig',n:'Read It!',s:'reading',e:4,en:'Read the short word and find its picture.',he:'קוראים מילה קצרה ומוצאים את התמונה.',es:'Lee la palabra corta y encuentra su imagen.'},
-    'true-or-false':{p:'/images/lion',n:'True or False',s:'reading',e:4,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
+    'read-it':{p:'/images/pig',n:'Read It!',s:'reading',e:2,en:'Read the short word and find its picture.',he:'קוראים מילה קצרה ומוצאים את התמונה.',es:'Lee la palabra corta y encuentra su imagen.'},
+    'true-or-false':{p:'/images/lion',n:'True or False',s:'reading',e:2,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
     'shopping-list':{p:'/images/bread',n:'Shopping List',s:'listening',e:4,top:2,en:'Hear the list and find everything.',he:'שומעים את הרשימה ומוצאים הכול.',es:'Escucha la lista y encuentra todo.'},
     'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'Three Blue Cats',s:'sentences',e:3,en:'Tap English words and the world does what they say.',he:'לוחצים על מילים באנגלית והעולם עושה מה שאמרתם.',es:'Toca palabras en inglés y el mundo hace lo que dicen.'},
     'robot-chef':{p:'/games/robot-chef/shot',n:'Robot Chef',s:'sentences',e:4,en:'Tell the robot what to cook, in English.',he:'אומרים לרובוט באנגלית מה לבשל.',es:'Dile al robot en inglés qué cocinar.'},
     'treasure-map':{p:'/games/treasure-map/shot',n:'Treasure Map',s:'listening',e:3,en:'Hear the way in English and find the treasure.',he:'שומעים את הדרך באנגלית ומוצאים את האוצר.',es:'Escucha el camino en inglés y encuentra el tesoro.'},
     'who-is-it':{p:'/games/who-is-it/shot',n:'Who Is It?',s:'sentences',e:4,en:'Ask in English and find the secret child.',he:'שואלים באנגלית ומגלים מי זה.',es:'Pregunta en inglés y descubre quién es.'},
-    'word-in-the-wall':{p:'/games/word-in-the-wall/shot',n:'Word in the Wall',s:'letters',e:4,en:'Hear the wall, change one letter, run through.',he:'שומעים מה הקיר אומר, מחליפים אות אחת ועוברים.',es:'Escucha el muro, cambia una letra y pasa.'},
+    'word-in-the-wall':{p:'/games/word-in-the-wall/shot',n:'Word in the Wall',s:'letters',e:3,en:'Hear the wall, change one letter, run through.',he:'שומעים מה הקיר אומר, מחליפים אות אחת ועוברים.',es:'Escucha el muro, cambia una letra y pasa.'},
     'where-is-it':{p:'/games/where-is-it/shot',n:'Where Is It?',s:'sentences',e:3,en:'In, on or under? Find where the cat is.',he:'in, on או under? מוצאים איפה החתול.',es:'¿In, on o under? Encuentra dónde está el gato.'},
     'pronoun-swap':{p:'/games/pronoun-swap/shot',n:'Pronoun Swap',s:'sentences',e:4,en:'Swap the names for he, she, it or they.',he:'מחליפים את השמות ב-he, she, it או they.',es:'Cambia los nombres por he, she, it o they.'},
     'yesterday-i':{p:'/games/yesterday-i/shot',n:'Yesterday I',s:'sentences',e:5,en:'Yesterday or now? Pick the right verb.',he:'אתמול או עכשיו? בוחרים את הפועל הנכון.',es:'¿Ayer o ahora? Elige el verbo correcto.'},
     'letter-trail':{p:'/games/letter-trail/shot',n:'Letter Trail',s:'letters',e:1,en:'Trace a letter with the snail, then write it alone.',he:'עוברים על האות עם החילזון ואז כותבים לבד.',es:'Repasa la letra con el caracol y luego escríbela.'},
-    'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
+    'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:3,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
   var TOPIC={
     animals:['animals','חיות','animales'],food:['food','אוכל','comida'],home:['home','בית','casa'],transport:['transport','תחבורה','transporte'],
@@ -171,6 +172,10 @@
   function next(from,o){
     o=o||{};
     var t=o.topic!=null?o.topic:topicNow(from), cur=GAMES[from]||{e:3,s:''}, done=o.visit||visit(), ids=Object.keys(GAMES).filter(function(x){ return x!==from; });
+    // a child of grade 3, 4 or 5-6 (chosen on the home page): only games with a level for that grade (grade-start.js), as on the home page.
+    // An easier game, asked for after a level went badly twice, may be any game.
+    var GS=window.CDE_GRADE_START, band=GS&&!o.easier?GS.grade():'', mine=band?ids.filter(function(x){ return GS.has(x,band); }):[];
+    if(mine.length) ids=mine;
     var same=t?ids.filter(function(x){ return topicsOf(x).indexOf(t)>=0; }):[];
     if(same.length) ids=same; else t='';
     var easy=!!o.easier&&ids.filter(function(x){ return GAMES[x].e<cur.e; }), easier=!!(easy&&easy.length);

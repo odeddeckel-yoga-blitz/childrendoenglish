@@ -114,6 +114,7 @@ export function gameCard(game, { lang = 'en', topic = null, pics, idsOf, cls = '
   return `<a class="g${cls ? ` ${cls}` : ''}" style="--c:${h.color}" href="${esc(href)}" data-id="${game.id}" data-skill="${h.skill}">${isNew ? `<span class="new">${say(lang, 'isNew')}</span>` : ''}${stickers(pics || h.pics, lazy)}<h3>${title}</h3><p>${lang === 'he' ? heb(h.he) : esc(h.en)}</p></a>`;
 }
 
+/** The grade buttons a game is shown under: its true span (gameHub.js). For grade 3 and up that is the same as having a first level for that button. */
 export const groupsOf = (id) => GRADE_GROUPS.filter(({ grades: [a, b = a] }) => { const [lo, hi] = GAME_HUB[id].grades; return a <= hi && b >= lo; }).map((g) => g.key);
 export const gradeName = (g, lang) => (lang === 'he' ? `${g.he[0]} ${g.he[1]}` : esc(g.en));
 
