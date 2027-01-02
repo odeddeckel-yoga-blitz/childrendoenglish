@@ -17,9 +17,9 @@
    each level (key: cde_wi_best, cde_ps_best, cde_yi_best); where Start goes on: go-on.js. */
 (function(){
 'use strict';
-// THE ONE SWITCH for the Spanish grammar pages (/es/gramatica/...): false until 1 January 2027, then true. scripts/build-grammar-pages.mjs reads
+// THE ONE SWITCH for the Spanish grammar pages (/es/gramatica/...): on since January 2027 (it was false until then). scripts/build-grammar-pages.mjs reads
 // it from here, so the pages, every link to them and the line under the Spanish start screen come and go together.
-var ES_PAGES=false;
+var ES_PAGES=true;
 var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var IC=window.CDE_IC||function(){ return ''; };
 var GOAL=6, MOST=12;
