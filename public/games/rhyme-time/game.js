@@ -132,6 +132,7 @@ function plan(lvl){
 
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,rounds:[],misses:{},answered:false,started:false};
+window.S=S; // game-clicks.js reads S.lvl (0-based)
 var roundId=0;
 
 function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(i); render(); }

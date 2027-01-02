@@ -74,6 +74,7 @@ var IC=window.CDE_IC||function(){ return ''; };
 
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,items:[],misses:{},started:false};
+window.S=S; // game-clicks.js reads S.lvl (0-based)
 var roundId=0;
 
 function plan(level){

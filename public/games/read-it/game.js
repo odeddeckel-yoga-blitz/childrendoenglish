@@ -86,6 +86,7 @@ function spelled(word, mark){
 
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,items:[],misses:{},started:false};
+window.S=S; // game-clicks.js reads S.lvl (0-based)
 var roundId=0;
 window.__riState=function(){ var it=S.items[S.round]; return {lvl:S.lvl, round:S.round, n:S.items.length, target:it&&it.target, kind:it&&it.kind}; }; // test hook (read-only)
 
