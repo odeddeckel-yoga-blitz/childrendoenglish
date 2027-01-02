@@ -27,7 +27,7 @@ const C = { blue: '#bfe0ff', yellow: '#ffd968', orange: '#ffcf9e', pink: '#ffc1d
 // THE DAY Robot Chef and Treasure Map go live. Set this one line on the real day; until then they count as new anyway.
 export const PAIR_SINCE = '2026-12-28';
 // the same for Who Is It? and Word in the Wall
-export const WHO_WALL_SINCE = '2026-12-29';
+export const WHO_WALL_SINCE = '2027-01-03';
 
 export const GAME_HUB = {
   'word-zapper': { skill: 'listening', grades: [1, 6], hard: 3, color: C.blue, pics: ['rocket', 'cow', 'apple'], en: 'Hear it, zap it!', he: 'שומעים מילה ותופסים את התמונה' },
