@@ -252,12 +252,12 @@
        identifier, nothing kept on the device. The server takes no other item. Reloads count again, as in hum@. The address
        keeps its utm_source: without it a reload or Back of an assistant's visit would count as direct, here and in the older
        ai totals. */
-    // Nobody is counted before their privacy page says so: the Spanish one does not yet. src/__tests__/arrivals.test.js ties
-    // this switch to the sentence in i18n-es.js.
-    var ARR_ES = false;
-    // The same for the first-return flags (cde_ret): the Spanish privacy page does not name them yet, so a Spanish page sets,
-    // counts and keeps none. src/__tests__/privacyReturnCount.test.js ties this switch to the sentence in i18n-es.js.
-    var RET_ES = false, retOk = RET_ES || !(l === 'es' || /[?&]lang=es/.test(location.search));
+    // Nobody is counted before their privacy page says so. src/__tests__/arrivals.test.js ties this switch to the sentence in
+    // i18n-es.js.
+    var ARR_ES = true;
+    // The same for the first-return flags (cde_ret): off, a Spanish page sets, counts and keeps none.
+    // src/__tests__/privacyReturnCount.test.js ties this switch to the sentence in i18n-es.js.
+    var RET_ES = true, retOk = RET_ES || !(l === 'es' || /[?&]lang=es/.test(location.search));
     try {
       var heTopic = /^\/he\/english-games\/([a-z]+)\/?$/.exec(p), enTopic = TOPIC_PAGE.exec(p), aGame = gameOf(p);
       var where = aGame ? 'g-' + aGame[1] : enTopic ? 't-' + enTopic[1] : heTopic ? 'he-' + heTopic[1]

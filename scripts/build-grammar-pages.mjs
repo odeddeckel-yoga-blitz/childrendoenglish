@@ -13,7 +13,7 @@ import { hubPage, crumbs, breadcrumbLd, say } from './hub/shell.mjs';
 const B = (s) => `<bdi dir="ltr" lang="en">${s}</bdi>`;   // English inside Hebrew
 const I = (s) => `<i lang="en">${s}</i>`;                 // English inside Spanish / English
 
-/** Are the Spanish pages on? The one switch is ES_PAGES in public/games/grammar-engine.js (false until 1 January 2027). */
+/** Are the Spanish pages on? The one switch is ES_PAGES in public/games/grammar-engine.js (on since January 2027). */
 export const GRAMMAR_ES = /^var ES_PAGES=true;/m.test(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/games/grammar-engine.js'), 'utf8'));
 
 export const GRAMMAR_TOPICS = [

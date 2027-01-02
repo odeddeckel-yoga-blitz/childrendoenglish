@@ -28,6 +28,10 @@ describe('numbers of steps and games in the texts', () => {
     no('כל קבוצה של 10 מילים עוברת סולם תרגול בן 11 שלבים.'); no('כל מילה עוברת שישה שלבים של תרגול.'); no('סולם 11 שלבים'); no('מה שמייחד את האתר הוא סולם התרגול בן 11 השלבים.');
     no('Una escalera de 11 pasos.'); no('Cada grupo de 10 palabras tiene once pasos.'); no(`The practice has ${DATA.bonus + 1} bonus steps.`);
   });
+  it('finds a wrong number in a figure with its label below it', () => {
+    const figure = (n) => pageText(`<div class="stat"><div class="stat-num">${n}</div><div class="stat-label">pasos de práctica</div></div>`);
+    no(figure(11)); ok(figure(DATA.steps));
+  });
   it('finds a wrong number of games', () => {
     no('There are 19 free arcade games and a live Class Battle.'); no('All 18 games are free.'); no('Five quick games with pictures.');
     no('יש 19 משחקי ארקייד בחינם.'); no('Hay 19 juegos gratis.');

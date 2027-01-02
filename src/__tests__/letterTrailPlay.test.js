@@ -375,7 +375,7 @@ describe('after the review of 12-28: a pause, the direction while tracing, what 
     await p.pass(8000); expect(p.G.roundKey).toBe('10:1');
     p.w.close();
   });
-  it('letters come back by turns: on later days the ones asked longest ago, the hard ones first; in Spanish nothing but the level is kept', async () => {
+  it('letters come back by turns: on later days the ones asked longest ago, the hard ones first; kept in Spanish too', async () => {
     const d = new Date(), today = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
     let save = JSON.stringify({ lvl: 2, round: 0, done: [0, 1], snd: true, known: 'cadogq', shaky: '', day: 20261201 }); const seen = [];
     for (let day = 0; day < 3; day++) {
@@ -388,11 +388,10 @@ describe('after the review of 12-28: a pause, the direction while tracing, what 
     expect(seen).toEqual(['ca', 'do', 'gq']);
     let p = await open(GAME, 'en', { saved: [KEY, JSON.stringify({ lvl: 2, round: 0, done: [], snd: true, known: 'cadogq', shaky: 'g', day: 20261201 })] });
     expect(p.LT().R.steps.filter((x) => x.warm).map((x) => x.ch).join('')).toBe('gc'); p.w.close();
-    // Spanish (and Arabic): their privacy pages do not name the letters, so they are not kept there
+    // Spanish: its privacy page names the letters since January 2027, so they are kept there too (game pages have no Arabic; fit.js
+    // keeps() still says no for it)
     p = await open(GAME, 'es', { saved: [KEY, JSON.stringify({ lvl: 0, round: 1, done: [], snd: true, known: 'ca', shaky: 'a', day: 20261201 })] }); await p.start();
-    expect(p.LT().R.steps.map((x) => x.kind)).toEqual(['copy', 'mem']);
-    await p.draw(p.hand('c')); await p.pass(4000); await p.draw(p.hand('c')); await p.pass(6000);
-    expect(p.G.roundKey).toBe('0:2'); expect(Object.keys(JSON.parse(p.w.localStorage.getItem(KEY))).sort()).toEqual(['done', 'lvl', 'round', 'snd']);
+    expect([p.G.S.known, p.G.S.shaky]).toEqual(['ca', 'a']); expect(p.w.CDE_FIT.keeps('ar')).toBe(false);
     p.w.close();
     expect(today).toBeGreaterThan(20261201);
   });
@@ -400,8 +399,9 @@ describe('after the review of 12-28: a pause, the direction while tracing, what 
     const { readFileSync, readdirSync } = await import('node:fs'), line = (f) => readFileSync(`src/utils/${f}`, 'utf8').split('\n').filter((l) => /^\s*privacyStorageDesc:/.test(l));
     expect(line('i18n.js')[0]).toMatch(/Letter Trail the letters learnt, the letters that were hard and the day of the last game/);
     expect(line('i18n-he.js')[0]).toMatch(/Letter Trail האותיות שנלמדו, האותיות שהיו קשות ויום המשחק האחרון/);
-    // the other languages' pages do not change now, so nothing of it is kept there
-    for (const f of readdirSync('src/utils').filter((x) => /^i18n-(?!he)\w+\.js$/.test(x))) expect(line(f).join(''), f).not.toMatch(/Letter Trail/);
+    expect(line('i18n-es.js')[0]).toMatch(/Letter Trail, las letras aprendidas, las letras que costaron y el día del último juego/);
+    // the other languages' pages do not name it, so nothing of it is kept there
+    for (const f of readdirSync('src/utils').filter((x) => /^i18n-(?!he|es)\w+\.js$/.test(x))) expect(line(f).join(''), f).not.toMatch(/Letter Trail/);
     expect(line('i18n.js').slice(1).join('')).not.toMatch(/Letter Trail/);
     expect(GAME.files['game.js']).toMatch(/var KEEPS = !window\.CDE_FIT \|\| window\.CDE_FIT\.keeps\(LANG\)/);
   });

@@ -1,5 +1,5 @@
 // A finished worksheet nobody can find is not finished: Feelings, Opposites and Simon Says each link to their sheet, below the
-// first screen and never beside Start, in English and Hebrew; the sheet links back to its game and has the answers it promises.
+// first screen and never beside Start, in every language; the sheet links back to its game and has the answers it promises.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
@@ -33,6 +33,10 @@ describe.each([['feelings', 'feelings'], ['opposites', 'opposites'], ['simon-say
     expect(d.querySelector('section.about').hidden).toBe(true);
     expect(a.textContent).toBe('דף עבודה להדפסה, עם תשובות (באנגלית)');
     expect(a.closest('[hidden]')).toBeNull(); expect(a.parentElement.getAttribute('dir')).toBe('rtl');
+  });
+  it('in Spanish too', () => {
+    const a = load('es').querySelector(`a[href="${href}"]`);
+    expect(a.textContent).toBe('Ficha para imprimir, con respuestas (en inglés)'); expect(a.closest('[hidden]')).toBeNull();
   });
   it('the sheet is out, has its answers, and leads back to the game', () => {
     const d = new JSDOM(sheets[sheet]).window.document;

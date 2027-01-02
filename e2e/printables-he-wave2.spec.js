@@ -58,7 +58,7 @@ test('a topic pack: the key matches the matching sheet; hreflang he ↔ es both 
     await expect(page.locator(`#pk-match .pk-col.r .pk-item[data-letter="${letter}"]`)).toHaveAttribute('data-word', word);
   }
   await expect(page.locator('.pk-label').first()).toContainText('חיות');
-  // /es is frozen to 12-31: while HE_PACKS_ES_HREFLANG is false there is no pair and no head change on /es pages.
+  // the he <-> es pair follows HE_PACKS_ES_HREFLANG (held while /es was frozen to 12-31, on since January 2027)
   for (const cat of TOPIC_PACKS) {
     if (HE_PACKS_ES_HREFLANG) {
       expect(html(`he/printables/${cat}`)).toContain(`hreflang="es" href="https://childrendoenglish.com/es/fichas/${cat}/"`);

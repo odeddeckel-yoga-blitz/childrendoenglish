@@ -15,8 +15,7 @@
   window.CDE_IC=function(name){ return '<svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-'+name+'"/></svg>'; };
   // The card after a level. During play the child reads "Level 1 of 7"; a bare "6 / 8" on this card looked like that count
   // (owner 12-26). So the title says which level, and the figure says what it counts: every game counts first tries only.
-  // Spanish keeps its old texts until its own release.
-  var END={en:['Level {n} of {m} done!','Right on the first try:'],he:['שלב {n} מתוך {m} הושלם!','נכון כבר בניסיון הראשון:']}[lang];
+  var END={en:['Level {n} of {m} done!','Right on the first try:'],he:['שלב {n} מתוך {m} הושלם!','נכון כבר בניסיון הראשון:'],es:['¡Nivel {n} de {m} completado!','Bien al primer intento:']}[lang];
   window.CDE_LVL=function(n,m){ return END?END[0].replace('{n}',n).replace('{m}',m):window.CDE_T('levelDone'); };
   window.CDE_SCORE=function(score){ if(END){ var p=document.createElement('p'); p.className='score-l'; p.textContent=END[1]; score.parentNode.insertBefore(p,score); } };
   window.CDE_GLOSS=function(w){ if(!w||lang==='en') return ''; return (lang==='es'&&w.es)?w.es:(w.he||''); };

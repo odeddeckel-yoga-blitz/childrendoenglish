@@ -14,8 +14,8 @@
  * Each skill keeps a small sum (-2 .. 2: poor -1, good +1); at -2 it gets practice: a game of that skill the child can manage, and
  * two games of other skills in between.
  * KEPT in this browser only: cde_fit = { l: level, s: { <skill>: sum }, t: last time }. Never sent. Not read after 30 days; "Not
- * you? Start fresh", another grade on the hub and Delete All in the app remove it. Not kept in Spanish or Arabic: those privacy
- * pages do not name it. A child never sees any of it. */
+ * you? Start fresh", another grade on the hub and Delete All in the app remove it. Not kept in Arabic: that privacy page does
+ * not name it (the Spanish one does since January 2027). A child never sees any of it. */
 (function(){
   'use strict';
   var W=typeof window==='undefined'?globalThis:window;
@@ -66,7 +66,7 @@
     }catch(e){ return null; }
   }
   function save(n,now){ try{ localStorage.setItem('cde_fit',JSON.stringify({l:n.l,s:n.s,t:now||Date.now()})); return true; }catch(e){ return false; } }
-  function keeps(lang){ return lang!=='es'&&lang!=='ar'; }
+  function keeps(lang){ return lang!=='ar'; }
   // the child as we know them now: the note, or the start for the grade chosen on the hub and this interface language
   function now(lang){ return keeps(lang)&&load()||start(get('cde_grade')||'',lang); }
 
