@@ -266,7 +266,7 @@ export default {
 
   // Privacy policy
   privacyTitle: 'Política de Privacidad',
-  privacyUpdated: "Última actualización: 1 de enero de 2027",
+  privacyUpdated: "Última actualización: 5 de enero de 2027",
   privacyDataTitle: 'Qué datos recopilamos',
   privacyDataDesc: "No hay cuentas ni registro. Para separar el progreso de hermanos en un mismo dispositivo puedes escribir un nombre de jugador (opcional para el primer jugador). El nombre se queda en el almacenamiento local de este navegador y nunca se nos envía. No pedimos correo electrónico ni otros datos de contacto.",
   privacyCookieTitle: 'Cookies y rastreo',
