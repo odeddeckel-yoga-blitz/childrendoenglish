@@ -297,7 +297,14 @@ describe('which game is offered', () => {
   });
 });
 
-describe('the privacy pages already say it', () => {
+describe('the privacy pages say it', () => {
+  // Owner, 2 January: the page says that the grade also sets the level a game starts at. The three sentences, whole.
+  it('English, Hebrew and Spanish: the grade is kept in the browser, the home page offers games by it, and games start at a level that fits it', () => {
+    expect(en).toContain('So are the grade you choose on the home page and the list of games played on this device with their last time, which the home page uses to offer them again, and games start at a level that fits the grade (\\"Not you? Start fresh\\" clears both).');
+    expect(he).toContain('כך גם הכיתה שבוחרים בדף הבית ורשימת המשחקים ששיחקו במכשיר הזה עם הזמן האחרון של כל משחק. דף הבית מציע לפיה את המשחקים שוב, והמשחקים מתחילים בשלב שמתאים לה. הכפתור \\"מישהו אחר? מתחילים מחדש\\" מוחק את שתיהן.');
+    expect(es).toContain('Si usas el sitio en inglés o en hebreo, tampoco se nos envían el grado escolar que eliges en la página de inicio ni la lista de juegos usados en este dispositivo, con la última vez que se jugó a cada uno: se guardan en tu navegador para volver a ofrecértelos, y los juegos empiezan en un nivel adecuado para ese grado; en esa página de inicio puedes borrar las dos cosas.');
+    expect(he.split('\n').find((l) => l.includes('privacyStorageDesc'))).not.toMatch(/\u05be/);   // no maqaf
+  });
   it('English, Hebrew and Spanish name the grade as kept in this browser and the level reached in each game; Arabic names neither, and nothing starts higher there', () => {
     expect(en).toMatch(/saved only in your browser's local storage and are not sent to us\. So are the grade you choose on the home page/);
     expect(en).toMatch(/The level reached in each game \(by topic, and by player when there is one\) is also kept in this browser only, so that the game goes on there next time/);
