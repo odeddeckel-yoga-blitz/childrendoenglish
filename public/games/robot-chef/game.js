@@ -5,7 +5,8 @@
    Rules kept here: one voice (one Audio element, never the device's voice); help gives the sound of a missing word, then its first
    letter, never the tile; an order that was not asked for is done, shown and taken back; no timer, no lives, nothing is lost.
    Level 1 (the order is only the food): a wrong food costs little. The robot says only its first part ("put the fish"), takes it
-   back at once and the request is heard again; the note and the words come only with the second wrong food of a request.
+   back at once and the request is heard again; the note and the words come only with the second wrong food of a request
+   (with the sound off the note comes at once: nothing else would say why the food went back).
    Progress and the shelf stay on the device (cde_rc).
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start / g_lvl / g_cmp @ robot-chef and
    ge @ robot-chef_next. Test contract: window.RC. */
@@ -262,7 +263,7 @@ function tapWord(k, w){
 function obey(){
   var L = level(), R = round(), before = K, order = P, j = R && C.judge(order, R, left, L, K), good = !!j && j.i != null, res = C.run(K, order), my = roundId;
   last = { text: C.sentence(order, K, L), clips: C.voiceOf(order, K) };
-  var cheap = !!R && !good && foodOnly(L);
+  var cheap = !!R && !good && foodOnly(L) && S.snd && !mute;   // no sound: nothing would say the request again, so the note says why
   if(R && !good){ wrongs++; undo = { K: before, later: !!j, soft: cheap && wrongs === 1 }; }
   K = res.K; if(res.id) touched = res.id;
   if(good){ left = left.filter(function(i){ return i !== j.i && j.also.indexOf(i) < 0; }); clueStep = 0; }

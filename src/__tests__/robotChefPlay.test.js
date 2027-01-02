@@ -177,6 +177,19 @@ describe('Robot Chef', () => {
     expect(RC().left).toEqual([0, 1]);
   });
 
+  it('level 1 with the sound off: nothing can say the request again, so the first wrong food already brings the note', () => {
+    load('en');
+    vi.advanceTimersByTime(2000);
+    $('#snd').click();
+    expect($('#wish').textContent).toBe('I want a banana, please.');
+    tapWord('fish');
+    expect(RC().K.items.map((i) => i.f)).toEqual(['fish']);
+    vi.advanceTimersByTime(8000);
+    expect(RC().K.items).toEqual([]);
+    expect($('#note').hidden).toBe(false);
+    expect(RC().roundKey).toBe('0:0');
+  });
+
   it('a pause gives the sound of a missing word, a second one its first letter, then quiet; no tile is tapped or marked', () => {
     load('en'); RC().go(1);
     vi.advanceTimersByTime(3000);
