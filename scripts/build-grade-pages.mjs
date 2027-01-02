@@ -7,7 +7,7 @@
 import { wordSetKit } from './build-unit-pages.mjs';
 import { join } from 'path';
 import process from 'process';
-import { gameForWordIds, gameFirstCard } from './game-first.mjs';
+import { gameForWordIds, gameFirstCard, gradeShelf, GRADE_SHELF_CSS } from './game-first.mjs';
 import { HE_GAMEFIRST_HOLD } from './he-gamefirst-hold.mjs';
 import { TNUFA6_HOLD, TNUFA_PATH } from '../src/data/tnufa6.js';
 import { FIRST_READING_PATH, FIRST_READING_UI } from '../src/data/firstReadingUi.js';
@@ -15,6 +15,8 @@ const ROOT = new URL('..', import.meta.url).pathname;
 // the same Hebrew 'play with these words' card the unit pages carry; none on pages whose title test is still reading (see the hold file)
 const gameFirstFor = (path, ids, content, root = ROOT, opts) => HE_GAMEFIRST_HOLD.has(path) && process.env.CDE_GAMEFIRST_NOHOLD !== '1' ? '' : gameFirstCard(gameForWordIds(root, ids.filter(Boolean), opts), { lang: 'he', scope: 'category', content });
 
+// grades 3-6: more games that fit the grade under the big card, four in all (see GRADE_SHELF)
+const withShelf = (n, card) => { const row = gradeShelf(n, card.match(/data-game-first="([^"]+)"/)?.[1] || ''); return row ? `${card}<style>${GRADE_SHELF_CSS}</style>${row}` : card; };
 const FIRST_READING = [FIRST_READING_PATH, FIRST_READING_UI.card]; // grades 1-2: ten stories a child can sound out
 const GRADES = [
   { n: 1, he: 'א׳', band: 'pre', half: 0, age: 'ages-6-8', note: 'בכיתה א׳ מכירים את האותיות ואת המילים הראשונות באנגלית: שומעים, מצביעים על תמונה ומשחקים. אין צורך לקרוא כדי להתחיל.',
@@ -76,7 +78,7 @@ export function buildGradePages({ SITE, distDir, writePage, escapeHtml, WORDS, c
         <p><strong>עוד לכיתה ${g.he}:</strong> ${more.join(' · ')} · <a href="/he/english-games/${g.age}/">משחקים לפי גיל</a></p>
         <p class="grade-nav">${GRADES.map((x) => x.n === g.n ? `<strong>כיתה ${x.he}</strong>` : `<a href="/he/grade-${x.n}/">כיתה ${x.he}</a>`).join(' · ')}</p>
       </div>`,
-      gameFirst: gameFirstFor(path, set.map((w) => w.wordId), `grade_${g.n}`, root, { spelling: g.n > 2 }), // grade 1 says "no reading needed"
+      gameFirst: withShelf(g.n, gameFirstFor(path, set.map((w) => w.wordId), `grade_${g.n}`, root, { spelling: g.n > 2 })), // grade 1 says "no reading needed"
       practiceKey: `grade-${g.n}`,
       faqPairs: [
         [`מה לומדים באנגלית בכיתה ${g.he}?`, g.note],
