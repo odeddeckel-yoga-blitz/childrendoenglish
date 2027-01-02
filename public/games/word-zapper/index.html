@@ -47,6 +47,8 @@
   #sayBtn:active{transform:translateY(2px);}
   #targetEn{font-size:clamp(30px,7.5vw,52px);line-height:1.05;}
   #targetHe{font-weight:600;direction:rtl;transition:opacity .4s;}
+  /* the line that says what to do (game.js askLine): one line beside the speaker on a 320 px phone too, so the box keeps its height */
+  [data-page] #targetHe.ask{font-size:clamp(12px,3.9vw,16px);white-space:nowrap;}
   #combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,34px);letter-spacing:1px;opacity:0;transition:opacity .25s;
     pointer-events:none;z-index:25;white-space:nowrap;}
   #flash{position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none;z-index:15;transition:opacity .35s;}

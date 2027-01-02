@@ -116,9 +116,17 @@ test('word-zapper and spelling-forge show no Hebrew in English, the gloss in he 
     await page.goto(`/games/word-zapper/index.html?lang=${lang}`);
     await page.click('#startBtn');
     await page.waitForFunction(() => WZ.dbg.targetWord(), null, { timeout: 15000 });
-    const he = await page.locator('#targetHe').textContent();
-    if (lang === 'en') expect(he).not.toMatch(/[֐-׿]/);
-    else expect(he).toMatch(/[֐-׿]/);
+    // 01-02: the meaning comes about 2.5 s after the word (the child works from the English word first); until then the line says
+    // what to do, in the interface language. So the gloss is asked for by name, not by "some Hebrew on the line".
+    if (lang === 'en') {
+      await page.waitForTimeout(3200);
+      expect(await page.locator('#targetHe').textContent()).not.toMatch(/[֐-׿]/);
+      expect(await page.evaluate(() => WZ.dbg.meaningShown())).toBe(false);
+    } else {
+      expect(await page.evaluate(() => WZ.dbg.meaningShown())).toBe(false);
+      await page.waitForFunction(() => WZ.dbg.meaningShown(), null, { timeout: 8000 });
+      expect(await page.locator('#targetHe').textContent()).toMatch(/[֐-׿]/);
+    }
     await page.goto(`/games/spelling-forge/index.html?lang=${lang}`);
     await page.click('#startBtn');
     await page.waitForFunction(() => window.SF && !!SF.dbg.word);
