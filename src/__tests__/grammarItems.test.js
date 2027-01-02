@@ -190,7 +190,7 @@ describe('grammar topic pages', () => {
   it('grade label, a 3–5 line rule, the game link in the page language, a printable sheet and its key', () => {
     for (const t of GRAMMAR_TOPICS) for (const lang of ['en', 'he', 'es']) {
       const html = pages.get(grammarPath(t, lang));
-      if (lang === 'he') expect(html).toContain('לכיתות ד׳–ו׳');
+      if (lang === 'he') expect(html).toContain('לכיתות ג׳–ו׳');
       if (lang === 'es') expect(html).toContain('Primaria');
       const rule = html.match(/<section class="gbox rule"[\s\S]*?<\/ul>/)[0];
       const lines = (rule.match(/<li>/g) || []).length;
