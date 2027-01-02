@@ -73,6 +73,9 @@ async function walk(page, id, lang, grade = '') {
       if (next ? !await page.waitForFunction(`(${g.key})() !== ${JSON.stringify(was)}`, null, { timeout: 9000 }).then(() => true, () => false) : !await c.round()) found.add('360 wrong | wrong answer: the game does not go on');
     }
   } else found.add('360 play | play: a right answer by touch does nothing');
+  // a grade's start: the first screens are what is new there. The cards after them are walked from level 1 above; here a game may
+  // begin on its last level, where the first card is already the end
+  if (grade) { for (const e of errors) found.add(`page error | ${e}`); return { found: [...found].sort(), missed: ['start', 'play'].filter((x) => !seen.has(x)) }; }
   if (g.runs) {
     if (g.last) { await page.evaluate(`(${g.last})()`); await c.playOn(); }
     // a good run ends on the next game; the one after it is lost at once, and there "again" leads
@@ -123,8 +126,8 @@ Object.keys(GAMES).flatMap((id) => ['en', 'he', 'es'].map((lang) => [id, lang]))
 });
 
 // A child who chose a grade on the home page starts some games above level 1 (src/data/gameHub.js `from`, public/games/grade-start.js).
-// Every screen must hold there too: the row of levels under Start, the longer sentences of the upper levels. Each game that starts
-// higher for some grade is walked once, for the oldest grade it has a level for; the language takes turns.
+// The first screens must hold there too: the row of levels under Start, the longer sentences of an upper level, a wrong answer there.
+// Each game that starts higher for some grade is walked that far once, for the oldest grade it has a level for; the language takes turns.
 const HIGHER = Object.keys(GAMES).map((id) => [id, START_KEYS.filter((k) => firstLevel(id, k) > 1).at(-1)]).filter(([, k]) => k);
 test('the games that start higher for a grade are on the list', () => { once(0); expect(HIGHER.length).toBeGreaterThanOrEqual(12); expect(HIGHER.map(([id]) => id)).toEqual(expect.arrayContaining(['robot-chef', 'three-blue-cats', 'treasure-map', 'spelling-forge', 'word-zapper'])); });
 HIGHER.forEach(([id, grade], n) => {
@@ -133,11 +136,11 @@ HIGHER.forEach(([id, grade], n) => {
     once(n);
     test.setTimeout(120000);
     const r = await walk(page, id, lang, grade);
-    // it did open there: the place the game kept, or the level on the screen
+    // it did open there: the place the game kept, or the level this run began at (no level has ended yet)
     const at = await page.evaluate((game) => { const own = { 'three-blue-cats': 'cde_tbc', 'robot-chef': 'cde_rc', 'treasure-map': 'cde_tm', 'who-is-it': 'cde_wi' }[game]; return own ? JSON.parse(localStorage.getItem(own) || '{}').lvl + 1 : window.CDE_GO.from() + 1; }, id);
-    expect(at, 'the level it started at').toBeGreaterThanOrEqual(firstLevel(id, grade));
+    expect(at, 'the level it started at').toBe(firstLevel(id, grade));
     const mine = (l) => l.filter((k) => k.game === id && (!k.lang || k.lang.includes(lang)));
-    expect([...verdict(r.found, mine(KNOWN).flatMap((k) => k.faults)), ...verdict(r.missed.map((s) => `nobody saw the screen "${s}"`), mine(UNREACHED).flatMap((k) => k.states).map((s) => `nobody saw the screen "${s}"`))]).toEqual([]);
+    expect([...verdict(r.found, mine(KNOWN).flatMap((k) => k.faults)), ...r.missed.map((s) => `nobody saw the screen "${s}"`)]).toEqual([]);
   });
 });
 
