@@ -1,7 +1,9 @@
 /* Missing Letter (/games/missing-letter/, wave 1, 11-07). A picture, the word spoken (/audio/<word>.mp3, Piper TTS,
    via word-audio.js) and the word with one letter missing (c_t). The child taps the missing letter.
    Level 1: the short vowel of a 3-letter word (3 vowel buttons; audio = the vowel-checked /audio/cvc/ clips).
-   Level 2: the first or last letter; the decoys are its look-alike / sound-alike group (b d p · m n w · c k s).
+   Level 2: the first or last letter; the decoys are its look-alike / sound-alike group (b d p · m n w). A c or k that
+   sounds /k/ gets g and s, never the other of c / k: cat and "kat" sound the same and the picture cannot tell (review 01-02;
+   Beginning Sounds keeps C and K apart for the same reason).
    Level 3: a letter inside a 4–6 letter word; a vowel gap gets vowel decoys, a consonant gap its group's letters.
    Oracle rules (asserted in e2e/missing-letter.spec.js over many deals):
    · a decoy never spells another word of this game (cap/cup, net/nut) or a word on BLOCK (rude words, words the
@@ -18,7 +20,7 @@ var T=function(k){ return window.CDE_T?window.CDE_T(k):k; };
 var LANG=window.CDE_LANG||'en';
 var ID='missing-letter';
 
-var GROUPS={V:'aeiou',BDP:'bdp',MN:'mnw',CK:'cks'};
+var GROUPS={V:'aeiou',BDP:'bdp',MN:'mnw',CK:'cks',CG:'cgs',KG:'kgs'};
 // [word, gap index, letter group] — words = CDE app words with a picture and audio (checked in the spec)
 var LEVELS=[
   // Level 1 is an ear test for the short vowel, so it plays the vowel-checked clips in /audio/cvc/ (Read It!'s set:
@@ -34,14 +36,14 @@ var LEVELS=[
     ['nut',0,'MN'],['nurse',0,'MN'],['nail',0,'MN'],['wolf',0,'MN'],['worm',0,'MN'],['wall',0,'MN'],['watch',0,'MN'],['water',0,'MN'],['wagon',0,'MN'],
     ['drum',3,'MN'],['hen',2,'MN'],['sun',2,'MN'],['pen',2,'MN'],['van',2,'MN'],['fan',2,'MN'],['jam',2,'MN'],['can',2,'MN'],['moon',3,'MN'],
     ['broom',4,'MN'],['queen',4,'MN'],['lemon',4,'MN'],['lion',3,'MN'],
-    ['cat',0,'CK'],['cup',0,'CK'],['cap',0,'CK'],['can',0,'CK'],['car',0,'CK'],['cake',0,'CK'],['comb',0,'CK'],['corn',0,'CK'],['cave',0,'CK'],
-    ['candle',0,'CK'],['carrot',0,'CK'],['camel',0,'CK'],['kite',0,'CK'],['king',0,'CK'],['key',0,'CK'],['kiwi',0,'CK'],['kettle',0,'CK'],
-    ['koala',0,'CK'],['kayak',0,'CK']]},
+    ['cat',0,'CG'],['cup',0,'CG'],['cap',0,'CG'],['can',0,'CG'],['car',0,'CG'],['cake',0,'CG'],['comb',0,'CG'],['corn',0,'CG'],['cave',0,'CG'],
+    ['candle',0,'CG'],['carrot',0,'CG'],['camel',0,'CG'],['kite',0,'KG'],['king',0,'KG'],['key',0,'KG'],['kiwi',0,'KG'],['kettle',0,'KG'],
+    ['koala',0,'KG'],['kayak',0,'KG']]},
   {id:'middle', opts:4, items:[
     ['lemon',1,'V'],['camel',1,'V'],['robot',1,'V'],['tiger',1,'V'],['wagon',1,'V'],['hippo',1,'V'],['rabbit',1,'V'],['carrot',1,'V'],
     ['pencil',1,'V'],['monkey',1,'V'],['button',1,'V'],['tomato',3,'V'],['dragon',2,'V'],['lizard',1,'V'],['spider',2,'V'],
     ['zebra',2,'BDP'],['robot',2,'BDP'],['spider',3,'BDP'],['panda',3,'BDP'],['table',2,'BDP'],['lemon',2,'MN'],['tomato',2,'MN'],
-    ['banana',2,'MN'],['pencil',3,'CK'],['donkey',3,'CK'],['monkey',3,'CK']]}
+    ['banana',2,'MN'],['donkey',3,'KG'],['monkey',3,'KG']]}   // no pencil c: 'pensil' sounds the same (review 01-02)
 ];
 // A decoy may never make one of these: this game's own words (cap/cup), rude or unkind words, a word the picture
 // could also be, and (level 3) the dictionary words a decoy would otherwise make — level 3 decoys are non-words.
@@ -78,11 +80,15 @@ function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.classNam
 function elh(tag,cls,html){ var n=document.createElement(tag); if(cls) n.className=cls; n.innerHTML=html; return n; }
 var IC=window.CDE_IC||function(){ return ''; };
 
-// the letters that may stand in the gap besides the answer
+// the letters that may stand in the gap besides the answer. An o that sounds like the u of sun (monkey, honey) never gets
+// u against it: a child who answers by ear would be marked wrong.
+var SOUNDS_U=' monkey honey dozen gloves money mother brother ';
 function decoys(it){
-  if(it[3]) return it[3].split('');   // checked when items.js was made
-  var w=it[0], i=it[1], c=w[i];
-  return GROUPS[it[2]].split('').filter(function(l){ return l!==c && !BLOCK[w.slice(0,i)+l+w.slice(i+1)]; });
+  var w=it[0], i=it[1], c=w[i], ds;
+  if(it[3]) ds=it[3].split('');   // checked when items.js was made
+  else ds=GROUPS[it[2]].split('').filter(function(l){ return l!==c && !BLOCK[w.slice(0,i)+l+w.slice(i+1)]; });
+  if(c==='o'&&SOUNDS_U.indexOf(' '+w+' ')>=0) ds=ds.filter(function(l){ return l!=='u'; });
+  return ds;
 }
 // one dealt round: the item + its shuffled buttons (the right one at a uniform random place)
 // (a 3-letter group always gives 3 buttons: level 3 consonant gaps)
@@ -93,7 +99,7 @@ function deal(lv,it){
 }
 // 8 rounds, no word twice; level 2 takes turns between its letter groups, level 3 between vowel and consonant gaps
 function plan(li){
-  var lv=levelOf(li), key=function(it){ return li===2?(it[2]==='V'?'V':'C'):it[2]; };
+  var lv=levelOf(li), key=function(it){ return li===2?(it[2]==='V'?'V':'C'):/^(CG|KG)$/.test(it[2])?'CK':it[2]; };
   var by={}, order=[];
   shuffle(lv.items).forEach(function(it){ var k=key(it); if(!by[k]){ by[k]=[]; order.push(k); } by[k].push(it); });
   order=shuffle(order);
