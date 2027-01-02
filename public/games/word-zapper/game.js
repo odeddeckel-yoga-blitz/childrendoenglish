@@ -16,9 +16,9 @@ function L10N(k,d){try{var v=window.CDE_T&&window.CDE_T(k);return v!=null?v:d;}c
      for one word cost a shield (tapping everything used to be free);
      the TARGET picture reaching the ground costs one of 3 shields;
      0 = game over. Level 1 stays without this price
-   - the meaning (he / es) stands under a new word, comes late for a
-     word that was right twice and stays away for one that is known;
-     a miss brings it back
+   - the meaning (he / es) comes only after 2.5 s without a right tap
+     (the word is said again then) and stays away for a known word;
+     a miss brings it at once. Until then the line says what to do
    - two-way adaptive: 4 fast correct → faster + more pictures +
      harder words; any miss → rubber-band down
    ============================================================ */
@@ -304,17 +304,21 @@ function readKnows(){
   }catch(e){ /* storage blocked: this run only */ }
 }
 function learned(id,ok){ KNOWS[id]=ok?Math.min(3,(KNOWS[id]||0)+1):0; }
-let glossT=null;
-function showGloss(text,wait){
-  const he=$('targetHe'); if(!he) return; clearTimeout(glossT);
-  he.textContent=text||'\u00a0'; he.style.opacity=wait?0:1;
-  if(wait>0) glossT=setTimeout(()=>{ he.style.opacity=1; },wait);
-}
+/* The line under the English word (01-02). The child works from the English word first, seen and heard: at first the line says
+   what to do ("Listen first, then tap", the game's own words; nothing while the sound is off). The meaning (he / es) comes only
+   after MEANING_MS of game time without a right tap, and then the word is said again, or at once after a miss; a known word never
+   gets it by time. Before, the meaning stood there the moment a new word was called, so a child could read it and tap the picture
+   without any English. */
+const MEANING_MS=2500;
+const meaningOf=w=>window.CDE_GLOSS&&w?CDE_GLOSS(w):'';
+function setLine(text,ask){ S.asking=!!ask; const he=$('targetHe'); if(he){ he.textContent=text||'\u00a0'; he.style.opacity=1; he.classList.toggle('ask',!!ask); } }
+function askLine(){ setLine(muted?'':L10N('careful','Listen first, then tap'),true); }
+function showMeaning(word){ S.meaningAt=0; const m=meaningOf(word); if(m) setLine(m); else askLine(); return !!m; }
 /* ---------------- rounds ---------------- */
 function announce(word){
-  S.target=word; S.targetAt=NOW(); lastTargetId=word.id;
+  S.target=word; S.targetAt=NOW(); lastTargetId=word.id; S.meaningAt=0;
   const en=$('targetEn'), he=$('targetHe');
-  const lang=window.CDE_LANG||'en', meaning=(window.CDE_GLOSS?CDE_GLOSS(word):'');
+  const lang=window.CDE_LANG||'en', meaning=meaningOf(word);
   if(WORDMODE()){
     /* reading: never show the English — he/es see the meaning, en hears it */
     if(lang==='en'){ if(en) en.innerHTML=CDE_IC('volume-2')+' ?'; if(he) he.textContent=L10N('findWord','Find the word you hear'); speak(word.en); }
@@ -322,10 +326,12 @@ function announce(word){
     return;
   }
   if(en) en.textContent=word.en;
-  const k=KNOWS[word.id]||0;
-  showGloss(meaning,k>=3?-1:k===2?2500:0);     // known: no translation; nearly: it comes only when the child needs longer
+  askLine();
+  if(meaning&&(KNOWS[word.id]||0)<3) S.meaningAt=S.targetAt+MEANING_MS;   // known: no meaning unless the child misses
   speak(word.en);
 }
+/* the meaning is due (update() looks every frame; game time, so a paused game waits too): shown, and the word said again */
+function meaningDue(){ if(S.meaningAt&&S.target&&NOW()>=S.meaningAt&&showMeaning(S.target)) speak(S.target.en); }
 function newRound(){
   S.wmMiss=false; S.wrongTaps=0;
   /* half the time promote an existing high-up distractor to target (so "newest
@@ -378,7 +384,7 @@ function zap(sp){
 }
 function miss(sp){
   S.wmMiss=true; S.wrongTaps++;
-  if(S.target){ learned(S.target.id,false); if(!WORDMODE()) showGloss(window.CDE_GLOSS?CDE_GLOSS(S.target):''); }
+  if(S.target){ learned(S.target.id,false); if(!WORDMODE()) showMeaning(S.target); }
   S.streak=0; S.combo=0; S.fastStreak=0;
   S.speedMul=Math.max(0.65,S.speedMul*0.94);               // rubber-band down
   sp.flashT=0.7;
@@ -458,6 +464,7 @@ function update(dt){
   for(const s of S.sprites){ s.y+=s.v*S.speedMul*dt; s.wob+=dt*2.2; if(s.flashT>0)s.flashT-=dt; }
   for(const s of [...S.sprites]) if(s.y>=g.lineY-s.size/2+6) leak(s);
   if(!S.playing) return;
+  meaningDue();
   for(const p of S.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(!p.txt)p.vy+=150*dt; p.life-=dt; }
   S.parts=S.parts.filter(p=>p.life>0);
   S.shake*=Math.pow(0.0003,dt); if(S.shake<0.3)S.shake=0;
@@ -572,7 +579,7 @@ function start(){
   if(OLD_TOPICS.includes(V.topic)) learnBeacon('zv', V.mode+'-'+V.topic);   // no new names: a topic added 12-25 counts as g_start only
   Object.assign(S,{ playing:true, sprites:[], parts:[], shake:0,
     score:0, shields:3, tier:1, streak:0, combo:0, fastStreak:0,
-    speedMul:1, spawnT:0, spawnInt:2.6, target:null, targetAt:0, zapped:0, wrongTaps:0 });
+    speedMul:1, spawnT:0, spawnInt:2.6, target:null, targetAt:0, meaningAt:0, asking:false, zapped:0, wrongTaps:0 });
   S.runStartBest=S.best; readKnows();
   show('play'); updateHUD();
   const en=$('targetEn'), he=$('targetHe');
@@ -600,12 +607,13 @@ function gameOver(){
 const WZ={
   start,
   say(){ if(S.target) speak(S.target.en,true); },
-  toggleMute(){ muted=!muted; const m=$('mutePill'); if(m) m.innerHTML=muted?CDE_IC('volume-x'):CDE_IC('volume-2'); if(muted){ try{ speechSynthesis.cancel(); }catch(e){} } },
+  toggleMute(){ muted=!muted; const m=$('mutePill'); if(m) m.innerHTML=muted?CDE_IC('volume-x'):CDE_IC('volume-2'); if(muted){ try{ speechSynthesis.cancel(); }catch(e){} } if(S.asking&&S.playing) askLine(); },
   dbg:{
     get screen(){ return S.screen; }, get playing(){ return S.playing; },
     get score(){ return S.score; }, get shields(){ return S.shields; },
     get tier(){ return S.tier; }, get spriteCount(){ return S.sprites.length; },
     get streak(){ return S.streak; }, knows(id){ return KNOWS[id]||0; },
+    meaningShown(){ const m=meaningOf(S.target); return !!m&&!S.asking&&($('targetHe')||{}).textContent===m; },
     tapForTest(x,y){ tap(x,y); }, spritesForTest(){ return S.sprites.map(s=>({x:s.x,y:s.y,id:s.word.id,right:s.isTarget})); },
     get variant(){ return V.mode+'-'+V.topic; },
     spriteTopics(){ return S.sprites.map(s=>V.topic==='things'||!s.word.t?s.word.topic:s.word.t); },

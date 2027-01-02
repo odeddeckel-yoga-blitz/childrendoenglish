@@ -41,20 +41,22 @@ describe('a wrong tap matters a little', () => {
   });
 });
 
-describe('the meaning stands under new words only', () => {
-  const seen = () => { const e = document.getElementById('targetHe'); return e.style.opacity !== '0' && e.textContent.trim() !== ''; };
+// 01-02: the meaning no longer stands under a new word at once (a child read it and tapped without any English): it comes late
+// under every word that is not known yet (zapperNeedsEnglish.test.js has the whole rule).
+describe('the meaning comes late, and not at all under a known word', () => {
+  const seen = () => window.WZ.dbg.meaningShown();
   const untilTarget = async (id) => { for (let i = 0; i < 80 && window.WZ.dbg.targetWord() !== id; i++) { window.WZ.dbg.solveForTest(); await tick(400); } expect(window.WZ.dbg.targetWord()).toBe(id); };
-  it.each(['he', 'es'])('%s: shown at first, late after two right answers, away after three, back after a miss', async (lang) => {
+  it.each(['he', 'es'])('%s: late at first and after two right answers, away after three, back after a miss', async (lang) => {
     openGame('word-zapper', `?lang=${lang}&words=cup,key,hat,bed`).start(); await tick(600);
     const met = {};
     for (let i = 0; i < 40; i++) {
       const id = window.WZ.dbg.targetWord(), n = met[id] || 0; expect(window.WZ.dbg.knows(id)).toBe(Math.min(3, n));
-      expect(seen(), `${id} ${n}`).toBe(n < 2);
-      if (n === 2) { await tick(2600); expect(seen()).toBe(true); }
+      expect(seen(), `${id} ${n}`).toBe(false);
+      if (n === 0 || n === 2) { await tick(2600); expect(seen(), `${id} ${n}, 2.6 s later`).toBe(true); }
       window.WZ.dbg.solveForTest(); met[id] = n + 1; await tick(400);
       if (!window.WZ.dbg.playing) window.WZ.start();
     }
-    await untilTarget('hat'); expect(seen()).toBe(false);
+    await untilTarget('hat'); await tick(2600); expect(seen()).toBe(false);
     window.WZ.dbg.wrongForTest(); expect(seen()).toBe(true); expect(window.WZ.dbg.knows('hat')).toBe(0);
   });
   it('what the site already knows about the words counts: three right answers in other games', async () => {
