@@ -53,11 +53,12 @@ window.TBC_CORE = (function(){
 
   // does this word belong to the wish? A wish may take any of several words ("something to eat"): then g holds a list.
   function wants(g, k, w){ return !!g[k] && (g[k] instanceof Array ? g[k].indexOf(w) >= 0 : g[k] === w); }
-  // the first word of the wish the world does not show yet: { k, w } or null. "a frog" = one frog.
+  // the first word of the wish the world does not show yet: { k, w } or null. "a frog" = one frog, both ways: an order with
+  // no number shows one, so it meets a wish for "one" ("Only one egg" after "five" is tapped off again).
   function missing(P, g){
     for(var i = 0; i < ORDER.length; i++){
-      var k = ORDER[i];
-      if(g[k] ? !wants(g, k, P[k]) : (k === 'num' && count(P) > 1)) return { k: k, w: g[k] instanceof Array ? g[k][0] : g[k] || 'one' };
+      var k = ORDER[i], v = k === 'num' && !P.num ? 'one' : P[k];
+      if(g[k] ? !wants(g, k, v) : (k === 'num' && count(P) > 1)) return { k: k, w: g[k] instanceof Array ? g[k][0] : g[k] || 'one' };
     }
     return null;
   }
@@ -69,6 +70,7 @@ window.TBC_CORE = (function(){
   function pieces(w, P){
     var list = w.k ? [w.k] : [], out = [], at = 0, m, re;
     ORDER.forEach(function(k){ if(P[k] && (w.g[k] || k === 'num')) list = list.concat(forms(k, P[k])); });
+    if(P.thing && !P.num && wants(w.g, 'num', 'one')) list.push('one');   // one egg shown without the tile "one"
     if(!list.length) return [[w.en, 0]];
     re = new RegExp('\\b(' + list.sort(function(a, b){ return b.length - a.length; }).join('|') + ')\\b', 'gi');
     while((m = re.exec(w.en))){ if(m.index > at) out.push([w.en.slice(at, m.index), 0]); out.push([m[0], 1]); at = m.index + m[0].length; }
