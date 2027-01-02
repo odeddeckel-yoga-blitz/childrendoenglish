@@ -12,6 +12,7 @@ import { isSoundEnabled } from '../utils/storage';
 import useSoundFallback from '../hooks/useSoundFallback';
 import { HINT_EXTRA_MS } from '../utils/l1Hint';
 import useL1Hint from '../hooks/useL1Hint';
+import useWordSound from '../hooks/useWordSound';
 import MissHelp from './MissHelp';
 
 /**
@@ -34,7 +35,7 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
   const [typed, setTyped] = useState([]); // spell: tile ids in order
   const [tries, setTries] = useState(0);
   const begun = useRef(false);
-  const timer = useRef(null);
+  const { sayLater, goOn } = useWordSound(`${phase}:${i}`);
   const { hint: l1Hint, onResult: noteL1, clearHint } = useL1Hint(stats.wordProgress, lang);
 
   const word = run.current[i];
@@ -57,8 +58,6 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
     return () => { alive = false; };
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps -- once per question
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
   const finish = useCallback((newResults, newScore) => {
     setPhase('summary');
     sendLearn('quiz_done', 'today');
@@ -76,12 +75,12 @@ export default function TodayRun({ words, stats, lang = 'en', canRead = true, on
     setAnswered(correct ? 'correct' : 'wrong');
     const hint = noteL1(word, correct);
     if (correct) { playSound('correct'); haptic('success'); speakWord(word.word); }
-    else { playSound('wrong'); haptic('error'); setTimeout(() => speakWord(word.word), 600); }
-    timer.current = setTimeout(() => {
+    else { playSound('wrong'); haptic('error'); sayLater(word.word, 600); }
+    goOn(correct ? 1200 : 2200 + (hint ? HINT_EXTRA_MS : 0), () => {
       if (i + 1 >= total) finish(newResults, newScore);
       else setI(i + 1);
-    }, correct ? 1200 : 2200 + (hint ? HINT_EXTRA_MS : 0));
-  }, [word, results, score, onAnswer, probe, i, total, finish, noteL1]);
+    });
+  }, [word, results, score, onAnswer, probe, i, total, finish, noteL1, sayLater, goOn]);
 
   const choose = (opt) => { if (answered) return; setPicked(opt.id); record(opt.id === word.id, opt.id); };
 

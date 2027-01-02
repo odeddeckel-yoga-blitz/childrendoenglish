@@ -16,7 +16,7 @@
     <link rel="alternate" hreflang="x-default" href="https://childrendoenglish.com/" />
 
     <!-- PWA -->
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#fff8e8" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Kids English" />
@@ -202,48 +202,34 @@
       }
     }
     </script>
-      <!-- /app?practice=… opened from the hub: cream from the first moment (public/practice-first.js, src/practice.css) -->
-      <style>.practice-look,.practice-look body{background:#fff8e8}.practice-look [data-shell]{visibility:hidden}</style>
+      <!-- The faces and the look of the first screens (src/start.css), in the page itself so the first picture has them. The small
+           script marks what is known before the app has loaded: a practice link, the night colours, a player, the language. -->
+      <style>%START_CSS%</style>
       <script src="/practice-first.js"></script>
       <script defer src="/land-beacon.js"></script>
       <script type="module" src="/cc-init.js"></script>
   </head>
   <body>
     <div id="root">
-      <!-- Static shell: renders at FCP, replaced by React on mount.
-           Mirrors the FIRST-VISIT hydrated screen (LandingPage.jsx hero) at the
-           same above-the-fold geometry — the shell previously mimicked the
-           returning-user home screen, so every first visit (incl. Lighthouse)
-           swapped layouts on hydration → mobile CLS 0.325. Keep sizes/spacing
-           in sync with LandingPage.jsx if that hero changes. -->
-      <div data-shell style="min-height:100vh;background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 40%,#f5f3ff 70%,#fef3c7 100%);padding-bottom:env(safe-area-inset-bottom)">
-        <a href="#main-content" class="sr-only">Skip to content</a>
-        <main id="main-content" style="max-width:32rem;margin:0 auto;padding:1.5rem 1rem;font-family:system-ui,-apple-system,sans-serif" tabindex="-1">
-          <div style="display:flex;justify-content:flex-end">
-            <span style="display:inline-flex;align-items:center;gap:0.375rem;padding:0.375rem 0.75rem;border-radius:0.75rem;background:rgba(255,255,255,0.6);border:1px solid #e2e8f0;color:#475569;font-size:0.875rem;font-weight:500;line-height:1.25rem">עברית</span>
+      <!-- The picture before the app has loaded: the start page down to the language tiles, with the same tags and classes as
+           LandingPage.jsx (startLook.test.jsx compares them), so nothing moves when the app takes over. A child who has a player,
+           and a Hebrew or Spanish reader, see only the logo until the app is there (public/practice-first.js). -->
+      <div data-shell class="app-bg">
+        <main id="main-content" class="hb" tabindex="-1">
+          <div class="hh">
+            <a class="logo" href="/"><span aria-hidden="true">%PIC:talk%</span><span lang="en" dir="ltr">Children Do English</span></a>
+            <div class="site-head" role="navigation" aria-label="Main"><a href="/games/">Games</a><a href="/games/#topics">Topics</a><a href="/app?practice=mix">Learn words</a><a href="/teachers/">Teachers</a></div>
+            <span class="pick"><div class="relative"><span class="lng">%GLOBE%<span class="n">English</span></span></div></span>
           </div>
-          <section style="margin-top:4rem;text-align:center">
-            <div style="display:flex;justify-content:center;color:#2563eb"><svg stroke-width="1.75" aria-hidden="true" focusable="false" style="width:4rem;height:4rem;vertical-align:0;flex:none"><use href="/icons.svg#i-book-open"/></svg></div>
-            <h1 style="margin:1.5rem 0 0;font-size:1.875rem;line-height:1.25;font-weight:900;color:#1e293b">English Vocabulary for Kids — Free &amp; Fun</h1>
-            <p style="margin:1.5rem auto 0;max-width:28rem;color:#64748b;font-size:1.125rem;line-height:1.75rem">Free vocabulary app for kids ages 6-12. No ads, no signup.</p>
-            <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:center;gap:0.75rem">
-              <span style="display:inline-flex;align-items:center;gap:0.375rem;padding:0.375rem 0.75rem;border-radius:9999px;background:#eff6ff;color:#1d4ed8;font-size:0.875rem;font-weight:500;line-height:1.25rem"><svg aria-hidden="true" focusable="false" style="width:1em;height:1em;vertical-align:-.15em;flex:none"><use href="/icons.svg#i-book-open"/></svg> %WORD_COUNT%+ Words</span>
-              <span style="display:inline-flex;align-items:center;gap:0.375rem;padding:0.375rem 0.75rem;border-radius:9999px;background:#eff6ff;color:#1d4ed8;font-size:0.875rem;font-weight:500;line-height:1.25rem"><svg aria-hidden="true" focusable="false" style="width:1em;height:1em;vertical-align:-.15em;flex:none"><use href="/icons.svg#i-tag"/></svg> 13 Categories</span>
-              <span style="display:inline-flex;align-items:center;gap:0.375rem;padding:0.375rem 0.75rem;border-radius:9999px;background:#eff6ff;color:#1d4ed8;font-size:0.875rem;font-weight:500;line-height:1.25rem"><svg aria-hidden="true" focusable="false" style="width:1em;height:1em;vertical-align:-.15em;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg> %STEP_COUNT%-Step Ladder</span>
-            </div>
-            <div style="margin:1.5rem auto 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;max-width:28rem">
-              <div style="background:rgba(255,255,255,0.7);border:2px solid transparent;border-radius:1rem;padding:1rem;text-align:center">
-                <span style="display:block;margin-top:0.5rem;font-weight:700;color:#1e293b;font-size:0.875rem;line-height:1.25rem">English</span>
-                <span style="display:block;margin-top:0.5rem;color:#64748b;font-size:0.75rem;line-height:1rem">Learn vocabulary in English</span>
+          <section>
+            <h1>English Vocabulary for Kids — Free &amp; Fun</h1>
+            <p class="lead">Free vocabulary app for kids ages 6-12. No ads, no signup.</p>
+            <div class="now hero" style="--c:#ffe9a3">
+              <div>
+                <p class="facts"><span>%WORD_COUNT%+ Words</span><span>13 Categories</span><span>%STEP_COUNT%-Step Ladder</span></p>
+                <span class="btn">%PLAY% Start</span>
               </div>
-              <div style="background:rgba(255,255,255,0.7);border:2px solid transparent;border-radius:1rem;padding:1rem;text-align:center" dir="rtl">
-                <span style="display:block;margin-top:0.5rem;font-weight:700;color:#1e293b;font-size:0.875rem;line-height:1.25rem">עברית</span>
-                <span style="display:block;margin-top:0.5rem;color:#64748b;font-size:0.75rem;line-height:1rem">ממשק מלא בעברית</span>
-              </div>
-              <div style="background:rgba(255,255,255,0.7);border:2px solid transparent;border-radius:1rem;padding:1rem;text-align:center">
-                <span style="display:block;margin-top:0.5rem;font-weight:700;color:#1e293b;font-size:0.875rem;line-height:1.25rem">Español</span>
-                <span style="display:block;margin-top:0.5rem;color:#64748b;font-size:0.75rem;line-height:1rem">Interfaz en español</span>
-              </div>
+              <div class="stk" aria-hidden="true"><span>%PIC:cat%</span><span>%PIC:apple%</span><span>%PIC:boat%</span></div>
             </div>
           </section>
         </main>

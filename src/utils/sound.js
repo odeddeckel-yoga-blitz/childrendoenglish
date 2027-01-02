@@ -142,7 +142,7 @@ export const whenWordAudioDone = (capMs, cb) => {
   if (!clipOn && !tts()) { cb(); return; } // nothing (audibly) playing: no wait
   // Wait only for what is LEFT of the clip, and stop waiting if playback stalls: a device with no audio output
   // (CI 11-07) never ends the clip, and each question then waited the whole cap.
-  const left = clipOn && Number.isFinite(a.duration) ? Math.max(0, (a.duration - a.currentTime) * 1000 + 120) : capMs;
+  const left = clipOn && Number.isFinite(a.duration) ? Math.max(0, ((a.duration - a.currentTime) / (a.playbackRate || 1)) * 1000 + 120) : capMs; // the slow button: 0.75
   let poll = null, lastT = clipOn ? a.currentTime : -1, still = 0;
   const done = () => {
     clearTimeout(cap); clearInterval(poll);
@@ -168,10 +168,12 @@ export const speakWord = async (text) => {
   const played = await playWordFile(text);
   if (played) return true;
   if (played === null) return null; // replaced by a newer word or stopped: no fallback, nothing to report
+  const gen = wordGen;
 
   // If TTS status unknown, try initializing first
   if (ttsAvailable === null) {
     await initTTS();
+    if (gen !== wordGen) return null; // the voices took seconds to load, and the child has moved on
   }
   if (!ttsAvailable) return false;
 

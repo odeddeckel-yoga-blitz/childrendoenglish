@@ -3,6 +3,7 @@ import { ArrowLeft, Star, Volume2, Image as ImageIcon, Frown, ThumbsUp } from 'l
 import { getDistractors } from '../data/words';
 import { t, gloss, isRTL } from '../utils/i18n';
 import { speakWord, playSound } from '../utils/sound';
+import useWordSound from '../hooks/useWordSound';
 import { sendLearn, sendLearnBatch } from '../utils/learnBeacon';
 
 // Word-of-the-day CHECK (owner, 2026-10-10): a passive word card tells us
@@ -30,6 +31,7 @@ function shuffle(arr) {
 export default function WordCheck({ word, lang = 'en', canRead = true, onDone }) {
   const steps = !canRead ? STEPS_PREREADER : lang === 'en' && tellsAnswer(word) ? STEPS_NO_MEANING : STEPS_READER;
   const [i, setI] = useState(0);
+  useWordSound(i);
   const [picked, setPicked] = useState(null);
   const [results, setResults] = useState([]);
   const [fb, setFb] = useState(null);

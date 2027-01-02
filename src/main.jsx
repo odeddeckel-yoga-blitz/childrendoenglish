@@ -5,6 +5,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
 import './practice.css';
 import { installDomTranslateGuard, pageTranslated } from './utils/domTranslateGuard';
+import { loadLocale } from './utils/i18n';
+import { firstLang } from './utils/storage';
 
 installDomTranslateGuard();
 
@@ -39,10 +41,16 @@ const rootLang = (() => {
   return ['he', 'es'].includes(q.slice(0, 2)) ? q.slice(0, 2) : 'en';
 })();
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+const start = () => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary lang={rootLang} onReset={() => window.location.reload()}>
       <App />
     </ErrorBoundary>
   </React.StrictMode>
 );
+
+// A Hebrew or Spanish reader: the texts first, then the app (the logo stands there meanwhile), so the screen does not come up in
+// English and change under the reader. No longer than 3 s: without the texts the app starts in English, as before.
+const lang = firstLang();
+if (lang === 'en') start();
+else Promise.race([loadLocale(lang).catch(() => {}), new Promise((r) => setTimeout(r, 3000))]).then(start);

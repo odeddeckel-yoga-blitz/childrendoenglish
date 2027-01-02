@@ -124,7 +124,10 @@ function getInitialState() {
     saveStats({ ...loadStats(id), uiLanguage, hasSeenOnboarding: true }, id);
   }
   const registry = loadPlayerRegistry();
-  const stats = registry ? loadStats(registry.activePlayerId) : loadStats();
+  // ?lang= is the language from the first picture on, not only after it
+  const asked = new URLSearchParams(window.location.search).get('lang');
+  const saved = registry ? loadStats(registry.activePlayerId) : loadStats();
+  const stats = ['he', 'es', 'ar'].includes(asked) ? { ...saved, uiLanguage: asked } : saved;
   // A direct link to the privacy policy or terms (About page, footer, a parent checking
   // before a child plays) opens that page for everyone, new visitor or returning player.
   if (window.location.pathname === '/privacy' || window.location.pathname === '/terms') {
@@ -142,10 +145,7 @@ function getInitialState() {
   }
   // A localized "start" button (e.g. /he/ → /new-player?lang=he) goes straight to
   // create-player in that language: no second landing, no language question.
-  const urlLang = new URLSearchParams(window.location.search).get('lang');
-  if (window.location.pathname === '/new-player') {
-    return { gameState: 'playerCreate', registry, stats: ['he', 'es', 'ar'].includes(urlLang) ? { ...stats, uiLanguage: urlLang } : stats };
-  }
+  if (window.location.pathname === '/new-player') return { gameState: 'playerCreate', registry, stats };
   return { gameState: 'landing', registry, stats };
 }
 
@@ -171,6 +171,8 @@ const RUN_STATES = new Set(['loading', 'imageQuiz', 'wordQuiz', 'audioQuiz', 'li
   'letterFix', 'sentenceGap', 'today', 'dailyReview']);
 // The screens of a practice round (?practice=): they wear the hub's look (components/PracticeLook.jsx, src/practice.css).
 const PRACTICE_LOOK_STATES = new Set(['loading', 'audioQuiz', 'listenMatchQuiz', 'flashcards', 'finished']);
+// The screens with the header and the layout of the home page (src/start.css); the others share its colours and faces.
+const START_STATES = new Set(['landing', 'playerSelect', 'playerCreate', 'menu']);
 const allGames = (lang) => (lang === 'he' ? '/he/english-games/' : '/games/');
 // Screens where nobody is known to be playing yet: the inbox waits.
 const NO_FOLD_STATES = new Set(['landing', 'playerSelect', 'playerCreate', 'onboarding', 'privacy', 'terms', 'admin']);
@@ -1344,7 +1346,7 @@ export default function App() {
           <button onClick={() => setStorageFull(false)} className="underline font-semibold">&times;</button>
         </div>
       )}
-      <main id="main-content" ref={mainRef} tabIndex={-1} className={`max-w-lg md:max-w-2xl mx-auto px-4 py-6 outline-hidden`}>
+      <main id="main-content" ref={mainRef} tabIndex={-1} className={START_STATES.has(gameState) ? 'hb' : 'max-w-lg md:max-w-2xl mx-auto px-4 py-6 outline-hidden'}>
         <Suspense fallback={<SuspenseFallback lang={lang} />}>
           <ErrorBoundary key={gameState} onReset={resetToMenu} lang={lang}>
             {cycleRun && LADDER_STRIP_STATES.has(gameState) && (

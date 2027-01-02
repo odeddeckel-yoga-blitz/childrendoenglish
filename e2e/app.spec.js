@@ -194,7 +194,7 @@ test('the default menu is short; the rest sits under More and For grown-ups', as
   await page.addInitScript(() => { try { sessionStorage.removeItem('cde-menu-more'); } catch { /* ignore */ } });
   await setupReturningUser(page);
   await expect(page.getByText(/Word batch \d+/)).toBeVisible({ timeout: 8000 });
-  await expect(page.locator('a[href="/games/"]')).toBeVisible();
+  await expect(page.locator('a[data-m1="games"]')).toBeVisible();
   // Letter Path sits on the short menu (11-02: taps fell 9 → 1-2/day inside More)
   await expect(page.locator('[data-m1="letters"]')).toBeVisible();
   await expect(page.locator('text=Play Quiz')).toBeHidden();
@@ -218,7 +218,7 @@ test.describe('Menu', () => {
   test('shows all main buttons for returning user', async ({ page }) => {
     await setupReturningUser(page);
     await expect(page.locator('text=Play Quiz')).toBeVisible();
-    await expect(page.locator('text=Learn Words')).toBeVisible();
+    await expect(page.locator('nav').getByText('Learn Words')).toBeVisible();
     await expect(page.locator('text=Flashcards')).toBeVisible();
     await expect(page.locator('text=My Word List')).toBeVisible();
   });
@@ -399,7 +399,7 @@ test.describe('Quiz Flow', () => {
 test.describe('Learn Mode', () => {
   test('shows word grid with categories', async ({ page }) => {
     await setupReturningUser(page);
-    await page.locator('text=Learn Words').click();
+    await page.locator('nav').getByText('Learn Words').click();
 
     // Should show a grid or list of words
     await expect(page.locator('text=Learn Words').or(page.locator('text=Word Library')).first()).toBeVisible({ timeout: 5000 });
@@ -411,7 +411,7 @@ test.describe('Learn Mode', () => {
 
   test('can filter by category', async ({ page }) => {
     await setupReturningUser(page);
-    await page.locator('text=Learn Words').click();
+    await page.locator('nav').getByText('Learn Words').click();
     await page.waitForTimeout(1000);
 
     // Look for category filter buttons
@@ -426,7 +426,7 @@ test.describe('Learn Mode', () => {
 
   test('search filters words', async ({ page }) => {
     await setupReturningUser(page);
-    await page.locator('text=Learn Words').click();
+    await page.locator('nav').getByText('Learn Words').click();
     await page.waitForTimeout(1000);
 
     // Look for search input
@@ -536,7 +536,7 @@ test.describe('Responsive', () => {
 
     // All main buttons should be visible
     await expect(page.locator('text=Play Quiz')).toBeVisible();
-    await expect(page.locator('text=Learn Words')).toBeVisible();
+    await expect(page.locator('nav').getByText('Learn Words')).toBeVisible();
     await expect(page.locator('text=Flashcards')).toBeVisible();
 
     // Buttons should not overflow the viewport

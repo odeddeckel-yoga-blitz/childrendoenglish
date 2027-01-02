@@ -4,6 +4,7 @@ import { WORDS, CATEGORIES } from '../data/words';
 import { filterByKnownLetters } from '../utils/letterFilter';
 import { getImageUrl } from '../utils/images';
 import { speakWord } from '../utils/sound';
+import useWordSound from '../hooks/useWordSound';
 import { t, isRTL, gloss } from '../utils/i18n';
 import { isKnownCard } from '../utils/spaced-repetition';
 
@@ -14,6 +15,7 @@ export default function LearnMode({ stats, lang = 'en', canRead = true, words: c
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [detailIndex, setDetailIndex] = useState(0);
+  useWordSound(`${view}:${detailIndex}`);
   const [imgLoaded, setImgLoaded] = useState(false);
   const touchStart = useRef({ x: 0, y: 0 });
 
