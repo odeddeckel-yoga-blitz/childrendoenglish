@@ -20,7 +20,9 @@ var TRACKS={
   twins:[
     {id:'bd', letters:['b','d'], words:['bed','bus','ball','book','bag','box','bell','bone','dog','duck','door','doll','drum','dad','dress','donut']},
     {id:'pb', letters:['p','b'], words:['pig','pen','peach','pear','plate','pants','park','potato','bear','bread','banana','bee','bird','boy']},
-    {id:'pq', letters:['p','q'], words:['queen','quilt','quail','pig','pen','pear','plate','park']},
+    // p/q (review 01-02): 8 words for 8 rounds gave every run the same words, and only q words had a u after the gap, so "u next
+    // means q" won without listening. More p words, two of them with a u after the gap (pumpkin, puzzle).
+    {id:'pq', letters:['p','q'], words:['queen','quilt','quail','pig','pen','pear','plate','park','pumpkin','puzzle','pizza','pencil','peach','pants']},
     {id:'all', letters:['b','d','p','q'], words:['bed','dog','pig','queen','ball','duck','pen','quilt','book','door','peach','quail','bus','drum','pear']}
   ],
   mnwu:[
@@ -34,7 +36,7 @@ var TRACKS={
   // than/best/file/that), park ("hark") and axe ("x") too — the v/w contrast lives in Sound Pairs.
   sounds:[
     {id:'s1', letters:['s','a','t','p'], words:['sun','socks','sad','star','ant','apple','arrow','alligator','table','tent','tiger','taxi','pig','pen','pumpkin','pants']},
-    {id:'s2', letters:['m','d','g','h'], words:['moon','milk','map','monkey','dog','duck','drum','door','goat','gift','girl','garden','horse','hen','hat','hand']},
+    {id:'s2', letters:['m','d','g','h'], words:['moon','milk','map','monkey','dog','duck','drum','door','goat','gift','girl','garden','horse','hen','hat','hedgehog']},   // not hand: no body-part words (review 01-02); hedgehog's clip is heard 6 of 6
     {id:'s3', letters:['b','f','l','r'], words:['bus','bed','ball','box','fish','fox','fan','fork','lion','leaf','lock','lamp','rabbit','rain','red','robot']},
     {id:'s4', letters:['c','w','z','j'], words:['cat','cake','car','cup','water','watch','wolf','worm','zebra','zero','zipper','zoo','juice','jam','jar','jeep']}
   ]
