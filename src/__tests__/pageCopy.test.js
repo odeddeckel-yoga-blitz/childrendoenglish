@@ -113,6 +113,15 @@ describe('generated pages: picture claims', () => {
   });
 });
 
+describe('the grammar pages (scripts/build-grammar-pages.mjs)', () => {
+  it('three topics in every language that is on, and the ways to them: /he/ and /games/, and /es/ and /es/primaria/ once the Spanish pages are on', async () => {
+    const { grammarLinks, GRAMMAR_ES } = await import('../../scripts/build-grammar-pages.mjs');
+    expect([...pages.keys()].filter((p) => /^\/(grammar|es\/gramatica|he\/english-grammar)\//.test(p))).toHaveLength(GRAMMAR_ES ? 9 : 6);
+    if (!GRAMMAR_ES) for (const [p, html] of pages) if (p.startsWith('/es/') || p.startsWith('/grammar/') || p.startsWith('/he/')) expect(html, p).not.toMatch(/\/es\/gramatica|Gramática en inglés/);
+    for (const [p, lang] of Object.entries({ '/he/': 'he', '/es/': 'es', '/es/primaria/': 'es', '/games/': 'en' })) for (const g of grammarLinks(lang)) expect(page(p), `${p} → ${g.href}`).toContain(`href="${g.href}"`);
+  });
+});
+
 describe('/games/ hub', () => {
   const registry = [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES].map((g) => g.id);
   it('lists exactly the registry games and says how many', () => {
