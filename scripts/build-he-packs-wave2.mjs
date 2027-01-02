@@ -24,9 +24,9 @@ import { packPage, pickPackWords, PACK_CSS, PACK_WORDS, hashOf, rng, derangeIdx,
 
 // ONE switch for every wave 2 page: false → noindex (so out of the sitemap too) and no hreflang lines.
 export const HE_PACKS_WAVE2_INDEX = true;
-// /es is frozen to 2026-12-31 (owner): no hreflang pair, and no head change on any /es page, until it is lifted.
-// Restore (set true) after 12-31: both the he head and the es head lines come back together.
-export const HE_PACKS_ES_HREFLANG = false;
+// The he <-> es hreflang pair of the topic packs and /es/fichas: held while /es was frozen to 2026-12-31 (owner), on since January 2027.
+// Both the he head and the es head lines come and go together.
+export const HE_PACKS_ES_HREFLANG = true;
 
 export const EARLY_GRADES = [1, 2];
 export const EARLY_WORDS = 8;     // cards, circle the word, the missing letter
