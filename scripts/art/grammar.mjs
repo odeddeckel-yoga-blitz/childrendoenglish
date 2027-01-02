@@ -110,15 +110,24 @@ export const YESTERDAY_ART = {
 };
 
 /* ---------- Am, Is or Are? and Have or Has? ---------- */
-// No new drawing: the places and things of the two games above, and toys of Three Blue Cats on a plain ground.
+// No new drawing: the places and things of the two games above (the places without their people), and things of Three Blue
+// Cats on a plain ground.
 // BE_ART: where somebody is or what something is like, never WHO (the same picture stands beside am, is and are).
 // HAVE_ART: the thing somebody has; the same picture also stands beside "The kite is very high."
 const pick = (set, ...names) => Object.fromEntries(names.map((n) => [n, set[n]]));
 const toy = (ground, name, color, x = 15, y = 12, w = 70) => bg(ground, FLOOR) + E(50, 90, 26, 4, '#d9b57f') + thing(name, x, y, w, color);
-export const BE_ART = { ...pick(YESTERDAY_ART, 'beach', 'school', 'home', 'zoo', 'cat', 'cats', 'books'), book: PRONOUN_ART.book };
+// The places with nobody in them: three children at school beside "Tom is at school" pulled a child to "are".
+const desk = (x) => R(x, 68, 34, 6, 2, TN) + R(x + 3, 74, 4, 22, 1, BR) + R(x + 27, 74, 4, 22, 1, BR) + R(x + 9, 61, 12, 7, 1, RD);
+const EMPTY = {
+  beach: YESTERDAY_ART.beach,
+  school: bg('#ffe9c2', FLOOR) + R(8, 6, 84, 50, 4, BR) + R(12, 10, 76, 42, 2, '#2f7d5b') + C(30, 30, 9, Y) + star(52, 30, 8, W) + P('M70 40 L79 22 L88 40Z', PK) + desk(10) + desk(56),
+  home: bg('#cdeaff', LG) + P('M6 46 L50 8 L94 46Z', RD) + R(14, 44, 72, 46, 3, CR) + R(34, 50, 32, 28, 2, W) + R(37, 53, 26, 22, 1, '#ffe9a3') + L('M50 53 V75 M37 64 H63', W, 2.4) + R(70, 62, 12, 28, 2, DBR) + C(73, 77, 1.4, Y) + tree(12, 92, 0.5),
+  zoo: bg('#cdeaff', LG) + tree(88, 86, 0.9) + thing('elephant', 26, 8, 56) + [4, 22, 40, 58, 76, 94].map((x) => R(x - 2.500, 48, 5, 44, 2, BR)).join('') + R(0, 56, 100, 5, 2, TN) + R(0, 76, 100, 5, 2, TN),
+};
+export const BE_ART = { ...EMPTY, ...pick(YESTERDAY_ART, 'cat', 'cats', 'books'), book: PRONOUN_ART.book };
 export const HAVE_ART = {
-  ...pick(PRONOUN_ART, 'kite', 'ball', 'book', 'cake'), ...pick(YESTERDAY_ART, 'cats', 'books', 'beach', 'school', 'home', 'zoo'),
-  robot: toy('#d6d9ff', 'robot', 'blue'), car: toy('#d9f2e3', 'car', 'red', 10, 20, 80), dog: toy('#ffe9c2', 'dog'),
+  ...pick(PRONOUN_ART, 'kite', 'ball', 'book', 'cake'), ...pick(YESTERDAY_ART, 'cats', 'books'), ...EMPTY,
+  balloon: toy('#d6d9ff', 'balloon', 'blue'), car: toy('#d9f2e3', 'car', 'red', 10, 20, 80), dog: toy('#ffe9c2', 'dog'),
   balls: bg('#cdeaff', LG) + E(32, 88, 20, 4, DG) + E(70, 90, 18, 4, DG) + thing('ball', 6, 26, 52, 'red') + thing('ball', 48, 38, 46, 'blue'),
 };
 

@@ -44,7 +44,7 @@ const NP = {
   // Am, Is or Are? and Have or Has?
   'my mom and i': { p: 1, n: 'pl' }, 'you and tom': { p: 2, n: 'pl' }, 'you and anna': { p: 2, n: 'pl' },
   'my friend tom': { p: 3, n: 'sg', g: 'm' }, 'my friend anna': { p: 3, n: 'sg', g: 'f' },
-  'the car': { p: 3, n: 'sg', g: 'n' }, 'the robot': { p: 3, n: 'sg', g: 'n' },
+  'the car': { p: 3, n: 'sg', g: 'n' },
   'my friends at school': { p: 3, n: 'pl' },
 };
 // ---------- be and have ----------
@@ -53,7 +53,7 @@ const NP = {
 const HUMAN = new Set(['i', 'you', 'we', 'tom', 'dan', 'anna', 'lily', 'my mom', 'my dad', 'my grandma', 'my grandpa', 'my brother', 'my little sister',
   'my friend tom', 'my friend anna', 'the boys', 'the girls', 'my parents', 'tom and anna', 'tom and i', 'anna and i', 'lily and i', 'my brother and i', 'my mom and i', 'my friends at school']);
 // What somebody has: [one or many, a thing or an animal]. Never a person ("Anna is a sister" is true) and never a part of the body.
-const owned = (t) => { const m = /^(a|two|three) (?:(?:new|big|red|blue|hungry) ){0,2}(kite|ball|book|cake|robot|car|dog|cat)(s?)$/.exec(t); return m && (m[1] === 'a') === !m[3] ? [m[3] ? 'pl' : 'sg', /dog|cat/.test(m[2]) ? 'animal' : 'thing'] : null; };
+const owned = (t) => { const m = /^(a|two|three) (?:(?:new|big|red|blue|hungry) ){0,2}(kite|ball|book|cake|balloon|car|dog|cat|candle)(s?)$/.exec(t); return m && (m[1] === 'a') === !m[3] ? [m[3] ? 'pl' : 'sg', /dog|cat/.test(m[2]) ? 'animal' : 'thing'] : null; };
 // What somebody or something is: where, how, how old. Never a noun ("is a ..."), so "has" can never stand there too.
 const IS_WHAT = /^(at the beach|at school|at home|at the zoo|hungry|happy|new|big|red|blue|fast|very high|very big|very fast|very hungry|red and white|new and blue|on the table|late|early|late for school|early for school|near home|near the zoo|near the beach|(six|nine|ten) years old)$/;
 const WITH_WHOM = /( with (tom and anna|my parents|the girls|the boys|my mom|me)| now| today)$/;   // what may follow where somebody is
@@ -98,6 +98,9 @@ export function ruleAnswer(kind, it) {
     if (!f || !/ $/.test(before)) return { no: `subject "${sub}" not in the lexicon` };
     if (!sameSet(O, ['have', 'has', 'is', 'are'])) return { no: `buttons ${it.o.join(' / ')}` };
     const own = owned(rest), be = beFor(f);
+    // "The kite is a toy.", "The cats are my pets.": what a thing or an animal is. It cannot have a toy or a pet of its own here.
+    const isA = /^(?:a|my)(?: (?:new|red|two))? (toy|pet)(s?)$/.exec(rest);
+    if (isA) return ['the kite', 'the ball', 'the dog', 'the cats', 'the balls'].includes(sub) && (f.n === 'pl') === !!isA[2] && (isA[1] === 'pet') === /dog|cat/.test(sub) ? { a: be } : { no: `"${rest}" is not what ${sub} is` };
     if (IS_WHAT.test(rest)) return be === 'am' ? { no: '"am" is not a button: no sentence about what I am' } : { a: be };
     if (!own) return { no: `"${rest}" is neither on the list of what somebody has nor of what somebody is` };
     // "is" / "are" beside a have-sentence: wrong only when the numbers differ, or a person would be a thing or an animal

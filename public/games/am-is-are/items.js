@@ -82,10 +82,11 @@ function deal(rnd,list,words){
   if(x.pic) r.pic=x.pic; else r.pics=mix(rnd,x.pics);
   return r;
 }
-// level 4: three questions, three "not", two answers about others, two answers with you and I in every ten rounds
+// level 4, in every ten rounds: three questions, two "not", two answers about others (there the verb of the question can be
+// copied) and three answers with you and I (there it cannot)
 // For every answer there are sentences of the same lengths (a question of four or five words, and so on), and a round is dealt by
 // answer and then by length, as in level 2.
-var FOUR=[[Q,[4,5]],[Q,[4,5]],[Q,[4,5]],[NO,[5,6]],[NO,[5,6]],[NO,[5,6]],[ANS,[7,8]],[ANS,[7,8]],[YOU],[YOU]];
+var FOUR=[[Q,[4,5]],[Q,[4,5]],[Q,[4,5]],[NO,[5,6]],[NO,[5,6]],[ANS,[7,8]],[ANS,[7,8]],[YOU],[YOU],[YOU]];
 var LEVELS=[
   {id:'pron',mode:'gap',most:10,deal:function(rnd){ return deal(rnd,L1); }},
   {id:'noun',mode:'gap',most:10,deal:function(rnd){ return deal(rnd,L2,WORDS); }},

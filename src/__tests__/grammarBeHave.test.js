@@ -54,6 +54,9 @@ describe('one right button in every sentence, by the rule alone', () => {
     expect(ruleAnswer('have', { s: 'Tom ___ a dog.', o }).a).toBe('has');
     expect(ruleAnswer('have', { s: 'She ___ two cats.', o }).a).toBe('has');
     expect(why('She ___ a dog.')).toMatch(/good English here too/);
+    expect(why('He ___ a robot.')).toMatch(/neither on the list/);   // "He is a robot" is true of a robot
+    expect(ruleAnswer('have', { s: 'The kite ___ a toy.', o }).a).toBe('is'); expect(why('Tom ___ a toy.')).toMatch(/is not what tom is/);
+    expect(ruleAnswer('have', { s: 'The cake ___ three candles.', o }).a).toBe('has');
     expect(why('They ___ two balls.')).toMatch(/good English here too/);
     expect(why('Tom ___ a sister.')).toMatch(/neither on the list/);
     expect(why('I ___ at home.')).toMatch(/"am" is not a button/);
@@ -84,18 +87,20 @@ function noEnglish(L) {
     // "Is she ...? Yes, she ___": a word that is in the sentence already
     'a word that is in the sentence': (r) => r.opts.find((o) => new RegExp(`(^|[^a-z'])${o}([^a-z']|$)`, 'i').test(r.s.replace('___', ' '))) ?? r.opts[0],
     'how long the sentence is': learned(study, (r) => `${r.s.split(' ').length}${set(r)}`),
+    // not a blind trick, it needs three English words, but it is one: "a / two / three after the gap means have or has"
+    'a, two or three after the gap': (r, rnd) => (r.opts.includes('have') ? guess(r, rnd, /^ ?(a|two|three) /.test(r.s.split('___')[1]) ? ['have', 'has'] : ['is', 'are']) : r.opts[0]),
   };
   const hits = Object.fromEntries(Object.entries(tricks).map(([k, f]) => [k, share(play, f)]));
   return { hits, chance: play.reduce((s, r) => s + 1 / r.opts.length, 0) / play.length };
 }
 describe('a child who reads no English does not beat chance', () => {
   for (const g of GAMES) loadBank(g).levels.forEach((L, i) => it(`${g}, level ${i + 1}`, () => {
-    const { hits, chance } = noEnglish(L), BY_HEART = 'the picture and the buttons by heart', best = Object.keys(hits).filter((k) => k !== BY_HEART).sort((a, b) => hits[b] - hits[a])[0];
-    say(`${g} ${i + 1}: no English: chance ${pct(chance)}, best trick ${pct(hits[best])} (${best}), level done ${(100 * done(hits[best], L.most)).toFixed(1)}%; picture ${pct(hits['the picture and the buttons by heart'])}, copy ${pct(hits['a word that is in the sentence'])}`);
+    const { hits, chance } = noEnglish(L), BY_HEART = 'the picture and the buttons by heart', best = Object.keys(hits).filter((k) => k !== BY_HEART && k !== 'a, two or three after the gap').sort((a, b) => hits[b] - hits[a])[0];
+    say(`${g} ${i + 1}: no English: chance ${pct(chance)}, best trick ${pct(hits[best])} (${best}), level done ${(100 * done(hits[best], L.most)).toFixed(1)}%; picture ${pct(hits['the picture and the buttons by heart'])}, copy ${pct(hits['a word that is in the sentence'])}, a/two/three ${pct(hits['a, two or three after the gap'])}`);
     for (const [k, p] of Object.entries(hits)) {
       // The picture learned by heart with the buttons: a place goes with some answers more often than with others ("Am I late
       // for school?"), and in Have or Has? a place goes with "is" and "are" only. It never leaves fewer than two answers.
-      const most = k === BY_HEART ? 0.5 : chance + 0.05;
+      const most = k === BY_HEART ? 0.5 : k === 'a, two or three after the gap' ? 0.55 : chance + 0.05;
       expect(p, k).toBeLessThan(most);
     }
     expect(done(hits[best], L.most), 'a level done without reading').toBeLessThan(0.16);
@@ -114,7 +119,7 @@ const BE = { i: 'am', you: 'are', he: 'is', she: 'is', it: 'is', we: 'are', they
 const HAVE = { i: 'have', you: 'have', we: 'have', they: 'have', he: 'has', she: 'has', it: 'has' };
 const copyVerb = (r) => r.opts.find((o) => r.s.toLowerCase().startsWith(`${o} `));
 // Have or Has?: "a kite", "two cats" → something somebody has; everything else says what or where somebody is
-const owned = (r) => /^(a|two|three) /.test(r.s.split('___ ')[1]);
+const owned = (r) => /^(a|two|three) /.test(r.s.split('___ ')[1]) && !/ (toy|pet)\.$/.test(r.s);   // "The kite is a toy." says what it is
 const family = (r, isHave) => (isHave ? ['have', 'has'] : ['is', 'are']);
 const STAGES = {
   'am-is-are': [

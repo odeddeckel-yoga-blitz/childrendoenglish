@@ -94,7 +94,7 @@ window.CDE_GRAMMAR=function(cfg){
     var line=english(el('div','sent')), gap=null, target=null, btns=[], row=el('div','sent-row');
     function opt(o,cls){ var b=btn('opt'+(cls||''),'','',function(){ tap(o,b); }); b.setAttribute('data-opt',o); btns.push(b); return b; }
     if(r.mode==='gap'){
-      var two=r.s.split('___'); gap=el('span','gap',' '); gap.setAttribute('role','img'); gap.setAttribute('aria-label',T('gap'));
+      var two=r.s.split('___'); gap=el('span',/\S$/.test(two[0])?'gap tight':'gap',' '); gap.setAttribute('role','img'); gap.setAttribute('aria-label',T('gap'));
       line.appendChild(document.createTextNode(two[0])); line.appendChild(gap); line.appendChild(document.createTextNode(two[1]));
     } else if(r.mode==='swap'){
       var at=r.s.indexOf(r.t); target=el('mark','target',r.t);
@@ -110,7 +110,7 @@ window.CDE_GRAMMAR=function(cfg){
     } else line.textContent=r.s;
     row.appendChild(line); row.appendChild(sp); app.appendChild(row);
     if(r.mode!=='find'){
-      var box=english(el('div','opts '+(r.mode==='pick'?'scenes':r.mode==='say'?'lines':'toks')));
+      var box=english(el('div','opts '+(r.mode==='pick'?'scenes':r.mode==='say'?'lines':'toks')+(r.opts.length===4&&cfg.twoByTwo?' four':'')));
       r.opts.forEach(function(o,i){
         var b=opt(o); if(r.mode==='pick'){ b.innerHTML=cfg.scene(r.scenes[o]); b.setAttribute('aria-label',T('picture')+' '+(i+1)); } else b.textContent=o;
         box.appendChild(b);
@@ -159,7 +159,7 @@ window.CDE_GRAMMAR=function(cfg){
   function card(){ roundId++; S.r=null; app.textContent=''; var c=el('div','card'); app.appendChild(c); return c; }
   function won(){
     var n=S.asked<=GOAL?3:S.asked<=GOAL+2?2:1, last=S.lvl===LEVELS.length-1, c=card();
-    keepStars(S.lvl,n); beacon('g_lvl'); if(n===1) S.weak++;
+    keepStars(S.lvl,n); beacon('g_lvl'); if(n<3) S.weak++;   // fewer than three stars: a first tap was wrong, so the last card must not say "all right"
     c.appendChild(stars(n)); c.appendChild(elh('h2','',T(last?'allDone':'levelDone')));
     if(last) return end(c);
     // the next level is THE button here; another game is offered as in every game: small, below, now and then (next-game.js)

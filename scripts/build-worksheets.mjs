@@ -288,7 +288,7 @@ export function buildWorksheets({ SITE, distDir, publicDir, writePage, escapeHtm
 // game's own list (paper in public/games/<game>/items.js), each checked by scripts/grammar-gate.mjs; a fixed shuffle picks them,
 // so the answers always belong to the sheet and the three languages have the same sentences. A = circle the right word,
 // B = write the word. The English stays English on the Hebrew and Spanish sheets, what to do is in the language of the page.
-const GR_SEED = { 'where-is-it': 12, 'pronoun-swap': 5, 'yesterday-i': 7, 'am-is-are': 42, 'have-or-has': 5 };
+const GR_SEED = { 'where-is-it': 12, 'pronoun-swap': 5, 'yesterday-i': 7, 'am-is-are': 42, 'have-or-has': 11 };
 const grBank = (publicDir, game) => gameData(publicDir, `games/${game}/items.js`, 'GR_BANK');
 const grScene = (publicDir, sc) => gameData(publicDir, 'games/where-is-it/scene.js', 'WI_SCENE')(sc);
 // n items of a list, seeded, with at least two different answers and never one sentence twice
@@ -323,7 +323,7 @@ export function grammarWorksheetData(publicDir, game) {
 // the look of the hub (scripts/hub/shell.mjs: its colours and fonts)
 export const GR_SHEET_CSS = `
 .gsheet{background:var(--card);border-radius:24px;padding:18px 20px;margin:18px 0 0}.gsheet h2{margin:0 0 8px}.gsheet .grade{display:inline-block;background:var(--sun);border-radius:8px;font:600 15px Fredoka,"Fredoka F","Trebuchet MS",sans-serif;padding:2px 10px;margin-bottom:6px}
-.gsheet .task{font:600 19px/1.3 Fredoka,"Fredoka F","Trebuchet MS",sans-serif;margin:14px 0 8px}.gsheet ol{margin:0;padding-inline-start:26px}.gsheet li{margin:0 0 9px}.gsheet .en{font-size:18px}.gsheet .ch{font-weight:500;color:#2f2370}.gsheet .blank{display:inline-block;min-width:92px;border-bottom:2px solid var(--ink)}
+.gsheet .task{font:600 19px/1.3 Fredoka,"Fredoka F","Trebuchet MS",sans-serif;margin:14px 0 8px}.gsheet ol{margin:0;padding-inline-start:26px}.gsheet li{margin:0 0 9px}.gsheet .en{font-size:18px}.gsheet .ch{font-weight:500;color:#2f2370}.gsheet:is([data-game="am-is-are"],[data-game="have-or-has"]) .ch{white-space:nowrap}.gsheet .blank{display:inline-block;min-width:92px;border-bottom:2px solid var(--ink)}
 .gsheet .scn{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}.gsheet .scn .en{display:block}.gsheet .scn svg{width:150px;height:auto;border-radius:10px}.gsheet .wordbox{border:2px dashed #8d8672;border-radius:14px;padding:7px 14px;margin:8px 0;font-weight:500}
 .name-line{display:flex;gap:24px;margin:0 0 8px;flex-wrap:wrap}.name-line span{flex:1;min-width:130px;border-bottom:2px solid #8d8672}
 @media(max-width:480px){.gsheet .scn{grid-template-columns:1fr}.gsheet{padding:16px 12px}}

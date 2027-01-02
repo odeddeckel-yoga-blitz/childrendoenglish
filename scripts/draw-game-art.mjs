@@ -18,7 +18,7 @@ export const GAME_ART = { opposites: OPPOSITES, 'simon-says': ACTIONS, feelings:
 // the game. (The other games keep a screenshot, which needs a browser.)
 const COVER = { opposites: ['#B9DBFF', 'hot', 'cold'], 'simon-says': ['#9FE0C6', 'clap', 'run', 'sleep'], feelings: ['#FFD23F', 'happy', 'surprised', 'sad'],
   'where-is-it': ['#B9DBFF', 'cat-in-box', 'ball-under-table', 'book-on-chair'], 'pronoun-swap': ['#9FE0C6', 'tom', 'anna', 'kite'], 'yesterday-i': ['#FFB7A1', 'play', 'paint', 'plant'],
-  'am-is-are': ['#FFD23F', 'school', 'cats', 'beach'], 'have-or-has': ['#E0CCFF', 'kite', 'dog', 'robot'] };
+  'am-is-are': ['#FFD23F', 'school', 'cats', 'beach'], 'have-or-has': ['#E0CCFF', 'kite', 'dog', 'balloon'] };
 export const cover = (game) => {
   const [page, ...pics] = COVER[game], w = pics.length === 2 ? 190 : 136, gap = 18, x0 = (480 - pics.length * w - (pics.length - 1) * gap) / 2, y = (252 - w) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 480 252"><rect width="480" height="252" fill="${page}"/>${pics.map((p, i) => {

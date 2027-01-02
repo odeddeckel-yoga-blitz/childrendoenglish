@@ -2242,9 +2242,9 @@
    "sha1": "387650934cba3164c9587daf71318800bc4973ff",
    "heard": true
   },
-  "have-or-has/you-have-a-robot": {
+  "have-or-has/you-have-a-balloon": {
    "speed": 1.1,
-   "sha1": "c22e22f47eb5f41a0a957d70293cebc812a5a455",
+   "sha1": "36b2b2659dd9109f786d75d13c70e247adf66783",
    "heard": true
   },
   "have-or-has/we-have-a-cake": {
@@ -2282,14 +2282,19 @@
    "sha1": "3151f7175ec4bb346d2ee285faa2bbfa476a2734",
    "heard": true
   },
-  "have-or-has/they-have-a-blue-robot": {
+  "have-or-has/they-have-a-blue-balloon": {
    "speed": 1.1,
-   "sha1": "c65a1b24078f90efc4494e444ef73abfa2d04412",
+   "sha1": "d587a517494f5755ccf43b8807e59750329856f1",
    "heard": true
   },
   "have-or-has/you-have-three-new-books": {
    "speed": 1.1,
    "sha1": "489038b7910355f0bf695c8832b792a90b4f3a3d",
+   "heard": true
+  },
+  "have-or-has/it-has-three-candles": {
+   "speed": 1.1,
+   "sha1": "7707a8d09443f4cdae84fcee88f1b411677f0946",
    "heard": true
   },
   "have-or-has/he-has-a-ball": {
@@ -2302,9 +2307,9 @@
    "sha1": "8fa15243abefb9c912e0c09302c99dff0edbddca",
    "heard": true
   },
-  "have-or-has/he-has-a-robot": {
+  "have-or-has/he-has-a-balloon": {
    "speed": 1.1,
-   "sha1": "c27cf07d7b5bda635dcae5f3bdf4f888b34f9cd6",
+   "sha1": "a730accd23b521d131d34d76f958facfdb0a5f03",
    "heard": true
   },
   "have-or-has/she-has-a-kite": {
@@ -2427,6 +2432,11 @@
    "sha1": "29ace56195e6e05cc5f19feeaa6374d78e460e5f",
    "heard": true
   },
+  "have-or-has/the-cake-has-three-candles": {
+   "speed": 1.1,
+   "sha1": "e4f8ffe6c3cd4ca5c794e06fe0b08e3ff3b38d18",
+   "heard": true
+  },
   "have-or-has/my-mom-has-a-car": {
    "speed": 1.1,
    "sha1": "7075b19f1269c895a77280bc605c09d6ca551751",
@@ -2457,9 +2467,9 @@
    "sha1": "6371823ee4fa5f726b6b8bc2ad6d2e8fc5b2790a",
    "heard": true
   },
-  "have-or-has/dan-has-a-blue-robot": {
+  "have-or-has/dan-has-a-blue-balloon": {
    "speed": 1.1,
-   "sha1": "eab1d08ce582682530f2e8b631d864ba7cfad117",
+   "sha1": "a1c07af46b7a4403ea0a520742d9774fc6cb01d1",
    "heard": true
   },
   "have-or-has/lily-has-a-new-book": {
@@ -2517,9 +2527,9 @@
    "sha1": "d149e227da2acfc546efac3767fe30933ce72795",
    "heard": true
   },
-  "have-or-has/tom-and-anna-have-a-robot": {
+  "have-or-has/tom-and-anna-have-a-balloon": {
    "speed": 1.1,
-   "sha1": "bbd30789a0bafebf1c05ec3360440cf8d4a5f1af",
+   "sha1": "a32922621220a4c192a4bb49245be1ac14510281",
    "heard": true
   },
   "have-or-has/tom-and-anna-have-a-kite": {
@@ -2541,6 +2551,28 @@
   "have-or-has/my-parents-have-three-new-books": {
    "speed": 1.1,
    "sha1": "23d514b3dd41daf64407efac40f0fc7f02c09f75",
+   "heard": true
+  },
+  "have-or-has/the-kite-is-a-toy": {
+   "speed": 1.1,
+   "sha1": "ea031cfd566c3cc1dc6cdb314d14d93beeb50345",
+   "heard": true
+  },
+  "have-or-has/the-dog-is-a-pet": {
+   "speed": 1.2,
+   "way": 1,
+   "sha1": "97b1b18ffeb340b398f92dbb45dd572e67c4f1e4",
+   "heard": true
+  },
+  "have-or-has/the-ball-is-a-red-toy": {
+   "speed": 1.15,
+   "way": 1,
+   "sha1": "d1f014b45bfd42bea4a8111b44461ed0842945f7",
+   "heard": true
+  },
+  "have-or-has/the-kite-is-my-new-toy": {
+   "speed": 1.15,
+   "sha1": "fac4293dcd76d3bbf7c369de8a70dfea6f984310",
    "heard": true
   },
   "have-or-has/the-kite-is-very-high": {
@@ -2594,6 +2626,26 @@
    "sha1": "e859ead318d3b9093851fea6d08978f4dc5c4aa5",
    "heard": true
   },
+  "have-or-has/the-cats-are-my-pets": {
+   "speed": 1.1,
+   "sha1": "35236fce07ae8cf9c70e7a8377eac894ba45ef29",
+   "heard": true
+  },
+  "have-or-has/the-balls-are-my-toys": {
+   "speed": 1.1,
+   "sha1": "8137599156610f9a57681feef9f70127b1000ed6",
+   "heard": true
+  },
+  "have-or-has/the-cats-are-my-two-pets": {
+   "speed": 1.1,
+   "sha1": "839fe29ee9e01ceb5a2ec4327d4ff63d4a267239",
+   "heard": true
+  },
+  "have-or-has/the-balls-are-my-new-toys": {
+   "speed": 1.1,
+   "sha1": "b91215214792a1523494b06bf24b6e2f26d0b359",
+   "heard": true
+  },
   "have-or-has/the-cats-are-very-hungry": {
    "speed": 1.1,
    "sha1": "9adcf5cfb86ad6c9b0642634533fe38dd954b1f8",
@@ -2635,9 +2687,9 @@
    "sha1": "a27b316fefff7f682051346ea27c384be7de8475",
    "heard": true
   },
-  "have-or-has/tom-and-i-have-a-robot": {
+  "have-or-has/tom-and-i-have-a-balloon": {
    "speed": 1.1,
-   "sha1": "d7d9c959f24f3cb719c3d9a6cdb7d1f90a56e768",
+   "sha1": "95d01e4aa0d6deeda313f2b766c9e979f26dd3e1",
    "heard": true
   },
   "have-or-has/tom-and-i-have-two-cats": {
@@ -2692,9 +2744,9 @@
    "sha1": "1f275f4cc708bc853aec2a2418b8ad4528c693ea",
    "heard": true
   },
-  "have-or-has/my-friends-at-school-have-a-robot": {
+  "have-or-has/my-friends-at-school-have-a-balloon": {
    "speed": 1.1,
-   "sha1": "c7c6beddc1d1b049d93333471c340ce96db7d584",
+   "sha1": "0265a964acb64519fe0513fa173061d133f6e62e",
    "heard": true
   },
   "have-or-has/my-friends-at-school-have-a-kite": {
@@ -2702,9 +2754,9 @@
    "sha1": "d0ccb15b72a77870910d2d78e646d750cc71a186",
    "heard": true
   },
-  "have-or-has/my-friend-tom-has-a-robot": {
+  "have-or-has/my-friend-tom-has-a-balloon": {
    "speed": 1.1,
-   "sha1": "7d2579d65cda7b55ec1327b04aa65c2fface527a",
+   "sha1": "463391eaa14aa7670e05e8f886336e56c403a4bd",
    "heard": true
   },
   "have-or-has/my-friend-tom-has-two-balls": {
@@ -2737,9 +2789,9 @@
    "sha1": "6f31baa5b470ef58c2bd80b854dcd6d3a43ee096",
    "heard": true
   },
-  "have-or-has/my-friend-tom-has-a-blue-robot": {
+  "have-or-has/my-friend-tom-has-a-blue-balloon": {
    "speed": 1.1,
-   "sha1": "3e99214a2111b96dcd6e6c6616da986959f8e139",
+   "sha1": "eb01a3200eb921c85fbb54b82173a2481258f8a2",
    "heard": true
   },
   "have-or-has/my-friend-anna-has-three-new-books": {

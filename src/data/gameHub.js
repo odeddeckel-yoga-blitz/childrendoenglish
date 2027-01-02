@@ -63,7 +63,7 @@ export const GAME_HUB = {
   'pronoun-swap': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [3, 6], hard: 4, color: C.mint, pics: ['boy', 'girl', '@swap'], en: 'He, she, it or they?', he: 'he, she, it או they?' },
   'yesterday-i': { since: GRAMMAR_SINCE, skill: 'sentences', grades: [4, 6], hard: 5, color: C.coral, pics: ['@calBack', 'soccer', '@calNow'], en: 'Yesterday or now? Pick the verb', he: 'אתמול או עכשיו? בוחרים את הפועל' },
   'am-is-are': { since: BE_HAVE_SINCE, skill: 'sentences', grades: [4, 5], hard: 4, color: C.yellow, pics: ['girl', 'cat', 'boy'], en: 'I am, she is, they are', he: 'am, is או are?' },
-  'have-or-has': { since: BE_HAVE_SINCE, skill: 'sentences', grades: [4, 5], hard: 4, color: C.violet, pics: ['kite', 'dog', 'robot'], en: 'I have, she has. And is?', he: 'have או has? ומתי is?' },
+  'have-or-has': { since: BE_HAVE_SINCE, skill: 'sentences', grades: [4, 5], hard: 4, color: C.violet, pics: ['kite', 'dog', 'balloon'], en: 'I have, she has. And is?', he: 'have או has? ומתי is?' },
 };
 
 export const fitsGrades = (id, grades) => {
