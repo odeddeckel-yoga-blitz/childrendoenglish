@@ -45,5 +45,8 @@ describe('Letter Twins p / q: not the same 8 words every run, and the letter aft
     expect(new Set(runs.map((r) => r.join(' '))).size).toBe(runs.length);                   // never the same 8 in the same order
     const uAfter = runs.flat().filter((w) => w[1] === 'u');
     expect(uAfter.some((w) => w[0] === 'p')).toBe(true);                                     // a u after the gap is not always q
+    // second review 01-02: with 5 of 11 p words a run, "u means q" was still right 77% of the time; both p words with a u come every run
+    for (const r of runs) expect(r.filter((w) => w[0] === 'p' && w[1] === 'u').sort(), r.join(' ')).toEqual(['pumpkin', 'puzzle']);
+    expect(uAfter.filter((w) => w[0] === 'q').length / uAfter.length).toBeLessThanOrEqual(0.6);
   });
 });
