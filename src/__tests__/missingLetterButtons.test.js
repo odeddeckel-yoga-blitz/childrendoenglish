@@ -54,6 +54,12 @@ describe('Missing Letter: the three buttons alone do not name the answer', () =>
     }
     expect(bad).toEqual([]);
   });
+  it('with a topic: the k of knife is never the gap (it is not heard; it was asked with c and s, then with s and g)', () => {
+    openGame('missing-letter', '?topic=everyday');
+    const silent = (window.ML_ITEMS || []).filter((it) => it[0][it[1]] === 'k' && it[0][it[1] + 1] === 'n').map((it) => `${it[0]}@${it[1]}`);
+    expect(window.ML_ITEMS.length).toBeGreaterThan(300);
+    expect(silent).toEqual([]);
+  });
   it('every round still has three buttons and one right letter, every topic and level', () => {
     for (const q of ['', ...GAME_TOPICS['missing-letter'].map((t) => `?topic=${t}`)]) {
       openGame('missing-letter', q);

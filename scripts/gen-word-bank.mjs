@@ -102,6 +102,7 @@ export function renderItems() {
       if (!g || a === c || b === c || (g === 'V' && (edge || /[aeiouyw]/.test(a) || /[aeiouywr]/.test(b)))) continue;   // one short clear vowel, no pair of vowels
       if (g === 'C' && (/[ck]/.test(a) || /[ckh]/.test(b) || (/[cs]/.test(c) && /[eiy]/.test(b)))) continue;                     // no ck / ch / sh / sk, no c / s that sound the same
       if ((g === 'B' && (b === 'h' || a === 'm')) || (g === 'M' && (/[wkm]/.test(b) || a === 'k' || a === 'o' && c === 'w' || b === 'r' || b === 'h'))) continue;   // ph, mb, kn, ow, wr, wh
+      if (c === 'k' && b === 'n') continue;   // knife: the k is not heard
       if (c === 'g' && (!/[aoulr]/.test(b) || a === 'n')) continue;   // only a hard g before a, o, u, l, r: no ge / gi / gh / gn, no ng, no last g
       // a hard c and a k sound the same, and the picture cannot tell which: never one against the other; g takes the place.
       // An s or g word may list both c and k: the game shows only one of them (missing-letter/game.js decoys), so the buttons

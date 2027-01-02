@@ -237,7 +237,6 @@ window.ML_ITEMS=[
 ["plate",2,"V","eiu"],
 ["phone",2,"V","aiu"],
 ["phone",3,"M","mw"],
-["knife",0,"C","sg"],
 ["knife",2,"V","aeou"],
 ["spoon",1,"B","bd"],
 ["envelope",1,"M","mw"],
