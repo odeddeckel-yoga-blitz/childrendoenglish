@@ -167,7 +167,7 @@ for (const game of GRAMMAR_GAMES) {
 }
 
 // The topic pages are built into dist/ (the dev server does not have them), like e2e/worksheets.spec.js.
-const DIST = join(process.cwd(), 'dist'), TOPICS = ['/grammar/prepositions/', '/grammar/pronouns/', '/grammar/past-simple/', '/he/english-grammar/prepositions/', '/he/english-grammar/past-simple/', '/grammar/am-is-are/', '/he/english-grammar/am-is-are/', ...(GRAMMAR_ES ? ['/es/gramatica/preposiciones/', '/es/gramatica/pronombres/'] : [])];
+const DIST = join(process.cwd(), 'dist'), TOPICS = ['/grammar/prepositions/', '/grammar/pronouns/', '/grammar/past-simple/', '/he/english-grammar/prepositions/', '/he/english-grammar/past-simple/', '/grammar/am-is-are/', '/he/english-grammar/am-is-are/', '/grammar/have-has/', '/he/english-grammar/have-has/', ...(GRAMMAR_ES ? ['/es/gramatica/preposiciones/', '/es/gramatica/pronombres/'] : [])];
 test.describe('topic pages', () => {
   test.beforeEach(async ({ page }) => {
     test.skip(!existsSync(join(DIST, 'grammar/prepositions/index.html')), 'run npm run build first');

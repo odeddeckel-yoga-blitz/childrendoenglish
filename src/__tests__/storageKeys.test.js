@@ -27,7 +27,7 @@ const KEYS = {
   cde_wi: 'progress', // Who Is It?: level, round, finished levels, sound
   cde_witw: 'progress', // Word in the Wall: level, words the child has been, best run; no text a child typed
   cde_wi_best: 'progress', cde_ps_best: 'progress', cde_yi_best: 'progress', // the three grammar games: best stars per level
-  cde_be_best: 'progress', // Am, Is or Are?: the same
+  cde_be_best: 'progress', cde_hh_best: 'progress', // Am, Is or Are? and Have or Has?: the same
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
   cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
   'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings',
@@ -39,7 +39,7 @@ const KEYS = {
 const BUILT = {
   'public/component-clicks.js': ['cde_internal'],
   'public/reading.js': ['cde_slow', 'cde_t6'], // data-keep="t6" on the Tnufa pages → cde_t6
-  'public/games/grammar-engine.js': ['cde_wi_best', 'cde_ps_best', 'cde_yi_best', 'cde_be_best'],
+  'public/games/grammar-engine.js': ['cde_wi_best', 'cde_ps_best', 'cde_yi_best', 'cde_be_best', 'cde_hh_best'],
 };
 
 const files = (dir) => readdirSync(dir).flatMap((n) => {

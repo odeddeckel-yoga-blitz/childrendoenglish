@@ -288,7 +288,7 @@ export function buildWorksheets({ SITE, distDir, publicDir, writePage, escapeHtm
 // game's own list (paper in public/games/<game>/items.js), each checked by scripts/grammar-gate.mjs; a fixed shuffle picks them,
 // so the answers always belong to the sheet and the three languages have the same sentences. A = circle the right word,
 // B = write the word. The English stays English on the Hebrew and Spanish sheets, what to do is in the language of the page.
-const GR_SEED = { 'where-is-it': 12, 'pronoun-swap': 5, 'yesterday-i': 7, 'am-is-are': 42 };
+const GR_SEED = { 'where-is-it': 12, 'pronoun-swap': 5, 'yesterday-i': 7, 'am-is-are': 42, 'have-or-has': 5 };
 const grBank = (publicDir, game) => gameData(publicDir, `games/${game}/items.js`, 'GR_BANK');
 const grScene = (publicDir, sc) => gameData(publicDir, 'games/where-is-it/scene.js', 'WI_SCENE')(sc);
 // n items of a list, seeded, with at least two different answers and never one sentence twice
@@ -305,6 +305,7 @@ const GR_PLAN = {
   'pronoun-swap': { a: [['subject', 4], ['object', 4]], b: [['subject', 2], ['object', 2]], bKind: 'swap' },
   'yesterday-i': { a: [['ed', 4], ['was', 4]], b: [['spell', 4]], bKind: 'verb' },
   'am-is-are': { a: [['pron', 4], ['noun', 4]], b: [['ask', 2], ['not', 2]], bKind: 'word' },
+  'have-or-has': { a: [['pron', 4], ['noun', 4]], b: [['andi', 4]], bKind: 'word' },
 };
 export function grammarWorksheetData(publicDir, game) {
   const bank = grBank(publicDir, game), plan = GR_PLAN[game], seed = GR_SEED[game];

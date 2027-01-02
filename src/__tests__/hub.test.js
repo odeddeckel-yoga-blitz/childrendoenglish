@@ -136,7 +136,7 @@ describe('order and game of the day', () => {
     for (const { id } of old) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(false);
   });
   it('games that go live together share one day, set in one place', () => {
-    for (const [day, ids] of [[WHO_WALL_SINCE, ['who-is-it', 'word-in-the-wall']], [GRAMMAR_SINCE, ['where-is-it', 'pronoun-swap', 'yesterday-i']], [BE_HAVE_SINCE, ['am-is-are']]]) {
+    for (const [day, ids] of [[WHO_WALL_SINCE, ['who-is-it', 'word-in-the-wall']], [GRAMMAR_SINCE, ['where-is-it', 'pronoun-swap', 'yesterday-i']], [BE_HAVE_SINCE, ['am-is-are', 'have-or-has']]]) {
       expect(day).toMatch(/^20\d\d-\d\d-\d\d$/); expect(new Set(ids.map((id) => GAME_HUB[id].since))).toEqual(new Set([day]));
     }
   });

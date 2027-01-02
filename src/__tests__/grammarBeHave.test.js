@@ -128,7 +128,7 @@ const STAGES = {
     ['also knows names and nouns, by the word in front of the gap; an age is something you have (as in Spanish)', (r, rnd) => {
       const isHave = owned(r) || /years old/.test(r.s), f = family(r, isHave), w = lastWord(r);
       if (w === 'i') return isHave ? 'have' : guess(r, rnd, f);
-      const many = / and /.test(before(r)) ? w !== 'i' : BE[w] ? BE[w] === 'are' : /s$/.test(w) && w !== 'class';
+      const many = / and /.test(before(r)) ? w !== 'i' : BE[w] ? BE[w] === 'are' : /s$/.test(w);
       return f[isHave ? (many ? 0 : 1) : (many ? 1 : 0)];
     }],
     ['knows all of it', rule],

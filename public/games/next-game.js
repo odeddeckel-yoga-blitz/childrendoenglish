@@ -57,6 +57,7 @@
     'pronoun-swap':{p:'/games/pronoun-swap/shot',n:'Pronoun Swap',s:'sentences',e:4,en:'Swap the names for he, she, it or they.',he:'מחליפים את השמות ב-he, she, it או they.',es:'Cambia los nombres por he, she, it o they.'},
     'yesterday-i':{p:'/games/yesterday-i/shot',n:'Yesterday I',s:'sentences',e:5,en:'Yesterday or now? Pick the right verb.',he:'אתמול או עכשיו? בוחרים את הפועל הנכון.',es:'¿Ayer o ahora? Elige el verbo correcto.'},
     'am-is-are':{p:'/games/am-is-are/shot',n:'Am, Is or Are?',s:'sentences',e:4,en:'I am, she is, they are: tap the missing word.',he:'am, is או are? בוחרים את המילה החסרה.',es:'¿Am, is o are? Toca la palabra que falta.'},
+    'have-or-has':{p:'/games/have-or-has/shot',n:'Have or Has?',s:'sentences',e:4,en:'I have, she has: tap the missing word.',he:'have או has? בוחרים את המילה החסרה.',es:'¿Have o has? Toca la palabra que falta.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
   var TOPIC={

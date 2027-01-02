@@ -173,6 +173,43 @@ export const GRAMMAR_TOPICS = [
       gloss: BE_SHORT,
     },
   },
+  {
+    id: 'have-has', game: 'have-or-has', color: '#e0ccff', pics: ['kite', 'dog', 'robot'], gameName: 'Have or Has?',
+    slug: { en: 'have-has', he: 'have-has', es: 'have-has' },
+    en: {
+      name: 'Have, has', h1: 'Have or Has? The Rule for Kids', grade: 'Ages 9–11',
+      title: 'Have or Has for Kids: Rule, Game and Worksheet | Children Do English',
+      description: 'Have or has for kids: the rule in four short lines (I have, she has), when it must be "is" and not "has", a free game and a printable worksheet with answers.',
+      rule: [
+        `${I('have')} and ${I('has')} say that something is yours: ${I('I <b>have</b> a bike.')} Never ${I('I am have')}.`,
+        `${I('I, you, we, they')} and more than one → ${I('have')}: ${I('My friends <b>have</b> a tree house.')}`,
+        `${I('He, she, it')} and one person or one thing → ${I('has')}: ${I('Dana <b>has</b> a hamster.')}`,
+        `${I('has')} or ${I('is')}? A thing somebody has: ${I('Dana <b>has</b> a hamster.')} What it is like or where it is: ${I('The hamster <b>is</b> small.')}`,
+      ],
+    },
+    he: {
+      name: 'have, has', h1: `${B('have')} או ${B('has')}? הכלל, משחק ודף עבודה`, grade: 'לכיתות ד׳–ה׳', homeLine: 'דקדוק לכיתות ד׳–ה׳: משחק ודף עבודה',
+      title: 'have, has לכיתות ד׳–ה׳: הכלל, תרגול ודף עבודה להדפסה | Children Do English',
+      description: 'תרגול have ו-has באנגלית לכיתות ד׳–ה׳: הכלל בארבע שורות קצרות בעברית (וגם מתי אומרים is), משחק חינמי ודף עבודה להדפסה עם פתרונות.',
+      rule: [
+        `בעברית אומרים "יש לי אופניים". באנגלית אומרים ${B('I <b>have</b> a bike.')} בלי ${B('am')} ובלי ${B('is')} לפני ${B('have')}.`,
+        `עם ${B('I, you, we, they')} ועל כמה אנשים אומרים ${B('have')}: ${B('My friends <b>have</b> a tree house.')}`,
+        `עם ${B('he, she, it')} ועל מישהו אחד אומרים ${B('has')}: ${B('Dana <b>has</b> a hamster.')}`,
+        `${B('has')} או ${B('is')}? כשיש למישהו משהו: ${B('Dana <b>has</b> a hamster.')} כשמספרים איך משהו או איפה הוא: ${B('The hamster <b>is</b> small.')}`,
+      ],
+    },
+    es: {
+      name: 'Have, has', h1: 'Have o has: el verbo tener en inglés',
+      title: 'Have o has en inglés para primaria: regla, juego y ficha | Children Do English',
+      description: 'Have o has en inglés para niños de primaria: la regla en cuatro líneas (I have, she has), cuándo es «is» y no «has», un juego gratis y una ficha para imprimir con soluciones.',
+      rule: [
+        `${I('have')} y ${I('has')} son «tener»: ${I('I <b>have</b> a bike.')} (Tengo una bici.)`,
+        `${I('I, you, we, they')} y más de uno → ${I('have')}: ${I('My friends <b>have</b> a tree house.')}`,
+        `${I('He, she, it')} y una persona o una cosa → ${I('has')}: ${I('Dana <b>has</b> a hamster.')}`,
+        `Cuidado: la edad y cómo está alguien van con ${I('am, is, are')}, no con ${I('have')}: ${I('Dana <b>is</b> nine.')} (Dana tiene nueve años.)`,
+      ],
+    },
+  },
 ];
 
 // the words of the page itself, per language
@@ -182,7 +219,7 @@ export const UI = {
     wsH: 'Printable worksheet', wsNote: 'One A4 page, then the answer key on page 2.', print: 'Print the worksheet', more: 'More grammar topics',
     home: ['Home', '/'],
     sheet: { sheet: 'Worksheet', name: 'Name:', date: 'Date:', taskA: 'A. Circle the right word.', key: 'Answer key', keyA: 'A.', keyB: 'B.', wordBox: 'Words:' },
-    taskB: { prep: 'B. Look at the picture and write the preposition.', swap: 'B. Write the pronoun for the underlined words.', 'yesterday-i': 'B. Write the verb in the past.', 'am-is-are': 'B. Write am, is or are.' },
+    taskB: { prep: 'B. Look at the picture and write the preposition.', swap: 'B. Write the pronoun for the underlined words.', 'yesterday-i': 'B. Write the verb in the past.', 'am-is-are': 'B. Write am, is or are.', 'have-or-has': 'B. Write have, has, is or are.' },
     taskASwap: 'A. Circle the pronoun for the underlined words.',
   },
   he: {
@@ -190,7 +227,7 @@ export const UI = {
     wsH: 'דף עבודה להדפסה', wsNote: `עמוד ${B('A4')} אחד, ובעמוד השני הפתרונות.`, print: 'להדפסת דף העבודה', more: 'עוד נושאים בדקדוק',
     home: ['דף הבית', '/he/'],
     sheet: { sheet: 'דף עבודה', name: 'שם:', date: 'תאריך:', taskA: 'א. הקיפו את המילה הנכונה.', key: 'פתרונות', keyA: 'א.', keyB: 'ב.', wordBox: 'מחסן מילים:' },
-    taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.', 'am-is-are': `ב. כתבו ${B('am, is')} או ${B('are')}.` },
+    taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.', 'am-is-are': `ב. כתבו ${B('am, is')} או ${B('are')}.`, 'have-or-has': `ב. כתבו ${B('have, has, is')} או ${B('are')}.` },
     taskASwap: 'א. הקיפו את כינוי הגוף שמתאים למילים המסומנות בקו.',
   },
   es: {
@@ -198,7 +235,7 @@ export const UI = {
     wsH: 'Ficha para imprimir', wsNote: 'Una página A4 y, en la segunda, las soluciones.', print: 'Imprimir la ficha', more: 'Más temas de gramática',
     home: ['Inicio', '/es/'],
     sheet: { sheet: 'Ficha', name: 'Nombre:', date: 'Fecha:', taskA: 'A. Rodea con un círculo la palabra correcta.', key: 'Soluciones', keyA: 'A.', keyB: 'B.', wordBox: 'Palabras:' },
-    taskB: { prep: 'B. Mira el dibujo y escribe la preposición.', swap: 'B. Escribe el pronombre en lugar de las palabras subrayadas.', 'yesterday-i': 'B. Escribe el verbo en pasado.', 'am-is-are': 'B. Escribe am, is o are.' },
+    taskB: { prep: 'B. Mira el dibujo y escribe la preposición.', swap: 'B. Escribe el pronombre en lugar de las palabras subrayadas.', 'yesterday-i': 'B. Escribe el verbo en pasado.', 'am-is-are': 'B. Escribe am, is o are.', 'have-or-has': 'B. Escribe have, has, is o are.' },
     taskASwap: 'A. Rodea con un círculo el pronombre de las palabras subrayadas.',
   },
 };
