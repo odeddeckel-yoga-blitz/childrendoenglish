@@ -48,8 +48,11 @@
   [data-page] .opts.lines{gap:6px;}[data-page] .opts.lines .opt{min-height:44px;font-size:17px;}
   [data-page] .feedback{margin-top:6px;}[data-page] .feedback .lead{font-size:16px;line-height:1.25;padding:5px 12px;}
 }
-/* the right answer is shown on a phone: the two wrong taps leave, so Next stays on the screen */
-@media(max-height:780px){#app.revealed .opts.lines .opt.no{display:none;}}
+/* the right answer is shown on a phone: the two wrong taps leave and the picture gives way, so Next stays on the screen;
+   in level 5 a wrong tap leaves at once on a short phone (it cannot be tapped again anyway) */
+@media(max-height:780px){#app.revealed .opts:not(.bank) .opt.no{display:none;}}
+@media(max-height:700px){#app.revealed .pic.room svg{height:84px;}}
+@media(max-height:660px){.pic.room.m-pick ~ .opts.lines .opt.no{display:none;}}
 @media(max-height:620px){
   .pic.room svg{height:112px;}.pic.room.m-build svg{height:96px;}.pic.room.m-long svg{height:76px;}.pic.room.m-pick svg{height:74px;}
   .pic.room.m-pick ~ .sent-row .sent{font-size:19px;line-height:1.2;}

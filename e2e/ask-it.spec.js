@@ -79,14 +79,14 @@ for (const [vp, how] of [...SIZES.map((v) => [v, '']), [SIZES[0], 'he'], [SIZES[
         expect(await fitProblems(page, ['#app .qslot .placed', '#app .bank .opt:not(.used)'], ['#app .qslot .placed', '#app .bank .opt:not(.used)']), `level ${lv + 1}, two tiles placed`).toEqual([]);
         await page.evaluate(() => { for (const b of [...document.querySelectorAll('.qslot .placed')].reverse()) b.click(); });
         await page.evaluate(wrongBuild); await still(page);
-        expect(await fitProblems(page, ['#app .qline', '#app .feedback .lead']), `level ${lv + 1}, a wrong question`).toEqual([]);
+        expect(await fitProblems(page, ['#app .qline', '#app .feedback .lead'], []), `level ${lv + 1}, a wrong question`).toEqual([]);
         await page.waitForTimeout(1300); await page.evaluate(wrongBuild); await page.waitForTimeout(1300); await page.evaluate(wrongBuild); await still(page);
         if (await page.evaluate(() => AI.S.answered && !!document.querySelector('.qline.shown'))) expect(await fitProblems(page, ['#app .qline', '#app .feedback .lead', '#sayBtn', '#nextBtn'], ['#sayBtn', '#nextBtn']), `level ${lv + 1}, the right question shown`).toEqual([]);
       } else {
         await page.evaluate(() => AI.dbg.missForTest()); await still(page);
         expect(await fitProblems(page, ['#app .opt', '#app .feedback .lead'], ['#app .opt']), `level ${lv + 1}, a miss`).toEqual([]);
         await page.evaluate(() => AI.dbg.missForTest()); await still(page);
-        expect(await fitProblems(page, ['#app .opt', '#app .feedback .lead', '#sayBtn', '#nextBtn'], ['#app .opt', '#sayBtn', '#nextBtn']), `level ${lv + 1}, the right one shown`).toEqual([]);
+        expect(await fitProblems(page, ['#app .opt.right', '#app .feedback .lead', '#sayBtn', '#nextBtn'], ['#app .opt.right', '#sayBtn', '#nextBtn']), `level ${lv + 1}, the right one shown`).toEqual([]);
       }
       expect(await overlaps(page), `level ${lv + 1}, after the misses`).toEqual([]);
       expect(await broken(page), `level ${lv + 1}`).toEqual([]);
