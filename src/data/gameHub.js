@@ -29,7 +29,7 @@ export const PAIR_SINCE = '2026-12-28';
 // the same for Who Is It? and Word in the Wall
 export const WHO_WALL_SINCE = '2027-01-03';
 // the same for the three grammar games
-export const GRAMMAR_SINCE = '2026-12-30';
+export const GRAMMAR_SINCE = '2027-01-03';
 
 export const GAME_HUB = {
   'word-zapper': { skill: 'listening', grades: [1, 6], hard: 3, color: C.blue, pics: ['rocket', 'cow', 'apple'], en: 'Hear it, zap it!', he: 'שומעים מילה ותופסים את התמונה' },
