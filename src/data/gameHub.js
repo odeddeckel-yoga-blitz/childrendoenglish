@@ -31,7 +31,7 @@ export const WHO_WALL_SINCE = '2027-01-03';
 // the same for the three grammar games
 export const GRAMMAR_SINCE = '2027-01-03';
 // the same for Letter Trail
-export const LETTER_TRAIL_SINCE = '2026-12-31';
+export const LETTER_TRAIL_SINCE = '2027-01-04';
 
 export const GAME_HUB = {
   'word-zapper': { skill: 'listening', grades: [1, 6], hard: 3, color: C.blue, pics: ['rocket', 'cow', 'apple'], en: 'Hear it, zap it!', he: 'שומעים מילה ותופסים את התמונה' },
