@@ -19,7 +19,7 @@ window.CDE_STRINGS={
       allDone:IC("trophy")+' סיימתם את שלושת הכרטיסים!',playAgain:IC("rotate-ccw")+' לשחק שוב'},
   es:{keep:'Seguir jugando',stop:'Terminar aquí',sub:'Escucha la palabra en inglés y toca su dibujo en tu cartón. Completa una fila, columna o diagonal para ganar: <b>¡Bingo!</b>',start:IC("play")+' Empezar el bingo',
       classOff:'Modo clase (proyector): no',classOn:'Modo clase (proyector): sí',classNote:'Modo clase: cartón más grande y llamadas más lentas; cada palabra se dice dos veces.',
-      level:'Nivel',of:'de',call:'Llamada',again:'Escuchar otra vez',notOn:'No está en mi cartón',mixed:'Temas mezclados',
+      level:'Nivel',of:'de',call:'Palabra',again:'Escuchar otra vez',notOn:'No está en mi cartón',mixed:'Temas mezclados',
       t_animals:'Animales',t_food:'Comida',t_transport:'Medios de transporte',t_clothing:'Ropa',t_home:'En casa',t_toys:'Juguetes',t_nature:'Naturaleza',
       tip1:'Escucha y toca el dibujo que oíste.',tip3:'Algunas palabras no están en tu cartón. Entonces toca "No está en mi cartón".',
       listen:'Ese no. ¡Escucha otra vez!',notHere:'Esa palabra no está en tu cartón. ¡Escucha otra vez!',isOn:'Sí está en tu cartón. ¡Busca otra vez!',skipOk:'¡Bien! No está en tu cartón.',
