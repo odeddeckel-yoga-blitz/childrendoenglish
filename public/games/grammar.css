@@ -46,6 +46,9 @@ main{max-width:560px;margin:0 auto;padding:64px 16px 28px;text-align:center;}
 .tip{margin:10px auto 0;}
 .card{padding:24px 18px;}
 .card h2{margin:6px 0;}
+.nb{white-space:nowrap;}
+/* an example pill of the start screen that the Hebrew line of what to do already carries (Pronoun Swap): once is enough */
+[data-cde-lang="he"] #menu .pill.ex{display:none;}
 .card p{font-size:18px;}
 /* after a level the way on is the one large button (sticker.css has its colours) */
 #app .card .primary.nxt{width:100%;margin:6px 0;}
