@@ -92,8 +92,8 @@ describe('played on this device', () => {
     expect(row()[0]).toEqual(['מילים שתורגלו במכשיר הזה', 'מילים לחזרה היום (1)', '/app?review=1&lang=he']);
     expect(row()[1]).toEqual(['ממשיכים', 'Word Memory: אוכל, שלב 2', '/games/word-memory/?topic=food&lang=he']); expect(box().textContent).not.toMatch(/[<{]/);
   });
-  it('the five games that keep their own level and round are named too', () => {
-    for (const [id, key, free] of [['robot-chef', 'cde_rc', { free: true }], ['three-blue-cats', 'cde_tbc', { free: true }], ['treasure-map', 'cde_tm', { free: true }], ['who-is-it', 'cde_wi', { free: 'ask' }], ['word-in-the-wall', 'cde_witw', { run: true }]]) {
+  it('the six games that keep their own level and round are named too', () => {
+    for (const [id, key, free] of [['robot-chef', 'cde_rc', { free: true }], ['three-blue-cats', 'cde_tbc', { free: true }], ['treasure-map', 'cde_tm', { free: true }], ['who-is-it', 'cde_wi', { free: 'ask' }], ['word-in-the-wall', 'cde_witw', { run: true }], ['letter-trail', 'cde_letter_trail', { free: true }]]) {
       localStorage.clear(); played({ [id]: { t: Date.now(), n: 1, c: '' } });
       const name = (o) => { localStorage.setItem(key, JSON.stringify(o)); load(); return row()[0][1]; };
       expect(name({ lvl: 3 }), id).toMatch(/, level 4$/); expect(name({ lvl: 0 }), id).not.toMatch(/level/); expect(name({ lvl: 3, ...free }), id).not.toMatch(/level/);
@@ -111,10 +111,12 @@ describe('played on this device', () => {
     played({ opposites: { t: Date.now(), n: 1, c: '' } }); go({ opposites: { '': at(2) } });
     localStorage.setItem('cde_rc', JSON.stringify({ lvl: 4, round: 2, done: [0, 1], free: true, shelf: ['x'], snd: false }));
     localStorage.setItem('cde_tm', JSON.stringify({ lvl: 2, rd: 1, done: [0], found: ['key'] })); localStorage.setItem('cde_wi', '{no');
+    localStorage.setItem('cde_letter_trail', JSON.stringify({ lvl: 3, round: 2, done: [0, 1, 2], snd: true, known: 'cad', shaky: 'd', day: 20270101 }));
     load(); document.getElementById('fresh').click();
     expect(localStorage.getItem('cde_go')).toBeNull();
     expect(JSON.parse(localStorage.getItem('cde_rc'))).toEqual({ lvl: 0, round: 0, done: [], free: false, shelf: ['x'], snd: false });
     expect(JSON.parse(localStorage.getItem('cde_tm'))).toEqual({ lvl: 0, rd: 0, done: [], found: ['key'] });
+    expect(JSON.parse(localStorage.getItem('cde_letter_trail'))).toEqual({ lvl: 0, round: 0, done: [], snd: true, known: 'cad', shaky: 'd', day: 20270101 });   // the letters learnt stay
   });
   it('words practiced in the app: the way back to them, without a name', () => {
     localStorage.setItem('childrendoenglish-players', JSON.stringify({ activePlayerId: 'p1', players: [{ id: 'p1', name: 'Dana' }] }));

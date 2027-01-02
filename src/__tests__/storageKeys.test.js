@@ -40,7 +40,7 @@ const KEYS = {
 const BUILT = {
   'public/component-clicks.js': ['cde_internal'],
   'public/reading.js': ['cde_slow', 'cde_t6'], // data-keep="t6" on the Tnufa pages → cde_t6
-  'public/games/go-on.js': ['cde_go', 'cde_tbc', 'cde_rc', 'cde_tm', 'cde_wi', 'cde_witw'], // the five: Start fresh sets their level back
+  'public/games/go-on.js': ['cde_go', 'cde_tbc', 'cde_rc', 'cde_tm', 'cde_wi', 'cde_witw', 'cde_letter_trail'], // the six: Start fresh sets their level back
   'public/games/grammar-engine.js': ['cde_wi_best', 'cde_ps_best', 'cde_yi_best'],
 };
 

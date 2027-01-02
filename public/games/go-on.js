@@ -16,13 +16,13 @@
  * THE GAME   at() where Start starts (= number of levels: free play) · done(level, stars) every ended level · topic(t) another topic was
  *   chosen · from() where "play again" starts · fair(misses, most) a good run, also when it did not start at level 1.
  * KEPT in this browser only, never sent: cde_go = { <player id, '' without one>: { <game>: { <topic, '' = all>: { l: level, d: levels done
- *   well, t: last time, f: 1 = free play } } } }. With players in the app the place belongs to the one chosen there last. Five newer games
+ *   well, t: last time, f: 1 = free play } } } }. With players in the app the place belongs to the one chosen there last. Six newer games
  *   keep level and round in a note of their own (OWN), one for the device. Start fresh clears it all; Delete All too.
  *   Not kept in Spanish or Arabic: those privacy pages do not name it. Tests: src/__tests__/goOn.test.js, e2e/go-on.spec.js */
 (function(){
   'use strict';
   var W=window, D=document, KEY='cde_go', DAYS=30;
-  var OWN={'three-blue-cats':'cde_tbc','robot-chef':'cde_rc','treasure-map':'cde_tm','who-is-it':'cde_wi','word-in-the-wall':'cde_witw'};
+  var OWN={'three-blue-cats':'cde_tbc','robot-chef':'cde_rc','treasure-map':'cde_tm','who-is-it':'cde_wi','word-in-the-wall':'cde_witw','letter-trail':'cde_letter_trail'};
   function box(o){ return !!o&&typeof o==='object'&&!Array.isArray(o); }
   function own(o,k){ return box(o)&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined; }
   function json(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
