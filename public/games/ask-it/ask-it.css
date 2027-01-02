@@ -54,7 +54,7 @@
 @media(max-height:700px){#app.revealed .pic.room svg{height:84px;}}
 @media(max-height:660px){.pic.room.m-pick ~ .opts.lines .opt.no{display:none;}}
 @media(max-height:620px){
-  .pic.room svg{height:112px;}.pic.room.m-build svg{height:96px;}.pic.room.m-long svg{height:76px;}.pic.room.m-pick svg{height:74px;}
+  .pic.room svg{height:100px;}#app.revealed .pic.room svg{height:62px;}.pic.room.m-build svg{height:96px;}.pic.room.m-long svg{height:76px;}.pic.room.m-pick svg{height:74px;}
   .pic.room.m-pick ~ .sent-row .sent{font-size:19px;line-height:1.2;}
   .qline{gap:3px;}
   [data-page] .bank .opt{min-height:44px;}[data-page] .opts.bank{gap:6px;min-height:44px;}
