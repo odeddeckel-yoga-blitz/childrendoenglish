@@ -9,7 +9,7 @@ import process from 'node:process';
 import { instrumentSpeech, checkSpeech } from './lib/speech-sync.mjs';
 import { cold } from './lib/cold-net.mjs';
 import { fitProblems, leak, contrastProblems, visiblePrimaries, wideFont } from './lib/game-checks.mjs';
-import { GRAMMAR_GAMES } from '../scripts/grammar-sentences.mjs';
+import { GRAMMAR_GAMES, loadBank } from '../scripts/grammar-sentences.mjs';
 import { GRAMMAR_ES } from '../scripts/build-grammar-pages.mjs';
 
 async function open(page, game, q = '') {
@@ -45,6 +45,7 @@ const TALL = (lv) => {
   GR.dbg.startLevel(lv); GR.dbg.show(best);
 };
 
+const LEVELS = Object.fromEntries(GRAMMAR_GAMES.map((g) => [g, loadBank(g).levels.length]));   // three, and four in Am, Is or Are?
 const SIZES = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1366, height: 768 }];
 for (const game of GRAMMAR_GAMES) {
   test.describe(game, () => {
@@ -58,7 +59,7 @@ for (const game of GRAMMAR_GAMES) {
         expect(await page.evaluate(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top; return t('#startBtn') < t('#levels') && t('#levels') < t('.sub'); }), 'Play first, then the levels, then the text').toBe(true);
         expect(await broken(page)).toEqual([]);
         await page.click('#startBtn');
-        for (let lv = 0; lv < 3; lv++) {
+        for (let lv = 0; lv < LEVELS[game]; lv++) {
           await page.evaluate(TALL, lv);
           await still(page);
           expect(await page.evaluate(() => { const e = document.querySelector('.chunks .end'); if (!e) return true; const [a, b] = [...e.children].map((x) => x.getBoundingClientRect()); return b.top < a.bottom && b.bottom > a.top && b.left - a.right < 6; }), 'the full stop right after the last part').toBe(true);
@@ -78,7 +79,7 @@ for (const game of GRAMMAR_GAMES) {
       });
     }
 
-    test('a whole game: three levels to the end card, the endless rounds, no error, nothing sent from a test browser', async ({ page }) => {
+    test('a whole game: every level to the end card, the endless rounds, no error, nothing sent from a test browser', async ({ page }) => {
       test.setTimeout(240000);
       const errs = [];
       page.on('pageerror', (e) => errs.push(`pageerror ${e.message}`));
@@ -86,7 +87,7 @@ for (const game of GRAMMAR_GAMES) {
       page.on('response', (r) => { if (r.status() >= 400) errs.push(`${r.status()} ${r.url()}`); });
       const land = await open(page, game);
       await page.click('#startBtn');
-      for (let lv = 0; lv < 3; lv++) {
+      for (let lv = 0; lv < LEVELS[game]; lv++) {
         for (let i = 0; i < 6; i++) {
           await ready(page);
           expect(await page.evaluate(() => [GR.S.lvl, GR.S.good])).toEqual([lv, i]);
@@ -95,7 +96,7 @@ for (const game of GRAMMAR_GAMES) {
           await page.waitForFunction((k) => GR.roundKey !== k, key, { timeout: 15000 });
         }
         await expect(page.locator('#app .card .stars .on')).toHaveCount(3);
-        if (lv < 2) {   // the next level is the biggest button of the card, and no other game stands beside it
+        if (lv < LEVELS[game] - 1) {   // the next level is the biggest button of the card, and no other game stands beside it
           const [nl, re] = [await page.locator('#nextLevelBtn').boundingBox(), await page.locator('#retryBtn').boundingBox()];
           expect(nl.width * nl.height).toBeGreaterThan(1.5 * re.width * re.height); expect(nl.y).toBeLessThan(re.y);
           await expect(page.locator('#app .card .cde-nx')).toHaveCount(0);
@@ -113,7 +114,7 @@ for (const game of GRAMMAR_GAMES) {
         await open(page, game, `?lang=${lang}`);
         expect(await leak(page)).toEqual([]);
         await page.click('#startBtn');
-        for (let lv = 0; lv < 3; lv++) {
+        for (let lv = 0; lv < LEVELS[game]; lv++) {
           await page.evaluate((l) => GR.dbg.startLevel(l), lv); await still(page);
           const text = '.hud-level, .hud-label, #app .sent, #app .opt, .tip, .find-ask, .chip';
           expect(await contrastProblems(page, text), `level ${lv + 1}`).toEqual([]);
@@ -166,7 +167,7 @@ for (const game of GRAMMAR_GAMES) {
 }
 
 // The topic pages are built into dist/ (the dev server does not have them), like e2e/worksheets.spec.js.
-const DIST = join(process.cwd(), 'dist'), TOPICS = ['/grammar/prepositions/', '/grammar/pronouns/', '/grammar/past-simple/', '/he/english-grammar/prepositions/', '/he/english-grammar/past-simple/', ...(GRAMMAR_ES ? ['/es/gramatica/preposiciones/', '/es/gramatica/pronombres/'] : [])];
+const DIST = join(process.cwd(), 'dist'), TOPICS = ['/grammar/prepositions/', '/grammar/pronouns/', '/grammar/past-simple/', '/he/english-grammar/prepositions/', '/he/english-grammar/past-simple/', '/grammar/am-is-are/', '/he/english-grammar/am-is-are/', '/grammar/have-has/', '/he/english-grammar/have-has/', ...(GRAMMAR_ES ? ['/es/gramatica/preposiciones/', '/es/gramatica/pronombres/'] : [])];
 test.describe('topic pages', () => {
   test.beforeEach(async ({ page }) => {
     test.skip(!existsSync(join(DIST, 'grammar/prepositions/index.html')), 'run npm run build first');

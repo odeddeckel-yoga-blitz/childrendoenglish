@@ -40,6 +40,8 @@ const GAME_ES = {
   'where-is-it': '¿Dónde está el gato? Lee la frase y busca la imagen: in, on, under, next to.',
   'pronoun-swap': 'Cambia las palabras por un pronombre: he, she, it, we, they.',
   'yesterday-i': '¿Ayer o ahora? Elige el verbo correcto: played, plays, was, were.',
+  'am-is-are': '¿Am, is o are? Busca de quién habla la frase y toca la palabra que falta.',
+  'have-or-has': '¿Have o has? Toca la palabra que falta: I have, she has. Y a veces es is o are.',
 };
 
 export function buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collides, CATEGORIES, CATEGORY_NAMES_ES, ES_GLOSSES, GAMES, READINGS }) {

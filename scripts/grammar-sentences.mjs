@@ -6,7 +6,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import vm from 'vm';
 
-export const GRAMMAR_GAMES = ['where-is-it', 'pronoun-swap', 'yesterday-i'];
+export const GRAMMAR_GAMES = ['where-is-it', 'pronoun-swap', 'yesterday-i', 'am-is-are', 'have-or-has'];
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function loadBank(game, publicDir = join(ROOT, 'public')) {

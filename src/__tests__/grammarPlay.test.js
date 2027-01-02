@@ -2,7 +2,7 @@
 // tapping, the cards, the endless rounds, what is saved, three languages. Sizes and looks: e2e/grammar-games.spec.js.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { openGame, closeGame, read, tick } from './helpers/gamePage.js';
-import { GRAMMAR_GAMES, seeded } from '../../scripts/grammar-sentences.mjs';
+import { GRAMMAR_GAMES, seeded, loadBank } from '../../scripts/grammar-sentences.mjs';
 
 vi.setConfig({ testTimeout: 60000 });   // minutes of play on a fake clock
 beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] }); sessionStorage.clear(); localStorage.clear(); });
@@ -14,7 +14,9 @@ const clip = (s) => `${GR().slug(s)}.mp3`;
 function open(game, q = '', lvl = null) { const g = openGame(game, q); GR().setRandom(seeded(4)); if (lvl === null) g.start(); else { g.start(); g.said.length = 0; GR().dbg.startLevel(lvl); } return g; }
 const wrongs = () => GR().r.opts.filter((o) => o !== GR().r.a);
 async function right() { const k = GR().roundKey; GR().dbg.solveForTest(); for (let i = 0; i < 40 && GR().roundKey === k; i++) await tick(200); }
-const levels = GRAMMAR_GAMES.flatMap((g) => [0, 1, 2].map((l) => [g, l]));
+const LEVELS = Object.fromEntries(GRAMMAR_GAMES.map((g) => [g, loadBank(g).levels.length]));   // three, and four in Am, Is or Are?
+const levels = GRAMMAR_GAMES.flatMap((g) => [...Array(LEVELS[g]).keys()].map((l) => [g, l]));
+const KEY = { 'where-is-it': 'cde_wi_best', 'pronoun-swap': 'cde_ps_best', 'yesterday-i': 'cde_yi_best', 'am-is-are': 'cde_be_best', 'have-or-has': 'cde_hh_best' };
 
 describe('a round', () => {
   it.each(levels)('%s level %i: nothing marks the answer before the tap; what is said gives nothing away', async (game, lvl) => {
@@ -81,23 +83,23 @@ describe('a round', () => {
 });
 
 describe('a level', () => {
-  it.each(GRAMMAR_GAMES)('%s: six right first taps fill six dots; three levels, stars, the way on, the endless rounds', async (game) => {
-    open(game);
-    for (let lvl = 0; lvl < 3; lvl++) {
+  it.each(GRAMMAR_GAMES)('%s: six right first taps fill six dots; every level, stars, the way on, the endless rounds', async (game) => {
+    open(game); const N = LEVELS[game];
+    for (let lvl = 0; lvl < N; lvl++) {
       expect(GR().S.lvl).toBe(lvl); const keys = [];
       for (let i = 0; i < 6; i++) { expect($$('.dot.done')).toHaveLength(i); keys.push(GR().r.key); await right(); }
       expect(new Set(keys).size, 'a round twice').toBe(6);
       expect($('#app .card')).toBeTruthy(); expect($$('.stars .on')).toHaveLength(3);
-      if (lvl < 2) {   // the next level leads: no card of another game beside it, only the small offer after level 2
+      if (lvl < N - 1) {   // the next level leads: no card of another game beside it, only the small offer after level 2
         expect(document.activeElement).toBe($('#nextLevelBtn')); expect($$('#app .card .primary').map((b) => b.className)).toEqual(['primary nxt']);
-        expect($('.cde-nx')).toBeNull(); expect($$('#app .card a')).toHaveLength(lvl); $('#nextLevelBtn').click();
+        expect($('.cde-nx')).toBeNull(); expect($$('#app .card a')).toHaveLength(lvl === 1 ? 1 : 0); $('#nextLevelBtn').click();
       }
     }
     expect($$('#app .cde-end')).toHaveLength(1); expect($$('#app [data-kdm-primary]')).toHaveLength(1); expect($('#keepBtn').hasAttribute('data-kdm-primary')).toBe(true);
     expect($('.cde-end .cde-nx a').getAttribute('href')).toMatch(new RegExp(`^/games/(?!${game})[a-z-]+/$`));
     $('#keepBtn').click(); const seen = new Set(), modes = new Set();
     for (let i = 0; i < 40; i++) { expect(GR().S.free).toBe(true); expect($('.dots')).toBeNull(); seen.add(GR().r.key); modes.add($('.hud-label').textContent); await right(); }
-    expect(modes.size).toBe(game === 'pronoun-swap' ? 2 : 3); expect(seen.size).toBeGreaterThan(20);
+    expect(modes.size).toBe(new Set(GR().LEVELS.map((L) => window.CDE_STRINGS.en[`ask_${L.id}`])).size); expect(seen.size).toBeGreaterThan(20);
   });
 
   it.each(GRAMMAR_GAMES)('%s: tapping everything does not finish a level; it is offered once more, and the second time with a small offer of an easier game', async (game) => {
@@ -110,7 +112,7 @@ describe('a level', () => {
         $('#nextBtn')?.click(); for (let k = 0; k < 60 && GR().r === r; k++) await tick(200);
       }
       expect($('#app .card h2').textContent).toBe('Almost!'); expect($('#nextLevelBtn')).toBeNull(); expect($$('.stars')).toHaveLength(0);
-      expect(localStorage.getItem({ 'where-is-it': 'cde_wi_best', 'pronoun-swap': 'cde_ps_best', 'yesterday-i': 'cde_yi_best' }[game])).toBeNull();
+      expect(KEY[game]).toBeTruthy(); expect(localStorage.getItem(KEY[game])).toBeNull();
       const on = $$('#app .card a[href^="/games/"]'); expect(on, 'no other game beside the way on; after the second time one small offer').toHaveLength(go); if (go) expect(on[0].getAttribute('href')).not.toContain(game); expect($('.cde-nx')).toBeNull(); expect(document.activeElement).toBe($('#retryBtn'));
       expect(!!$('.cde-offer')).toBe(go === 1); if (go === 1) expect($('.cde-offer').textContent).toContain('easier');
       $('#retryBtn').click(); expect(GR().S.lvl).toBe(0); expect($$('.dot.done')).toHaveLength(0);
@@ -139,7 +141,7 @@ describe('a finger', () => {
   it.each(GRAMMAR_GAMES)('%s: the shortest word (it, is, on) still has a wide button', (game) => {
     const css = document.createElement('style'); css.textContent = read('grammar.css') + read('sticker.css'); let n = 0;
     document.documentElement.setAttribute('data-page', 'mint'); open(game); document.head.appendChild(css);
-    for (let lvl = 0; lvl < 3; lvl++) { GR().dbg.startLevel(lvl); for (const b of $$('#app .toks .opt, #app .chunks .opt')) { n++; expect(parseInt(getComputedStyle(b).minWidth, 10), `level ${lvl + 1}: ${b.textContent}`).toBeGreaterThanOrEqual(44); } }
+    for (let lvl = 0; lvl < LEVELS[game]; lvl++) { GR().dbg.startLevel(lvl); for (const b of $$('#app .toks .opt, #app .chunks .opt')) { n++; expect(parseInt(getComputedStyle(b).minWidth, 10), `level ${lvl + 1}: ${b.textContent}`).toBeGreaterThanOrEqual(44); } }
     document.documentElement.removeAttribute('data-page'); expect(n).toBeGreaterThan(3);
   });
 });
@@ -177,7 +179,7 @@ describe('Hebrew and Spanish', () => {
   it.each(GRAMMAR_GAMES.flatMap((g) => [[g, 'he'], [g, 'es']]))('%s in %s: what to do in the language, the English marked as English', async (game, lang) => {
     openGame(game, `?lang=${lang}`); document.dispatchEvent(new Event('DOMContentLoaded')); GR().setRandom(seeded(4));
     $('#startBtn').click(); const S = window.CDE_STRINGS;
-    for (let lvl = 0; lvl < 3; lvl++) {
+    for (let lvl = 0; lvl < LEVELS[game]; lvl++) {
       GR().dbg.startLevel(lvl); expect($('.hud-label').innerHTML).toBe(new DOMParser().parseFromString(S[lang][`ask_${GR().LEVELS[lvl].id}`], 'text/html').body.innerHTML);
       btn(wrongs()[0]).click();
       const all = $('#app').cloneNode(true); all.querySelectorAll('[lang="en"]').forEach((n) => n.remove());

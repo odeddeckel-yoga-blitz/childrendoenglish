@@ -215,6 +215,8 @@ export const GAMES = {
   'where-is-it': twelve('GR', { key: () => window.GR.roundKey }),
   'pronoun-swap': twelve('GR', { key: () => window.GR.roundKey }),
   'yesterday-i': twelve('GR', { key: () => window.GR.roundKey }),
+  'am-is-are': twelve('GR', { key: () => window.GR.roundKey }),
+  'have-or-has': twelve('GR', { key: () => window.GR.roundKey }),
   'word-memory': {
     ...base, ask: '#app .tip', opts: '#app .mc:not(.done)', say: '#wmMoves', key: () => String(window.WM.dbg.state.found),
     right: hook('WM', 'solveForTest'),

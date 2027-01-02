@@ -1339,6 +1339,1561 @@
    "speed": 1.1,
    "sha1": "36a0c2f2051519fc98ccc5b52b7ce91b2029aec4",
    "heard": true
+  },
+  "am-is-are/i-am-at-the-beach": {
+   "speed": 1.1,
+   "way": 1,
+   "sha1": "e0b03d46921a8b4158146ffc62c1fdc23bec359c",
+   "heard": true
+  },
+  "am-is-are/i-am-at-school": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "02b9dda54c5c654804f291d0303313b5afedc967",
+   "heard": true
+  },
+  "am-is-are/i-am-at-home": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "0aff8c8774f96b06670c13ee175729f81eda2efe",
+   "heard": true
+  },
+  "am-is-are/i-am-at-the-zoo": {
+   "speed": 1.15,
+   "sha1": "d4752529b70ad24eef8ffdd1c57b3fdae5be5df1",
+   "heard": true
+  },
+  "am-is-are/you-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "5c10f4f148d8f7a0434f322d359f2bcc1f485fb6",
+   "heard": true
+  },
+  "am-is-are/you-are-at-school": {
+   "speed": 1.1,
+   "sha1": "c2c2a6681f13b08a43680e4c1c87deabfb803985",
+   "heard": true
+  },
+  "am-is-are/you-are-at-home": {
+   "speed": 1.1,
+   "sha1": "39abe9cb7e959d67274fb11818cf3334b0fba102",
+   "heard": true
+  },
+  "am-is-are/you-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "67b54a04d496cadd563a7a9f80b53fa23cebe698",
+   "heard": true
+  },
+  "am-is-are/he-is-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "9adfde09e2d56a66feeaaa00ed4e829f845b4059",
+   "heard": true
+  },
+  "am-is-are/he-is-at-school": {
+   "speed": 1.15,
+   "sha1": "8fe79d51fd571e3410f3dafafd555c49532f6b4a",
+   "heard": true
+  },
+  "am-is-are/he-is-at-home": {
+   "speed": 1.1,
+   "sha1": "27efb4fdc8aff626deb48c4d9af30e70d17d29b1",
+   "heard": true
+  },
+  "am-is-are/he-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "71184cb5f5a55f8e8de933743d9c4a2966ebcea5",
+   "heard": true
+  },
+  "am-is-are/she-is-at-the-beach": {
+   "speed": 1.15,
+   "sha1": "b898b90a28a13955647fd1497f1ba1d38ae195f9",
+   "heard": true
+  },
+  "am-is-are/she-is-at-school": {
+   "speed": 1.1,
+   "sha1": "019d59ee1124d5378956667ec53e7224da3d1a9f",
+   "heard": true
+  },
+  "am-is-are/she-is-at-home": {
+   "speed": 1.1,
+   "sha1": "cc108dc61f07d444a23cb0dfc4b82d5152df97b2",
+   "heard": true
+  },
+  "am-is-are/she-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "07677708984a219d579fc4c7614e0b2865d714dd",
+   "heard": true
+  },
+  "am-is-are/it-is-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "becc58416a1ef1e072a2fbfb2e400967bfeaf253",
+   "heard": true
+  },
+  "am-is-are/it-is-at-school": {
+   "speed": 1.1,
+   "sha1": "645855c225ba4ae0bd4110b03052a4262b5de897",
+   "heard": true
+  },
+  "am-is-are/it-is-at-home": {
+   "speed": 1.1,
+   "sha1": "94b34f21b62f55b638c2dd1acab078a6019ce8fe",
+   "heard": true
+  },
+  "am-is-are/it-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "66ae89d19809648c5e6715d5b58546439d2e41c5",
+   "heard": true
+  },
+  "am-is-are/we-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "e2c2de9c03889afac0f792e7521aa025b26670f4",
+   "heard": true
+  },
+  "am-is-are/we-are-at-school": {
+   "speed": 1.1,
+   "sha1": "9369c7731828e2963bba7bf33bf0621975da1ee9",
+   "heard": true
+  },
+  "am-is-are/we-are-at-home": {
+   "speed": 1.1,
+   "sha1": "2d1bda01905d2d0c115ddd531db0e2194fa32c94",
+   "heard": true
+  },
+  "am-is-are/we-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "b2ba2bf0222f3be6cd0b36b9a3f9243937620ca1",
+   "heard": true
+  },
+  "am-is-are/they-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "63f68034e7925ad93242ade0f496f29383925d12",
+   "heard": true
+  },
+  "am-is-are/they-are-at-school": {
+   "speed": 1.1,
+   "sha1": "40e3d517248f645043dc30e63d83aa495b07de01",
+   "heard": true
+  },
+  "am-is-are/they-are-at-home": {
+   "speed": 1.1,
+   "sha1": "71266c3f567a3dd898972af43eed07253ffebf9c",
+   "heard": true
+  },
+  "am-is-are/they-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "d7b6b494f2d6c2ce10b76c4f1bad8e12d27b1279",
+   "heard": true
+  },
+  "am-is-are/i-am-at-home-now": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "6088ed888e493c14b38ff6ef0a9047fac62d9106",
+   "heard": true
+  },
+  "am-is-are/i-am-at-school-today": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "95ad512ed6a1232c5cb918f4f94acb2b3391cf53",
+   "heard": true
+  },
+  "am-is-are/i-am-at-the-zoo-today": {
+   "speed": 1.1,
+   "sha1": "4a2df13acf331fb7bfba20351167f7489ebabf65",
+   "heard": true
+  },
+  "am-is-are/i-am-at-the-beach-now": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "b5fb6e31bb31995d4511948b67b3a7d81ea4a9c3",
+   "heard": true
+  },
+  "am-is-are/i-am-at-home-with-my-mom": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "ca9e691252587ab2840c1bf6e3acbd1d26614e06",
+   "heard": true
+  },
+  "am-is-are/i-am-at-school-with-the-girls": {
+   "speed": 1.0,
+   "sha1": "9949c0c40ac9d5846ead1ab91b4aeb30610e5c9f",
+   "heard": true
+  },
+  "am-is-are/i-am-at-the-beach-with-my-parents": {
+   "speed": 1.1,
+   "way": 1,
+   "sha1": "f78214cf56044c22631e09a303b630b0a8011e1f",
+   "heard": true
+  },
+  "am-is-are/i-am-at-the-zoo-with-the-boys": {
+   "speed": 1.1,
+   "sha1": "eb3463de2fe0a1a066585274a5d3ae219b8a5538",
+   "heard": true
+  },
+  "am-is-are/i-am-at-home-with-tom-and-anna": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "26f3add66d9b290f3becb4df36902455dbaa4075",
+   "heard": true
+  },
+  "am-is-are/tom-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "a0de800912c6e69a8ef4372cc263213337d27048",
+   "heard": true
+  },
+  "am-is-are/anna-is-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "d632fb597f3f696190374c11a85dab66039dce3e",
+   "heard": true
+  },
+  "am-is-are/my-dad-is-at-home": {
+   "speed": 1.1,
+   "sha1": "6c84c5cc645ba21ba046dd450feae1a15daa1440",
+   "heard": true
+  },
+  "am-is-are/the-cat-is-hungry-now": {
+   "speed": 1.1,
+   "sha1": "96f5b416c0c5f765ced69d10a8d19070bcfa9311",
+   "heard": true
+  },
+  "am-is-are/my-grandma-is-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "3a7a9ea89c1efc979aff13d3521bd96afde05b49",
+   "heard": true
+  },
+  "am-is-are/my-mom-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "d2872e1e4d82a9a468c9784243f8ada3f4a89f80",
+   "heard": true
+  },
+  "am-is-are/tom-is-at-school-with-me": {
+   "speed": 1.1,
+   "sha1": "29361f85222d092635ead3ff4f859ad6eca40f20",
+   "heard": true
+  },
+  "am-is-are/anna-is-at-school-with-the-girls": {
+   "speed": 1.1,
+   "sha1": "0dc6f1ad094bbb41dcdba4a1ead4ea67a9814d46",
+   "heard": true
+  },
+  "am-is-are/tom-is-at-home-with-my-mom": {
+   "speed": 1.1,
+   "sha1": "a4b067e8843afd8957f65a62a60cd9e1d18038a0",
+   "heard": true
+  },
+  "am-is-are/tom-is-at-the-beach-with-my-parents": {
+   "speed": 1.1,
+   "sha1": "1882af0989cebcc57f9f71090fd856c9e9871b7d",
+   "heard": true
+  },
+  "am-is-are/my-dad-is-at-home-with-the-girls": {
+   "speed": 1.1,
+   "sha1": "d2ed7262f10be47f9cee045c8437782aff486067",
+   "heard": true
+  },
+  "am-is-are/anna-is-at-the-zoo-with-the-boys": {
+   "speed": 1.1,
+   "sha1": "6206c0de20af9d8abeb6db31b33c9077c53ccd9d",
+   "heard": true
+  },
+  "am-is-are/the-girls-are-at-home": {
+   "speed": 1.1,
+   "sha1": "c570c27b119325a0729baf01445542ed1baddda4",
+   "heard": true
+  },
+  "am-is-are/my-parents-are-at-school": {
+   "speed": 1.1,
+   "sha1": "8345579902370a94bc6aebb500c8f6c7d1c6d15c",
+   "heard": true
+  },
+  "am-is-are/the-cats-are-hungry-now": {
+   "speed": 1.1,
+   "sha1": "ced4405b585f0cbe3690b13bcfe307699284916f",
+   "heard": true
+  },
+  "am-is-are/tom-and-anna-are-at-home": {
+   "speed": 1.1,
+   "sha1": "cb0ea84688ee38a65f956e39aebe96fea18f8c87",
+   "heard": true
+  },
+  "am-is-are/tom-and-i-are-at-school": {
+   "speed": 1.1,
+   "sha1": "f3ad8b6f7f7ce8dd07a39e51b164b11f0b56d4ce",
+   "heard": true
+  },
+  "am-is-are/the-boys-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "5d422e28c6b91644dd4a34a463d54e328b0b7bfc",
+   "heard": true
+  },
+  "am-is-are/the-girls-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "e879bfd964c2271eba0a66b0191987f4682e732f",
+   "heard": true
+  },
+  "am-is-are/anna-and-i-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "6939b2dab662697cff2a4d45faa386cb824e1ec4",
+   "heard": true
+  },
+  "am-is-are/my-mom-and-i-are-at-home": {
+   "speed": 1.1,
+   "sha1": "ab9c247bc1aff01956b7243116751f8f2f65cd9c",
+   "heard": true
+  },
+  "am-is-are/tom-and-anna-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "ce01775112a90ea15453c5aa7c72d3e8f939051d",
+   "heard": true
+  },
+  "am-is-are/my-mom-and-i-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "34e503b422f020c9e2bf3441a8beeceecda219d8",
+   "heard": true
+  },
+  "am-is-are/the-girls-are-at-home-with-my-mom": {
+   "speed": 1.1,
+   "sha1": "5591a14ea41a6c22ba295846c28cdbe81e86f89d",
+   "heard": true
+  },
+  "am-is-are/my-parents-are-at-school-with-the-boys": {
+   "speed": 1.1,
+   "sha1": "4ebd621232de25bd98cf6b2635dd2b9ffd57ebb9",
+   "heard": true
+  },
+  "am-is-are/i-m-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "a740390b04ad1cb1c27542ad6035d680a93f1a4d",
+   "heard": true
+  },
+  "am-is-are/i-m-at-school": {
+   "speed": 1.1,
+   "sha1": "f4a1a12c783975325c2ec07b7fd4eaa62b23da2c",
+   "heard": true
+  },
+  "am-is-are/i-m-at-home": {
+   "speed": 1.1,
+   "sha1": "eb672cb59bf3271e64e6daeace676aa3cd3387f8",
+   "heard": true
+  },
+  "am-is-are/i-m-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "8ae5880cccaef64b75991f29154232a964bfb31f",
+   "heard": true
+  },
+  "am-is-are/you-re-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "c71bf4436c26442173a972cf61f5948048af4bf2",
+   "heard": true
+  },
+  "am-is-are/you-re-at-school": {
+   "speed": 1.1,
+   "sha1": "d652436ac1a42100e8979bf093acbcb63b5de4a8",
+   "heard": true
+  },
+  "am-is-are/you-re-at-home": {
+   "speed": 1.1,
+   "sha1": "814605d0b4505e2013da65763c1f1b16eb086bb2",
+   "heard": true
+  },
+  "am-is-are/you-re-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "480fb4b76d8162893ce790e154745074eec2d9cc",
+   "heard": true
+  },
+  "am-is-are/he-s-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "43632399d347963c9e1217687a37d86d65c4c7ce",
+   "heard": true
+  },
+  "am-is-are/he-s-at-school": {
+   "speed": 1.1,
+   "sha1": "e25132cbcccc94dfb6e0ca95f149f1a24fec8aee",
+   "heard": true
+  },
+  "am-is-are/he-s-at-home": {
+   "speed": 1.1,
+   "sha1": "07fa15c93ed543ff538b823c974d022c94a3d340",
+   "heard": true
+  },
+  "am-is-are/he-s-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "347011b8cd894ceff16e707793abf778738aadff",
+   "heard": true
+  },
+  "am-is-are/she-s-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "434027f0ee1853bc16ce54cd8a9f59f1e34d020c",
+   "heard": true
+  },
+  "am-is-are/she-s-at-school": {
+   "speed": 1.1,
+   "sha1": "856ffad27e0b75cfb9762828509fe0118a5883c0",
+   "heard": true
+  },
+  "am-is-are/she-s-at-home": {
+   "speed": 1.1,
+   "sha1": "f7182ba10b240c5e3e434acaff9c1be39aebc15a",
+   "heard": true
+  },
+  "am-is-are/she-s-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "71b4a0af27cf795a1f8b27e7a750580ea6294022",
+   "heard": true
+  },
+  "am-is-are/it-s-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "b9175af2fffa22dbeff9f76ec5e5c33533adf7ac",
+   "heard": true
+  },
+  "am-is-are/it-s-at-school": {
+   "speed": 1.1,
+   "sha1": "99285592dce58b88b141db69e76f4f575179d7ee",
+   "heard": true
+  },
+  "am-is-are/it-s-at-home": {
+   "speed": 1.1,
+   "sha1": "cdf583c4fc1ea034058d5ebf460e5a835de6e9aa",
+   "heard": true
+  },
+  "am-is-are/it-s-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "e06b6ed5073a1da86d18988f44e75e95d8e11597",
+   "heard": true
+  },
+  "am-is-are/we-re-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "dd3840f1bbf5fb4db8933c94cd6093507d13e020",
+   "heard": true
+  },
+  "am-is-are/we-re-at-school": {
+   "speed": 1.1,
+   "sha1": "b1bf1a60bf35df5d22ba659639e4436f17f4c84e",
+   "heard": true
+  },
+  "am-is-are/we-re-at-home": {
+   "speed": 1.1,
+   "sha1": "e448923a67845b62e73c5d98165aa07ff35a4446",
+   "heard": true
+  },
+  "am-is-are/we-re-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "8d2743e4803538620b5d7370ffca43953fde9bba",
+   "heard": true
+  },
+  "am-is-are/they-re-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "dc4e23dfd03760c17d57da4deb065586dcbef430",
+   "heard": true
+  },
+  "am-is-are/they-re-at-school": {
+   "speed": 1.1,
+   "sha1": "3917fc6440697fec58f99c34dffa068b2a2b873b",
+   "heard": true
+  },
+  "am-is-are/they-re-at-home": {
+   "speed": 1.1,
+   "sha1": "f2f9dabed6b70007d5a93bdbdf95d9b936a275c2",
+   "heard": true
+  },
+  "am-is-are/they-re-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "95befe4e1de13cab862fce1c40f6a6b02f8e081f",
+   "heard": true
+  },
+  "am-is-are/is-he-at-school": {
+   "speed": 1.15,
+   "sha1": "3ec877a6e19c7e6aa6b982059632e71d225fb448",
+   "heard": true
+  },
+  "am-is-are/is-she-at-the-zoo": {
+   "speed": 1.15,
+   "sha1": "093de77976af6ccb5beba5caf081335fe19b4796",
+   "heard": true
+  },
+  "am-is-are/is-tom-at-home": {
+   "speed": 1.1,
+   "sha1": "f6c6fc6b560c5264f1530af5399492aa7da8e668",
+   "heard": true
+  },
+  "am-is-are/is-anna-at-the-beach": {
+   "speed": 1.15,
+   "sha1": "96a52d8cf023e7f337cdef024520890ea792a66d",
+   "heard": true
+  },
+  "am-is-are/are-you-at-home": {
+   "speed": 1.1,
+   "sha1": "aa7083e3fcd5b999a9ff798c1206d64660af6cc7",
+   "heard": true
+  },
+  "am-is-are/are-we-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "4e0873dc48c118fe7fcff2c7573292f0612745f7",
+   "heard": true
+  },
+  "am-is-are/are-they-at-school": {
+   "speed": 1.1,
+   "sha1": "7603516f071be6f5241cbc1062de437024ee81f0",
+   "heard": true
+  },
+  "am-is-are/are-they-at-home": {
+   "speed": 1.1,
+   "sha1": "dda5e1675b7766e0707271651ceca284c143ecff",
+   "heard": true
+  },
+  "am-is-are/are-they-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "c6a748e0e02a5d5577eb9146d2a102db057ed8f2",
+   "heard": true
+  },
+  "am-is-are/are-they-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "420cf168f715bdb9b5492798aaaa61efe6fb0071",
+   "heard": true
+  },
+  "am-is-are/are-the-boys-at-home": {
+   "speed": 1.1,
+   "sha1": "ed66461a91201b307c81e1cb456522868b031e92",
+   "heard": true
+  },
+  "am-is-are/are-the-girls-at-school": {
+   "speed": 1.1,
+   "sha1": "9b29126090ba675717f481a2f674e4829ed2be48",
+   "heard": true
+  },
+  "am-is-are/are-my-parents-at-home": {
+   "speed": 1.1,
+   "sha1": "5912015e74e11a05a016fcb66e736c0004fa7ce8",
+   "heard": true
+  },
+  "am-is-are/am-i-late-today": {
+   "speed": 1.1,
+   "sha1": "ad674b1d0660ff4a88728574395ba3db18abd85b",
+   "heard": true
+  },
+  "am-is-are/am-i-near-home": {
+   "speed": 1.1,
+   "sha1": "8731a40149b1b772d5db27857fa6605d1138edda",
+   "heard": true
+  },
+  "am-is-are/am-i-late-for-school": {
+   "speed": 1.1,
+   "sha1": "1c54ee078d985e9a81163ce6fb209c768256670c",
+   "heard": true
+  },
+  "am-is-are/am-i-near-the-zoo": {
+   "speed": 1.1,
+   "sha1": "c5adadf13bf38df9e9f9ff078d358b4903211c99",
+   "heard": true
+  },
+  "am-is-are/am-i-near-the-beach": {
+   "speed": 1.1,
+   "sha1": "57bc0a92440a3c9948518b7fd31e00df8add85bc",
+   "heard": true
+  },
+  "am-is-are/am-i-early-for-school": {
+   "speed": 1.1,
+   "sha1": "c72a0e1ab37894eb7bd10c807dbdbb02b33ba94b",
+   "heard": true
+  },
+  "am-is-are/i-am-not-at-school": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "a83efd47d96d230f685051455957308cb71dfc42",
+   "heard": true
+  },
+  "am-is-are/i-am-not-at-the-zoo": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "48a90cacb0b62a47fcaf3f1ed7dfadaebcbb1074",
+   "heard": true
+  },
+  "am-is-are/i-am-not-at-home": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "f3b27e48b7bf68706c526b448661832e7a46f236",
+   "heard": true
+  },
+  "am-is-are/i-am-not-at-the-beach": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "a029956dd82b6bf9c7856a9a15fa1dc083783645",
+   "heard": true
+  },
+  "am-is-are/he-is-not-at-home": {
+   "speed": 1.1,
+   "sha1": "c3fabcc039c35243ba945a7e5ffed334326e7d62",
+   "heard": true
+  },
+  "am-is-are/she-is-not-at-school": {
+   "speed": 1.1,
+   "sha1": "85e9abe1cca06da7ac5669ee65acbd94baf929a5",
+   "heard": true
+  },
+  "am-is-are/tom-is-not-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "8f9895b87d7851e3733346e1b96aa76fb7f7b823",
+   "heard": true
+  },
+  "am-is-are/anna-is-not-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "df961b351da262ce1086c0f18d78f5f0cfc574b3",
+   "heard": true
+  },
+  "am-is-are/we-are-not-at-home": {
+   "speed": 1.15,
+   "sha1": "edef1c56e6c3c2d1b01058ad4511f2120ba5ae7d",
+   "heard": true
+  },
+  "am-is-are/they-are-not-at-school": {
+   "speed": 1.1,
+   "sha1": "b37eae769d41a31b2f2c1a0b12f8b360694f709f",
+   "heard": true
+  },
+  "am-is-are/we-are-not-at-the-zoo": {
+   "speed": 1.15,
+   "sha1": "f7ce49613536e03525577bf348baddead25bb8c9",
+   "heard": true
+  },
+  "am-is-are/they-are-not-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "ce720624fe22052fc2b34a48b9ce585ca28f8055",
+   "heard": true
+  },
+  "am-is-are/the-girls-are-not-at-school": {
+   "speed": 1.1,
+   "sha1": "a1efa7345d48aa3b6be276e13669baa108637b8d",
+   "heard": true
+  },
+  "am-is-are/my-parents-are-not-at-home": {
+   "speed": 1.1,
+   "sha1": "3f8051e7fbea9aaadcdd156e716f0107e53812b6",
+   "heard": true
+  },
+  "am-is-are/is-he-at-school-yes-he-is": {
+   "speed": 1.1,
+   "sha1": "9860e77c3250a4d8a68b1a8e1aa4d4b2d64e39aa",
+   "heard": true
+  },
+  "am-is-are/is-he-at-school-no-he-isn-t": {
+   "speed": 1.1,
+   "sha1": "014c0b6371248e88f5ee9e2271a2879c2713cf00",
+   "heard": true
+  },
+  "am-is-are/is-she-at-the-zoo-yes-she-is": {
+   "speed": 1.1,
+   "sha1": "44d117fab39927e542acbbb15829a8ce1586368a",
+   "heard": true
+  },
+  "am-is-are/is-she-at-the-zoo-no-she-isn-t": {
+   "speed": 1.1,
+   "sha1": "29a0eb35cf04427492dea071def9b67ac2bf9e2b",
+   "heard": true
+  },
+  "am-is-are/is-tom-at-home-yes-he-is": {
+   "speed": 1.1,
+   "sha1": "e84c67f068afc9797cc33ab9d9d2b96e7ed888ad",
+   "heard": true
+  },
+  "am-is-are/is-tom-at-home-no-he-isn-t": {
+   "speed": 1.1,
+   "sha1": "0e5f023e554705de5dfd6c34b6398f789eec5f1a",
+   "heard": true
+  },
+  "am-is-are/is-anna-at-the-beach-yes-she-is": {
+   "speed": 1.1,
+   "sha1": "5cdca78ac88426a93c55ee5cfdee96f6f26197bf",
+   "heard": true
+  },
+  "am-is-are/is-anna-at-the-beach-no-she-isn-t": {
+   "speed": 1.1,
+   "sha1": "283e1f09bc5cabf99c1d02e0b0cdda1f16edbba5",
+   "heard": true
+  },
+  "am-is-are/is-the-cat-hungry-yes-it-is": {
+   "speed": 1.15,
+   "sha1": "ccf109c8edb1e31b5ed9554aa82a982efe3e67eb",
+   "heard": true
+  },
+  "am-is-are/is-the-cat-hungry-no-it-isn-t": {
+   "speed": 1.1,
+   "sha1": "e6f3ee7d373af618f0d3e7aad36885ad6d92699e",
+   "heard": true
+  },
+  "am-is-are/is-the-book-new-yes-it-is": {
+   "speed": 1.1,
+   "sha1": "e18088f2baec8a2019fc21935a04e32b8cd5b349",
+   "heard": true
+  },
+  "am-is-are/is-the-book-new-no-it-isn-t": {
+   "speed": 1.1,
+   "sha1": "bf42b12c10cdce3c72088e430f5348b17e8afddd",
+   "heard": true
+  },
+  "am-is-are/are-they-at-school-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "e5f6bb016a7804893ee4ec563a32d7e166d65845",
+   "heard": true
+  },
+  "am-is-are/are-they-at-school-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "007affeb9a44e809c70b6a9cab5d3b04c085c7ed",
+   "heard": true
+  },
+  "am-is-are/are-they-at-home-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "a71a975984ce3c1e1d8f2462c67f0557a0825265",
+   "heard": true
+  },
+  "am-is-are/are-they-at-home-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "264b27c06a728c51a9eb17bf5c9a7f167558dc87",
+   "heard": true
+  },
+  "am-is-are/are-they-at-the-zoo-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "61b06ba636dccd3b613b08197a7436149e47c0b1",
+   "heard": true
+  },
+  "am-is-are/are-they-at-the-zoo-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "e5245299b7f8914539cdfaa8a383130caebf0ff8",
+   "heard": true
+  },
+  "am-is-are/are-they-at-the-beach-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "d1861162700d1034a39870f2f39b76f9cfd7f382",
+   "heard": true
+  },
+  "am-is-are/are-they-at-the-beach-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "104f2d4a2e277b92f559810bd0e19422f0ebf25b",
+   "heard": true
+  },
+  "am-is-are/are-the-boys-at-home-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "49f24580c5e4bde945c51a6b5a5c5dc86809872b",
+   "heard": true
+  },
+  "am-is-are/are-the-boys-at-home-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "8b5a45f50d5f6d5f122af291e0efc40259b57aa1",
+   "heard": true
+  },
+  "am-is-are/are-the-girls-at-school-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "b082902fe246cb727e277e950a95be9299a081b2",
+   "heard": true
+  },
+  "am-is-are/are-the-girls-at-school-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "906cd24eb2262a4c1a66596fc9e8f99d4538ebe7",
+   "heard": true
+  },
+  "am-is-are/are-my-parents-at-home-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "7750e4d780b81ccb09b33f0bd940399b77db9fd6",
+   "heard": true
+  },
+  "am-is-are/are-my-parents-at-home-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "07d979b55f858461f97d231302591ad9f7cdcf2a",
+   "heard": true
+  },
+  "am-is-are/are-the-cats-hungry-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "1d5080fa2583321684841b0a0b6c04354bd69b1c",
+   "heard": true
+  },
+  "am-is-are/are-the-cats-hungry-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "31acfe1494ce8d6b3947d1c3c48cc2778fa8cd2a",
+   "heard": true
+  },
+  "am-is-are/are-the-books-new-yes-they-are": {
+   "speed": 1.1,
+   "sha1": "4e7eeafbe796f94ee1b778c5ef3066b0e50a1b80",
+   "heard": true
+  },
+  "am-is-are/are-the-books-new-no-they-aren-t": {
+   "speed": 1.1,
+   "sha1": "ebcffb19b77f516efd24100594400905f962f1f0",
+   "heard": true
+  },
+  "am-is-are/are-you-at-home-yes-i-am": {
+   "speed": 1.1,
+   "sha1": "371cf38eced195af9d3695217eaaac607d2cdd72",
+   "heard": true
+  },
+  "am-is-are/are-you-at-home-no-i-am-not": {
+   "speed": 1.0,
+   "way": 1,
+   "sha1": "13736e7f8f1cdcbe43ab0a4921279d49ed1ea39b",
+   "heard": true
+  },
+  "am-is-are/are-you-at-school-yes-i-am": {
+   "speed": 1.1,
+   "sha1": "274cfc6fad22e50fc2f7161aef3e4d6f12e421ae",
+   "heard": true
+  },
+  "am-is-are/are-you-at-school-no-i-am-not": {
+   "speed": 1.15,
+   "way": 1,
+   "sha1": "e98b82a749d8b7792ab59e00344a07f09c20a678",
+   "heard": true
+  },
+  "am-is-are/are-you-at-the-zoo-yes-i-am": {
+   "speed": 1.1,
+   "sha1": "e8e81a4b5f27458f4df31a20f790646b6bf0fbc2",
+   "heard": true
+  },
+  "am-is-are/are-you-at-the-zoo-no-i-am-not": {
+   "speed": 1.1,
+   "way": 3,
+   "sha1": "0fdb9242c8eabae5e735f2af772c66a0cd81ae33",
+   "heard": true
+  },
+  "am-is-are/are-you-at-the-beach-yes-i-am": {
+   "speed": 1.1,
+   "sha1": "af3948a08f509ad00a896e5503832f0a55f66ebf",
+   "heard": true
+  },
+  "am-is-are/are-you-at-the-beach-no-i-am-not": {
+   "speed": 1.2,
+   "sha1": "f2e97a03d3c05218fa806358ab15ee70dd63e2e6",
+   "heard": true
+  },
+  "am-is-are/am-i-late-for-school-yes-you-are": {
+   "speed": 1.1,
+   "sha1": "c6e18aeeb8a0eb45595c95de8d1e5c61dc016210",
+   "heard": true
+  },
+  "am-is-are/am-i-late-for-school-no-you-aren-t": {
+   "speed": 1.1,
+   "sha1": "20daf5c21664865cd1252ac9e5cf99f35f79f7bc",
+   "heard": true
+  },
+  "am-is-are/am-i-near-the-zoo-yes-you-are": {
+   "speed": 1.1,
+   "sha1": "a30c78e99498581f4e7e931c6478ffc96632179e",
+   "heard": true
+  },
+  "am-is-are/am-i-near-the-zoo-no-you-aren-t": {
+   "speed": 1.1,
+   "sha1": "36a9c72e584a4c798a8b9b268363e5f87cdb45ab",
+   "heard": true
+  },
+  "am-is-are/am-i-near-the-beach-yes-you-are": {
+   "speed": 1.1,
+   "sha1": "597aa64c28cc11b196aabf84d0439e2baf5960b8",
+   "heard": true
+  },
+  "am-is-are/am-i-near-the-beach-no-you-aren-t": {
+   "speed": 1.1,
+   "sha1": "34e9d9a2318696abadf6753e60af21d490d79a33",
+   "heard": true
+  },
+  "am-is-are/are-you-and-tom-at-the-beach-yes-we-are": {
+   "speed": 1.1,
+   "sha1": "63f1967b3503c2676d01155db2297a65d2275c62",
+   "heard": true
+  },
+  "am-is-are/are-you-and-tom-at-the-beach-no-we-aren-t": {
+   "speed": 1.1,
+   "sha1": "5b27291792656edbeb925facaae8c26c59e8718b",
+   "heard": true
+  },
+  "am-is-are/are-you-and-anna-at-the-zoo-yes-we-are": {
+   "speed": 1.1,
+   "sha1": "20bca95ffb453e2ba73ceb8b4066cee77eb5497f",
+   "heard": true
+  },
+  "am-is-are/are-you-and-anna-at-the-zoo-no-we-aren-t": {
+   "speed": 1.2,
+   "way": 1,
+   "sha1": "d453ad7e4a216d2b6cdd0179ddb33ac7bcf8350c",
+   "heard": true
+  },
+  "am-is-are/are-you-and-tom-at-home-yes-we-are": {
+   "speed": 1.1,
+   "sha1": "468941334959ee5811ee72b5ec5d04f4318e7149",
+   "heard": true
+  },
+  "am-is-are/are-you-and-tom-at-home-no-we-aren-t": {
+   "speed": 1.1,
+   "sha1": "8223368462574fa8f53e13fc67e4e1b596ea9a98",
+   "heard": true
+  },
+  "have-or-has/i-have-a-kite": {
+   "speed": 1.1,
+   "sha1": "d198356dcc5a6cb519137cbf7f2b5ede65a3ec50",
+   "heard": true
+  },
+  "have-or-has/i-have-two-cats": {
+   "speed": 1.1,
+   "sha1": "3ab66488173f6945157cd8d3a8c7b4fa18fcf6bc",
+   "heard": true
+  },
+  "have-or-has/i-have-a-dog": {
+   "speed": 1.1,
+   "sha1": "0e50b347723eebe05147835dffb38ad0fa6deda9",
+   "heard": true
+  },
+  "have-or-has/you-have-a-ball": {
+   "speed": 1.1,
+   "sha1": "387650934cba3164c9587daf71318800bc4973ff",
+   "heard": true
+  },
+  "have-or-has/you-have-a-balloon": {
+   "speed": 1.1,
+   "sha1": "36b2b2659dd9109f786d75d13c70e247adf66783",
+   "heard": true
+  },
+  "have-or-has/we-have-a-cake": {
+   "speed": 1.1,
+   "sha1": "11fc120fd353d1ab8e2b0ca5c05c1dfb9f2efc3d",
+   "heard": true
+  },
+  "have-or-has/we-have-a-car": {
+   "speed": 1.1,
+   "sha1": "d8e52624d43779beb853a381b05ec99f5994980e",
+   "heard": true
+  },
+  "have-or-has/they-have-a-kite": {
+   "speed": 1.1,
+   "sha1": "cf07c27fbac678a77f9f4c323bb9f34ae26f19f7",
+   "heard": true
+  },
+  "have-or-has/they-have-a-dog": {
+   "speed": 1.1,
+   "sha1": "2adffe932a1a91998671a99aa1d5b44b4217e047",
+   "heard": true
+  },
+  "have-or-has/i-have-a-red-ball": {
+   "speed": 1.1,
+   "sha1": "d77feecbacca19fce99ce5754188caed0738f3d6",
+   "heard": true
+  },
+  "have-or-has/i-have-two-big-balls": {
+   "speed": 1.1,
+   "sha1": "ed8fc2f147785e5619853832d8a27e65075273cd",
+   "heard": true
+  },
+  "have-or-has/we-have-a-big-cake": {
+   "speed": 1.1,
+   "sha1": "3151f7175ec4bb346d2ee285faa2bbfa476a2734",
+   "heard": true
+  },
+  "have-or-has/they-have-a-blue-balloon": {
+   "speed": 1.1,
+   "sha1": "d587a517494f5755ccf43b8807e59750329856f1",
+   "heard": true
+  },
+  "have-or-has/you-have-three-new-books": {
+   "speed": 1.1,
+   "sha1": "489038b7910355f0bf695c8832b792a90b4f3a3d",
+   "heard": true
+  },
+  "have-or-has/it-has-three-candles": {
+   "speed": 1.1,
+   "sha1": "7707a8d09443f4cdae84fcee88f1b411677f0946",
+   "heard": true
+  },
+  "have-or-has/he-has-a-ball": {
+   "speed": 1.1,
+   "sha1": "6c8ffdb554bc9df845bcb1d262f10aedc46007a3",
+   "heard": true
+  },
+  "have-or-has/he-has-a-car": {
+   "speed": 1.1,
+   "sha1": "8fa15243abefb9c912e0c09302c99dff0edbddca",
+   "heard": true
+  },
+  "have-or-has/he-has-a-balloon": {
+   "speed": 1.1,
+   "sha1": "a730accd23b521d131d34d76f958facfdb0a5f03",
+   "heard": true
+  },
+  "have-or-has/she-has-a-kite": {
+   "speed": 1.1,
+   "sha1": "6742605ab819e744e7fa62952b445975579791c2",
+   "heard": true
+  },
+  "have-or-has/she-has-a-cake": {
+   "speed": 1.1,
+   "sha1": "61aa4dc863bd1f50a5c3ccd8fc2802af419edffa",
+   "heard": true
+  },
+  "have-or-has/she-has-two-cats": {
+   "speed": 1.1,
+   "sha1": "c1f70684eae8f38e901f08e5d0ae7162047cc80b",
+   "heard": true
+  },
+  "have-or-has/she-has-a-book": {
+   "speed": 1.1,
+   "sha1": "0257ecf8363c27181335a2fd4f0e636f053657e6",
+   "heard": true
+  },
+  "have-or-has/he-has-a-red-car": {
+   "speed": 1.1,
+   "sha1": "0df537719c5ad62958304a03d10ed0d5e6c8b516",
+   "heard": true
+  },
+  "have-or-has/she-has-a-big-cake": {
+   "speed": 1.1,
+   "sha1": "1840eb5eac05bac604842b810bcd544fa7ebcb4a",
+   "heard": true
+  },
+  "have-or-has/he-has-three-new-books": {
+   "speed": 1.1,
+   "sha1": "bcba4281de76ebeb6aade929feb7a20c6aad002f",
+   "heard": true
+  },
+  "have-or-has/she-has-two-hungry-cats": {
+   "speed": 1.1,
+   "sha1": "2af005deb29a2a80c95ddf571d081a6424be163a",
+   "heard": true
+  },
+  "have-or-has/it-is-very-high": {
+   "speed": 1.1,
+   "sha1": "12a83799c3f2e727ce9afa86ffa46d6a30397af6",
+   "heard": true
+  },
+  "have-or-has/it-is-very-big": {
+   "speed": 1.1,
+   "sha1": "d40d80b6e6717e97266e337cbf6b51b5a1f9f817",
+   "heard": true
+  },
+  "have-or-has/it-is-very-fast": {
+   "speed": 1.1,
+   "sha1": "46810e7f37cde6e1a0e675f1067c3061a2685176",
+   "heard": true
+  },
+  "have-or-has/he-is-at-school": {
+   "speed": 1.1,
+   "sha1": "a1d9fdf82d4cc6a57df2080de0d454207a788a0c",
+   "heard": true
+  },
+  "have-or-has/she-is-at-home": {
+   "speed": 1.1,
+   "sha1": "6267c6add0f504bf185967831470756c4e0dc7d1",
+   "heard": true
+  },
+  "have-or-has/it-is-red-and-white": {
+   "speed": 1.1,
+   "sha1": "daf0a78af4883d551f4255f7456af42c97ec7a41",
+   "heard": true
+  },
+  "have-or-has/it-is-new-and-blue": {
+   "speed": 1.1,
+   "sha1": "153799794a455731198d6ef19796cdcab955860b",
+   "heard": true
+  },
+  "have-or-has/he-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "dd4832d4973d35f3b89fc5986147fc7700c92a97",
+   "heard": true
+  },
+  "have-or-has/she-is-at-the-beach": {
+   "speed": 1.15,
+   "sha1": "e91f6332b1cf5caadb72a68e5d20d277bad3b2a6",
+   "heard": true
+  },
+  "have-or-has/they-are-very-hungry": {
+   "speed": 1.1,
+   "sha1": "1b0e907c5a23e8676389746af9ff1f810502e31a",
+   "heard": true
+  },
+  "have-or-has/they-are-very-big": {
+   "speed": 1.1,
+   "sha1": "fb1a30ad85b22d1a3c738cccf13b26cc626d9fc0",
+   "heard": true
+  },
+  "have-or-has/we-are-at-school": {
+   "speed": 1.1,
+   "sha1": "c3d471c4d3071f007f875c24877d68d9bf8e9aa2",
+   "heard": true
+  },
+  "have-or-has/you-are-at-home": {
+   "speed": 1.1,
+   "sha1": "eeaffcb6301e8b4d299c9fe64ff7761ec9d3466a",
+   "heard": true
+  },
+  "have-or-has/they-are-on-the-table": {
+   "speed": 1.1,
+   "sha1": "3ec81e53597dd12e51a9eeca47538d314a1a195e",
+   "heard": true
+  },
+  "have-or-has/we-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "77db200dd454a01086df7688f4128204d08f87fe",
+   "heard": true
+  },
+  "have-or-has/they-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "29ace56195e6e05cc5f19feeaa6374d78e460e5f",
+   "heard": true
+  },
+  "have-or-has/the-cake-has-three-candles": {
+   "speed": 1.1,
+   "sha1": "e4f8ffe6c3cd4ca5c794e06fe0b08e3ff3b38d18",
+   "heard": true
+  },
+  "have-or-has/my-mom-has-a-car": {
+   "speed": 1.1,
+   "sha1": "7075b19f1269c895a77280bc605c09d6ca551751",
+   "heard": true
+  },
+  "have-or-has/my-dad-has-a-cake": {
+   "speed": 1.1,
+   "sha1": "fd0ad1a554a01b3f87617813657b6de6a0c202d4",
+   "heard": true
+  },
+  "have-or-has/my-grandma-has-two-cats": {
+   "speed": 1.1,
+   "sha1": "ad21d2d21392ae359479843ab8cccad8458cc229",
+   "heard": true
+  },
+  "have-or-has/my-grandpa-has-three-books": {
+   "speed": 1.1,
+   "sha1": "5dfcdfc7351ad060148b3d81d5d18eacccb6174e",
+   "heard": true
+  },
+  "have-or-has/tom-has-a-red-kite": {
+   "speed": 1.15,
+   "sha1": "f27e9a700bd94467aea8f4a452aca480939d498f",
+   "heard": true
+  },
+  "have-or-has/anna-has-a-red-ball": {
+   "speed": 1.1,
+   "sha1": "6371823ee4fa5f726b6b8bc2ad6d2e8fc5b2790a",
+   "heard": true
+  },
+  "have-or-has/dan-has-a-blue-balloon": {
+   "speed": 1.1,
+   "sha1": "a1c07af46b7a4403ea0a520742d9774fc6cb01d1",
+   "heard": true
+  },
+  "have-or-has/lily-has-a-new-book": {
+   "speed": 1.1,
+   "sha1": "91946fd3ed24221ba155c3d654f6b3fd3b1b8b7f",
+   "heard": true
+  },
+  "have-or-has/my-mom-has-a-red-car": {
+   "speed": 1.1,
+   "sha1": "2597006c8b14d1be720bd22c3754c94e17c054e2",
+   "heard": true
+  },
+  "have-or-has/my-grandma-has-two-hungry-cats": {
+   "speed": 1.1,
+   "sha1": "fcbe716a0a7fb4cd409f2dac391a810383367d77",
+   "heard": true
+  },
+  "have-or-has/my-dad-has-three-new-books": {
+   "speed": 1.1,
+   "sha1": "af5ba3c80b6f8675bcd3a2b83cdb5efe987e2fd2",
+   "heard": true
+  },
+  "have-or-has/my-grandpa-has-a-big-dog": {
+   "speed": 1.1,
+   "sha1": "a209aa73d35f9ebef96e02fcfed8f526d48e93a4",
+   "heard": true
+  },
+  "have-or-has/the-boys-have-a-ball": {
+   "speed": 1.1,
+   "sha1": "82457eb2f29ab306e2bb25c8cd6d74320b8882be",
+   "heard": true
+  },
+  "have-or-has/the-boys-have-a-kite": {
+   "speed": 1.1,
+   "sha1": "383ef66048376f8f905c406cf902df6567133c94",
+   "heard": true
+  },
+  "have-or-has/the-girls-have-a-cake": {
+   "speed": 1.1,
+   "sha1": "e8704bbc079f1c2a744121da056b3cc0344ba2c0",
+   "heard": true
+  },
+  "have-or-has/the-girls-have-two-cats": {
+   "speed": 1.1,
+   "sha1": "7fe69a1ad9cd09bb8dec1cced72c851c6c1d164d",
+   "heard": true
+  },
+  "have-or-has/my-parents-have-a-car": {
+   "speed": 1.1,
+   "sha1": "b41cfd36baac4dc537e2cfebb937cd9b73e44b3c",
+   "heard": true
+  },
+  "have-or-has/my-parents-have-a-dog": {
+   "speed": 1.1,
+   "sha1": "d149e227da2acfc546efac3767fe30933ce72795",
+   "heard": true
+  },
+  "have-or-has/tom-and-anna-have-a-balloon": {
+   "speed": 1.1,
+   "sha1": "a32922621220a4c192a4bb49245be1ac14510281",
+   "heard": true
+  },
+  "have-or-has/tom-and-anna-have-a-kite": {
+   "speed": 1.1,
+   "sha1": "2f8df3726bbaf80f849472b92cdb0e5eee400d70",
+   "heard": true
+  },
+  "have-or-has/the-boys-have-two-big-balls": {
+   "speed": 1.1,
+   "way": 1,
+   "sha1": "73241719ca06bd944b4e04726bf38e745207b5c8",
+   "heard": true
+  },
+  "have-or-has/the-girls-have-a-new-book": {
+   "speed": 1.1,
+   "sha1": "c589ca10ba172288a9dc99167fd99cfe4fc18241",
+   "heard": true
+  },
+  "have-or-has/my-parents-have-three-new-books": {
+   "speed": 1.1,
+   "sha1": "23d514b3dd41daf64407efac40f0fc7f02c09f75",
+   "heard": true
+  },
+  "have-or-has/the-kite-is-a-toy": {
+   "speed": 1.1,
+   "sha1": "ea031cfd566c3cc1dc6cdb314d14d93beeb50345",
+   "heard": true
+  },
+  "have-or-has/the-dog-is-a-pet": {
+   "speed": 1.2,
+   "way": 1,
+   "sha1": "97b1b18ffeb340b398f92dbb45dd572e67c4f1e4",
+   "heard": true
+  },
+  "have-or-has/the-ball-is-a-red-toy": {
+   "speed": 1.15,
+   "way": 1,
+   "sha1": "d1f014b45bfd42bea4a8111b44461ed0842945f7",
+   "heard": true
+  },
+  "have-or-has/the-kite-is-my-new-toy": {
+   "speed": 1.15,
+   "sha1": "fac4293dcd76d3bbf7c369de8a70dfea6f984310",
+   "heard": true
+  },
+  "have-or-has/the-kite-is-very-high": {
+   "speed": 1.1,
+   "sha1": "a45db5ea2acb060aa3eedeb7ad046ffcc03c2604",
+   "heard": true
+  },
+  "have-or-has/the-car-is-very-fast": {
+   "speed": 1.1,
+   "way": 1,
+   "sha1": "23ef13ec8dd374c06f7a0984645b9aaa5a1acd98",
+   "heard": true
+  },
+  "have-or-has/the-cake-is-very-big": {
+   "speed": 1.1,
+   "sha1": "2db0d4e1c1cbc07f44f0854c7a3ff835627f0c08",
+   "heard": true
+  },
+  "have-or-has/my-dad-is-at-home": {
+   "speed": 1.1,
+   "sha1": "74b84e21ce56a1d9a30b9cd4c45edd50a3357b8d",
+   "heard": true
+  },
+  "have-or-has/tom-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "3d7ccfed0432c605e8ab8e53002733d4723329a1",
+   "heard": true
+  },
+  "have-or-has/anna-is-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "53e19853b6276cc24d51e661623233e81d2ebf0d",
+   "heard": true
+  },
+  "have-or-has/the-ball-is-red-and-white": {
+   "speed": 1.1,
+   "sha1": "fa5a2ec3baec9832b67999dd85b0efe4e487a793",
+   "heard": true
+  },
+  "have-or-has/the-book-is-new-and-blue": {
+   "speed": 1.1,
+   "sha1": "76b666e3b8ecfcb4657c6f221752e2a7bf1e4f7d",
+   "heard": true
+  },
+  "have-or-has/my-dad-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "05746c61473ddcd7bc2bf39fb6edefdc3e57d99d",
+   "heard": true
+  },
+  "have-or-has/my-mom-is-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "e859ead318d3b9093851fea6d08978f4dc5c4aa5",
+   "heard": true
+  },
+  "have-or-has/the-cats-are-my-pets": {
+   "speed": 1.1,
+   "sha1": "35236fce07ae8cf9c70e7a8377eac894ba45ef29",
+   "heard": true
+  },
+  "have-or-has/the-balls-are-my-toys": {
+   "speed": 1.1,
+   "sha1": "8137599156610f9a57681feef9f70127b1000ed6",
+   "heard": true
+  },
+  "have-or-has/the-cats-are-my-two-pets": {
+   "speed": 1.1,
+   "sha1": "839fe29ee9e01ceb5a2ec4327d4ff63d4a267239",
+   "heard": true
+  },
+  "have-or-has/the-balls-are-my-new-toys": {
+   "speed": 1.1,
+   "sha1": "b91215214792a1523494b06bf24b6e2f26d0b359",
+   "heard": true
+  },
+  "have-or-has/the-cats-are-very-hungry": {
+   "speed": 1.1,
+   "sha1": "9adcf5cfb86ad6c9b0642634533fe38dd954b1f8",
+   "heard": true
+  },
+  "have-or-has/the-girls-are-at-school": {
+   "speed": 1.1,
+   "sha1": "317b6a11afb8823e280f748264400095e6463bf8",
+   "heard": true
+  },
+  "have-or-has/the-boys-are-at-school": {
+   "speed": 1.1,
+   "sha1": "ce2b17d9673d1667b0760da7d7c89cfb9957ba4b",
+   "heard": true
+  },
+  "have-or-has/my-parents-are-at-home": {
+   "speed": 1.1,
+   "sha1": "1a3495a15c64f9767b5ac08d47ef508a2989e9d0",
+   "heard": true
+  },
+  "have-or-has/the-books-are-on-the-table": {
+   "speed": 1.1,
+   "way": 1,
+   "sha1": "cad662ccc373d4bbd624c89e5badbbb1749ae946",
+   "heard": true
+  },
+  "have-or-has/the-girls-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "17a7a25c502d15e5f5cb8966be2fecf9c882bedf",
+   "heard": true
+  },
+  "have-or-has/tom-and-anna-are-at-home": {
+   "speed": 1.1,
+   "sha1": "809d1e6f16ff3986fcdcbff2d4dd7bf2bca5877b",
+   "heard": true
+  },
+  "have-or-has/my-parents-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "a27b316fefff7f682051346ea27c384be7de8475",
+   "heard": true
+  },
+  "have-or-has/tom-and-i-have-a-balloon": {
+   "speed": 1.1,
+   "sha1": "95d01e4aa0d6deeda313f2b766c9e979f26dd3e1",
+   "heard": true
+  },
+  "have-or-has/tom-and-i-have-two-cats": {
+   "speed": 1.1,
+   "sha1": "59766b3bfa3d460edc010850135e28ce2efe12c1",
+   "heard": true
+  },
+  "have-or-has/anna-and-i-have-a-kite": {
+   "speed": 1.1,
+   "sha1": "39bb212eb7a893df59f4b3794c52f1ad59c7efee",
+   "heard": true
+  },
+  "have-or-has/anna-and-i-have-three-books": {
+   "speed": 1.1,
+   "sha1": "ea765f8e4eadb44b2705c57b576eff006ed434a5",
+   "heard": true
+  },
+  "have-or-has/lily-and-i-have-a-cake": {
+   "speed": 1.1,
+   "sha1": "36547b71754b21b91c805600da64c2d753837983",
+   "heard": true
+  },
+  "have-or-has/lily-and-i-have-a-dog": {
+   "speed": 1.1,
+   "sha1": "28bba7dbea04c7e2e2e506b02d2621056750a25b",
+   "heard": true
+  },
+  "have-or-has/my-brother-and-i-have-a-ball": {
+   "speed": 1.1,
+   "way": 2,
+   "sha1": "39e9d0b684d18fffea9b8af2a63b890ab8496f1f",
+   "heard": true
+  },
+  "have-or-has/my-brother-and-i-have-two-balls": {
+   "speed": 1.15,
+   "way": 2,
+   "sha1": "c217ffc541e62607be24188f53053e4297c492de",
+   "heard": true
+  },
+  "have-or-has/my-mom-and-i-have-a-car": {
+   "speed": 1.1,
+   "sha1": "2e8161b113f32b34265cb9a1eb6ed7d92d2d82d6",
+   "heard": true
+  },
+  "have-or-has/tom-and-i-have-a-red-kite": {
+   "speed": 1.1,
+   "sha1": "56376d846d8890fbea54479c4df5e77fd26c0f08",
+   "heard": true
+  },
+  "have-or-has/anna-and-i-have-two-big-balls": {
+   "speed": 1.1,
+   "sha1": "1f275f4cc708bc853aec2a2418b8ad4528c693ea",
+   "heard": true
+  },
+  "have-or-has/my-friends-at-school-have-a-balloon": {
+   "speed": 1.1,
+   "sha1": "0265a964acb64519fe0513fa173061d133f6e62e",
+   "heard": true
+  },
+  "have-or-has/my-friends-at-school-have-a-kite": {
+   "speed": 1.1,
+   "sha1": "d0ccb15b72a77870910d2d78e646d750cc71a186",
+   "heard": true
+  },
+  "have-or-has/my-friend-tom-has-a-balloon": {
+   "speed": 1.1,
+   "sha1": "463391eaa14aa7670e05e8f886336e56c403a4bd",
+   "heard": true
+  },
+  "have-or-has/my-friend-tom-has-two-balls": {
+   "speed": 1.1,
+   "sha1": "9ace7c7a7d3f5ea4e58c4715075536bf5d0c6ae7",
+   "heard": true
+  },
+  "have-or-has/my-little-sister-has-two-cats": {
+   "speed": 1.1,
+   "sha1": "4f8cf99427c7bce7b5149aba39e42543fdeec182",
+   "heard": true
+  },
+  "have-or-has/my-little-sister-has-a-kite": {
+   "speed": 1.1,
+   "sha1": "5a9c0332ba138ed01959fd96152186096ebc343e",
+   "heard": true
+  },
+  "have-or-has/my-friend-anna-has-a-cake": {
+   "speed": 1.1,
+   "sha1": "ae99fa754de5a9ebb20a0f869276f7f21af51ed6",
+   "heard": true
+  },
+  "have-or-has/my-friend-anna-has-a-dog": {
+   "speed": 1.1,
+   "sha1": "7ed0149ec9c683bba7eb1905f8eec9f5c81bc8a5",
+   "heard": true
+  },
+  "have-or-has/my-little-sister-has-a-red-ball": {
+   "speed": 1.1,
+   "sha1": "6f31baa5b470ef58c2bd80b854dcd6d3a43ee096",
+   "heard": true
+  },
+  "have-or-has/my-friend-tom-has-a-blue-balloon": {
+   "speed": 1.1,
+   "sha1": "eb01a3200eb921c85fbb54b82173a2481258f8a2",
+   "heard": true
+  },
+  "have-or-has/my-friend-anna-has-three-new-books": {
+   "speed": 1.1,
+   "sha1": "6e4a115fc2a02ce85cf9f364b83df2106221061e",
+   "heard": true
+  },
+  "have-or-has/my-brother-has-a-new-red-car": {
+   "speed": 1.1,
+   "sha1": "8732e2d53d0af88a0fb69e5119745bfad45a830f",
+   "heard": true
+  },
+  "have-or-has/my-little-sister-is-at-home": {
+   "speed": 1.1,
+   "sha1": "afea68675a13084537ffcf9c8cf22dac585da2ee",
+   "heard": true
+  },
+  "have-or-has/my-friend-tom-is-at-school": {
+   "speed": 1.1,
+   "sha1": "c041b5a793719aae1c93f2b14f1a4dc0787e940e",
+   "heard": true
+  },
+  "have-or-has/my-friend-anna-is-at-home": {
+   "speed": 1.1,
+   "sha1": "cd5ec32c62c55b8bbe30f56aad61c4c8517f979c",
+   "heard": true
+  },
+  "have-or-has/my-brother-is-ten-years-old": {
+   "speed": 1.1,
+   "sha1": "c3eb8ffbd35e9bd3ffceff6b537e88e0f03f63cf",
+   "heard": true
+  },
+  "have-or-has/my-little-sister-is-six-years-old": {
+   "speed": 1.1,
+   "sha1": "b866da8a10b10e5984df6fc40e3788e99a24cea2",
+   "heard": true
+  },
+  "have-or-has/my-friend-anna-is-nine-years-old": {
+   "speed": 1.15,
+   "sha1": "850d5f2490705c0d15fb226a9e1ceb24bea9fd74",
+   "heard": true
+  },
+  "have-or-has/my-friend-tom-is-ten-years-old": {
+   "speed": 1.1,
+   "sha1": "8539846c745cf678ad4e7e5687b9704a65a503f9",
+   "heard": true
+  },
+  "have-or-has/my-friend-tom-is-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "de32bfca145d1d55c11aeb4cc72e501531ff7990",
+   "heard": true
+  },
+  "have-or-has/my-little-sister-is-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "a2a82f6fa5083432954465053027f92e0d81afbd",
+   "heard": true
+  },
+  "have-or-has/lily-and-i-are-at-school": {
+   "speed": 1.1,
+   "sha1": "d7c22c84428118048908273ef3d91baad678a572",
+   "heard": true
+  },
+  "have-or-has/tom-and-i-are-at-home": {
+   "speed": 1.1,
+   "sha1": "3008864364e1910a1ead56048ff508bda88ecadc",
+   "heard": true
+  },
+  "have-or-has/anna-and-i-are-at-school": {
+   "speed": 1.1,
+   "sha1": "ce5ac4ed98944e6a9a95ae4de198af29fe9264fb",
+   "heard": true
+  },
+  "have-or-has/tom-and-i-are-ten-years-old": {
+   "speed": 1.1,
+   "sha1": "e8c42950cdf7e6fad3a81041404e4e8aab1f259b",
+   "heard": true
+  },
+  "have-or-has/anna-and-i-are-at-the-beach": {
+   "speed": 1.1,
+   "sha1": "ee621d0235dd32716f24f437dd45f0f71ccb70f1",
+   "heard": true
+  },
+  "have-or-has/lily-and-i-are-nine-years-old": {
+   "speed": 1.0,
+   "way": 1,
+   "sha1": "15f70b42445bf1dd64aca9f4fa28b22a9c9b7ee3",
+   "heard": true
+  },
+  "have-or-has/my-brother-and-i-are-at-home": {
+   "speed": 1.1,
+   "sha1": "eea50d8326db135a3e3fb6e82f5443de4207434d",
+   "heard": true
+  },
+  "have-or-has/tom-and-i-are-at-the-zoo": {
+   "speed": 1.1,
+   "sha1": "c64388b97502544b9ebb4a4713b38f735144f237",
+   "heard": true
+  },
+  "have-or-has/my-friends-at-school-are-very-hungry": {
+   "speed": 1.1,
+   "sha1": "61eec1ab344c0065e609bc8829799cfd86b82807",
+   "heard": true
   }
  }
 }

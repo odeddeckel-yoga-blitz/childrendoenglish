@@ -62,7 +62,8 @@ describe('no level can be won without reading', () => {
 // Who has learned the buttons by heart and looks only at the picture still needs the sentence (or, in Where Is It?, has to look
 // WHERE the thing is, not just which furniture there is): at most every second round, a level done at most now and then.
 describe('the picture alone does not tell the answer', () => {
-  const picture = { 'where-is-it': (r) => (r.mode === 'gap' ? r.scene.ref : r.mode === 'say' ? r.scene.ref + r.scene.ref2 : ''), 'pronoun-swap': (r) => (r.pics || []).slice().sort().join(), 'yesterday-i': (r) => r.pic };
+  const picture = { 'where-is-it': (r) => (r.mode === 'gap' ? r.scene.ref : r.mode === 'say' ? r.scene.ref + r.scene.ref2 : ''), 'pronoun-swap': (r) => (r.pics || []).slice().sort().join(), 'yesterday-i': (r) => r.pic,
+    'am-is-are': (r) => r.pic || r.pics.slice().sort().join(), 'have-or-has': (r) => r.pic || r.pics.slice().sort().join() };
   for (const game of GRAMMAR_GAMES) loadBank(game).levels.forEach((L, i) => it(`${game}, level ${i + 1}`, () => {
     const rnd = seeded(9), f = learned(Array.from({ length: N * 2 }, () => L.deal(rnd)), (r) => picture[game](r) + set(r)); let ok = 0;
     for (let k = 0; k < N; k++) { const r = L.deal(rnd); if (f(r) === r.a) ok++; }
