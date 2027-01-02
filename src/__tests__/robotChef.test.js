@@ -263,6 +263,59 @@ describe('the requests', () => {
       expect(words.filter((w) => has(r.say, w)), r.name).toEqual([]);
     }
   });
+  // Written by hand: what answers each level-7 request. Every order the tray allows is tried; only these may count.
+  const ANSWERS = {
+    // a glass of water (or the milk) served on the plate is an answer too; poured on the plate it is a puddle, and not one
+    "I'm so thirsty!": ['Put the water on the plate.', 'Put the water in the bowl.', 'Put the milk on the plate.', 'Put the milk in the bowl.', 'Pour the water in the bowl.', 'Pour the milk in the bowl.'],
+    'I want a long yellow fruit.': ['Put the banana on the plate.', 'Put the banana in the bowl.'],
+    'Oh no, this is so dirty! And it is too big for me. I want small pieces.': ['Wash the carrot.', 'Cut the carrot.'],
+    'Oh no, this is too cold! Make it warm, please.': ['Cook the soup.'],
+    'What is in the big cold box?': ['Open the fridge.'],
+    'The robot is hungry! It wants something sweet.': ['Eat the chocolate.', 'Eat the strawberry.'],
+  };
+  it('level 7: of every order its tray allows, only the ones that answer the request count ("thirsty" is not milk in the fridge)', () => {
+    const L = D.LEVELS[6], got = {};
+    expect(L.id).toBe('mean');
+    for (const R of L.rounds) {
+      const K = C.start(R), left = R.steps.map((_, i) => i), ok = [];
+      for (const act of L.act) for (const food of act === 'open' ? [undefined] : R.food) for (const prep of C.uses(act, 'prep') ? L.prep : [undefined]) for (const at of C.uses(act, 'at') ? L.at : [undefined]) {
+        if (prep && at && !C.fits(prep, at)) continue;
+        const P = Object.fromEntries(Object.entries({ act, food, prep, at }).filter(([, v]) => v));
+        const j = C.judge(P, R, left, L, K);
+        if (j?.i == null) continue;
+        ok.push(C.sentence(P, K, L));
+        expect(C.run(K, P).no, C.sentence(P, K, L)).toBeFalsy();
+      }
+      got[R.say] = ok;
+    }
+    expect(got).toEqual(ANSWERS);
+  });
+  it('"make it warm" with the soup there: no ice cream on the tray (the one food a child knows as too cold)', () => {
+    const R = D.LEVELS[6].rounds.find((r) => r.say === 'Oh no, this is too cold! Make it warm, please.');
+    expect(R.start).toEqual(['soup']);
+    expect(R.food).not.toContain('ice cream');
+  });
+  it('a request that takes two places: help leads to the one that goes with the word already there', () => {
+    const L = D.LEVELS[6], S = C.parse('put the banana on|in plate|bowl'), K = C.empty();
+    expect(S.prep).toEqual(['on', 'in']); expect(S.at).toEqual(['plate', 'bowl']);
+    expect(C.missing({ act: 'put', food: 'banana' }, S, 0, L, K)).toEqual({ k: 'prep', w: 'on' });
+    expect(C.missing({ act: 'put', food: 'banana', prep: 'in' }, S, 0, L, K)).toEqual({ k: 'at', w: 'bowl' });
+    expect(C.missing({ act: 'put', food: 'banana', prep: 'in', at: 'bowl' }, S, 0, L, K)).toBe(null);
+  });
+  it('a request with two ways to do it ("a / b"): either counts, and help follows the way the child has begun', () => {
+    const L = D.LEVELS[6], R = L.rounds.find((r) => r.say === "I'm so thirsty!"), S = C.parse(R.steps[0]), K = C.start(R);
+    expect(R.steps).toHaveLength(1);
+    expect(S.act).toEqual(['pour', 'put']); expect(S.at).toEqual(['bowl']);   // the first way is the one the game plays by itself
+    expect(C.missing({ act: 'put', food: 'water', prep: 'on', at: 'plate' }, S, 0, L, K)).toBe(null);
+    expect(C.missing({ act: 'put', food: 'milk', prep: 'in', at: 'bowl' }, S, 0, L, K)).toBe(null);
+    expect(C.missing({ act: 'pour', food: 'water', prep: 'on', at: 'plate' }, S, 0, L, K)).toEqual({ k: 'prep', w: 'in' });
+    expect(C.missing({ act: 'put', food: 'water', prep: 'on' }, S, 0, L, K)).toEqual({ k: 'at', w: 'plate' });
+    expect(C.missing({ act: 'put', food: 'water', prep: 'in' }, S, 0, L, K)).toEqual({ k: 'at', w: 'bowl' });
+    expect(C.missing({ act: 'put', food: 'water' }, S, 0, L, K)).toEqual({ k: 'prep', w: 'in' });
+    expect(C.missing({ act: 'put', food: 'cheese', prep: 'on', at: 'plate' }, S, 0, L, K)).toEqual({ k: 'food', w: 'water' });
+    expect(C.judge({ act: 'put', food: 'water', prep: 'on', at: 'plate' }, R, [0], L, K)).toEqual({ i: 0, also: [] });
+    expect(C.judge({ act: 'put', food: 'milk', prep: 'in', at: 'fridge' }, R, [0], L, K)).toBe(null);
+  });
   it('help names a word that is still missing, in turn', () => {
     const L = D.LEVELS[4], S = L.rounds[0].steps.map(C.parse), K = C.empty();
     expect(C.missing({}, S[0], 0, L, K)).toEqual({ k: 'seq', w: 'first' });

@@ -4,7 +4,7 @@
    pour / nocut / nobake / wash ('no' = you cannot, 'wet' = you can, but …) = what the robot can do with it · base = other food goes on it
    taste = the words the robot has for it · c = its colour in a mixture.
    A round: say = the customer's words, steps = the orders that do it (short: "put two egg in bowl"), any = in any order,
-   rank = which steps come before which (0 first), a|b = either word is right, * = any place,
+   rank = which steps come before which (0 first), a|b = either word is right (also "on|in plate|bowl"), x / y = either order is right, * = any place,
    c = goes on with the kitchen as it is, dirty / start = what already stands there, food = its own words on the tray.
    Hebrew and Spanish are machine-made; the owner reads the Hebrew. */
 window.RC_DATA = {
@@ -96,10 +96,10 @@ window.RC_DATA = {
     // From here on the customer never says the robot's own word: "I'm so thirsty!", "Make it warm", "in small pieces".
     { id: 'mean', other: 1, act: ['put', 'cook', 'wash', 'cut', 'open', 'eat', 'pour'], prep: ['on', 'in'], at: ['plate', 'bowl', 'fridge', 'oven'],
       rounds: [
-        { say: "I'm so thirsty!", steps: ['pour|put the water|milk * *'], food: ['cheese', 'water', 'rice', 'milk', 'cookie', 'onion'], he: 'בא לי לשתות משהו!', es: '¡Tengo mucha sed!' },
-        { say: 'I want a long yellow fruit.', steps: ['put the banana * *'], food: ['strawberry', 'cucumber', 'cheese', 'apple', 'banana', 'fish'], he: 'אני רוצה פרי ארוך וצהוב.', es: 'Quiero una fruta larga y amarilla.' },
+        { say: "I'm so thirsty!", steps: ['pour|put the water|milk in bowl / put the water|milk on plate'], food: ['cheese', 'water', 'rice', 'milk', 'cookie', 'onion'], he: 'בא לי לשתות משהו!', es: '¡Tengo mucha sed!' },
+        { say: 'I want a long yellow fruit.', steps: ['put the banana on|in plate|bowl'], food: ['strawberry', 'cucumber', 'cheese', 'apple', 'banana', 'fish'], he: 'אני רוצה פרי ארוך וצהוב.', es: 'Quiero una fruta larga y amarilla.' },
         { say: 'Oh no, this is so dirty! And it is too big for me. I want small pieces.', steps: ['wash the carrot', 'cut the carrot'], any: 1, dirty: ['carrot'], food: ['potato', 'tomato', 'carrot', 'cucumber', 'bread', 'lemon'], he: 'אוי, זה כל כך מלוכלך! וזה גדול מדי בשבילי. אני רוצה חתיכות קטנות.', es: '¡Ay, esto está muy sucio! Y es demasiado grande para mí. Quiero trozos pequeños.' },
-        { say: 'Oh no, this is too cold! Make it warm, please.', steps: ['cook the soup'], start: ['soup'], food: ['milk', 'honey', 'soup', 'ice cream', 'bread', 'fish'], he: 'אוי, זה קר מדי! תחמם את זה, בבקשה.', es: '¡Ay, esto está muy frío! Caliéntalo, por favor.' },
+        { say: 'Oh no, this is too cold! Make it warm, please.', steps: ['cook the soup'], start: ['soup'], food: ['milk', 'honey', 'soup', 'bread', 'fish'], he: 'אוי, זה קר מדי! תחמם את זה, בבקשה.', es: '¡Ay, esto está muy frío! Caliéntalo, por favor.' },
         { say: 'What is in the big cold box?', steps: ['open the fridge'], food: ['milk', 'ice cream', 'egg', 'cheese'], he: 'מה יש בתוך הקופסה הגדולה והקרה?', es: '¿Qué hay en la caja grande y fría?' },
         { say: 'The robot is hungry! It wants something sweet.', steps: ['eat the chocolate|strawberry'], food: ['onion', 'fish', 'chocolate', 'potato', 'strawberry', 'carrot'], he: 'הרובוט רעב! הוא רוצה משהו מתוק.', es: '¡El robot tiene hambre! Quiere algo dulce.' }
       ] },

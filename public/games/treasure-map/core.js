@@ -179,7 +179,15 @@ window.TM_CORE = (function(){
     m.places[m.start] = take();
     Object.keys(needs).forEach(function(x){ m.places[x] = take(); });
     var want = m.cols === 3 ? 7 : 9, open = []; for(n = 0; n < N; n++) if(!m.places[n] && n !== m.pond) open.push(n);
-    shuffle(r, open).slice(0, Math.max(0, want - Object.keys(m.places).length)).forEach(function(x){ if(names.length) m.places[x] = names.pop(); });
+    open = shuffle(r, open);
+    // the goal on both sides of the last turn must not be the only place drawn twice (a child would walk to the pair without
+    // the English): another place of TWICE stands twice too, where no direction names it
+    if(twin >= 0 && spec.m === 'a'){
+      var also = take(function(p){ return D.TWICE.indexOf(p) >= 0; });
+      if(!also || open.length < 2) return null;
+      open.splice(0, 2).forEach(function(x){ m.places[x] = also; });
+    }
+    open.slice(0, Math.max(0, want - Object.keys(m.places).length)).forEach(function(x){ if(names.length) m.places[x] = names.pop(); });
     parts.forEach(function(p){ if(p.t === 'turn'){ p.p = m.places[p.at]; delete p.at; } });
     parts = [{ t: 'start', p: m.places[m.start] }].concat(parts, { t: r() < .5 ? 'stopat' : 'stopnext', p: target });
     return finish(m, parts, path);

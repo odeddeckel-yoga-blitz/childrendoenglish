@@ -55,6 +55,9 @@ test('oracle: over 3,000 dealt levels — answer position uniform, both sides as
             const others = rd.opts.filter((w) => w !== rd.answer);
             if (OPP.dbg.pairOf(others[0]) === OPP.dbg.pairOf(others[1])) out.bad.push(`L3 two distractors from one pair ${others}`);
             if (others.some((w) => OPP.dbg.pairOf(w) === rd.pair)) out.bad.push(`L3 distractor from the asked pair ${others}`);
+            // written by hand: another word a child can rightly call the opposite of the asked one ("soft" for loud)
+            const ALSO = { loud: ['soft'], soft: ['loud'], tall: ['small'], small: ['tall'], big: ['short'], short: ['big'] };
+            if (others.some((w) => (ALSO[rd.word] || []).includes(w))) out.bad.push(`L3 a second opposite of ${rd.word}: ${others}`);
           }
           out.side[rd.answer] = (out.side[rd.answer] || 0) + 1;
         }

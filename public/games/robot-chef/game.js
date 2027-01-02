@@ -4,6 +4,9 @@
    sound can be heard. So nobody can win by looking for the same letters (src/__tests__/robotChefPlay.test.js counts it).
    Rules kept here: one voice (one Audio element, never the device's voice); help gives the sound of a missing word, then its first
    letter, never the tile; an order that was not asked for is done, shown and taken back; no timer, no lives, nothing is lost.
+   Level 1 (the order is only the food): a wrong food costs little. The robot says only its first part ("put the fish"), takes it
+   back at once and the request is heard again; the note and the words come only with the second wrong food of a request
+   (with the sound off the note comes at once: nothing else would say why the food went back).
    Progress and the shelf stay on the device (cde_rc).
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start / g_lvl / g_cmp @ robot-chef and
    ge @ robot-chef_next. Test contract: window.RC. */
@@ -184,7 +187,10 @@ function perform(res, clips, food, done){
 // a tap on the next word does not wait for the robot: its work is finished at once
 function settle(){ if(act){ clearTimeout(act.t); act = null; } hot = ''; reach(''); talk(''); if(undo){ var u = undo; undo = null; clearTimeout(u.t); takeBack(u); } else draw(); }
 var undo = null;
-function takeBack(u){ K = u.K; shown = true; bar(); draw(K, 'think'); note(T(u.later ? 'later' : 'other')); }
+function takeBack(u){ K = u.K; if(!u.soft) shown = true; bar(); draw(K, 'think'); note(u.soft ? '' : T(u.later ? 'later' : 'other')); }
+// level 1: the level gives everything but the food, so one tap on a food word is a whole order
+function foodOnly(L){ var f = L && L.fixed; return !!f && !!f.act && !!f.prep && !!f.at; }
+var wrongs = 0;   // wrong orders in this request
 
 // ---- the words ----
 function tray(){
@@ -257,15 +263,16 @@ function tapWord(k, w){
 function obey(){
   var L = level(), R = round(), before = K, order = P, j = R && C.judge(order, R, left, L, K), good = !!j && j.i != null, res = C.run(K, order), my = roundId;
   last = { text: C.sentence(order, K, L), clips: C.voiceOf(order, K) };
-  if(R && !good) undo = { K: before, later: !!j };
+  var cheap = !!R && !good && foodOnly(L) && S.snd && !mute;   // no sound: nothing would say the request again, so the note says why
+  if(R && !good){ wrongs++; undo = { K: before, later: !!j, soft: cheap && wrongs === 1 }; }
   K = res.K; if(res.id) touched = res.id;
   if(good){ left = left.filter(function(i){ return i !== j.i && j.also.indexOf(i) < 0; }); clueStep = 0; }
   if(good && !left.length) busy = true;
   P = plain(); marks(); say(); bar(); clearTimeout(idle);
-  perform(res, last.clips, order.food, function(){
+  perform(res, cheap ? last.clips.slice(0, 1) : last.clips, order.food, function(){
     if(my !== roundId) return;
     if(busy){ thanks(); return; }
-    if(undo){ undo.t = setTimeout(function(){ var u = undo; undo = null; if(!u || my !== roundId) return; talk(''); takeBack(u); rest(); if(!level().listen && S.snd && !mute) ask(); }, 900); return; }
+    if(undo){ undo.t = setTimeout(function(){ var u = undo; undo = null; if(!u || my !== roundId) return; talk(''); takeBack(u); rest(); if(!level().listen && S.snd && !mute) ask(); }, cheap ? 0 : 900); return; }
     rest();
   });
 }
@@ -312,7 +319,7 @@ function bar(){
 }
 function newRound(keep, speak){
   var r = round(); roundId++; busy = false; stuck = false; hush(); if(act) clearTimeout(act.t); if(undo) clearTimeout(undo.t); act = undo = last = null; hot = ''; reach(''); talk(''); note(''); clue(0);
-  P = plain(); shown = false; heard = 0; $('hear').classList.add('call'); asking = false; left = r ? r.steps.map(function(s, i){ return i; }) : [];
+  P = plain(); shown = false; heard = 0; wrongs = 0; $('hear').classList.add('call'); asking = false; left = r ? r.steps.map(function(s, i){ return i; }) : [];
   K = keep || (r ? before(S.lvl, S.round) : C.empty()); touched = 0;
   if(r) $('who').innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + window.RC_KIDS[(S.lvl * 3 + S.round) % window.RC_KIDS.length] + '</svg>';
   $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + (r ? T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.round + 1) + '/' + level().rounds.length + '</bdi>' : T('freeTitle')) + '</span>';

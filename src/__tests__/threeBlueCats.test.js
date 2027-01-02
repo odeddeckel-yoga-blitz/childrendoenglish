@@ -10,6 +10,7 @@ import { Buffer } from 'node:buffer';
 import sharp from 'sharp';
 import { WORDS } from '../data/words';
 import { cover } from '../../scripts/three-blue-cats-cover.mjs';
+import { BODY } from '../../e2e/lib/game-checks.mjs';
 
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, 'public/games/three-blue-cats');
@@ -134,7 +135,7 @@ describe('the wishes', () => {
     bird: ['bird', 'owl', 'penguin', 'duck', 'hen'],
     animal: ['cat', 'dog', 'frog', 'bird', 'fish', 'mouse', 'owl', 'horse', 'cow', 'turtle', 'dinosaur', 'butterfly', 'bee', 'shark', 'whale', 'hen', 'sheep', 'elephant',
       'rabbit', 'octopus', 'penguin', 'duck', 'dragon', 'unicorn'],
-    Meow: ['cat'], 'eight arms': ['octopus'],
+    Meow: ['cat'],
   };
   const says = (text, forms) => forms.some((f) => ` ${text.toLowerCase().replace(/[^a-z ]/g, ' ')} `.includes(` ${f} `));
   const formsOf = (k, v) => (k === 'thing' ? [v, PLURAL[v]] : k === 'act' ? [v, VERB[v]] : [v]);
@@ -179,6 +180,30 @@ describe('the wishes', () => {
     expect(C.missing({ thing: 'frog' }, { thing: 'frog', color: 'blue' })).toEqual({ k: 'color', w: 'blue' });
     expect(C.missing({ thing: 'frog', num: 'two' }, { thing: 'frog' })).toEqual({ k: 'num', w: 'one' });
     expect(C.missing({ thing: 'frog', num: 'one', act: 'fly' }, { thing: 'frog' })).toBe(null);
+  });
+
+  it('"Only one egg" is met by one egg on screen, also when "five" is tapped off again (and still asks while five stand)', () => {
+    const w = D.LEVELS[2].wishes.find((x) => x.en === 'Oh no! Only one egg, please.'), all = { prep: D.PREPS, at: Object.keys(D.PLACES), scene: 'garden', goal: w.g };
+    const five = { thing: 'egg', num: 'five' };
+    expect(C.missing(five, w.g)).toEqual({ k: 'num', w: 'one' });
+    const off = C.tap(five, 'num', 'five', all);
+    expect(C.count(off)).toBe(1);
+    expect(C.missing(off, w.g)).toBe(null);
+    expect(C.missing(C.tap(five, 'num', 'one', all), w.g)).toBe(null);
+    expect(C.pieces(w, off).filter((q) => q[1]).map((q) => q[0].toLowerCase())).toEqual(['one', 'egg']);
+    expect(C.missing({ thing: 'egg' }, { thing: 'egg', num: 'two' })).toEqual({ k: 'num', w: 'two' });
+  });
+
+  // Written by hand: a "Can a ...?" wish is answered "Yes!" with the thing doing it, so its school answer must be yes
+  // ("Can a penguin fly?" is "No, it can't."). Make-believe things may be any colour.
+  const CAN_YES = ['Can a unicorn be yellow?'];
+  it('every "Can a ...?" wish is one whose true answer is yes', () => {
+    expect(wishes.filter((w) => /^Can an? /.test(w.en) && !CAN_YES.includes(w.en)).map((w) => w.en)).toEqual([]);
+  });
+
+  it('no wish says a body-part word (owner rule), not even in its plural', () => {
+    const forms = BODY.flatMap((b) => [b, b + 's', { foot: 'feet', tooth: 'teeth' }[b]]).filter(Boolean);
+    expect(wishes.filter((w) => forms.some((f) => new RegExp(`\\b${f}\\b`, 'i').test(w.en))).map((w) => w.en)).toEqual([]);
   });
 });
 

@@ -95,7 +95,7 @@ describe('every map', () => {
     expect(n).toBeGreaterThan(1000);
   });
 
-  it('is short, all crossings can be reached, and every place stands there once (but for the one on both sides)', () => {
+  it('is short, all crossings can be reached, and every place stands there once (but for the goal on both sides and one more pair)', () => {
     each((o, x, name) => {
       if (!o.map) return;
       expect(o.path.length - 1, name).toBeLessThanOrEqual(8); expect(o.path.length - 1, name).toBeGreaterThanOrEqual(1);
@@ -104,12 +104,29 @@ describe('every map', () => {
       expect(o.map.places[o.map.pond], name).toBeUndefined();
       expect(o.path, name).not.toContain(o.map.pond);
       const all = Object.values(o.map.places), twice = all.filter((p, i) => all.indexOf(p) !== i);
-      expect(twice.length, name).toBeLessThanOrEqual(1); if (twice.length) expect(D.TWICE).toContain(twice[0]);
+      const goal = o.map.places[o.path[o.path.length - 1]], both = x.s.m === 'a' && all.filter((p) => p === goal).length === 2;
+      // the goal on both sides of the last turn, and then one more pair: the goal is never the only place drawn twice
+      expect(twice.length, name).toBe(both ? 2 : 0); for (const p of twice) { expect(D.TWICE, name).toContain(p); expect(all.filter((q) => q === p), name).toHaveLength(2); }
       expect(all.length, name).toBeGreaterThanOrEqual(5);
       expect(Object.values(o.map.edges).filter((e) => e === 'bridge').length, name).toBe(o.map.river ? 1 : 0);
       expect(Object.values(o.map.edges).filter((e) => e === 'hill').length, name).toBe(o.map.hill ? 1 : 0);
       if (x.s.easy) for (const p of all) expect(D.EASY, name).toContain(p);
     });
+  });
+
+  it('listening maps with a turn: the goal is not the only place drawn twice, and the other pair is named by no direction', () => {
+    let n = 0;
+    each((o, x, name) => {
+      if (x.s.m !== 'a' || !o.map || !o.parts.some((p) => p.t === 'turn') || o.map.river) return;
+      const all = Object.values(o.map.places), goal = o.map.places[o.path[o.path.length - 1]];
+      const pairs = [...new Set(all.filter((p, i) => all.indexOf(p) !== i))];
+      expect(pairs, name).toContain(goal);
+      const other = pairs.filter((p) => p !== goal);
+      expect(other, name).toHaveLength(1);
+      expect(o.parts.some((p) => p.p === other[0]), name).toBe(false);
+      n++;
+    });
+    expect(n).toBeGreaterThan(1000);
   });
 
   it('"Go to the …": one such place, and the pirate can walk there without getting wet', () => {

@@ -133,12 +133,32 @@ describe('Robot Chef', () => {
   }, 120000);
 
   it('an order nobody asked for is done, shown and taken back; then the words of the request stand there', () => {
+    load('en'); RC().go(1);
+    vi.advanceTimersByTime(3000);
+    tapWord('cut'); tapWord('carrot');
+    expect($('#say').textContent).toBe('Cut the carrot.');
+    vi.advanceTimersByTime(8000);
+    expect(RC().K.items).toEqual([]);
+    expect(RC().roundKey).toBe('1:0');
+    expect($('#wish').textContent).toBe('Cut the bread, please.');
+    expect($('#note').hidden).toBe(false);
+  });
+
+  it('level 1: a wrong food costs little (only "put the fish", taken back at once, the request again); the second one brings the note and the words', () => {
     load('en');
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(2000); plays = [];
     tapWord('fish');
     expect($('#say').textContent).toBe('Put the fish on the plate.');
     expect(RC().K.items.map((i) => i.f)).toEqual(['fish']);
-    vi.advanceTimersByTime(8000);
+    vi.advanceTimersByTime(1000);
+    expect(RC().K.items).toEqual([]);
+    expect(plays.map((p) => p.split('/').pop())).toEqual(['o-put-the-fish.mp3', 'r-i-want-a-banana-please.mp3']);
+    expect($('#note').hidden).toBe(true);
+    expect($('#wish').textContent).toBe('');
+    vi.advanceTimersByTime(2000);
+    tapWord('apple');
+    expect(RC().K.items.map((i) => i.f)).toEqual(['apple']);
+    vi.advanceTimersByTime(1000);
     expect(RC().K.items).toEqual([]);
     expect(RC().roundKey).toBe('0:0');
     expect($('#wish').textContent).toBe('I want a banana, please.');
@@ -155,6 +175,19 @@ describe('Robot Chef', () => {
     vi.advanceTimersByTime(8000);
     expect($('#note').textContent).toMatch(/comes first/);
     expect(RC().left).toEqual([0, 1]);
+  });
+
+  it('level 1 with the sound off: nothing can say the request again, so the first wrong food already brings the note', () => {
+    load('en');
+    vi.advanceTimersByTime(2000);
+    $('#snd').click();
+    expect($('#wish').textContent).toBe('I want a banana, please.');
+    tapWord('fish');
+    expect(RC().K.items.map((i) => i.f)).toEqual(['fish']);
+    vi.advanceTimersByTime(8000);
+    expect(RC().K.items).toEqual([]);
+    expect($('#note').hidden).toBe(false);
+    expect(RC().roundKey).toBe('0:0');
   });
 
   it('a pause gives the sound of a missing word, a second one its first letter, then quiet; no tile is tapped or marked', () => {

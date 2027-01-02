@@ -81,7 +81,7 @@ window.TBC_DATA = {
         { g: { thing: 'cat', act: 'sleep' }, k: 'tired', en: 'The cat is tired. Good night, cat!', he: 'החתול עייף. לילה טוב, חתול!', es: 'El gato está cansado. ¡Buenas noches, gato!' },
         { g: { thing: 'cat', act: 'dance' }, c: 1, en: 'Now the cat wants to dance!', he: 'עכשיו החתול רוצה לרקוד!', es: '¡Ahora el gato quiere bailar!' },
         { g: { thing: ['penguin', 'hen'], num: 'two', act: 'jump' }, k: 'birds', en: 'I want to see two birds jump.', he: 'אני רוצה לראות שתי ציפורים קופצות.', es: 'Quiero ver saltar a dos aves.' },
-        { g: { thing: 'penguin', act: 'fly' }, en: 'Can a penguin fly?', he: 'פינגווין יכול לעוף?', es: '¿Un pingüino puede volar?' },
+        { g: { thing: 'cat', num: 'three', color: 'blue' }, en: 'I want three blue cats.', he: 'אני רוצה שלושה חתולים כחולים.', es: 'Quiero tres gatos azules.' },
         { g: { thing: 'robot', num: 'three', act: 'sing' }, en: 'Three robots want to sing.', he: 'שלושה רובוטים רוצים לשיר.', es: 'Tres robots quieren cantar.' },
         { g: { thing: 'horse', color: 'green', act: 'run' }, en: 'A green horse wants to run!', he: 'סוס ירוק רוצה לרוץ!', es: '¡Un caballo verde quiere correr!' }
       ] },
@@ -96,13 +96,13 @@ window.TBC_DATA = {
         { g: { thing: 'mouse', num: 'five', prep: 'in', at: 'house' }, en: 'Look! Five mice are in the house.', he: 'תראו! חמישה עכברים נמצאים בתוך הבית.', es: '¡Mira! Hay cinco ratones en la casa.' }
       ] },
     { id: 'where2', scene: 'garden',
-      thing: ['duck', 'horse', 'octopus', 'sheep', 'penguin', 'fish'], num: ['one', 'three', 'four'], size: ['big', 'small'], act: ['dance', 'swim', 'sleep'], prep: ['on', 'in', 'under', 'behind', 'next to'], at: ['tree', 'boat', 'house', 'island'],
+      thing: ['duck', 'horse', 'cat', 'sheep', 'penguin', 'fish'], num: ['one', 'three', 'four'], size: ['big', 'small'], act: ['dance', 'swim', 'sleep'], prep: ['on', 'in', 'under', 'behind', 'next to'], at: ['tree', 'boat', 'house', 'island'],
       wishes: [
         { g: { thing: 'horse', prep: 'behind', at: 'tree' }, en: 'The horse is behind the tree.', he: 'הסוס נמצא מאחורי העץ.', es: 'El caballo está detrás del árbol.' },
         { g: { thing: 'horse', prep: 'next to', at: 'tree' }, c: 1, en: 'Now the horse is next to the tree.', he: 'עכשיו הסוס נמצא ליד העץ.', es: 'Ahora el caballo está al lado del árbol.' },
         { g: { thing: ['duck', 'penguin'], prep: 'next to', at: 'boat' }, k: 'bird', en: 'I want a bird next to the boat.', he: 'אני רוצה ציפור ליד הסירה.', es: 'Quiero un ave al lado del barco.' },
         { g: { thing: 'sheep', num: 'four', prep: 'behind', at: 'house' }, en: 'Four sheep are behind the house.', he: 'ארבע כבשים נמצאות מאחורי הבית.', es: 'Cuatro ovejas están detrás de la casa.' },
-        { g: { thing: 'octopus', prep: 'under', at: 'boat' }, k: 'eight arms', en: 'It has eight arms, and it is under the boat!', he: 'יש לו שמונה זרועות, והוא נמצא מתחת לסירה!', es: '¡Tiene ocho brazos y está debajo del barco!' },
+        { g: { thing: 'cat', prep: 'in', at: 'tree' }, k: 'Meow', en: 'Meow! Which animal is in the tree?', he: 'מיאו! איזו חיה נמצאת בתוך העץ?', es: '¡Miau! ¿Qué animal está en el árbol?' },
         { g: { thing: 'penguin', num: 'three', act: 'dance', prep: 'on', at: 'island' }, en: 'Three penguins dance on the island.', he: 'שלושה פינגווינים רוקדים על האי.', es: 'Tres pingüinos bailan en la isla.' }
       ] },
     { id: 'all', scene: 'garden',
@@ -110,7 +110,7 @@ window.TBC_DATA = {
       act: ['fly', 'sleep', 'swim', 'dance', 'eat', 'run'], prep: ['on', 'in', 'under', 'behind', 'next to'], at: ['house', 'bed', 'boat', 'tree', 'table', 'box', 'island'],
       wishes: [
         { g: { thing: ['cow', 'cat', 'fish', 'dragon'], num: 'two', color: 'purple', act: 'dance', prep: 'on', at: 'house' }, k: 'animals', en: 'Two purple animals dance on the house!', he: 'שתי חיות סגולות רוקדות על הבית!', es: '¡Dos animales morados bailan sobre la casa!' },
-        { g: { thing: 'pizza', color: 'pink', act: 'run' }, en: 'Can a pink pizza run?', he: 'פיצה ורודה יכולה לרוץ?', es: '¿Una pizza rosa puede correr?' },
+        { g: { thing: 'fish', num: 'ten', color: 'red' }, en: 'Wow! I want ten red fish.', he: 'וואו! אני רוצה עשרה דגים אדומים.', es: '¡Vaya! Quiero diez peces rojos.' },
         { g: { thing: 'dragon', size: 'small', color: 'red', act: 'sleep', prep: 'in', at: 'bed' }, en: 'A small red dragon sleeps in the bed.', he: 'דרקון קטן ואדום ישן במיטה.', es: 'Un dragón pequeño y rojo duerme en la cama.' },
         { g: { thing: 'cat', size: 'big', color: 'black', act: 'eat', prep: 'under', at: 'table' }, k: 'hungry', en: 'The big black cat is hungry. It is under the table.', he: 'החתול הגדול והשחור רעב. הוא נמצא מתחת לשולחן.', es: 'El gato grande y negro tiene hambre. Está debajo de la mesa.' },
         { g: { thing: 'balloon', num: 'ten', color: 'yellow', act: 'fly', prep: 'behind', at: 'tree' }, en: 'Ten yellow balloons fly behind the tree.', he: 'עשרה בלונים צהובים עפים מאחורי העץ.', es: 'Diez globos amarillos vuelan detrás del árbol.' },
