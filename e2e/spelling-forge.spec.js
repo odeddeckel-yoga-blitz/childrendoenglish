@@ -22,7 +22,7 @@ for (const lang of ['he', 'en', 'es']) for (const [width, height] of [[360, 640]
     const r = await page.evaluate(() => {
       const box = (s) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length || getComputedStyle(e).display === 'none') return null; const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
       return { myst: document.getElementById('photoCard').classList.contains('myst'), card: box('#photoCard'), say: box('#sayBtn'), gloss: box('#heWord'),
-        line: box('#photoMyst small'), icon: box('#photoMyst .ic'), glossText: document.getElementById('heWord').textContent };
+        line: box('#photoMyst small'), icon: box('#photoMyst .ic'), glossText: document.getElementById('heWord').textContent, word: window.SF.state.word.en };
     });
     // every fault at once, so the old code shows all of them
     const bad = [];
@@ -35,7 +35,9 @@ for (const lang of ['he', 'en', 'es']) for (const [width, height] of [[360, 640]
     }
     if (hit(r.say, r.gloss)) bad.push('loudspeaker over the meaning');
     if (r.say.bottom > r.card.bottom || r.say.top < r.card.top) bad.push('loudspeaker cut by the card');
-    if (lang === 'en' ? r.gloss !== null : !r.gloss || !r.glossText) bad.push(lang === 'en' ? 'a meaning line in English' : 'no meaning shown');
+    // a meaning written like the word (Spanish: banana, violín, tomate) is hidden in a listen-only round: it would give the letters
+    const alike = r.glossText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 3) === r.word.slice(0, 3);
+    if (lang === 'en' || alike ? r.gloss !== null : !r.gloss || !r.glossText) bad.push(lang === 'en' ? 'a meaning line in English' : alike ? `the meaning "${r.glossText}" gives the letters of ${r.word}` : 'no meaning shown');
     expect(bad).toEqual([]);
     expect(errors).toEqual([]);
   });
