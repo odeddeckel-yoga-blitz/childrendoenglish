@@ -40,6 +40,23 @@ test('a game page counts where the visit came from, once, on the first tap', asy
   expect(page.url()).toContain('utm_source=chatgpt.com'); // the address stays as it was
 });
 
+test('a game opened with a language mark is counted in that language by the page and by the game', async ({ page }) => {
+  const sent = [];
+  await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+  await page.route('**/api/land', async (route) => {
+    try { const b = JSON.parse(route.request().postData() || '{}'); if (b.l) sent.push({ l: b.l, names: (b.batch || []).map((x) => x.e) }); } catch { /* not JSON */ }
+    await route.fulfill({ status: 204 });
+  });
+  await page.route('**/_vercel/**', (r) => r.fulfill({ status: 204, body: '' }));
+  await page.goto('/games/sound-pairs/index.html?lang=he');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'he');
+  await page.locator('#startBtn').click();
+  const names = () => sent.flatMap((x) => x.names);
+  await expect.poll(names).toContain('t1');       // the page counter
+  await expect.poll(names).toContain('g_start');  // the game's own count
+  expect([...new Set(sent.map((x) => x.l))]).toEqual(['he']);
+});
+
 test('a first tap on a link that leaves the page is counted, and the link opens', async ({ page }) => {
   const evs = await capture(page);
   await page.goto('/games/sound-pairs/index.html');

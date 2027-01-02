@@ -97,6 +97,15 @@
         if (sl === 'he' || sl === 'es' || sl === 'ar') l = sl;
       } catch (e) { /* default en */ }
     }
+    // A game page shows the language of its ?lang= mark before the saved one (games/cde-l10n.js: he, es or en), so it is
+    // counted in that language: a Hebrew page's game link counted as 'en' in every tally of this file. The Spanish
+    // switches below also look at the language as it was read before (saved), so this line never adds a count or a note.
+    var saved = l;
+    try {
+      var ql = gameOf(p) ? new URLSearchParams(location.search).get('lang') : '';
+      if (ql === 'he' || ql === 'es' || ql === 'en') l = ql;
+    } catch (e) { /* no address mark: the saved language stands */ }
+    var esPage = l === 'es' || saved === 'es' || /[?&]lang=es/.test(location.search);
     var self = location.hostname.replace(/^www\./, '');
     var s = 'direct', ref = document.referrer || '', gprod = false;
     if (ref) {
@@ -257,12 +266,12 @@
     var ARR_ES = false;
     // The same for the first-return flags (cde_ret): the Spanish privacy page does not name them yet, so a Spanish page sets,
     // counts and keeps none. src/__tests__/privacyReturnCount.test.js ties this switch to the sentence in i18n-es.js.
-    var RET_ES = false, retOk = RET_ES || !(l === 'es' || /[?&]lang=es/.test(location.search));
+    var RET_ES = false, retOk = RET_ES || !esPage;
     try {
       var heTopic = /^\/he\/english-games\/([a-z]+)\/?$/.exec(p), enTopic = TOPIC_PAGE.exec(p), aGame = gameOf(p);
       var where = aGame ? 'g-' + aGame[1] : enTopic ? 't-' + enTopic[1] : heTopic ? 'he-' + heTopic[1]
         : /^\/games\/?$/.test(p) ? 'list' : /^\/he\/english-games\/?$/.test(p) ? 'list-he' : '';
-      if (where && s !== 'internal' && (ARR_ES || !(l === 'es' || /[?&]lang=es/.test(location.search)))) {
+      if (where && s !== 'internal' && (ARR_ES || !esPage)) {
         var onArr = function (ev) {
           if (!ev.isTrusted || (ev.type === 'keydown' && (ev.key === 'Tab' || ev.metaKey || ev.ctrlKey || ev.altKey))) return;
           document.removeEventListener('pointerdown', onArr, true); document.removeEventListener('keydown', onArr, true);

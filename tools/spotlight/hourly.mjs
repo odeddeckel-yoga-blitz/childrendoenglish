@@ -7,7 +7,7 @@
 //    data step) and print the optimizer report; flag items for the word/game
 //    improver when exposure is high but engagement low (tools/spotlight/flags.json).
 // 3. keep or swap each lane (src/utils/spotlightDecide.js) → src/data/spotlight.json.
-// Exit 0 always; the workflow commits only if files changed. Every decision is
+// The workflow commits only when a pick changed. Without a database address the run ends red on GitHub. Every decision is
 // appended to tools/spotlight/log.jsonl for the record.
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { neon } from '@neondatabase/serverless';
 import { fetchSnapshot, fetchLiveExposure } from '../learning/snapshot.mjs';
 import { dbUrl } from '../../scripts/db-url.mjs';
+import { dbProblem, exitCodeFor } from './db-guard.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const SPOT = join(REPO, 'src/data/spotlight.json');
@@ -27,12 +28,9 @@ const dry = process.argv.includes('--dry-run');
 const force = process.env.FORCE_OPTIMIZER === '1' || process.argv.includes('--optimizer');
 
 const url = dbUrl() || process.env.DATABASE_URL || process.env.POSTGRES_URL;
-if (!url) { console.log('spotlight-hourly: DATABASE_URL not set — nothing to do (add the repo secret to enable).'); process.exit(0); }
-if (!/^postgres(ql)?:\/\/[^\s'"]+$/.test(url)) {
-  // Soft-fail: an hourly RED run would mail the owner 24×/day. Say exactly what is wrong instead.
-  console.log(`spotlight-hourly: DATABASE_URL is not a bare connection string (must start with postgresql:// — no psql prefix, no quotes). Nothing to do until the repo secret is fixed.`);
-  process.exit(0);
-}
+// No usable address: red on GitHub (one run a day, so one mail), a plain line on a developer machine (./db-guard.mjs).
+const problem = dbProblem(url);
+if (problem) { console.error(`spotlight-hourly: ${problem}`); process.exit(exitCodeFor(process.env)); }
 const q = neon(url);
 
 const { WORDS } = await import(pathToFileURL(join(REPO, 'src/data/words.js')).href);
