@@ -1,7 +1,7 @@
 // Our own drawings for the hub pages: 100x100, flat shapes, one palette, no outlines. No emojis (owner 12-25).
 // Made for Children Do English; the animals and things come from the same set as the Three Blue Cats game.
 import { child } from '../art/who-is-it.mjs';
-import { WHERE_ART } from '../art/grammar.mjs';
+import { WHERE_SCENES as WHERE_ART } from '../art/where-scenes.mjs';   // not grammar.mjs: it needs node, and this file runs in the browser too
 const K='#18203a',r=(x,y,w,h,q,f,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${t}/>`,c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`,l=(d,f,w)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,tx=(s,x,y,z,f)=>`<text x="${x}" y="${y}" font-family="Fredoka,sans-serif" font-weight="600" font-size="${z}" fill="${f}" text-anchor="middle">${s}</text>`;
 const face = (more, mouth, shirt = '#3f9bea') => `<ellipse cx="50" cy="46" rx="34" ry="34" fill="#5a3825"/><rect x="22" y="46" width="14" height="30" rx="7" fill="#5a3825"/><rect x="64" y="46" width="14" height="30" rx="7" fill="#5a3825"/><path d="M20 100 Q22 78 50 78 T80 100Z" fill="${shirt}"/><ellipse cx="50" cy="52" rx="25" ry="25" fill="#e9b48a"/><path d="M24 46 Q30 26 52 26 T76 46 Q60 44 50 36 Q42 46 24 46Z" fill="#5a3825"/>${more}${mouth}`;
 const eyes = c(41, 54, 3.4, K) + c(59, 54, 3.4, K);
