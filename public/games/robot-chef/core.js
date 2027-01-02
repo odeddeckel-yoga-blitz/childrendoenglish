@@ -200,8 +200,12 @@ window.RC_CORE = (function(){
   }
   function tasteLine(w){ return (w.length > 1 ? 'Hmm! It is ' + w[0] + ' and ' + w[1] : 'Yum! It is ' + w[0]) + '.'; }
 
-  // ---- the orders of a level: "put two egg in bowl", "bake|cook the pizza", "pour|put the water|milk * *" ----
+  // ---- the orders of a level: "put two egg in bowl", "bake|cook the pizza", "put the banana on|in plate|bowl" ----
+  // "a / b" = two ways to do one step ("put the water on plate" or "pour the water in bowl"): the first is the step itself,
+  // or = the other ways
   function parse(s){
+    var ways = s.split(' / ');
+    if(ways.length > 1){ var first = parse(ways[0]); first.or = ways.slice(1).map(parse); return first; }
     var m = s.match(/^(\S+) (the|a|some|two|three) (.+?)(?: ((?:on|in)(?:\|(?:on|in))?|\*) (\S+))?$/), o = { act: m[1].split('|') };
     if(m[1] === 'open'){ o.at = [m[3]]; return o; }
     o.det = m[2]; o.food = m[3].split('|');
@@ -216,7 +220,13 @@ window.RC_CORE = (function(){
   }
   function rank(R, i){ return R.any ? 0 : R.rank ? R.rank[i] : i; }
   // the first word of step S the order does not have yet: { k, w }, or null when the order is that step
+  // (of a step with two ways: the way the order has got furthest along)
   function missing(P, S, i, L, K){
+    var m = missing1(P, S, i, L, K);
+    (S.or || []).forEach(function(A){ var x = m && missing1(P, A, i, L, K); if(m && (!x || ORDER.indexOf(x.k) > ORDER.indexOf(m.k))) m = x; });
+    return m;
+  }
+  function missing1(P, S, i, L, K){
     var k, j, want;
     for(j = 0; j < ORDER.length; j++){
       k = ORDER[j]; want = S[k];
