@@ -44,7 +44,7 @@
     'feelings':{p:'/games/feelings/img/happy',n:'Feelings',s:'meaning',e:3,en:'Find the face that fits the feeling.',he:'מוצאים את הפנים שמתאימות לרגש.',es:'Encuentra la cara que corresponde a la emoción.'},
     'rhyme-time':{p:'/images/hat',n:'Rhyme Time',s:'letters',e:3,en:'Find the word that rhymes.',he:'מוצאים את המילה שמתחרזת.',es:'Encuentra la palabra que rima.'},
     'letter-twins':{p:'/images/dog',n:'Letter Twins',s:'letters',e:3,en:'Letters that look alike: pick the right one.',he:'אותיות דומות: בוחרים את הנכונה.',es:'Letras parecidas: elige la correcta.'},
-    'sound-pairs':{p:'/images/sheep',n:'Sound Pairs',s:'listening',e:4,en:'Two words sound almost the same. Which one was it?',he:'שתי מילים נשמעות כמעט אותו דבר. איזו שמעתם?',es:'Dos palabras suenan casi igual. ¿Cuál fue?'},
+    'sound-pairs':{p:'/images/sheep',n:'Sound Pairs',s:'listening',e:2,en:'Two words sound almost the same. Which one was it?',he:'שתי מילים נשמעות כמעט אותו דבר. איזו שמעתם?',es:'Dos palabras suenan casi igual. ¿Cuál fue?'},
     'read-it':{p:'/images/pig',n:'Read It!',s:'reading',e:4,en:'Read the short word and find its picture.',he:'קוראים מילה קצרה ומוצאים את התמונה.',es:'Lee la palabra corta y encuentra su imagen.'},
     'true-or-false':{p:'/images/lion',n:'True or False',s:'reading',e:4,en:'Is the sentence true for the picture?',he:'המשפט מתאים לתמונה או לא?',es:'¿La frase es verdad para la imagen?'},
     'shopping-list':{p:'/images/bread',n:'Shopping List',s:'listening',e:4,top:2,en:'Hear the list and find everything.',he:'שומעים את הרשימה ומוצאים הכול.',es:'Escucha la lista y encuentra todo.'},

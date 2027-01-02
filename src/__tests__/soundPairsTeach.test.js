@@ -9,6 +9,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import { simulateApart } from '../../tools/sound-pairs-sim.mjs';
+import { GAME_HUB, fitsGrades } from '../data/gameHub.js';
 
 const ROOT = process.cwd(), DIR = join(ROOT, 'public', 'games', 'sound-pairs');
 const SRC = readFileSync(join(DIR, 'game.js'), 'utf8'), L10N = readFileSync(join(DIR, 'l10n.js'), 'utf8');
@@ -130,6 +131,26 @@ describe('Sound Pairs: level 1 keeps the promise of the card (photos, and the wo
     round();
     expect(cards()).toHaveLength(2);
     expect($$('#app .opts:not(.teach) img')).toHaveLength(0);
+  });
+});
+
+// The card on the home page showed a boat, a sheep and a fish (none of them a photo of the game; no fish in it at all) and
+// marked the game difficulty 4 for grades 3-6, so the hub kept it from the grade 1-2 children level 1 is made for.
+describe('Sound Pairs: the card on the home page shows the game as it is', () => {
+  it('its three pictures are photos of level 1, and the first two are a pair the card names', () => {
+    const photos = load('he')[0].pairs.flat(), card = GAME_HUB['sound-pairs'];
+    expect(card.pics.filter((p) => !photos.includes(p))).toEqual([]);
+    expect(card.pics.slice(0, 2)).toEqual(['ship', 'sheep']);          // "Ship or sheep? Listen well"
+    expect(card.en.toLowerCase()).toContain('ship or sheep');
+  });
+  it('it is offered from grade 1, as an easy game, and the copy the games use for "next game" says the same', () => {
+    const card = GAME_HUB['sound-pairs'];
+    expect(fitsGrades('sound-pairs', [1, 2])).toBe(true);
+    expect(fitsGrades('sound-pairs', [6])).toBe(true);
+    expect(card.hard).toBe(2);
+    const copy = readFileSync(join(ROOT, 'public', 'games', 'next-game.js'), 'utf8').match(/'sound-pairs':\{p:'([^']+)',[^}]*\be:(\d)/);
+    expect(+copy[2]).toBe(card.hard);
+    expect(load('he')[0].pairs.flat()).toContain(copy[1].split('/').pop());   // its small picture is a photo of level 1 too
   });
 });
 

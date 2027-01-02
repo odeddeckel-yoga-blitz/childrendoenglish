@@ -32,7 +32,8 @@ export const GAME_HUB = {
   'category-conveyor': { skill: 'meaning', grades: [1, 6], hard: 3, color: C.orange, pics: ['penguin', 'pizza', 'hat'], en: 'Sort it before it slides away', he: 'ממיינים לפני שזה נוסע' },
   'spelling-forge': { skill: 'spelling', grades: [3, 6], hard: 5, color: C.pink, pics: ['duck', 'book', 'dog'], en: 'Build the word letter by letter', he: 'בונים מילה אות אחרי אות' },
   'letter-twins': { skill: 'letters', grades: [1, 4], hard: 3, color: C.yellow, pics: ['bear', 'dog', 'moon'], en: 'b or d? m or w?', he: 'b או d? m או w?' },
-  'sound-pairs': { skill: 'listening', grades: [3, 6], hard: 4, color: C.mint, pics: ['boat', 'sheep', 'fish'], en: 'Ship or sheep? Listen well', he: 'שתי מילים דומות. מה שמעתם?' },
+  // level 1 is a picture level a grade 1-2 child can play (01-02); the three pictures are photos of that level
+  'sound-pairs': { skill: 'listening', grades: [1, 6], hard: 2, color: C.mint, pics: ['ship', 'sheep', 'bear'], en: 'Ship or sheep? Listen well', he: 'שתי מילים דומות. מה שמעתם?' },
   'read-it': { skill: 'reading', grades: [2, 5], hard: 4, color: C.violet, pics: ['cat', 'pig', 'bed'], en: 'Read a word, tap its picture', he: 'קוראים מילה ולוחצים על התמונה' },
   'rhyme-time': { skill: 'letters', grades: [1, 4], hard: 3, color: C.coral, pics: ['cat', 'hat', 'moon'], en: 'Which picture rhymes?', he: 'איזו תמונה מתחרזת?' },
   'odd-one-out': { skill: 'meaning', grades: [1, 6], hard: 2, color: C.coral, pics: ['cat', 'banana', 'lion'], en: 'Which one is different?', he: 'מי לא שייך?' },
