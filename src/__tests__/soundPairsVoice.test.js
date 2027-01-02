@@ -38,7 +38,7 @@ const sha1 = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(R
 describe('Sound Pairs: the voice never gives the answer away', () => {
   it('looks at every pair of the game, the Spanish-speaker set too', () => {
     expect(LEVELS.map((l) => l.id).sort()).toEqual(['a-u', 'e-a', 'e-i', 'ee-i', 'p-b', 'sh-ch', 'th', 'th-d', 'v-w']);
-    expect(PAIRS.length).toBeGreaterThanOrEqual(40);
+    expect(PAIRS.length).toBe(39);   // exact (01-02): 44 less the six pairs with a body word or a weapon, plus cheap/chip
   });
   it('both words of a pair are one speaker at one speed', () => {
     const bad = PAIRS.map(({ level, p, files }) => ({ level, p, v: files.map((f) => REC.get(f)?.voice || 'no record') }))

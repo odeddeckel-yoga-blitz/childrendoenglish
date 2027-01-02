@@ -51,6 +51,10 @@
     font-size:54px;}
   #photoMyst small{font-weight:bold;letter-spacing:.4px;}
   #photoCard.myst #photo{display:none;} #photoCard.myst #photoMyst{display:flex;}
+  /* listen-only: the meaning and the loudspeaker go to the top corners, the headphones and the line below them, so the button
+     never lies over the line (review 01-02: it covered a word of the Hebrew line at 360 px) */
+  #photoCard.myst #photoMyst{justify-content:flex-end;padding:58px 10px 8px;box-sizing:border-box;gap:2px;}
+  #photoCard.myst #sayBtn{top:8px;bottom:auto;} #photoCard.myst #heWord{top:10px;bottom:auto;}
   #sayBtn{position:absolute;right:10px;bottom:10px;width:52px;height:52px;font-size:24px;}
   #sayBtn:active{transform:scale(.9);}
   #heWord{position:absolute;left:10px;bottom:12px;direction:rtl;font-weight:bold;padding:5px 12px;}

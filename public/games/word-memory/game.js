@@ -72,9 +72,13 @@ var S={lvl:0,topic:TOPIC,deck:[],up:[],found:0,moves:0,lock:false,phase:'menu',u
 var cards=[], board=null, hud=null, boardId=0, tapQ=[], busy=false;
 
 // n words for a board: never seen first, then the ones seen longest ago (S.used[id] = the board it was last on)
+// The first board of a run takes level-1 words when the topic has enough (review 01-02: 94% of first boards held a harder word,
+// quail, hedgehog, ostrich), as Picture Bingo's first card does.
 function pickWords(n){
   var row={}; pool(S.topic).forEach(function(w){ row[w[0]]=w; });
-  S.board++; var out=CT.later(Object.keys(row),n,S.used).map(function(id){ return row[id]; }); out.forEach(function(w){ S.used[w[0]]=S.board; }); return out;
+  S.board++; var ids=Object.keys(row), out=null;
+  if(S.board===1){ var e=CT.later(ids.filter(function(id){ return CT.get(id).lv===1; }),n,S.used); if(e.length>=n) out=e; }
+  out=(out||CT.later(ids,n,S.used)).map(function(id){ return row[id]; }); out.forEach(function(w){ S.used[w[0]]=S.board; }); return out;
 }
 // pairs on board i: the three levels, then the endless boards (more only while it goes well, and only if the topic has the words)
 function pairsFor(i){ return i<LEVELS.length?LEVELS[i]:Math.min(S.more,S.roomy); }

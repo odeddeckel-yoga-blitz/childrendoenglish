@@ -59,7 +59,10 @@
      child may name with another word that starts differently (see beginning-sounds/words.js), and no word longer than "watermelon": the three cards are narrow on a phone */
   var OTHER_NAME=(' parrot goose koala panda gorilla jeep taxi van cab muffin sofa noodles rooster rabbit boat cup kettle jacket computer notebook burger gate fence '+
     'kayak canoe wagon flamingo hen quail peacock spaghetti pasta pie jelly lemonade polar-bear donkey llama yak caterpillar jet motorcycle sailboat staircase stairs '+
-    'raincoat hoodie sweater mittens sandals boot meatballs sausage cereal fries hot-dog living-room dining-room bedroom bathroom street city bookstore library ').split(' ');
+    'raincoat hoodie sweater mittens sandals boot meatballs sausage cereal fries hot-dog living-room dining-room bedroom bathroom street city bookstore library '+
+    // the photos looked at again (review 01-02): a golf club with a ball (ball), a brick wall (bricks), a barn, a bug, trees, grass, flowers,
+    // sand, the sea, a stone, a cup, a steak, a torch, players with a ball, a man at a car, a girl
+    'golf wall farm ladybug fly forest jungle park meadow garden desert beach wave rock trophy meat flashlight volleyball tennis soccer mechanic smile path ').split(' ');
   function firstSound(w){
     var e=w.en, l=e.charAt(0);
     if(w.drawn||w.skip||e.length>10||OTHER_NAME.indexOf(w.id)>=0||/^(ch|sh|th|wh|ph|kn|wr|qu|ps|ce|ci|cy|ge|gi|gy|[aeiouxyq])/.test(e)) return '';
@@ -67,13 +70,20 @@
   }
   function sounds(topic){ var L={}; of(topic).forEach(function(w){ var l=firstSound(w); if(l) (L[l]=L[l]||[]).push(w.id); }); return L; }
 
-  /* Missing Letter: gaps per level. 1 = the vowel of a short word, 2 = the first or last letter, 3 = inside a longer word */
+  /* Missing Letter: gaps per level. 1 = the vowel of a short word, 2 = the first or last letter, 3 = inside a longer word.
+     Level 1 says "listen for each sound", so its vowel must be heard as the letter's own short sound (review 01-02): only the
+     vowel of the first syllable, and not in these words, where that vowel is long, a schwa or another letter's sound (honey
+     sounds like u). They go to level 3 (5 letters or more), where every wrong letter makes a non-word. A topic with fewer than
+     8 such words on level 1 does not get this game (fit). */
+  var NOT_HEARD=(' zebra monkey llama banana pizza potato pasta tomato honey grapes donut table sofa canoe golden navy ninety dozen gloves '+
+    'ruler folder trophy skates lonely calm comb radio robot ghost knight ');
+  function heard(it){ return it[2]==='V'&&!/[aeiouy]/.test(it[0].slice(0,it[1]))&&NOT_HEARD.indexOf(' '+it[0]+' ')<0; }
   function gaps(topic){
     var L=[[],[],[]];
     (window.ML_ITEMS||[]).forEach(function(it){
       var w=by[it[0]], n=it[0].length, edge=it[1]===0||it[1]===n-1; if(!w||(topic&&w.t!==topic)) return;
       var longA=it[1]===n-3&&it[0].charAt(n-1)==='e';   // cake, nine: the e changes the vowel, so not in level 1
-      if(edge) L[1].push(it); else if(it[2]==='V'&&n<=6&&!longA) L[0].push(it); else if(n>=5||longA) L[2].push(it);
+      if(edge) L[1].push(it); else if(it[2]==='V'&&n<=6&&!longA&&heard(it)) L[0].push(it); else if(n>=5||longA) L[2].push(it);
     });
     return L;
   }

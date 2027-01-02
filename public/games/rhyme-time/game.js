@@ -1,7 +1,9 @@
 /* Rhyme Time (/games/rhyme-time/, wave 1, 11-07). A picture + word is shown and
    spoken ("cat"); the child taps the one of three pictures that RHYMES (hat).
    Options are pictures only (the word appears after the answer), so a child must
-   listen to the ending, not match letters. A wrong tap plays both words (target,
+   listen to the ending, not match letters. At the start of a round the target and then the three
+   choices are said, each picture lit in turn, left to right (review 01-02: a beginner does not know
+   the English names of vet, dad, park); any tap stops the reading. A wrong tap plays both words (target,
    then the tapped one) and a one-line tip; a right tap plays the rhyming pair.
    Families are curated by PRONUNCIATION (American English), never by spelling:
    one rhymes with sun (not bone), bear/pear/chair rhyme, ear is not used.
@@ -10,7 +12,8 @@
    vowel sound, so only the ending tells them apart.
    Oracle guards: the answer's slot is uniform-random, the target's own picture is
    never an option, no distractor rhymes with the target (or is a near-rhyme like
-   car/shark, tie/kite), and the answer is never the only photo among drawings or
+   car/shark, tie/kite) or a picture a child may call by a word of the family (LOOK: a cap beside
+   hat for bat, a jeep beside car for jar), and the answer is never the only photo among drawings or
    the only drawing among photos (STYLE below).
    Audio = /audio/<word>.mp3 via cdeSay (Piper TTS); every hand-off to the next
    round waits on cdeSayDone (kit §8g).
@@ -56,6 +59,11 @@ var RIME={}; Object.keys(FAM).forEach(function(f){ FAM[f][1].forEach(function(w)
 // the third PH tag is the fallback
 var ph=function(w){ var a=PH[w].split(' '); var st=window.CDE_DRAWN?(window.CDE_DRAWN.indexOf(w)>=0?'d':'p'):a[2]; return {on:a[0],vo:a[1],st:st}; };
 var near=function(a,b){ return NEAR.some(function(p){ return (p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a); }); };
+// pictures that one word may fit (the site's clash table, word-bank.js, for this game's words; src/__tests__/rhymeTimeRead.test.js
+// fails when that table gets a pair of these words that is not here): never a wrong picture beside a family that has the other word
+var LOOK='hat-cap hen-quail van-truck van-car van-jeep flag-kite duck-goose truck-car truck-jeep lock-key lock-gate cake-pie car-jeep tree-park'.split(' ').map(function(p){ return p.split('-'); });
+var look=function(a,b){ return LOOK.some(function(p){ return (p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a); }); };
+var fitsFamily=function(w,fam){ return FAM[fam][1].some(function(x){ return look(w,x); }); };
 var LEVELS=[{id:'short'},{id:'long'},{id:'mixed'}];
 var ROUNDS=8;
 
@@ -89,7 +97,7 @@ function candidates(target, lvl){
   var r=RIME[target], p=ph(target);
   return Object.keys(RIME).filter(function(w){
     var f=RIME[w], q=ph(w);
-    if(f===r||near(f,r)) return false;
+    if(f===r||near(f,r)||fitsFamily(w,r)) return false;
     if(lvl<2) return FAM[f][0]===lvl+1 && q.vo!==p.vo;
     return q.on===p.on || q.vo===p.vo;
   });
@@ -178,8 +186,27 @@ function render(){
   fb=el('p','feedback'); fb.setAttribute('role','status'); app.appendChild(fb);
   row=el('div','row'); app.appendChild(row);
 
+  // the reading: the target, then each choice with its picture lit, in screen order; it stops at any tap
+  var reading=0, lit=null;
+  function unlight(){ if(lit){ lit.classList.remove('lit'); lit=null; } }
+  function hush(){ reading++; unlight(); }
+  function readAll(){
+    var me=++reading, seq=[null].concat(r.options);
+    (function step(i){
+      if(!live()||S.answered||me!==reading||!opts.isConnected) return;   // also a screen that is gone: it must not keep talking
+      unlight();
+      if(i>=seq.length) return;
+      if(i){ lit=cards[seq[i]].parentNode; lit.classList.add('lit'); }
+      say(i?seq[i]:r.target);
+      sayDone(function(){ setTimeout(function(){ step(i+1); }, 250); });
+    })(0);
+  }
+  S.litWord=function(){ return lit?lit.querySelector('.opt').getAttribute('data-word'):null; };
+  sb.addEventListener('click',hush);
+  [].forEach.call(opts.querySelectorAll('.hear'),function(h){ h.addEventListener('click',hush,true); });
+
   function choose(w){
-    if(S.answered||!live()) return; S.answered=true;
+    if(S.answered||!live()) return; S.answered=true; hush();
     var ok=w===r.answer;
     beacon('rt',LEVELS[S.lvl].id+'_'+(ok?'ok':'no'));
     opts.classList.add('done');
@@ -209,7 +236,7 @@ function render(){
   }
   S.choose=choose;
   if(window.cdePreload) window.cdePreload([r.target].concat(r.options));
-  setTimeout(function(){ if(live()) say(r.target); }, 250);
+  setTimeout(function(){ if(live()) readAll(); }, 250);
 }
 
 function next(){
@@ -256,10 +283,11 @@ document.getElementById('startBtn').addEventListener('click',function(){ go(0); 
 /* test/debug contract (real input paths only) */
 window.RT={
   get state(){ return S; },
-  FAM:FAM, PH:PH, NEAR:NEAR, RIME:RIME,
+  FAM:FAM, PH:PH, NEAR:NEAR, RIME:RIME, LOOK:LOOK,
   dbg:{
     get round(){ var r=S.rounds[S.round]; return r?{target:r.target,answer:r.answer,options:r.options.slice(),fam:r.fam}:null; },
     get lvl(){ return S.lvl; },
+    get lit(){ return S.litWord?S.litWord():null; },   // the choice lit by the reading now (null: none)
     // many dealt rounds for a level, without touching the screen (oracle checks)
     dealForTest:function(lvl,n){ var out=[]; while(out.length<n) out=out.concat(plan(lvl)); return out.slice(0,n); },
     // every family member as target: can a level-3 round be dealt for it?

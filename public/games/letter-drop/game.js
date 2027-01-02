@@ -5,7 +5,10 @@
    A wrong letter (another letter, or a letter of the word out of order) costs a heart and shows the letter that comes
    next in its slot; the child still has to catch it (never a free pass). No hearts left = soft lives (kit arcade
    addendum): the same word starts again with 3 new hearts and does not score; the level's progress is kept and the
-   child is never thrown out of the run.
+   child is never thrown out of the run. On that new try the letters already shown or caught stay, faint (they still have
+   to be caught in order); after a second run-out the whole word shows faintly, so no child loops on one word (review 01-02).
+   The last two words of level 1 hide their last letter when it is a plain heard consonant, so level 2's empty slots are
+   not the first time a child listens for a letter.
    A letter that falls off the bottom costs nothing; the next letter keeps coming until it is caught.
    Oracle guards (kit "no giveaway"), asserted in e2e/letter-drop.spec.js: every falling letter looks the same, the
    needed letter falls in a uniform lane and is only part of what falls, the decoys are mostly the word's own other
@@ -19,11 +22,15 @@ var GAME='letter-drop';
 var D=window.LD_WORDS;
 // words.js, plus every photo word of 3, 4 and 5 letters of the full word list. With a topic: its words of 3 to 6 letters, short
 // to long, a third of them per level.
-var CT=window.CDE_TOPICS, TOPIC=CT.asked(GAME), LEFT_OUT=' ship cab ring ';
+// SILENT: a letter the child cannot hear (kn, wr, mb, gh, the t of castle, the l of calm): never spelled from the sound. Out of
+// the ladder; in a topic run they go to level 1, where every letter shows.
+var SILENT=' knife write comb calm eight eighty ghost knight castle ';
+var CT=window.CDE_TOPICS, TOPIC=CT.asked(GAME), LEFT_OUT=' ship cab ring'+SILENT;
+function silent(id){ return SILENT.indexOf(' '+id+' ')>=0; }
 D.LEVELS.forEach(function(ws,i){ CT.spell('',i+3,i+3).forEach(function(w){ if(!w.drawn&&w.id===w.en&&ws.indexOf(w.id)<0&&LEFT_OUT.indexOf(' '+w.id+' ')<0) ws.push(w.id); }); });
 function wordsFor(li){
   if(!TOPIC) return D.LEVELS[li];
-  var ws=CT.shuffle(CT.spell(TOPIC,3,6).filter(function(w){ return w.id===w.en; })).sort(function(a,b){ return a.en.length-b.en.length; }).map(function(w){ return w.id; }), n=ws.length;
+  var ws=CT.shuffle(CT.spell(TOPIC,3,6).filter(function(w){ return w.id===w.en; })).sort(function(a,b){ return (silent(b.id)-silent(a.id))||a.en.length-b.en.length; }).map(function(w){ return w.id; }), n=ws.length;
   return ws.slice(Math.floor(li*n/3),Math.floor((li+1)*n/3));
 }
 // hint = how many of the word's first letters show faintly (level 1: all). Eased 12-22 (owner OK): words caught clean fell
@@ -75,7 +82,7 @@ function chooseLane(clear){ return clear.length?pick(clear):-1; }
 function plan(li){ return shuffle(wordsFor(li)).slice(0,ROUNDS); }
 
 var app=document.getElementById('app');
-var S={lvl:0,round:0,score:0,words:[],pos:0,hearts:HEARTS,misses:0,missed:false,answered:false,over:false,started:false,running:false};
+var S={lvl:0,round:0,score:0,words:[],pos:0,hearts:HEARTS,misses:0,missed:false,answered:false,over:false,started:false,running:false,seen:[],outs:0};
 var roundId=0, tiles=[], field=null, fieldH=300, laneW=80, spawnIn=0, dry=0, raf=0, last=0, spawned=[];
 
 function startLevel(i){ roundId++; stop(); S.lvl=i; S.round=0; S.score=0; S.hearts=HEARTS; S.over=false; S.words=plan(i);
@@ -90,9 +97,17 @@ function hearts(){
   return h;
 }
 
+// how many first letters show faintly on this word's first try (level 1's last two words: all but a heard last consonant)
+function hintFor(w){
+  var n=w.length;
+  if(S.lvl===0&&S.round>=ROUNDS-2&&/[bcdfgjklmnpqrstvxz]$/.test(w)&&w.charAt(n-1)!==w.charAt(n-2)&&!silent(w)) return n-1;
+  return LEVELS[S.lvl].hint;
+}
 // again = the same word once more after the hearts ran out (it stays a missed word)
 function render(again){
   var w=S.words[S.round], my=++roundId, lv=LEVELS[S.lvl];
+  if(!again){ S.seen=[]; S.outs=0; } else S.outs++;
+  var hint=again&&S.outs>=2?99:hintFor(w);
   var live=function(){ return my===roundId; };
   stop();
   S.pos=0; S.missed=!!again; S.answered=false; S.over=false;
@@ -111,7 +126,7 @@ function render(again){
   var im=el('img','pic'); im.src='/images/'+w+'.webp'; im.alt=''; im.width=150; im.height=150; im.draggable=false; top.appendChild(im);
   var right=el('div','right');
   var slots=el('div','slots'); slots.setAttribute('lang','en'); slots.setAttribute('dir','ltr');
-  w.split('').forEach(function(c,i){ var on=i<lv.hint; slots.appendChild(el('span','slot'+(on?' faint':''),on?c:'')); });
+  w.split('').forEach(function(c,i){ var on=i<hint||(again&&S.seen.indexOf(i)>=0); slots.appendChild(el('span','slot'+(on?' faint':''),on?c:'')); });
   right.appendChild(slots);
   var sb=elh('button','say',IC('volume-2')); sb.id='sayBtn'; sb.type='button'; sb.setAttribute('aria-label',T('again'));
   sb.addEventListener('click',function(){ if(live()) say(w); });
@@ -129,7 +144,7 @@ function render(again){
     if(!live()||S.answered||S.over||t.gone) return;
     var need=w[S.pos];
     if(t.c===need){
-      remove(t,'got');
+      remove(t,'got'); if(S.seen.indexOf(S.pos)<0) S.seen.push(S.pos);
       var s=slotEl(S.pos); s.textContent=need; s.className='slot filled';
       S.pos++;
       if(S.pos<w.length){ fb.innerHTML=T('good'); size(); return; }
@@ -147,7 +162,7 @@ function render(again){
     S.hearts--; if(!S.missed){ S.misses++; beacon('ld','l'+(S.lvl+1)+'_miss'); }
     S.missed=true;
     var hs=app.querySelector('.hearts'); if(hs) hs.parentNode.replaceChild(hearts(),hs);
-    var s2=slotEl(S.pos); s2.textContent=need; s2.className='slot shown';
+    var s2=slotEl(S.pos); s2.textContent=need; s2.className='slot shown'; if(S.seen.indexOf(S.pos)<0) S.seen.push(S.pos);
     if(S.hearts<=0){ S.over=true; stop(); beacon('ld','l'+(S.lvl+1)+'_over'); fb.innerHTML=T('overTitle'); if(window.CDE_LEVEL) CDE_LEVEL({game:GAME,level:S.lvl,fail:true}); return setTimeout(function(){ if(live()) render(true); }, 1400); }
     var parts=T('nowCatch').split('{L}');
     fb.textContent='';

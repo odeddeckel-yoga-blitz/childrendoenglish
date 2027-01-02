@@ -45,10 +45,12 @@ function elh(tag,cls,html){ var n=document.createElement(tag); if(cls) n.classNa
 var IC=window.CDE_IC||function(){ return ''; };
 
 function clash(a,b){ return CT.clash(a,b)||D.SAME.some(function(p){ return p.indexOf(a)>=0&&p.indexOf(b)>=0; }); }
-// one round: a shelf with no look-alike pair, and a list of n words from it in a random order
+// one round: a shelf with no look-alike pair, and a list of n words from it in a random order. The shelf of level 1 holds level-1
+// words only, level 2 words of levels 1-2, level 3 every word (review 01-02: 35% of level-1 lists held a level-3 word such as
+// avocado or noodles); the list comes from the shelf, so the other pictures are as easy as the list.
 function deal(li){
-  var lv=LEVELS[li], shelf=[];
-  shuffle(D.SHELF).forEach(function(w){ if(shelf.length<lv.shelf && !shelf.some(function(x){ return clash(x,w); })) shelf.push(w); });
+  var lv=LEVELS[li], shelf=[], pool=D.SHELF.filter(function(w){ return li>=2||CT.get(w).lv<=li+1; });
+  shuffle(pool).forEach(function(w){ if(shelf.length<lv.shelf && !shelf.some(function(x){ return clash(x,w); })) shelf.push(w); });
   return {shelf:shelf, list:shuffle(shelf).slice(0,lv.n)};
 }
 // 5 rounds; a word leads the list at most once per level

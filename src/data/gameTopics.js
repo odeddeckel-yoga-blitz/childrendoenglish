@@ -9,7 +9,7 @@ export const GAME_TOPICS = {
   'odd-one-out': ['animals', 'food', 'home', 'transport', 'nature', 'clothing', 'school', 'sports'],
   'spelling-forge': ['animals', 'food', 'home', 'transport', 'nature', 'colors', 'numbers', 'clothing', 'sports', 'feelings', 'everyday', 'toys'],
   'beginning-sounds': ['animals', 'food', 'home', 'transport', 'nature', 'clothing', 'school', 'sports', 'everyday'],
-  'missing-letter': ['animals', 'food', 'home', 'everyday', 'toys'],
+  'missing-letter': ['animals', 'home', 'everyday'],
   'letter-drop': ['animals', 'food', 'home', 'transport', 'nature', 'colors', 'numbers', 'clothing', 'feelings', 'everyday', 'toys'],
   'shopping-list': ['food'],
   'true-or-false': ['animals', 'food', 'home', 'transport', 'clothing', 'school'],

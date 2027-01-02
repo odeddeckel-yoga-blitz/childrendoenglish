@@ -3,6 +3,7 @@
    scripts/true-or-false-audio.py and whisper-checked) and stays on screen.
    Level 1 = "This is a cat." — a false sentence names a word from another group (a cat is never called a dog here).
    Level 2 = "A cat is an animal." — animal / fruit / vegetable / vehicle / toy; a false one names another kind.
+     Never a kind a child may fairly give it (words.js NOT_FALSE: a bicycle is not called a toy, a horse not a vehicle).
    Level 3 = "This is a fox." — a false one names another word from the SAME group, never a look-alike (words.js SIMILAR).
    8 rounds per level: exactly 4 true and 4 false, shuffled, no picture twice in a level.
    After the tap the true sentence is shown and said, so a false round still teaches the right name.
@@ -55,7 +56,7 @@ var IC=window.CDE_IC||function(){ return ''; };
 function makeRound(lv,w,truth){
   var g=groupOf(w);
   if(lv===1){
-    var k=truth?g:pick(W.KINDS.filter(function(x){ return x!==g; }));
+    var k=truth?g:pick(W.KINDS.filter(function(x){ return x!==g&&(W.NOT_FALSE[x]||[]).indexOf(w)<0; }));
     return {word:w,truth:truth,said:k,sentence:kindSentence(w,k),right:kindSentence(w,g)};
   }
   var other=w;

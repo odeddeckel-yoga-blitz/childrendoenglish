@@ -1,7 +1,9 @@
 /* Picture Bingo (/games/picture-bingo/, wave 1, 2026-11-07). A bingo card of word
    pictures, no words on it. The game calls an English word (the site's own
    /audio/<word>.mp3 via cdeSay, Piper TTS); the child taps that picture to mark it.
-   A wrong tap shakes the square, counts a miss and replays the call. A full row,
+   A wrong tap shakes the square, counts a miss and replays the call; after the SECOND miss on one call the right square
+   pulses (on a "not on my card" call: that button) and the word stands on the loudspeaker button, so a child who does
+   not know the word is shown it instead of tapping every square (review 01-02). A full row,
    column or diagonal = BINGO; one card per level:
      1 — 3×3 from two far-apart topics (animals + transport, food + clothing, …)
      2 — 3×3 from ONE topic (all animals: harder to tell apart)
@@ -10,8 +12,9 @@
          nothing away).
    After card 3 the game does not run out: Keep playing deals card after card (S.lvl goes on from 3), 3×3 and 4×4 in turn; a
    picture comes back only when the others had their turn. Finish here = the end card.
+   Cards 2 and 3 take words of levels 1-2 (card 1: level 1) while the topic has enough; from card 4 on every word can come.
    No oracle: card layout is a uniform shuffle, every square looks the same, the
-   called square is never highlighted, animated or focused before the tap, and a
+   called square is never highlighted, animated or focused before the child's own two misses on that call, and a
    call never targets an already-marked square. Speech-sync (kit §8g): the next call
    waits for the last word to finish (cdeSayDone). Class mode (menu toggle or
    ?class=1): bigger card for a projector, slower calls, each call spoken twice.
@@ -83,6 +86,11 @@ function draw(from,n,have,first){
   return CT.later(ok,n,S.seen);
 }
 function easy(w){ return CT.get(w).lv===1; }
+// cards 2 and 3: words of levels 1-2 first, the rest only to fill the card (draw() uses `first` on card 1 only, so it is a pool)
+function drawEasy(from,n,have){
+  var e=from.filter(function(w){ return CT.get(w).lv<=2; }), got=draw(e,n,have);
+  return got.length<n?got.concat(draw(from,n-got.length,have.concat(got))):got;
+}
 // a second topic for a topic run: far from it, in the same picture style (../topic-words.js partners)
 function beside(t){
   var d=CT.pictures(t)[0].drawn, all=CDE_WAY.topicsOf('picture-bingo').filter(function(x){ return x!==t&&CT.pictures(x)[0].drawn===d; });
@@ -91,20 +99,20 @@ function beside(t){
 // n topics of a run without a topic, the ones not used lately first
 function fresh(n){ return shuffle(Object.keys(TOPICS)).sort(function(a,b){ return (S.lately[a]||0)-(S.lately[b]||0); }).slice(0,n); }
 function deal(i){
-  var lv=levelOf(i), words, topics, k;
-  if(TOPIC&&lv.id==='one'){ topics=[TOPIC]; words=draw(ids(TOPIC),9,[]); }
+  var lv=levelOf(i), words, topics, k, pull=i>=1&&i<LEVELS.length?drawEasy:draw;
+  if(TOPIC&&lv.id==='one'){ topics=[TOPIC]; words=pull(ids(TOPIC),9,[]); }
   else if(TOPIC){   // card 1: easy words of the topic and some of a far one; card 3: as much of the topic as fits on 4 x 4
-    k=lv.id==='two'?6:16; topics=[TOPIC]; words=draw(ids(TOPIC),k,[],lv.id==='two'?easy:null);
+    k=lv.id==='two'?6:16; topics=[TOPIC]; words=lv.id==='two'?draw(ids(TOPIC),k,[],easy):pull(ids(TOPIC),k,[]);
     if(words.length<lv.n*lv.n){ topics.push(beside(TOPIC)); words=words.concat(draw(ids(topics[1]),lv.n*lv.n-words.length,words,easy)); }
   }
   else if(lv.id==='two'){
     topics=shuffle(pick(FAR)); var a=Math.random()<0.5?5:4;
     words=draw(TOPICS[topics[0]],a,[],easy); words=words.concat(draw(TOPICS[topics[1]],9-a,words,easy));
   } else if(lv.id==='one'){
-    topics=[fresh(1)[0]]; words=draw(TOPICS[topics[0]],9,[]);
+    topics=[fresh(1)[0]]; words=pull(TOPICS[topics[0]],9,[]);
   } else {
     topics=fresh(4);
-    words=[]; topics.forEach(function(t){ words=words.concat(draw(TOPICS[t],4,words)); });
+    words=[]; topics.forEach(function(t){ words=words.concat(pull(TOPICS[t],4,words)); });
   }
   var card=shuffle(words); // uniform layout
   // decoys: 1–2 calls among slots 1–3 (before slot 3 at most 3 squares are marked, so no line yet: they always happen)
@@ -184,7 +192,7 @@ function nextCall(){
     var open=[]; S.card.forEach(function(x,k){ if(!S.marked[k]) open.push(k); });
     w=S.card[pick(open)];
   }
-  S.call=w; S.decoy=decoy; S.wmMiss=false; S.callNo++; S.calls.push({w:w,decoy:decoy});
+  S.call=w; S.decoy=decoy; S.wmMiss=false; S.callMiss=0; S.callNo++; S.calls.push({w:w,decoy:decoy});
   hud.setAttribute('data-call',S.lvl+'-'+S.callNo);
   callLbl.textContent=T('call')+' '+S.callNo;
   if(!(S.lvl===0&&S.callNo===1)&&!(lv.decoys&&S.callNo===1)) fb.textContent='';
@@ -215,15 +223,24 @@ function advance(){
 
 function miss(kind){
   S.wmMiss=true;
-  S.misses++; S.totalMisses++;
+  S.misses++; S.totalMisses++; S.callMiss=(S.callMiss||0)+1;
   beacon('pb',levelOf(S.lvl).id+'_'+kind);
+  if(S.callMiss>=2) showAnswer();
   say(S.call); // replay the call
+}
+// second miss on one call: show where the word is (the square, or "not on my card") and write it on the loudspeaker button.
+// The misses still count (stars, word memory), so missing on purpose to see the answer costs as much as before.
+function showAnswer(){
+  var k=-1; S.card.forEach(function(w,i){ if(w===S.call&&!S.marked[i]) k=i; });
+  var b=S.decoy?notOn:k>=0?grid.children[k]:null;
+  if(b){ b.classList.remove('hint'); void b.offsetWidth; b.classList.add('hint'); }
+  sayText(en(S.call),'en');
 }
 
 function tapSquare(k,b){
   if(S.busy||!S.call||S.marked[k]) return;
   if(!S.decoy && S.card[k]===S.call){
-    S.marked[k]=true; b.classList.add('marked');
+    S.marked[k]=true; b.classList.remove('hint'); b.classList.add('marked');
     // word memory (public/word-mem.js): first-try result per word (one child's card; a projector class round is the whole room's, so not)
     if(window.CDE_WORD&&!CLASS) CDE_WORD(S.call,!S.wmMiss);
     beacon('pb',levelOf(S.lvl).id+'_ok');
@@ -246,7 +263,7 @@ function tapSquare(k,b){
 function tapNotOn(){
   if(S.busy||!S.call) return;
   if(S.decoy){
-    beacon('pb',levelOf(S.lvl).id+'_skip-ok');
+    beacon('pb',levelOf(S.lvl).id+'_skip-ok'); notOn.classList.remove('hint');
     fb.textContent=T('skipOk');
     advance();
     return;
@@ -285,7 +302,8 @@ function levelDone(){
 function renderEnd(){
   var box=el('div','card');
   box.appendChild(starRow(stars(S.totalMisses>4?3:S.totalMisses>0?1:0)));
-  box.appendChild(elh('h2',null,T('allDone')));
+  // "All three cards done!" only after exactly three; after more (Keep playing, then Finish here) the plain "Card done!"
+  box.appendChild(elh('h2',null,T(S.lvl>=LEVELS.length?'levelDone':'allDone')));
   box.appendChild(el('p','score',T('misses')+' '+S.totalMisses));
   var again=elh('button','primary',T('playAgain')); again.type='button'; again.id='playAgain';
   again.addEventListener('click',function(){ S.totalMisses=0; startLevel(0); });

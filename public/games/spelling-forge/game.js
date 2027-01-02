@@ -15,7 +15,8 @@ const RM=(()=>{ try{ return matchMedia('(prefers-reduced-motion:reduce)').matche
 
 /* ---------- word bank: every one-word word of 3 to 8 letters in the full word list (../topic-words.js) ---------- */
 const CT=window.CDE_TOPICS;
-const WORDS=CT.spell('',3,8).filter((w,i,a)=>a.findIndex(x=>x.en===w.en)===i).map(w=>({id:w.id,en:w.en,he:w.he,es:w.es,t:w.t}));
+const WORDS=CT.spell('',3,8).filter((w,i,a)=>a.findIndex(x=>x.en===w.en)===i).map(w=>({id:w.id,en:w.en,he:w.he,es:w.es,t:w.t,lv:w.lv}));
+WORDS.full=true;   // the whole word list: the listen-only levels choose from it (poolFor); a ?words= set is played as it is
 
 /* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to
    the learner's current set. Guarded: falls back to the full catalog when the
@@ -29,16 +30,19 @@ const WORDS=CT.spell('',3,8).filter((w,i,a)=>a.findIndex(x=>x.en===w.en)===i).ma
     var cats = {}; filtered.forEach(function(w){ if (w.cat) cats[w.cat] = 1; });
     var catOk = !('cat' in (WORDS[0] || {})) || Object.keys(cats).length >= 2;
     if (filtered.length >= 4 && catOk) {
-      WORDS.length = 0;
+      WORDS.length = 0; WORDS.full = false;
       filtered.forEach(function(w){ WORDS.push(w); });
     }
   } catch(e) { /* never break the game */ }
 })();
 
-/* level → word pool: L1-2 three letters, L3-4 four, L5-6 five, L7-8 six+ (listen-only) */
+/* level → word pool: L1-2 three letters, L3-4 four, L5-6 five, L7 six, L8 six or seven (listen-only). The listen-only levels
+   take only words of word levels 1-2 (review 01-02: level 7 jumped to 6-8 letters, a quarter of them level-3 words such as
+   glacier or unicycle, with no photo and no meaning, all at once); one step at a time instead. Only the whole word list is
+   narrowed like this: a learner's own ?words= set keeps every word of 6 letters or more on levels 7-8, as before. */
 function poolFor(level){
-  const len=level<=2?3:level<=4?4:level<=6?5:6;
-  const fit=WORDS.filter(w=>len===6?w.en.length>=6:w.en.length===len);
+  const len=level<=2?3:level<=4?4:level<=6?5:6, most=level===8?7:len, all=WORDS.full;
+  const fit=WORDS.filter(w=>len===6?w.en.length>=6&&(!all||(w.en.length<=most&&w.lv<=2)):w.en.length===len);
   /* a scoped ?words= set can have no word of this length: the game crashed at the start of the level
      (buildRound TypeError, 6 hits 11-24..12-21). Take the set's words closest in length instead. */
   return fit.length?fit:WORDS.slice().sort((a,b)=>Math.abs(a.en.length-len)-Math.abs(b.en.length-len)).slice(0,4);
@@ -170,6 +174,8 @@ function pickWord(){
   if(!cands.length) cands=pool;
   return cands[ri(0,cands.length-1)];
 }
+// a meaning that starts with the word's own first three letters (accents aside) is a cognate: it spells most of the word
+function tells(gloss,en){ return gloss.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3)===en.slice(0,3); }
 function buildRound(){
   S.word=pickWord(); S.lastWordId=S.word.id; S.usedIds.add(S.word.id);
   S.letters=S.word.en.split('');
@@ -186,7 +192,9 @@ function buildRound(){
   img.src='/images/'+S.word.id+'.webp';
   img.alt=listenOnly?'':('photo of '+S.word.en);
   $('heWord').textContent=(window.CDE_GLOSS?CDE_GLOSS(S.word):'');
-  $('heWord').style.display=(listenOnly||!$('heWord').textContent)?'none':'';
+  // the meaning stays in listen-only rounds too, unless it is written like the word (Spanish: banana, violín, tomate, guitarra):
+  // that would give the letters the child is to hear
+  $('heWord').style.display=$('heWord').textContent&&!(listenOnly&&tells($('heWord').textContent,S.word.en))?'':'none';
   renderSlots(); renderPad(); refreshForge();
   setStatus(listenOnly?CDE_IC('headphones')+' '+L10N('listenForge'):L10N('tapTiles'));
   updateHUD();
@@ -341,7 +349,7 @@ function forgeSuccess(){
   document.querySelectorAll('.slot').forEach(el=>{ el.classList.add('good'); el.classList.remove('next'); });
   $('forgeBtn').classList.remove('ready');
   /* the reveal: photo appears on listen-only rounds, word is pronounced again */
-  $('photoCard').classList.remove('myst');
+  $('photoCard').classList.remove('myst'); $('heWord').style.display=$('heWord').textContent?'':'none';
   $('heWord').style.display=$('heWord').textContent?'':'none';
   say(S.word.en);
   const gloss=$('heWord').textContent;

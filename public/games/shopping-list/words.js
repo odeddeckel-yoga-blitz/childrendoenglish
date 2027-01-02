@@ -6,5 +6,6 @@
 window.SL_WORDS={
   SHELF:['apple','banana','bread','milk','egg','pizza','carrot','cheese','cake','juice','lemon','tomato','potato','onion',
     'pear','corn','cookie','donut','grapes','mushroom','watermelon','strawberry','pineapple','cherry','rice','soup','kiwi','meat','mango'],
-  SAME:[['tomato','cherry'],['pear','mango']]
+  // the potato photo is dark purple potatoes on black (review 01-02): never beside the other purple things (grapes, figs, the jam jar)
+  SAME:[['tomato','cherry'],['pear','mango'],['potato','grapes'],['potato','fig'],['potato','jam']]
 };

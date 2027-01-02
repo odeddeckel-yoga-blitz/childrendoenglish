@@ -1,5 +1,5 @@
 /* Feelings (/games/feelings/, wave 2 11-08). Thirteen feeling words, each our own drawing (data.js).
-   Level 1 = "Which face is happy?": the word is said, tap its face from three.
+   Level 1 = "Which face is happy?": the word is said, tap its face from three (the eight basic feelings only).
    Level 2 = one face, pick its word from three (each word has a speaker).
    Level 3 = a situation ("I got a new puppy!", said by Piper): pick how they feel from three faces. A feeling that could
    fairly fit the same situation (data.js `also`) is never offered next to it.
@@ -45,10 +45,14 @@ function elh(tag,cls,html){ var n=document.createElement(tag); if(cls) n.classNa
 var IC=window.CDE_IC||function(){ return ''; };
 
 // Round: {answer, opts:[words]} (+ sit for level 3)
+// Level 1 plays the eight basic feelings (the first eight of data.js WORDS: happy ... excited), as answers and as the other faces:
+// a beginner's first round asked for "worried" beside bored and shy (review 01-02). Levels 2 and 3 take all thirteen.
+var BASIC=8;
 function plan(lv){
-  return shuffle(D.WORDS).slice(0,ROUNDS).map(function(w){
+  var words=lv===0?D.WORDS.slice(0,BASIC):D.WORDS;
+  return shuffle(words).slice(0,ROUNDS).map(function(w){
     var sit=lv===2?situation(w):null;
-    var pool=D.WORDS.filter(function(x){ return x!==w&&!(sit&&sit.also.indexOf(x)>=0); });
+    var pool=words.filter(function(x){ return x!==w&&!(sit&&sit.also.indexOf(x)>=0); });
     var r={answer:w,opts:shuffle([w].concat(shuffle(pool).slice(0,OPTS-1)))};
     if(sit) r.sit=sit;
     return r;
