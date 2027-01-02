@@ -181,6 +181,33 @@ test('full run to the end card: bingo lines, no errors, no beacon under automati
   expect(h.land.filter((u) => u.includes('/api/land'))).toEqual([]);
 });
 
+// review 01-02: a child who does not know the word was told "Listen again!" for ever. After the 2nd miss on one call the right
+// square pulses and the English word stands on the loudspeaker button, on screen at 360 px, in every language.
+for (const lang of ['he', 'en']) test(`two misses on one call show the answer (${lang}, 360x640)`, async ({ page }) => {
+  const vp = { width: 360, height: 640 };
+  const h = await open(page, { lang, viewport: vp });
+  await page.click('#startBtn');
+  await waitCall(page);
+  const call = await page.evaluate(() => PB.dbg.call);
+  await page.evaluate(() => PB.dbg.wrongForTest());
+  await expect(page.locator('#grid .sq.hint')).toHaveCount(0);
+  await page.evaluate(() => PB.dbg.wrongForTest());
+  await expect(page.locator('#grid .sq.hint')).toHaveCount(1);
+  const r = await page.evaluate((w) => {
+    const b = document.querySelector('#grid .sq.hint'), i = +b.dataset.i, rc = b.getBoundingClientRect(), say = document.querySelector('#sayBtn span');
+    return { right: PB.dbg.card[i] === w, said: say.textContent, dir: say.dir, top: rc.top, bottom: rc.bottom, ring: getComputedStyle(b).boxShadow, scroll: document.documentElement.scrollWidth };
+  }, call);
+  expect(r.right).toBe(true);
+  expect(r.said).toBe(WORDS.find((w) => w.id === call).word);
+  expect(r.dir).toBe('ltr');
+  expect(r.top).toBeGreaterThanOrEqual(0); expect(r.bottom).toBeLessThanOrEqual(vp.height);
+  expect(r.ring).not.toBe('none');
+  expect(r.scroll).toBeLessThanOrEqual(vp.width);
+  await page.locator('#grid .sq.hint').click();
+  await expect(page.locator('#grid .sq.hint')).toHaveCount(0);
+  expect(h.errors()).toEqual([]);
+});
+
 for (const vp of [{ width: 360, height: 640 }, { width: 390, height: 844 }]) {
   for (const cls of [false, true]) {
     test(`phone fit ${vp.width}×${vp.height}${cls ? ' (class mode)' : ''}: no scroll, nothing clipped, taps ≥ 44 px`, async ({ page }) => {

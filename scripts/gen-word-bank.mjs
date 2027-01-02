@@ -22,6 +22,9 @@ const list = (s) => s.trim().split(/\s+/);
 // Pictures looked at one by one (12-25). Left out of picture rounds: the subject is unclear, or it is a flat symbol among photos.
 export const UNCLEAR = list(`quilt carpet whiteboard drawer locker iron mirror wheel can city paper goal paint_verb climb_verb read_verb
   star teacher question yoga helmet underwear cannon insect zoo aquarium drawing`);
+// A picture that shows a body part although the word is not one (x-ray: the bones of a hand): out of picture rounds like the
+// body words (review 01-02). The word itself stays in the word lists.
+export const BODY_PICTURE = list(`x-ray`);
 // A picture that a child may rightly call by the other word too: never side by side (on top of CONFUSABLE_PAIRS in words.js).
 // Each line: every word clashes with every other word of the line.
 export const LOOK_ALIKE = `
@@ -33,7 +36,7 @@ boat ship sailboat submarine|kayak canoe boat|van car taxi cab jeep|ambulance va
 window house|chimney house|fence gate|fence house|kitchen fridge|kitchen oven|bathroom shower|lock door|lock gate|garden flower|living-room chair sofa|dining-room chair table
 bookshelf book library|lighthouse house|hose rope|table drawer|lamp bedroom|gate garden|castle house|dollhouse house|street house|bookstore library book|key lock
 mountain volcano|mountain lake|mountain cliff|mountain glacier|river lake waterfall|lake ocean|ocean beach|forest tree jungle|path tree|meadow grass|leaf plant|leaf tree|earth moon|earth globe|glacier ice snow
-snow tree|snow forest|storm cloud|cloud sun|rain cloud|island beach|island ocean|island lake|rock cliff|sand rock|cave rock|rainbow mountain|rainbow cloud|sandbox sand|fountain park|park tree|candle fire|fireplace fire
+snow tree|snow forest|storm cloud|cloud sun|rain cloud|island beach|island ocean|island lake|rock cliff|sand rock|cave rock|rainbow mountain|rainbow cloud|sandbox sand|fountain park|park tree|park path|candle fire|fireplace fire
 blue navy indigo|navy black|indigo purple violet magenta|beige cream peach golden|cream white|cream yellow|peach orange_color|peach pink|maroon brown|maroon red|scarlet orange_color
 magenta pink|magenta purple|turquoise blue|turquoise green|golden yellow orange_color|golden brown|silver white|beige gray|beige silver|lime turquoise
 happy proud|happy calm|happy excited|sad nervous|sad lonely worried|surprised scared|surprised embarrassed|embarrassed shy|embarrassed worried|bored jealous|bored calm|jealous angry|tired calm|tired yawn|tired bored|confused worried|hungry calm|quiet surprised
@@ -61,13 +64,13 @@ const SMALL = { animals: { farm: 'cow pig sheep horse goat donkey rooster', sea:
   food: { fruit: 'apple banana pear watermelon strawberry pineapple cherry mango kiwi grapes lemon fig', veg: 'carrot potato broccoli onion pea bean' },
   transport: { land: 'car bus train truck taxi van tractor jeep motorcycle bicycle ambulance firetruck', water: 'boat ship submarine kayak canoe sailboat', air: 'airplane helicopter jet rocket' } };
 
-const OUT = (id) => UNCLEAR.includes(id) || EMOJI.has(id) || REMOVED.includes(id) || BODY.includes(id);
+const OUT = (id) => UNCLEAR.includes(id) || BODY_PICTURE.includes(id) || EMOJI.has(id) || REMOVED.includes(id) || BODY.includes(id);
 const LV = { beginner: 1, intermediate: 2, advanced: 3 };
 const he = (w) => w.hebrewTranslation || '';
 export function clashes() {
   const look = new Set(); for (const g of LOOK_ALIKE) for (const a of g) for (const b of g) if (a !== b) look.add(`${a} ${b}`);
   const ids = new Set(WORDS.map((w) => w.id));
-  for (const a of LOOK_ALIKE.flat().concat(UNCLEAR, [...SORT_OUT])) if (!ids.has(a)) throw new Error(`gen-word-bank: "${a}" is not a word of words.js`);
+  for (const a of LOOK_ALIKE.flat().concat(UNCLEAR, BODY_PICTURE, [...SORT_OUT])) if (!ids.has(a)) throw new Error(`gen-word-bank: "${a}" is not a word of words.js`);
   const out = {};
   WORDS.forEach((a, i) => WORDS.slice(i + 1).forEach((b) => {
     if (look.has(`${a.id} ${b.id}`) || collides(a, b) || collides(a, b, (w) => ES[w.id])) (out[a.id] = out[a.id] || []).push(b.id);

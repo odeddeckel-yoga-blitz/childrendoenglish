@@ -52,6 +52,9 @@
   .sq.marked{cursor:default;}
   .sq.marked .stamp{display:flex;}
   .sq.line{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold);}
+  /* the answer after two misses on one call: a green ring that pulses three times (a still ring without motion) */
+  .sq.hint,.noton.hint{border-color:var(--grn)!important;box-shadow:0 0 0 4px var(--grn);animation:pbHint 1s ease-in-out 3;}
+  @keyframes pbHint{0%,100%{box-shadow:0 0 0 4px var(--grn)}50%{box-shadow:0 0 0 9px var(--grn)}}
   .noton{display:flex;align-items:center;justify-content:center;gap:8px;width:var(--cw);min-height:52px;margin:10px auto 0;border:2px solid var(--line);border-radius:14px;background:var(--glass);color:var(--ink);font-size:18px;cursor:pointer;}
   .shake{animation:pbShake .42s;border-color:var(--red)!important;}
   @keyframes pbShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
@@ -81,7 +84,7 @@
   .score{font-size:20px;}
   [data-cde-lang="he"] main{direction:rtl;}
   [data-cde-lang="he"] .about{text-align:right;}
-  @media(prefers-reduced-motion:reduce){ .shake{animation:none;} }
+  @media(prefers-reduced-motion:reduce){ .shake,.sq.hint,.noton.hint{animation:none;} }
 </style>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-latin.woff2" crossorigin>
