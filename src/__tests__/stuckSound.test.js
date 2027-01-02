@@ -2,6 +2,7 @@
 // comes. Robot Chef, Treasure Map and Three Blue Cats then waited 5 to 6.5 seconds for every clip (16 for one order). Wanted:
 // one short look, then the pace and the words of "sound off", sound tried again every round and at every tap to hear, and
 // everything back with the first clip that moves. A slow line is not a hanging output. Real pages and code, no browser.
+// Who Is It? and Word in the Wall came later with the same rules.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,7 +11,8 @@ import process from 'node:process';
 vi.setConfig({ testTimeout: 30000 });
 const G = join(process.cwd(), 'public', 'games');
 const read = (...p) => readFileSync(join(G, ...p), 'utf8');
-const FILES = { 'robot-chef': ['data.js', 'core.js', 'art.js', 'kids.js'], 'treasure-map': ['data.js', 'core.js', '../three-blue-cats/art.js', 'art.js'], 'three-blue-cats': ['data.js', 'core.js', 'art.js'] };
+const FILES = { 'robot-chef': ['data.js', 'core.js', 'art.js', 'kids.js'], 'treasure-map': ['data.js', 'core.js', '../three-blue-cats/art.js', 'art.js'], 'three-blue-cats': ['data.js', 'core.js', 'art.js'],
+  'who-is-it': ['core.js', 'art.js'], 'word-in-the-wall': ['data.js', 'core.js', 'pics.js', 'art.js'] };
 let plays, mode, boxes;   // mode: 'ok' | 'slow' (4 s until the first sound) | 'stuck'
 
 function load(game) {
@@ -31,7 +33,7 @@ const LEN = 700, LOAD = { ok: 40, slow: 4000, stuck: 40 };
 
 beforeEach(() => {
   plays = []; mode = 'ok'; boxes = 0;
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
   vi.stubGlobal('Audio', class {
     constructor() { boxes++; this.paused = true; this.readyState = 0; this.from = null; }
     set src(v) { this.url = v; this.readyState = 0; this.from = null; this.at = 0; clearTimeout(this.t); }
@@ -174,5 +176,79 @@ describe('Three Blue Cats on a device whose sound hangs', () => {
   it('free play: every tapped word tries again', () => {
     mode = 'stuck'; load('three-blue-cats'); T().go(0, true); const t = document.querySelectorAll('#tray .t'); t[0].click(); go(LOOK);
     mode = 'ok'; const n = plays.length; t[1].click(); expect(plays.length).toBe(n + 1);
+  });
+});
+
+describe('Who Is It? on a device whose sound hangs', () => {
+  const WI = () => window.WI, words = () => $('#panel').textContent.includes(WI().R.lines[0]);
+  const solve = () => { const id = WI().roundId; return until(() => { if (WI().phase !== 'talk') WI().dbg.stepForTest(); return WI().roundId !== id; }, 90000); };
+  let seed = 1; const same = () => { seed = 7; WI().setRandom(() => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }); };   // the same children both times
+  const quiet = (l) => { load('who-is-it'); $('#snd').click(); same(); WI().go(l); go(LOOK); return solve(); };
+
+  it('stuck: a round takes as long as with the sound off, after one short look', () => {
+    for (const l of [0, 3]) { const off = quiet(l); mode = 'stuck'; load('who-is-it'); same(); WI().go(l); go(LOOK); expect(solve(), `level ${l + 1}`).toBeLessThanOrEqual(off + 50); mode = 'ok'; }
+  });
+  it('stuck in the middle of a round: at most one look is lost, once', () => {
+    const off = quiet(3); load('who-is-it'); same(); WI().go(3); go(LOOK); mode = 'stuck';
+    expect(solve()).toBeLessThanOrEqual(off + LOOK);
+  });
+  it('stuck: a description shows its words after one short look', () => {
+    mode = 'stuck'; load('who-is-it'); WI().go(6); go(350 + LOOK); expect(words()).toBe(true);
+  });
+  it('slow line: it is waited for, the words stay hidden and the next sentence is asked for', () => {
+    mode = 'slow'; load('who-is-it'); WI().go(6); go(4200); expect(words()).toBe(false);
+    go(1500); expect(words()).toBe(false); expect(plays.length).toBe(2);
+  });
+  it('normal: nothing is written, every sentence is said', () => {
+    load('who-is-it'); WI().go(6); go(6000); expect(words()).toBe(false); expect(plays.length).toBe(WI().R.lines.length); expect(boxes).toBe(1);
+  });
+  it('recovery: sound is tried with every new round and at a tap; a clip that moved brings the hidden words back', () => {
+    mode = 'stuck'; load('who-is-it'); WI().go(6); go(350 + LOOK);
+    let n = plays.length; $('#hear').click(); expect(plays.length).toBe(n + 1); go(LOOK);
+    n = plays.length; $('#panel .ln').click(); expect(plays.length).toBe(n + 1); go(LOOK);
+    n = plays.length; solve(); go(500); expect(plays.length).toBe(n + 1);   // nothing more in the old round; the new one is tried
+    mode = 'ok'; solve(); go(6000); expect(words()).toBe(false);
+  });
+  it('one lost clip in a question: the answer is still asked for and said', () => {
+    load('who-is-it'); WI().go(0); go(3000); const { R, C } = WI(), q = C.all(R.L, R.rows, R.g)[0], n = plays.length;
+    [['sub', q.sub], ['noun', q.noun]].forEach(([k, v]) => $(`#tray .t[data-k="${k}"][data-w="${v}"]`).click()); go(1000);
+    mode = 'stuck'; $(`#tray .t[data-k="col"][data-w="${q.a}"]`).click(); go(100); mode = 'ok';
+    until(() => /^(Yes, it is|No, it isn't)\.$/.test($('#say').textContent), 3000); expect(plays.length).toBeGreaterThan(n + 1);
+  });
+});
+
+describe('Word in the Wall on a device whose sound hangs', () => {
+  const W = () => window.WITW, see = () => !$('#see').hidden;
+  const wall = () => { const k = W().roundKey; W().dbg.solveForTest(); return until(() => W().roundKey !== k); };
+  // from a wall that was answered to the next one that the child can answer
+  const heard = () => until(() => W().phase === 'roll');
+  const start = (l) => { load('word-in-the-wall'); W().play(l); return heard(); };
+
+  it('stuck: the picture stands there after one short look, and later walls need a third of it', () => {
+    mode = 'stuck'; expect(start(2)).toBeLessThanOrEqual(LOOK); expect(see()).toBe(true);
+    wall(); expect(heard()).toBeLessThanOrEqual(800); expect(see()).toBe(true);
+  });
+  it('stuck: a wrong letter still writes both words, and the game goes on at about the pace of sound off', () => {
+    load('word-in-the-wall'); $('#snd').click(); W().play(2); go(LOOK);
+    const miss = () => { const k = W().roundKey; W().dbg.missForTest(); let both = false; const t = until(() => { both = both || document.querySelectorAll('#board .said').length === 2; return W().roundKey !== k; }); expect(both).toBe(true); return t; };
+    const off = miss();
+    mode = 'stuck'; start(2); expect(miss()).toBeLessThanOrEqual(off + 600);
+  });
+  it('slow line: it is waited for and no picture comes', () => {
+    mode = 'slow'; load('word-in-the-wall'); W().play(2); go(3900); expect(see()).toBe(false); expect(W().phase).toBe('wait');
+    go(2000); expect(see()).toBe(false); expect(W().phase).toBe('roll');
+  });
+  it('normal: no picture, every wall says its word', () => {
+    start(2); for (let i = 0; i < 4; i++) { expect(see()).toBe(false); const n = plays.length; wall(); heard(); expect(plays.length).toBe(n + 1); }
+    expect(boxes).toBe(1);
+  });
+  it('recovery: every wall asks for its clip, however many were silent, and the first one that moves brings the voice back', () => {
+    mode = 'stuck'; start(2);
+    for (let i = 0; i < 5; i++) { const n = plays.length; wall(); heard(); expect(plays.length, `wall ${i + 2}`).toBeGreaterThan(n); expect(see()).toBe(true); go(700); }
+    mode = 'ok'; wall(); heard(); go(1000); expect(see()).toBe(true);   // the help stands until this wall is done
+    wall(); heard(); expect(see()).toBe(false);
+  });
+  it('recovery: the sound button tries again at once', () => {
+    mode = 'stuck'; start(2); go(700); mode = 'ok'; $('#snd').click(); $('#snd').click(); go(1000); expect(see()).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import { printQrBlock, PRINT_QR_CSS } from './qr-svg.mjs';
 import { sentenceAudio } from './sentence-audio.mjs';
 import { withArticle, isPhoto, pictureClaim, truthfulPictureText, countWord } from './page-copy.mjs';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../src/data/arcadeGames.js';
+import { heBidi } from './build-unit-pages.mjs';
 import { WORD_COUNT } from '../src/data/wordCount.js';
 import { gameForCategory, gameFirstCard, GAME_FIRST_CSS } from './game-first.mjs';
 import { DRAWN, pictureStyle } from '../src/data/imageStyle.js';
@@ -2040,6 +2041,8 @@ const HE_ARCADE_GAMES = [
   { slug: 'three-blue-cats', name: 'Three Blue Cats', desc: 'משחק לתרגול מספרים, צבעים ומילות מקום באנגלית, כמו on ו-under: לוחצים על מילים, והעולם המצויר עושה מה שאמרתם. 48 בקשות ומשחק חופשי.' },
   { slug: 'robot-chef', name: 'Robot Chef', desc: 'משחק למילים של אוכל ובישול באנגלית: ילד מבקש אוכל, ואתם מרכיבים לרובוט הוראה ממילים: לחתוך, לערבב, לאפות, לשים. הרובוט עושה בדיוק מה שאמרתם. 51 בקשות ומטבח חופשי.' },
   { slug: 'treasure-map', name: 'Treasure Map', desc: 'משחק לתרגול הוראות הגעה באנגלית: שומעים הוראות כמו Turn left at the bank ומובילים פיראט קטן אל האוצר, או אומרים לו בעצמכם לאן ללכת. מקומות בעיר, ימינה ושמאלה, ומילים כמו behind ו-next to.' },
+  { slug: 'who-is-it', name: 'Who Is It?', desc: 'משחק לתיאור אנשים באנגלית: שואלים שאלות, שומעים תשובה ומגלים מי הילד או הילדה. בגדים, שיער, רגשות, he ו-she. 8 שלבים ומשחק בלי סוף.' },
+  { slug: 'word-in-the-wall', name: 'Word in the Wall', desc: 'משחק תנועות קצרות באנגלית: הקיר אומר מילה, מחליפים אות אחת (hat, hut, hot) ועוברים דרכו. 11 שלבים, מהאות הראשונה ועד sh, ch ו-ee, וקירות בלי סוף.' },
 ];
 
 const HE_GAMES_AGES = [
@@ -2265,8 +2268,9 @@ function buildHebrewGamesHubPage() {
   ).join('\n        ');
 
   // The hub's index in Hebrew (12-25, scripts/hub/): every game with one line, by skill, then the topics. The title, the
-  // heading and all the texts under it are the page's own, as before.
-  const he = (t) => escapeHtml(t).replace(/(Children Do English|Band I|TTS)/g, '<bdi lang="en" dir="ltr">$1</bdi>').replace(/(\d+\+)/g, '<bdi dir="ltr">$1</bdi>');
+  // heading and all the texts under it are the page's own, as before. Every English run sits in its own <bdi> (heBidi, as on the
+  // unit pages): "he ו-she. 8 שלבים" kept "she. 8" as one left-to-right run, so the number and the full stop jumped sides.
+  const he = (t) => heBidi(t).replace(/(\d+\+)/g, '<bdi dir="ltr">$1</bdi>');
   const below = `
   <h2>משחקים לפי גיל</h2>
   <div class="links">${HE_GAMES_AGES.map((a) => `<a href="/he/english-games/${a.slug}/"><b>גילאי <bdi dir="ltr">${a.ages}</bdi> (${a.grades})</b><small>רמת ${a.levelHe}, <bdi dir="ltr">${WORDS.filter((w) => w.level === a.level).length}</bdi> מילים</small></a>`).join('')}</div>
