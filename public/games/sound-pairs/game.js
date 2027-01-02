@@ -6,6 +6,10 @@
    scripts/pairs-audio.py. RULE: the two words of a pair are ONE speaker at one
    speed and one loudness; otherwise a child can go by the voice and never listen
    to the sound (src/__tests__/soundPairsVoice.test.js).
+   No body-part words and no weapons reach a child (review 01-02): pack/back, mouth/mouse, thank/tank, feet/fit,
+   heel/hill and cheek/chick are out; cheap/chip (recorded for the Spanish set, one voice, heard right) came in. Every
+   level still plays 8 rounds; fewer pairs go round in p-b (4), th (3) and ee-i (6). thin/tin stay out (12-26: not heard
+   clearly), so th has no other pair with clips.
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open /
    g_start / g_lvl / g_cmp @ sound-pairs, and mp @ <contrast>_<ok|no>. */
 (function(){
@@ -32,15 +36,16 @@ var W={
   vest:['אפוד','chaleco'],west:['מערב','oeste'],vet:['וטרינר','veterinario'],wet:['רטוב','mojado'],vent:['פתח אוורור','rejilla'],went:['הלך (בעבר)','fue'],
   they:['הם','ellos'],day:['יום','día'],then:['אז','entonces'],den:['מאורה','guarida'],though:['למרות','aunque'],dough:['בצק','masa'],
   those:['ההם','esos'],doze:['לנמנם','dormitar'],breathe:['לנשום','respirar'],breed:['גזע','raza'],
-  leave:['לעזוב','irse'],live:['לגור','vivir'],sleep:['לישון','dormir'],slip:['להחליק','resbalar'],cheek:['לחי','mejilla'],chick:['אפרוח','pollito']
+  leave:['לעזוב','irse'],live:['לגור','vivir'],sleep:['לישון','dormir'],slip:['להחליק','resbalar'],cheek:['לחי','mejilla'],chick:['אפרוח','pollito'],
+  cheap:['זול','barato'],chip:['צ׳יפס','papa frita']   // the same glosses as SP_V2.gloss below: every language plays this pair
 };
 var LEVELS=[
-  {id:'p-b', label:{en:'P or B?',he:'P או B',es:'¿P o B?'}, pairs:[['pear','bear'],['pea','bee'],['pig','big'],['pack','back'],['park','bark']]},
+  {id:'p-b', label:{en:'P or B?',he:'P או B',es:'¿P o B?'}, pairs:[['pear','bear'],['pea','bee'],['pig','big'],['park','bark']]},
   {id:'a-u', label:{en:'a (cat) or u (cut)?',he:'a (cat) או u (cut)',es:'¿a (cat) o u (cut)?'}, pairs:[['cat','cut'],['cap','cup'],['bag','bug'],['hat','hut'],['fan','fun'],['ran','run']]},
   {id:'e-a', label:{en:'e (pen) or a (pan)?',he:'e (pen) או a (pan)',es:'¿e (pen) o a (pan)?'}, pairs:[['pen','pan'],['bed','bad'],['ten','tan'],['men','man'],['pet','pat']]},
-  {id:'th', label:{en:'th (three) or t/s (tree)?',he:'th (three) או t/s (tree)',es:'¿th (three) o t/s (tree)?'}, pairs:[['three','tree'],['think','sink'],['mouth','mouse'],['thank','tank'],['path','pass']]},
+  {id:'th', label:{en:'th (three) or t/s (tree)?',he:'th (three) או t/s (tree)',es:'¿th (three) o t/s (tree)?'}, pairs:[['three','tree'],['think','sink'],['path','pass']]},
   {id:'th-d', label:{en:'th (they) or d (day)?',he:'th (they) או d (day)',es:'¿th (they) o d (day)?'}, pairs:[['they','day'],['then','den'],['those','doze']]},
-  {id:'ee-i', label:{en:'ee (sheep) or i (ship)?',he:'ee (sheep) או i (ship)',es:'¿ee (sheep) o i (ship)?'}, pairs:[['sheep','ship'],['seat','sit'],['feet','fit'],['heel','hill'],['eat','it'],['leave','live'],['sleep','slip'],['cheek','chick']]},
+  {id:'ee-i', label:{en:'ee (sheep) or i (ship)?',he:'ee (sheep) או i (ship)',es:'¿ee (sheep) o i (ship)?'}, pairs:[['sheep','ship'],['seat','sit'],['eat','it'],['leave','live'],['sleep','slip'],['cheap','chip']]},
   {id:'v-w', label:{en:'v (vest) or w (west)?',he:'v (vest) או w (west)',es:'¿v (vest) o w (west)?'}, pairs:[['vest','west'],['vet','wet'],['vent','went']]}
 ];
 var ROUNDS=8;
@@ -144,7 +149,7 @@ function plan(level){
 }
 
 function startLevel(i){
-  S.lvl=i; S.round=0; S.score=0; S.rounds=plan(LEVELS[i]);
+  S.lvl=i; S.round=0; S.score=0; S.rounds=plan(LEVELS[i]); S.misses[LEVELS[i].id]=0;   // a level played again counts its last try
   if(SP_V2_ON&&!taught[LEVELS[i].id]) return renderTeach();
   renderRound();
 }
@@ -308,7 +313,10 @@ function renderEnd(){
   again.addEventListener('click',function(){ S.misses={}; startLevel(0); });
   box.appendChild(again);
   app.appendChild(box);
-  if(window.CDE_END) CDE_END({game:'sound-pairs',again:again,good:true}); // all levels done → next game leads
+  // the real result, as the sibling games send it (beginning-sounds: misses<=6 of 24 rounds, a quarter): a child who guessed
+  // through is offered an easier next game instead of always this one's "next game leads"
+  var missed=LEVELS.reduce(function(a,l){ return a+(S.misses[l.id]||0); },0);
+  if(window.CDE_END) CDE_END({game:'sound-pairs',again:again,good:missed<=Math.round(LEVELS.length*ROUNDS/4)});
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 

@@ -49,7 +49,8 @@ describe('Sound Pairs v2: on for en and he, es as before until its copy freeze e
   it.each(['es'])('%s: same 7 levels in the same order, all /audio/pairs/, no teach step, no draft strings', (lang) => {
     const lv = load(SRC, lang);
     expect(lv.map((l) => l.id)).toEqual(LEGACY);
-    expect(lv.map((l) => l.pairs.length)).toEqual([5, 6, 5, 5, 3, 8, 3]);   // 12-26: thin/tin, though/dough, breathe/breed out, no voice says them clearly enough
+    expect(lv.map((l) => l.pairs.length)).toEqual([4, 6, 5, 3, 3, 6, 3]);   // 12-26: thin/tin, though/dough, breathe/breed out, no voice says them clearly enough;
+    // 01-02: pack/back, mouth/mouse, thank/tank, feet/fit, heel/hill, cheek/chick out (body words, a weapon), cheap/chip in
     expect(lv.every((l) => !l.quiet)).toBe(true);
     for (const l of ['he', 'es', 'en']) expect(window.CDE_STRINGS[l].teachTitle).toBeUndefined();
     $('#startBtn').click();
