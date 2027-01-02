@@ -119,7 +119,7 @@ ${faq.replace('class="wa-faq"', 'class="wa-faq wl-card"').trim()}
 <div class="topics">${Object.keys(TOPICS).filter((c) => c !== categorySlug).map((c) => `<a class="t" href="/vocabulary/${c}/"><span class="p">${drawing(TOPICS[c].art)}</span><span><b>${esc(categoryNames[c])}</b></span></a>`).join('\n')}</div>
 </main>
 </div>
-<div class="wl-foot"><span dir="ltr">&copy; ${new Date().getFullYear()} Children Do English</span> &middot; <a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/image-credits/">Image credits</a></div>
+<div class="wl-foot"><span dir="ltr">&copy; ${new Date().getFullYear()} Children Do English</span> &middot; <a href="/about/">About</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/image-credits/">Image credits</a></div>
 <script defer src="/vocab-quiz.js"></script>
 </body>`;
 }

@@ -26,6 +26,10 @@ describe('image credits page', () => {
     expect(li).toContain(ROCKET);
     expect(li).toContain('NASA');
   });
+  it('the foot links About, Privacy and Terms', () => {
+    const foot = html.match(/<footer>(.*?)<\/footer>/)[1];
+    expect([...foot.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/', '/about/', '/privacy/', '/terms/']);
+  });
   it('every traced Commons photo has a row', () => {
     const commons = WORDS.filter((w) => SRC[w.id]?.source === 'wikimedia-commons');
     expect(counts.commons).toBe(commons.length);

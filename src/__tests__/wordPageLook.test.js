@@ -65,6 +65,13 @@ describe('word page in the look of the hub', () => {
     }
   });
 
+  it('the foot of every word page links About, Privacy, Terms and Image credits, in one row', () => {
+    for (const word of LIVE) {
+      const foot = page(buildWordPageLookBody, word).match(/<div class="wl-foot">(.*?)<\/div>/)[1];
+      expect([...foot.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), word.id).toEqual(['/about/', '/privacy/', '/terms/', '/image-credits/']);
+    }
+  });
+
   it('keeps the words, clip, credit and counting names of the plain page', () => {
     const cat = LIVE.find((w) => w.id === 'cat');
     const [plain, look] = [page(buildWordPageABody, cat), page(buildWordPageLookBody, cat)];
