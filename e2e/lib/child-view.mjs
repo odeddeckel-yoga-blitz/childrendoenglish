@@ -215,6 +215,9 @@ export const GAMES = {
   'where-is-it': twelve('GR', { key: () => window.GR.roundKey }),
   'pronoun-swap': twelve('GR', { key: () => window.GR.roundKey }),
   'yesterday-i': twelve('GR', { key: () => window.GR.roundKey }),
+  // Ask It!: the teach cards are seen before the walk (e2e/ask-it.spec.js looks at them); a built question takes several touches
+  'ask-it': twelve('AI', { opts: '#app .opt:not(.used)', key: () => window.AI.roundKey, ready: () => localStorage.setItem('cde_ai_best', JSON.stringify({ t_three: 1, t_five: 1 })),
+    last: () => { window.AI.dbg.startLevel(4); window.AI.S.good = 4; } }),   // five levels: after the second one the walk goes to the end of the last
   'word-memory': {
     ...base, ask: '#app .tip', opts: '#app .mc:not(.done)', say: '#wmMoves', key: () => String(window.WM.dbg.state.found),
     right: hook('WM', 'solveForTest'),

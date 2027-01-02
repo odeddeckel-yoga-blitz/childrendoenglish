@@ -159,17 +159,17 @@ describe('grammar topic pages', () => {
     writePage: (path, html) => pages.set(path.slice(dist.length).replace(/index\.html$/, ''), html) });
   rmSync(dist, { recursive: true, force: true });
 
-  it('9 pages: 3 topics × en / he / es at the planned URLs', () => {
-    expect(n).toBe(9);
+  it('12 pages: 4 topics × en / he / es at the planned URLs', () => {
+    expect(n).toBe(12);
     expect([...pages.keys()].sort()).toEqual(GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l))).sort());
     for (const p of pages.keys()) expect(p).toMatch(/^\/(grammar|es\/gramatica|he\/english-grammar)\/[a-z-]+\/$/);
   });
-  it('while the Spanish pages are off: six pages, and no page, link or language mark leads to a Spanish one', () => {
+  it('while the Spanish pages are off: eight pages, and no page, link or language mark leads to a Spanish one', () => {
     const six = new Map();
-    expect(buildGrammarPages({ distDir: dist, publicDir: PUB, escapeHtml: esc, es: false, writePage: (path, html) => six.set(path.slice(dist.length).replace(/index\.html$/, ''), html) })).toBe(6);
+    expect(buildGrammarPages({ distDir: dist, publicDir: PUB, escapeHtml: esc, es: false, writePage: (path, html) => six.set(path.slice(dist.length).replace(/index\.html$/, ''), html) })).toBe(8);
     rmSync(dist, { recursive: true, force: true });
     for (const [p, html] of six) { expect(p).not.toMatch(/^\/es\//); expect(html, p).not.toMatch(/\/es\/gramatica|hreflang="es"|Español/); }
-    expect(grammarLinks('es', false)).toEqual([]); expect(grammarLinks('he', false)).toHaveLength(3);
+    expect(grammarLinks('es', false)).toEqual([]); expect(grammarLinks('he', false)).toHaveLength(4);
   });
   it('self canonical, reciprocal hreflang (en, he, es, x-default), lang and direction, the look of the hub', () => {
     for (const t of GRAMMAR_TOPICS) for (const lang of ['en', 'he', 'es']) {
@@ -243,7 +243,7 @@ describe('grammar topic pages', () => {
   });
   it('link names are plain text ("undefinedto be" once a name carries markup)', () => {
     for (const l of ['en', 'he', 'es']) for (const g of grammarLinks(l, true)) expect(g.name, g.href).not.toMatch(/undefined|</);
-    for (const l of ['en', 'he', 'es']) expect(grammarLinks(l, true)).toHaveLength(3);
+    for (const l of ['en', 'he', 'es']) expect(grammarLinks(l, true)).toHaveLength(4);
   });
   it('Hebrew pages: a piece of English is one box, so no line can break inside it and turn its order round', () => {
     for (const t of GRAMMAR_TOPICS) {

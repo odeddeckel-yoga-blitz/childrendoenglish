@@ -129,6 +129,46 @@ export const GRAMMAR_TOPICS = [
       ],
     },
   },
+  {
+    id: 'question-words', game: 'ask-it', color: '#e0ccff', pics: ['who', 'where', 'how-many'], gameName: 'Ask It!',
+    slug: { en: 'question-words', he: 'question-words', es: 'palabras-de-pregunta' },
+    en: {
+      name: 'Question words', h1: 'Question Words for Kids: Who, What, Where, When, How Many',
+      title: 'Question Words for Kids: Who, What, Where, When (Rule, Game, Worksheet) | Children Do English',
+      description: 'Question words for kids: who, what, where, when and how many. A short rule with examples, a free game and a printable worksheet with answers.',
+      rule: [
+        `A question word comes first and says what you ask about: ${I('<b>Where</b> is the book?')}`,
+        `${I('Who')} asks about a person, ${I('what')} about a thing, ${I('where')} about a place, ${I('when')} about a time, ${I('how many')} about a number.`,
+        `After ${I('who, what, where')} and ${I('when')} comes ${I('is')} or ${I('are')}, then the rest: ${I('Where <b>is</b> the hat? Where <b>are</b> the hats?')}`,
+        `After ${I('how many')} comes the noun with ${I('-s')}, and only then ${I('are')}: ${I('How many <b>apples</b> are there?')}`,
+      ],
+      gloss: [['who', 'a person'], ['what', 'a thing'], ['where', 'a place'], ['when', 'a time'], ['how many', 'a number']],
+    },
+    he: {
+      name: 'מילות שאלה באנגלית', h1: `מילות שאלה באנגלית: ${B('who, what, where, when')}`,
+      title: 'מילות שאלה באנגלית לכיתות ג׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
+      description: 'מילות שאלה באנגלית (who, what, where, when, how many) לכיתות ג׳–ו׳: כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
+      rule: [
+        `מילת שאלה באה בתחילת השאלה ואומרת על מה שואלים: ${B('<b>Where</b> is the book?')}`,
+        `ב-${B('who')} שואלים על אדם, ב-${B('what')} על דבר, ב-${B('where')} על מקום, ב-${B('when')} על זמן וב-${B('how many')} על מספר.`,
+        `אחרי ${B('who, what, where')} ו-${B('when')} בא ${B('is')} או ${B('are')}, ורק אחר כך שאר השאלה: ${B('Where <b>is</b> the hat? Where <b>are</b> the hats?')}`,
+        `אחרי ${B('how many')} בא שם העצם ברבים, ורק אחר כך ${B('are')}: ${B('How many <b>apples</b> are there?')}`,
+      ],
+      gloss: [['who', 'מי'], ['what', 'מה'], ['where', 'איפה'], ['when', 'מתי'], ['how many', 'כמה']],
+    },
+    es: {
+      name: 'Palabras de pregunta', h1: 'Palabras de pregunta en inglés: who, what, where, when',
+      title: 'Palabras de pregunta en inglés para primaria: regla, juego y ficha | Children Do English',
+      description: 'Palabras de pregunta en inglés (who, what, where, when, how many) para niños de primaria: una regla corta en español, un juego gratis y una ficha para imprimir con soluciones.',
+      rule: [
+        `La palabra de pregunta va primero y dice por qué se pregunta: ${I('<b>Where</b> is the book?')} (¿Dónde está el libro?)`,
+        `Con ${I('who')} se pregunta por una persona, con ${I('what')} por una cosa, con ${I('where')} por un lugar, con ${I('when')} por un momento y con ${I('how many')} por un número.`,
+        `Después de ${I('who, what, where')} y ${I('when')} va ${I('is')} o ${I('are')} y luego lo demás: ${I('Where <b>is</b> the hat? Where <b>are</b> the hats?')}`,
+        `Después de ${I('how many')} va el sustantivo en plural y solo después ${I('are')}: ${I('How many <b>apples</b> are there?')}`,
+      ],
+      gloss: [['who', 'quién'], ['what', 'qué'], ['where', 'dónde'], ['when', 'cuándo'], ['how many', 'cuántos']],
+    },
+  },
 ];
 
 // the words of the page itself, per language
@@ -138,7 +178,7 @@ export const UI = {
     wsH: 'Printable worksheet', wsNote: 'One A4 page, then the answer key on page 2.', print: 'Print the worksheet', more: 'More grammar topics',
     home: ['Home', '/'],
     sheet: { sheet: 'Worksheet', name: 'Name:', date: 'Date:', taskA: 'A. Circle the right word.', key: 'Answer key', keyA: 'A.', keyB: 'B.', wordBox: 'Words:' },
-    taskB: { prep: 'B. Look at the picture and write the preposition.', swap: 'B. Write the pronoun for the underlined words.', 'yesterday-i': 'B. Write the verb in the past.' },
+    taskB: { prep: 'B. Look at the picture and write the preposition.', swap: 'B. Write the pronoun for the underlined words.', 'yesterday-i': 'B. Write the verb in the past.', 'ask-it': 'B. Write the question word.' },
     taskASwap: 'A. Circle the pronoun for the underlined words.',
   },
   he: {
@@ -146,7 +186,7 @@ export const UI = {
     wsH: 'דף עבודה להדפסה', wsNote: `עמוד ${B('A4')} אחד, ובעמוד השני הפתרונות.`, print: 'להדפסת דף העבודה', more: 'עוד נושאים בדקדוק',
     home: ['דף הבית', '/he/'],
     sheet: { sheet: 'דף עבודה', name: 'שם:', date: 'תאריך:', taskA: 'א. הקיפו את המילה הנכונה.', key: 'פתרונות', keyA: 'א.', keyB: 'ב.', wordBox: 'מחסן מילים:' },
-    taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.' },
+    taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.', 'ask-it': 'ב. כתבו את מילת השאלה.' },
     taskASwap: 'א. הקיפו את כינוי הגוף שמתאים למילים המסומנות בקו.',
   },
   es: {
@@ -154,7 +194,7 @@ export const UI = {
     wsH: 'Ficha para imprimir', wsNote: 'Una página A4 y, en la segunda, las soluciones.', print: 'Imprimir la ficha', more: 'Más temas de gramática',
     home: ['Inicio', '/es/'],
     sheet: { sheet: 'Ficha', name: 'Nombre:', date: 'Fecha:', taskA: 'A. Rodea con un círculo la palabra correcta.', key: 'Soluciones', keyA: 'A.', keyB: 'B.', wordBox: 'Palabras:' },
-    taskB: { prep: 'B. Mira el dibujo y escribe la preposición.', swap: 'B. Escribe el pronombre en lugar de las palabras subrayadas.', 'yesterday-i': 'B. Escribe el verbo en pasado.' },
+    taskB: { prep: 'B. Mira el dibujo y escribe la preposición.', swap: 'B. Escribe el pronombre en lugar de las palabras subrayadas.', 'yesterday-i': 'B. Escribe el verbo en pasado.', 'ask-it': 'B. Escribe la palabra de pregunta.' },
     taskASwap: 'A. Rodea con un círculo el pronombre de las palabras subrayadas.',
   },
 };

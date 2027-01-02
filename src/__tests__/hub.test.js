@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { WORDS, CATEGORIES } from '../data/words.js';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../data/arcadeGames.js';
-import { GAME_HUB, SKILLS, GRADE_GROUPS, WHO_WALL_SINCE, GRAMMAR_SINCE } from '../data/gameHub.js';
+import { GAME_HUB, SKILLS, GRADE_GROUPS, WHO_WALL_SINCE, GRAMMAR_SINCE, ASK_IT_SINCE } from '../data/gameHub.js';
 import { GAME_TOPICS } from '../data/gameTopics.js';
 import { MIN_TOPIC_WORDS, gameOnTopic, howTopic, topicPath, topicSlug } from '../data/topicPages.js';
 import { gameWords } from '../../scripts/game-first.mjs';
@@ -136,7 +136,7 @@ describe('order and game of the day', () => {
     for (const { id } of old) expect(isNew(id, { generatedAt: '2027-01-10' }), id).toBe(false);
   });
   it('games that go live together share one day, set in one place', () => {
-    for (const [day, ids] of [[WHO_WALL_SINCE, ['who-is-it', 'word-in-the-wall']], [GRAMMAR_SINCE, ['where-is-it', 'pronoun-swap', 'yesterday-i']]]) {
+    for (const [day, ids] of [[WHO_WALL_SINCE, ['who-is-it', 'word-in-the-wall']], [GRAMMAR_SINCE, ['where-is-it', 'pronoun-swap', 'yesterday-i']], [ASK_IT_SINCE, ['ask-it']]]) {
       expect(day).toMatch(/^20\d\d-\d\d-\d\d$/); expect(new Set(ids.map((id) => GAME_HUB[id].since))).toEqual(new Set([day]));
     }
   });

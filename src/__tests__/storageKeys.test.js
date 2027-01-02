@@ -27,6 +27,7 @@ const KEYS = {
   cde_wi: 'progress', // Who Is It?: level, round, finished levels, sound
   cde_witw: 'progress', // Word in the Wall: level, words the child has been, best run; no text a child typed
   cde_wi_best: 'progress', cde_ps_best: 'progress', cde_yi_best: 'progress', // the three grammar games: best stars per level
+  cde_ai_best: 'progress', // Ask It!: best stars per level and which teach cards were seen
   'childrendoenglish-dark': 'settings', 'childrendoenglish-sound': 'settings', 'childrendoenglish-install-dismissed': 'settings',
   cde_lang: 'settings', cde_grade: 'games', cde_slow: 'settings', cde_chant_slow: 'settings', cde_pb_class: 'settings', cde_class_unit: 'settings',
   'cde-lang-suggest-done': 'settings', 'cde-menu-more': 'settings', cde_internal: 'settings',
