@@ -19,6 +19,10 @@ window.TF_WORDS={
   },
   // "A cat is an animal." — level 2 uses only these groups (each a plain category noun)
   KINDS:['animal','fruit','vegetable','vehicle','toy'],
+  // level 2 never calls these words this kind in a FALSE sentence: a child may fairly think "a bicycle is a toy" or "a horse is
+  // a vehicle" (you ride it), and would be marked wrong for tapping True (review 01-02). They still get the other kinds.
+  NOT_FALSE:{toy:['car','bus','bicycle','airplane','train','boat','helicopter','motorcycle','submarine','ambulance','tractor','van','truck','ship','taxi','sailboat','firetruck','jet','jeep','kayak','rocket'],
+    vehicle:['horse','camel','donkey','elephant','robot','kite']},
   SIMILAR:[
     ['horse','donkey','zebra'],['sheep','goat','deer'],['wolf','fox','dog'],['lion','tiger','cat'],['eagle','owl','parrot','peacock'],
     ['bear','panda','koala'],['gorilla','monkey'],['dolphin','whale','shark'],['crocodile','snake'],['hippo','elephant'],
@@ -27,6 +31,8 @@ window.TF_WORDS={
     ['boat','ship','sailboat','kayak','submarine'],['motorcycle','bicycle'],['train','bus'],
     ['doll','dollhouse'],
     ['hat','cap'],['shirt','sweater','jacket','hoodie','raincoat','vest','dress'],['scarf','tie','belt'],
+    // a photo that shows two things: the curtain photo is a window with curtains, the bookshelf photo is full of books (review 01-02)
+    ['curtain','window'],['bookshelf','book'],
     ['sofa','armchair','chair','bed'],['bed','pillow'],['mirror','window','door'],['fireplace','toaster','kettle','fridge'],['lamp','fan'],['clock','globe'],
     ['book','notebook','folder'],['pen','pencil','paintbrush'],['ruler','eraser','stapler','calculator'],
     ['cookie','cake','muffin','donut','pie','pancake'],['burger','sandwich','pizza'],['sausage','pretzel']

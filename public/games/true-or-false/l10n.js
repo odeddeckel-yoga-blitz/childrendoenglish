@@ -10,7 +10,7 @@ window.CDE_STRINGS={
       playAgain:IC("rotate-ccw")+' Play again',tip:'Tip: tap the speaker to hear the sentence again.'},
   he:{sub:'הסתכלו על התמונה וקראו את המשפט. האם הוא <b>נכון</b> או <b>לא נכון</b>?',start:IC("play")+' מתחילים',
       level:'שלב',of:'מתוך',ask:'האם המשפט נכון?',hear:'לשמוע את המשפט',true:'נכון',false:'לא נכון',
-      right:IC("check")+' נכון!',notQuite:'לא בדיוק.',
+      right:IC("check")+' כל הכבוד!',notQuite:'לא בדיוק.',
       next:'הבא '+IC("arrow-left"),levelDone:'השלב הושלם!',nextLevel:'לשלב הבא '+IC("arrow-left"),retry:IC("rotate-ccw")+' לנסות את השלב שוב',
       allDone:IC("trophy")+' קריאה מצוינת!',allRight:'צדקתם בכל המשפטים!',endSome:'שיחקתם בכל שלושת השלבים.',
       playAgain:IC("rotate-ccw")+' לשחק שוב',tip:'טיפ: הקישו על הרמקול כדי לשמוע שוב את המשפט.'},
