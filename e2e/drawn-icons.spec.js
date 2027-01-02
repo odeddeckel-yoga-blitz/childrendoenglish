@@ -7,7 +7,7 @@ const PAGES = ['/', '/games/', '/he/', '/battle/', '/projector/', '/games/letter
   '/games/spelling-forge/', '/games/word-zapper/', '/games/category-conveyor/', '/games/rhyme-time/', '/games/odd-one-out/',
   '/games/word-memory/', '/games/missing-letter/', '/games/picture-bingo/', '/games/opposites/', '/games/true-or-false/', '/games/feelings/', '/games/sentence-builder/', '/games/beginning-sounds/', '/games/simon-says/',
   '/games/letter-drop/', '/games/shopping-list/', '/games/three-blue-cats/', '/games/robot-chef/', '/games/treasure-map/', '/games/who-is-it/', '/games/word-in-the-wall/',
-  '/games/where-is-it/', '/games/pronoun-swap/', '/games/yesterday-i/'];
+  '/games/where-is-it/', '/games/pronoun-swap/', '/games/yesterday-i/', '/games/am-is-are/'];
 
 test('drawn icons are visible and resolve in the sprite', async ({ page, request }) => {
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));

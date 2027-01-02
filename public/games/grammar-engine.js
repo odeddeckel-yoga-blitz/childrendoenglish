@@ -1,4 +1,5 @@
-/* The engine of the three grammar games: /games/where-is-it/, /games/pronoun-swap/ and /games/yesterday-i/.
+/* The engine of the grammar games: /games/where-is-it/, /games/pronoun-swap/, /games/yesterday-i/, /games/am-is-are/ and
+   /games/have-or-has/.
    A page loads cde-l10n.js, next-game.js, word-audio.js, end-card.js, its own l10n.js and items.js (window.GR_BANK, which deals
    the rounds), then this file, and calls CDE_GRAMMAR({game, key, scene}). Five kinds of round:
      pick — a sentence: tap the picture it describes.      gap  — a sentence with a gap: tap the word that is missing.
@@ -7,14 +8,14 @@
    How a level goes: six dots. A dot is filled when the first tap of a round is right. A wrong tap shows and says a sentence in
    which the tapped word is right, and the child tries again; after a second wrong tap the right one is shown. The level is done
    with six dots, at most L.most (12) rounds long; with fewer it is offered once more. So tapping without reading does not
-   finish a level (src/__tests__/grammarCheats.test.js), and nothing is lost: no timer, no lives, no streak. After level 3 the
-   rounds of all levels go on without end.
+   finish a level (src/__tests__/grammarCheats.test.js), and nothing is lost: no timer, no lives, no streak. After the last level
+   the rounds of all levels go on without end.
    Kept by src/__tests__/grammarPlay.test.js and e2e/grammar-games.spec.js:
      · nothing marks the answer before the tap, and a gap round says nothing until then (the spoken sentence would be the answer);
      · one voice: the recorded clip of the whole sentence, /games/<game>/audio/<slug>.mp3, never the voice of the device; a
        sentence is said once, the next round waits for its end, and a clip that cannot be loaded leaves the words on the screen.
    Counts (daily totals, the names every game has): g_open / g_start / g_lvl / g_cmp @ <game>. Saved on the device: the stars of
-   each level (key: cde_wi_best, cde_ps_best, cde_yi_best). */
+   each level (key: cde_wi_best, cde_ps_best, cde_yi_best, cde_be_best, cde_hh_best). */
 (function(){
 'use strict';
 // THE ONE SWITCH for the Spanish grammar pages (/es/gramatica/...): false until 1 January 2027, then true. scripts/build-grammar-pages.mjs reads
@@ -31,11 +32,12 @@ function btn(cls,html,id,fn){ var b=elh('button',cls,html); b.type='button'; if(
 function english(n){ n.setAttribute('lang','en'); n.setAttribute('dir','ltr'); return n; }
 function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
 function endMark(s){ return (s.match(/([.!?])\s*$/)||['','.'])[1]; }
-// a sentence with one word in bold: the first time the word stands in it on its own
+// a sentence with one word in bold: the first time the word stands in it on its own, written just like that if it can be found
+// so ("is" in "Is Anna at home? Yes, she is." is the last word, and "isn't" has no "is")
 function marked(n,s,w){
-  var at=w?s.toLowerCase().search(new RegExp('(^|[^a-z])'+w.toLowerCase()+'([^a-z]|$)')):-1;
-  if(at<0){ n.textContent=s; return n; }
-  if(s.charAt(at).toLowerCase()!==w.charAt(0).toLowerCase()) at++;
+  var re=function(f){ return new RegExp("(^|[^A-Za-z'])"+String(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"([^A-Za-z']|$)",f); }, m=w?re('').exec(s)||re('i').exec(s):null;
+  if(!m){ n.textContent=s; return n; }
+  var at=m.index+m[1].length;
   n.appendChild(document.createTextNode(s.slice(0,at))); n.appendChild(el('b','',s.slice(at,at+w.length))); n.appendChild(document.createTextNode(s.slice(at+w.length))); return n;
 }
 

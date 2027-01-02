@@ -74,7 +74,7 @@ const GAMES = [
   ['simon-says', 'SS', over], ['feelings', 'FE', over], ['true-or-false', 'TF', over], ['sentence-builder', 'SB', over], ['shopping-list', 'SL', over],
   ['letter-drop', 'LD', over], ['picture-bingo', 'PB', (S) => S.busy, (S) => S.callNo], ['beginning-sounds', 'BS', over], ['missing-letter', 'ML', (S) => S.done],
   ['odd-one-out', 'OO', over], ['opposites', 'OPP', over], ['rhyme-time', 'RT', over], ['spelling-forge', 'SF', (S) => S.locked, (S) => S.wordIdx],
-  ...['where-is-it', 'pronoun-swap', 'yesterday-i'].map((g) => [g, 'GR', over, (S) => S.asked]),
+  ...['where-is-it', 'pronoun-swap', 'yesterday-i', 'am-is-are'].map((g) => [g, 'GR', over, (S) => S.asked]),
 ];
 // how long the game goes on by itself after a right answer, for a few rounds; the child thinks for 0.8 seconds
 function pace(id, hook, answered, round = (S) => S.round) {

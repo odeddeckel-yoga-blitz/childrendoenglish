@@ -41,7 +41,74 @@ const NP = {
   'tom and i': { p: 1, n: 'pl' }, 'anna and i': { p: 1, n: 'pl' }, 'my brother and i': { p: 1, n: 'pl' },
   'anna and me': { p: 1, n: 'pl' }, 'tom and me': { p: 1, n: 'pl' }, 'lily and me': { p: 1, n: 'pl' }, 'my brother and me': { p: 1, n: 'pl' },
   'lily and i': { p: 1, n: 'pl' }, 'my little sister': { p: 3, n: 'sg', g: 'f' },
+  // Am, Is or Are? and Have or Has?
+  'my mom and i': { p: 1, n: 'pl' }, 'you and tom': { p: 2, n: 'pl' }, 'you and anna': { p: 2, n: 'pl' },
+  'my friend tom': { p: 3, n: 'sg', g: 'm' }, 'my friend anna': { p: 3, n: 'sg', g: 'f' },
+  'the car': { p: 3, n: 'sg', g: 'n' }, 'the robot': { p: 3, n: 'sg', g: 'n' },
+  'the girls in my class': { p: 3, n: 'pl' }, 'the boys in my class': { p: 3, n: 'pl' },
 };
+// ---------- be and have ----------
+// Who can only be a person: "Tom is a kite" and "We are two cats" are wrong, whatever the grammar says. "He", "she", "they" and
+// "it" are not on the list: "She is a cat" is a good sentence about a cat, and "They are two kites" about kites.
+const HUMAN = new Set(['i', 'you', 'we', 'tom', 'dan', 'anna', 'lily', 'my mom', 'my dad', 'my grandma', 'my grandpa', 'my brother', 'my little sister',
+  'my friend tom', 'my friend anna', 'the boys', 'the girls', 'my parents', 'tom and anna', 'tom and i', 'anna and i', 'lily and i', 'my brother and i', 'my mom and i', 'the girls in my class', 'the boys in my class']);
+// What somebody has: [one or many, a thing or an animal]. Never a person ("Anna is a sister" is true) and never a part of the body.
+const OWNED = { 'a kite': ['sg', 'thing'], 'a ball': ['sg', 'thing'], 'a book': ['sg', 'thing'], 'a cake': ['sg', 'thing'], 'a robot': ['sg', 'thing'], 'a car': ['sg', 'thing'],
+  'a dog': ['sg', 'animal'], 'two cats': ['pl', 'animal'], 'three books': ['pl', 'thing'], 'two balls': ['pl', 'thing'] };
+// What somebody or something is: where, how, how old. Never a noun ("is a ..."), so "has" can never stand there too.
+const IS_WHAT = /^(at the beach|at school|at home|at the zoo|hungry|happy|new|big|red|blue|fast|very high|late|early|late for school|early for school|near home|near the zoo|near the beach|(six|nine|ten) years old)$/;
+const WITH_WHOM = /( with (tom and anna|my parents|the girls|the boys|my mom|me)| now| today)$/;   // what may follow where somebody is
+const SHORT_BE = { am: "'m", is: "'s", are: "'re" }, NOT_BE = { am: 'am not', is: "isn't", are: "aren't" };
+const PRONOUN_SUBJECTS = ['i', 'you', 'he', 'she', 'it', 'we', 'they'];
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
+// the longest noun phrase of the lexicon that a text starts with
+const npAtStart = (t) => Object.keys(NP).filter((k) => low(t) === k || low(t).startsWith(`${k} `)).sort((a, b) => b.length - a.length)[0];
+/** The answer of a be / have item worked out from the lexicons alone, or { no: why } when it cannot be judged. it: { s, o }. */
+export function ruleAnswer(kind, it) {
+  const [before, after = ''] = it.s.split('___'), rest = low(after.replace(/[.?]$/, '').trim()), O = it.o.map(low);
+  if (kind === 'be' || kind === 'be-not' || kind === 'be-short') {
+    const sub = low(before).trim(), f = NP[sub];
+    if (!f) return { no: `subject "${sub}" not in the lexicon` };
+    if (kind === 'be-short' && (!PRONOUN_SUBJECTS.includes(sub) || / $/.test(before))) return { no: 'a short form is written onto a pronoun' };
+    if (kind !== 'be-short' && !/ $/.test(before)) return { no: 'no space before the gap' };
+    const what = kind === 'be-not' ? (rest.startsWith('not ') ? rest.slice(4) : null) : rest.replace(kind === 'be' ? WITH_WHOM : /$^/, '');
+    if (what == null || !IS_WHAT.test(what)) return { no: `"${rest}" is not on the list of what somebody is` };
+    if (!sameSet(O, kind === 'be-short' ? Object.values(SHORT_BE) : ['am', 'is', 'are'])) return { no: `buttons ${it.o.join(' / ')}` };
+    return { a: kind === 'be-short' ? SHORT_BE[beFor(f)] : beFor(f) };
+  }
+  if (kind === 'be-q') {
+    const np = before === '' && after.startsWith(' ') && /\?$/.test(after) ? npAtStart(after.trim()) : null;
+    if (!np) return { no: 'a question starts with the gap, then who it is about' };
+    if (!IS_WHAT.test(low(after.trim()).slice(np.length).replace(/\?$/, '').replace(/ today$/, '').trim())) return { no: `"${after}" is not on the list of what somebody is` };
+    if (!sameSet(it.o, ['Am', 'Is', 'Are'])) return { no: `buttons ${it.o.join(' / ')}` };
+    return { a: capFirst(beFor(NP[np])) };
+  }
+  if (kind === 'be-ans') {
+    const m = /^(Am|Is|Are) (.+)\? (Yes|No), (I|you|he|she|it|we|they) ___\.$/.exec(it.s), np = m && npAtStart(m[2]);
+    if (!np || !IS_WHAT.test(low(m[2]).slice(np.length).replace(/ today$/, '').trim())) return { no: 'a question with "be", then Yes or No, a pronoun and the gap' };
+    const f = NP[np], p = low(m[4]);
+    if (m[1] !== capFirst(beFor(f))) return { no: `the question needs "${capFirst(beFor(f))}"` };
+    // who answers: you and I change places; an animal is "it" here (the buttons are only verbs)
+    const fit = f.p === 1 ? ['you'] : f.p === 2 ? (f.n === 'pl' ? ['we'] : ['i']) : f.g === 'amb' ? ['it'] : [low(pronounFor(np, 'subj'))];
+    if (!fit.includes(p)) return { no: `the answer needs "${fit[0]}", not "${m[4]}"` };
+    if (O.some((o) => !['am', 'is', 'are', 'am not', "isn't", "aren't"].includes(o)) || O.length !== 4) return { no: `buttons ${it.o.join(' / ')}` };
+    return { a: m[3] === 'Yes' ? beFor(NP[p]) : NOT_BE[beFor(NP[p])] };
+  }
+  if (kind === 'have') {
+    const sub = low(before).trim(), f = NP[sub];
+    if (!f || !/ $/.test(before)) return { no: `subject "${sub}" not in the lexicon` };
+    if (!sameSet(O, ['have', 'has', 'is', 'are'])) return { no: `buttons ${it.o.join(' / ')}` };
+    const own = OWNED[rest], be = beFor(f);
+    if (IS_WHAT.test(rest)) return be === 'am' ? { no: '"am" is not a button: no sentence about what I am' } : { a: be };
+    if (!own) return { no: `"${rest}" is neither on the list of what somebody has nor of what somebody is` };
+    // "is" / "are" beside a have-sentence: wrong only when the numbers differ, or a person would be a thing or an animal
+    const differ = f.n !== 'any' && f.n !== own[0], person = HUMAN.has(sub) || ((sub === 'he' || sub === 'she') && own[1] === 'thing');
+    if (be !== 'am' && !differ && !person) return { no: `"${be}" is good English here too ("${capFirst(sub)} ${be} ${rest}.")` };
+    return { a: f.p === 3 && f.n === 'sg' ? 'has' : 'have' };
+  }
+  return null;
+}
+const BE_HAVE = ['be', 'be-not', 'be-short', 'be-q', 'be-ans', 'have'];
 // Subject / object pronoun for a noun phrase; null when the phrase has more than one (amb) or none.
 export function pronounFor(np, role) {
   const f = NP[np.toLowerCase()];
@@ -142,9 +209,14 @@ export function itemProblems(kind, mode, it) {
   if (it.full && it.full !== full) bad(`says "${it.full}", expected "${full}"`);
   if (mode === 'gap') {
     if (it.s.split('___').length !== 2) bad('needs exactly one ___');
-    if (it.s.startsWith('___')) bad('a gap at the start: a capital would mark the answer');
-    if (opts.some((o) => low(o) !== 'i' && isCap(o))) bad('gap is mid-sentence: no answer may have a capital (it marks the answer)');
-    if (has(it.s.replace('___', ' '), it.a)) bad(`the answer "${it.a}" is already in the sentence`);
+    // a question of "be" starts with its gap, and then every answer has a capital
+    if (kind === 'be-q') { if (!opts.every(isCap)) bad('a question starts with the gap: every answer needs a capital'); }
+    else {
+      if (it.s.startsWith('___')) bad('a gap at the start: a capital would mark the answer');
+      if (opts.some((o) => low(o) !== 'i' && isCap(o))) bad('gap is mid-sentence: no answer may have a capital (it marks the answer)');
+    }
+    // a short answer repeats the verb of its question ("Is she ...? Yes, she is."): there the answer may stand in the sentence
+    if (kind !== 'be-ans' && has(it.s.replace('___', ' '), it.a)) bad(`the answer "${it.a}" is already in the sentence`);
   }
   if (mode === 'swap') {
     if (!it.s.includes(it.t)) bad(`target "${it.t}" not in the sentence`);
@@ -170,6 +242,12 @@ export function roundProblems(r) {
 
 function check(kind, it, opts, bad, full) {
   const O = opts.map(low);
+  if (BE_HAVE.includes(kind)) {
+    const r = ruleAnswer(kind, { s: it.s, o: opts });
+    if (r.no) return bad(r.no);
+    if (it.a !== r.a) bad(`answer "${it.a}", expected "${r.a}"`);
+    return;
+  }
   switch (kind) {
     case 'prep': {
       const sc = it.scene || {}, ok = REF_OK[sc.ref];

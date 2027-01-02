@@ -109,6 +109,19 @@ export const YESTERDAY_ART = {
   try: bg('#d5e3f2') + `<g transform="rotate(-6 50 56)">${R(10, 30, 80, 56, 5, CR)}${[0, 1, 2, 3, 4].map((i) => R(16 + i * 14, 36, 12, 12, 2, [RD, Y, G, B, PU][i])).join('')}${[0, 1, 2].map((i) => R(72, 50 + i * 12, 12, 10, 2, [Y, G, RD][i])).join('')}${[0, 1, 2, 3].map((i) => R(16 + i * 14, 72, 12, 10, 2, [B, PU, Y, G][i])).join('')}${C(36, 60, 5, RD)}${P('M30 70 Q36 58 42 70Z', RD)}${C(52, 60, 5, B)}${P('M46 70 Q52 58 58 70Z', B)}</g>` + `<g transform="rotate(16 78 22)">${R(66, 8, 24, 24, 5, W)}${C(72, 14, 2.6, K)}${C(84, 14, 2.6, K)}${C(78, 20, 2.6, K)}${C(72, 26, 2.6, K)}${C(84, 26, 2.6, K)}</g>`,
 };
 
+/* ---------- Am, Is or Are? and Have or Has? ---------- */
+// No new drawing: the places and things of the two games above, and toys of Three Blue Cats on a plain ground.
+// BE_ART: where somebody is or what something is like, never WHO (the same picture stands beside am, is and are).
+// HAVE_ART: the thing somebody has; the same picture also stands beside "The kite is very high."
+const pick = (set, ...names) => Object.fromEntries(names.map((n) => [n, set[n]]));
+const toy = (ground, name, color, x = 15, y = 12, w = 70) => bg(ground, FLOOR) + E(50, 90, 26, 4, '#d9b57f') + thing(name, x, y, w, color);
+export const BE_ART = { ...pick(YESTERDAY_ART, 'beach', 'school', 'home', 'zoo', 'cat', 'cats', 'books'), book: PRONOUN_ART.book };
+export const HAVE_ART = {
+  ...pick(PRONOUN_ART, 'kite', 'ball', 'book', 'cake'), ...pick(YESTERDAY_ART, 'cats', 'books', 'beach', 'school', 'home', 'zoo'),
+  robot: toy('#d6d9ff', 'robot', 'blue'), car: toy('#d9f2e3', 'car', 'red', 10, 20, 80), dog: toy('#ffe9c2', 'dog'),
+  balls: bg('#cdeaff', LG) + E(32, 88, 20, 4, DG) + E(70, 90, 18, 4, DG) + thing('ball', 6, 26, 52, 'red') + thing('ball', 48, 38, 46, 'blue'),
+};
+
 /* ---------- Where Is It? ---------- */
 const room = (sc, x) => scene(sc).replace(/^<svg class="scene" viewBox="[^"]+" width="\d+" height="\d+"/, `<svg width="100" height="100" viewBox="${x} 16 144 144"`).replace(' xmlns="http://www.w3.org/2000/svg"', '');
 export const WHERE_ART = {

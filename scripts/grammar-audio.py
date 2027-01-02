@@ -38,7 +38,8 @@ norm = lambda s: ''.join(SAME.get(w, w) for w in re.sub(r'[^a-z0-9 ]', '', s.low
 
 def render(text, mp3, speed, way=0):
     # way 1: the first "The" as a stressed sound (Jenny swallows it in front of b and t: "Ball is in the box"); way 2: a comma after the subject
-    said = re.sub(r'^The ', '[[\u00f0\u02c8\u0259]] ', text) if way == 1 else re.sub(r'^((?:The|My|Now the|Yesterday the) \\w+) ', r'\\1, ', text) if way == 2 else text
+    # way 3 (Am, Is or Are?): "I am" with a full, stressed "am": Jenny runs it together and it is heard as "I'm", the other answer
+    said = re.sub(r'\bI am\b', 'I [[\u02c8\u00e6m]]', text) if way == 3 else re.sub(r'^The ', '[[\u00f0\u02c8\u0259]] ', text) if way == 1 else re.sub(r'^((?:The|My|Now the|Yesterday the) \\w+) ', r'\\1, ', text) if way == 2 else text
     wav = mp3 + '.tmp.wav'
     with wave.open(wav, 'wb') as f: voice.synthesize_wav(said, f, syn_config=SynthesisConfig(length_scale=speed))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', site_voice.PAD_FILTER, '-ac', '1', '-ar', '22050', '-q:a', '7', mp3], check=True)
@@ -53,7 +54,9 @@ for x in SENT:
     n, mp3 = name(x), path(name(x))
     if n in old and os.path.exists(mp3) and old[n]['sha1'] == sha(mp3) and old[n]['heard'] is True: clips[n] = old[n]; continue
     heard = []
-    for way, speed in [(0, s) for s in SPEEDS[:3]] + [(1, s) for s in SPEEDS] + [(2, s) for s in SPEEDS] + [(0, s) for s in SPEEDS]:
+    ways = [(0, s) for s in SPEEDS[:3]] + [(1, s) for s in SPEEDS] + [(2, s) for s in SPEEDS] + [(0, s) for s in SPEEDS]
+    if re.search(r'\bI am\b', x['text']): ways = [(0, s) for s in SPEEDS[:2]] + [(3, s) for s in SPEEDS]
+    for way, speed in ways:
         render(x['text'], mp3, speed, way); h = hear(mp3); heard.append(h)
         if norm(h) == norm(x['text']): break
     ok = norm(heard[-1]) == norm(x['text']); made += 1

@@ -15,6 +15,8 @@ const src = (f) => readFileSync(join(ROOT, f), 'utf8');
 const strings = (g) => { const box = { window: {} }; vm.runInNewContext(src(`public/games/${g}/l10n.js`), box); return box.window.CDE_STRINGS; };
 const topic = (id) => GRAMMAR_TOPICS.find((t) => t.id === id);
 const GRADE = 'לכיתות ג׳–ו׳', OLD_GRADE = 'ד׳–ו׳';
+// the three topics the owner read; later topics have their own grades (am / is / are: ד׳–ה׳)
+const DECIDED = GRAMMAR_TOPICS.filter((t) => ['prepositions', 'pronouns', 'past-simple'].includes(t.id));
 
 const dist = mkdtempSync(join(tmpdir(), 'cde-grammar-he-'));
 const pages = new Map();
@@ -26,8 +28,8 @@ const B = (s) => `<bdi dir="ltr" lang="en">${s}</bdi>`;
 
 describe('row 12: the grade label is ג׳–ו׳ wherever it stands', () => {
   it('the label of the three Hebrew rule pages, their titles and descriptions', () => {
-    expect(UI.he.grade).toBe(GRADE);
-    for (const t of GRAMMAR_TOPICS) {
+    expect(UI.he.grade).toBe(GRADE); expect(DECIDED).toHaveLength(3);
+    for (const t of DECIDED) {
       expect(t.he.title).toContain(`${GRADE}:`);
       expect(t.he.description).toContain(`${GRADE}:`);
       const html = hePage(t.id);
@@ -94,7 +96,7 @@ describe('rows 18-19: the games', () => {
 });
 
 describe('no Hebrew maqaf after ו/ב/ל in any Hebrew string of the grammar games and pages (row 14)', () => {
-  it.each(['where-is-it', 'pronoun-swap', 'yesterday-i'])('%s: every Hebrew string of the game', (g) => {
+  it.each(GRAMMAR_TOPICS.map((t) => t.game))('%s: every Hebrew string of the game', (g) => {
     for (const [k, v] of Object.entries(strings(g).he)) expect(String(v), `${g} ${k}`).not.toMatch(/[ובל]־/);
   });
   it('the three Hebrew rule pages as built, and the page texts', () => {

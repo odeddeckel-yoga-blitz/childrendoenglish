@@ -156,7 +156,7 @@ const HOW = /^(ladder|menu|hub|game|app|page|ext|direct)$/;
 export const GE_GAMES = ['word-zapper', 'category-conveyor', 'word-memory', 'picture-bingo', 'odd-one-out', 'spelling-forge', 'beginning-sounds',
   'missing-letter', 'letter-drop', 'simon-says', 'opposites', 'feelings', 'rhyme-time', 'letter-twins', 'sound-pairs', 'read-it', 'true-or-false',
   'shopping-list', 'three-blue-cats', 'robot-chef', 'treasure-map', 'who-is-it', 'word-in-the-wall', 'where-is-it',
-  'pronoun-swap', 'yesterday-i', 'sentence-builder'];
+  'pronoun-swap', 'yesterday-i', 'am-is-are', 'sentence-builder'];
 export const GE_ITEMS = ['view-good', 'view-low', 'next', 'again', 'menu', 'ladder', // the end card
   'pause', 'pause-on', 'pause-other', 'pause-day', 'offer-view', 'offer-tap', 'easier-view', 'easier-tap', 'more', 'classroom'];
 /** The pages of arr: every game, the topic pages in both languages, the two lists of games. */

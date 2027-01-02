@@ -27,8 +27,8 @@ describe('one right answer in every round', () => {
   for (const game of GRAMMAR_GAMES) {
     const bank = loadBank(game), says = new Set(bank.says());
     it(`${game}: 4,000 dealt rounds a level`, () => {
-      expect(bank.game).toBe(game); expect(bank.levels).toHaveLength(3);
-      const rnd = seeded(11), bad = new Set(), kinds = [new Set(), new Set(), new Set()];
+      expect(bank.game).toBe(game); expect(bank.levels).toHaveLength({ 'am-is-are': 4 }[game] || 3);
+      const rnd = seeded(11), bad = new Set(), kinds = bank.levels.map(() => new Set());
       bank.levels.forEach((L, i) => {
         for (let k = 0; k < 4000; k++) {
           const r = L.deal(rnd); kinds[i].add(r.full);
@@ -43,7 +43,7 @@ describe('one right answer in every round', () => {
   }
   it('every sentence is a sentence, and there are enough of them', () => {
     const all = grammarSentences(PUB); expect(all.length).toBeGreaterThan(250);
-    expect(all.filter((s) => !/^[A-Z][A-Za-z' ]*[.?]$/.test(s.text)).map((s) => s.text)).toEqual([]);
+    expect(all.filter((s) => !/^[A-Z][A-Za-z' ]*(\? (Yes|No), [A-Za-z' ]+)?[.?]$/.test(s.text)).map((s) => s.text)).toEqual([]);
     expect(new Set(all.map((s) => `${s.game}/${s.slug}`)).size).toBe(all.length);
   });
 });
@@ -117,7 +117,8 @@ describe('sound: one computer voice', () => {
 });
 
 describe('the game pages', () => {
-  const TITLE = { 'where-is-it': 'Prepositions of Place Game for Kids: Where Is It?', 'pronoun-swap': 'Pronouns Game for Kids: Pronoun Swap', 'yesterday-i': 'Past Simple Game for Kids: Yesterday I' };
+  const TITLE = { 'where-is-it': 'Prepositions of Place Game for Kids: Where Is It?', 'pronoun-swap': 'Pronouns Game for Kids: Pronoun Swap', 'yesterday-i': 'Past Simple Game for Kids: Yesterday I',
+    'am-is-are': 'Am, Is, Are Game for Kids: Am, Is or Are?', 'have-or-has': 'Have or Has Game for Kids: Have or Has?' };
   it.each(GRAMMAR_GAMES)('%s: title, look, scripts in order, no inline script, the same questions in the page and in its data', (g) => {
     const html = read(`${g}/index.html`), doc = new DOMParser().parseFromString(html, 'text/html'), ld = [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent));
     expect(doc.title).toBe(`${TITLE[g]} | Children Do English`);
@@ -159,17 +160,17 @@ describe('grammar topic pages', () => {
     writePage: (path, html) => pages.set(path.slice(dist.length).replace(/index\.html$/, ''), html) });
   rmSync(dist, { recursive: true, force: true });
 
-  it('9 pages: 3 topics × en / he / es at the planned URLs', () => {
-    expect(n).toBe(9);
+  it('every topic × en / he / es at the planned URLs', () => {
+    expect(n).toBe(GRAMMAR_TOPICS.length * 3); expect(GRAMMAR_TOPICS.length).toBeGreaterThanOrEqual(4);
     expect([...pages.keys()].sort()).toEqual(GRAMMAR_TOPICS.flatMap((t) => ['en', 'he', 'es'].map((l) => grammarPath(t, l))).sort());
     for (const p of pages.keys()) expect(p).toMatch(/^\/(grammar|es\/gramatica|he\/english-grammar)\/[a-z-]+\/$/);
   });
-  it('while the Spanish pages are off: six pages, and no page, link or language mark leads to a Spanish one', () => {
+  it('while the Spanish pages are off: two pages a topic, and no page, link or language mark leads to a Spanish one', () => {
     const six = new Map();
-    expect(buildGrammarPages({ distDir: dist, publicDir: PUB, escapeHtml: esc, es: false, writePage: (path, html) => six.set(path.slice(dist.length).replace(/index\.html$/, ''), html) })).toBe(6);
+    expect(buildGrammarPages({ distDir: dist, publicDir: PUB, escapeHtml: esc, es: false, writePage: (path, html) => six.set(path.slice(dist.length).replace(/index\.html$/, ''), html) })).toBe(GRAMMAR_TOPICS.length * 2);
     rmSync(dist, { recursive: true, force: true });
     for (const [p, html] of six) { expect(p).not.toMatch(/^\/es\//); expect(html, p).not.toMatch(/\/es\/gramatica|hreflang="es"|Español/); }
-    expect(grammarLinks('es', false)).toEqual([]); expect(grammarLinks('he', false)).toHaveLength(3);
+    expect(grammarLinks('es', false)).toEqual([]); expect(grammarLinks('he', false)).toHaveLength(GRAMMAR_TOPICS.length);
   });
   it('self canonical, reciprocal hreflang (en, he, es, x-default), lang and direction, the look of the hub', () => {
     for (const t of GRAMMAR_TOPICS) for (const lang of ['en', 'he', 'es']) {
@@ -190,7 +191,7 @@ describe('grammar topic pages', () => {
   it('grade label, a 3–5 line rule, the game link in the page language, a printable sheet and its key', () => {
     for (const t of GRAMMAR_TOPICS) for (const lang of ['en', 'he', 'es']) {
       const html = pages.get(grammarPath(t, lang));
-      if (lang === 'he') expect(html).toContain('לכיתות ג׳–ו׳');
+      if (lang === 'he') expect(html).toContain(`<p class="lead">${t.he.grade || 'לכיתות ג׳–ו׳'}</p>`);
       if (lang === 'es') expect(html).toContain('Primaria');
       const rule = html.match(/<section class="gbox rule"[\s\S]*?<\/ul>/)[0];
       const lines = (rule.match(/<li>/g) || []).length;
@@ -243,7 +244,7 @@ describe('grammar topic pages', () => {
   });
   it('link names are plain text ("undefinedto be" once a name carries markup)', () => {
     for (const l of ['en', 'he', 'es']) for (const g of grammarLinks(l, true)) expect(g.name, g.href).not.toMatch(/undefined|</);
-    for (const l of ['en', 'he', 'es']) expect(grammarLinks(l, true)).toHaveLength(3);
+    for (const l of ['en', 'he', 'es']) expect(grammarLinks(l, true)).toHaveLength(GRAMMAR_TOPICS.length);
   });
   it('Hebrew pages: a piece of English is one box, so no line can break inside it and turn its order round', () => {
     for (const t of GRAMMAR_TOPICS) {
@@ -254,7 +255,7 @@ describe('grammar topic pages', () => {
       doc.head.removeChild(css); doc.body.replaceChildren(); doc.documentElement.dir = '';
       expect(n, t.id).toBeGreaterThan(3);
     }
-  });
+  }, 30000);
   it('Hebrew pages: every English word in the rule and the instructions sits in <bdi dir="ltr">', () => {
     for (const t of GRAMMAR_TOPICS) {
       const html = pages.get(grammarPath(t, 'he'));

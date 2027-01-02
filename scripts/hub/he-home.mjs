@@ -51,7 +51,7 @@ ${cards([
     [FIRST_READING_PATH, FIRST_READING_UI.card, FIRST_READING_UI.cardSub.replace('{n}', DECODABLE_READERS.length)],
     ...(TNUFA6_HOLD ? [] : [[TNUFA_PATH, TNUFA_UI.landingName, TNUFA_UI.homeCardSub]]),
     ...HE_SEASONAL.map((t) => [`/he/english-words/${t.slug}/`, t.query, `${t.words.length} מילים לחג, עם הגייה ותרגול`]),
-    ...grammarLinks('he').map((g) => [g.href, g.name, 'דקדוק לכיתות ג׳–ו׳: משחק ודף עבודה']),
+    ...grammarLinks('he').map((g) => [g.href, g.name, g.homeLine || 'דקדוק לכיתות ג׳–ו׳: משחק ודף עבודה']),
   ])}
 <h2>רשימות מילים באנגלית ובעברית</h2>
 <div class="mini">${CATEGORIES.map((c) => `<a href="/vocabulary/${c}/hebrew/">${heb(names[c])}</a>`).join('')}</div>
