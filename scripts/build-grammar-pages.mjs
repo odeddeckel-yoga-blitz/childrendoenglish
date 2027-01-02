@@ -33,14 +33,14 @@ export const GRAMMAR_TOPICS = [
     },
     he: {
       name: 'מילות יחס באנגלית', h1: 'מילות יחס באנגלית: איפה זה נמצא?',
-      title: 'מילות יחס באנגלית לכיתות ד׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
-      description: 'מילות יחס של מקום באנגלית (in, on, under, next to, behind, between) לכיתות ד׳–ו׳: כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
+      title: 'מילות יחס באנגלית לכיתות ג׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
+      description: 'מילות יחס של מקום באנגלית (in, on, under, next to, behind, between) לכיתות ג׳–ו׳: כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
       rule: [
-        `מילת יחס אומרת <b>איפה</b> משהו נמצא. היא באה לפני שם העצם: ${B('The cat is <b>under</b> the table.')}`,
-        `${B('between')} בא עם שני דברים: ${B('The ball is between the chair and the table.')}`,
+        `מילת יחס של מקום אומרת <b>איפה</b> משהו נמצא. היא באה לפני שם העצם: ${B('The cat is <b>under</b> the table.')}`,
+        `ב-${B('between')} משתמשים כשמשהו נמצא בין שני דברים: ${B('The ball is between the chair and the table.')}`,
         `באנגלית אומרים ${B('the')} לפני המקום: ${B('on <b>the</b> bed, in <b>the</b> box')}.`,
       ],
-      gloss: [['in', 'בתוך'], ['on', 'על'], ['under', 'מתחת ל־'], ['next to', 'ליד'], ['behind', 'מאחורי'], ['between', 'בין']],
+      gloss: [['in', 'בתוך'], ['on', 'על'], ['under', 'מתחת ל-'], ['next to', 'ליד'], ['behind', 'מאחורי'], ['between', 'בין']],
     },
     es: {
       name: 'Preposiciones de lugar', h1: 'Preposiciones de lugar en inglés',
@@ -70,13 +70,13 @@ export const GRAMMAR_TOPICS = [
     },
     he: {
       name: 'כינויי גוף באנגלית', h1: 'כינויי גוף באנגלית',
-      title: 'כינויי גוף באנגלית לכיתות ד׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
-      description: 'כינויי גוף באנגלית (he, she, it, they ו־him, her, them) לכיתות ד׳–ו׳: כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
+      title: 'כינויי גוף באנגלית לכיתות ג׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
+      description: 'כינויי גוף באנגלית (he, she, it, they ו-him, her, them) לכיתות ג׳–ו׳: כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
       rule: [
-        `כינוי גוף בא במקום שם, כדי לא לחזור עליו: ${B('Tom is funny. → <b>He</b> is funny.')}`,
+        `כינוי גוף בא במקום שם עצם, כדי לא לחזור עליו: ${B('Tom is funny. → <b>He</b> is funny.')}`,
         `לפני הפועל (מי עושה): ${B('I, you, he, she, it, we, they')}`,
         `אחרי הפועל: ${B('me, you, him, her, it, us, them')} — ${B('I see Tom. → I see <b>him</b>.')}`,
-        `לחפצים: ${B('it')} (אחד) ו־${B('they / them')} (כמה): ${B('The car is new. → <b>It</b> is new.')}`,
+        `לחפצים: ${B('it')} (אחד) ו-${B('they / them')} (כמה): ${B('The car is new. → <b>It</b> is new.')}`,
       ],
     },
     es: {
@@ -108,8 +108,8 @@ export const GRAMMAR_TOPICS = [
     },
     he: {
       name: 'זמן עבר באנגלית', h1: `זמן עבר באנגלית (${B('Past Simple')})`,
-      title: 'זמן עבר באנגלית (Past Simple) לכיתות ד׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
-      description: 'זמן עבר באנגלית (Past Simple) לכיתות ד׳–ו׳: פעלים עם ed, שינויי כתיב, was ו־were. כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
+      title: 'זמן עבר באנגלית (Past Simple) לכיתות ג׳–ו׳: כלל, משחק ודף עבודה | Children Do English',
+      description: 'זמן עבר באנגלית (Past Simple) לכיתות ג׳–ו׳: פעלים עם ed, שינויי כתיב, was ו-were. כלל קצר בעברית, משחק חינמי ודף עבודה להדפסה עם פתרונות.',
       rule: [
         `${B('Past Simple')} מספר על משהו שקרה ונגמר: ${B('Yesterday I <b>played</b> football.')}`,
         `לרוב הפעלים מוסיפים ${B('-ed')}: ${B('play → played, walk → walked')}. יש פעלים שהכתיב שלהם משתנה: ${B('dance → danced, stop → stopped, cry → cried')}.`,
@@ -142,10 +142,10 @@ export const UI = {
     taskASwap: 'A. Circle the pronoun for the underlined words.',
   },
   he: {
-    dir: 'rtl', grade: 'לכיתות ד׳–ו׳', ruleH: 'הכלל', playH: 'משחק', play: 'לשחק', playNote: 'חינם, בלי הרשמה. את המשפטים מקריא קול ממוחשב (TTS).',
+    dir: 'rtl', grade: 'לכיתות ג׳–ו׳', ruleH: 'הכלל', playH: 'משחק', play: 'לשחק', playNote: 'חינם, בלי הרשמה. את המשפטים מקריא קול ממוחשב (TTS).',
     wsH: 'דף עבודה להדפסה', wsNote: `עמוד ${B('A4')} אחד, ובעמוד השני הפתרונות.`, print: 'להדפסת דף העבודה', more: 'עוד נושאים בדקדוק',
     home: ['דף הבית', '/he/'],
-    sheet: { sheet: 'דף עבודה', name: 'שם:', date: 'תאריך:', taskA: 'א. הקיפו את המילה הנכונה.', key: 'פתרונות', keyA: 'א.', keyB: 'ב.', wordBox: 'מילים:' },
+    sheet: { sheet: 'דף עבודה', name: 'שם:', date: 'תאריך:', taskA: 'א. הקיפו את המילה הנכונה.', key: 'פתרונות', keyA: 'א.', keyB: 'ב.', wordBox: 'מחסן מילים:' },
     taskB: { prep: 'ב. הסתכלו בתמונה וכתבו את מילת היחס.', swap: 'ב. כתבו כינוי גוף במקום המילים המסומנות בקו.', 'yesterday-i': 'ב. כתבו את הפועל בזמן עבר.' },
     taskASwap: 'א. הקיפו את כינוי הגוף שמתאים למילים המסומנות בקו.',
   },

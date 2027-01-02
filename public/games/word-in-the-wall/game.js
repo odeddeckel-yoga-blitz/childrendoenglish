@@ -290,10 +290,16 @@ function finishLevel(){
 }
 function name(L){   // "a or i?" with two words of it, or a plain name
   var s = el('span', 'nm'), t = el('span'); s.appendChild(t);
-  if(L.pair) t.textContent = T('pair', { a: L.pair[0], b: L.pair[1] }); else t.textContent = L.id === 'sh' ? 'sh, ch, th' : T(L.id === 'all' ? 'all5' : L.id);
-  t.dir = 'auto';
+  if(L.pair) pairName(t, L.pair); else t.textContent = L.id === 'sh' ? 'sh, ch, th' : T(L.id === 'all' ? 'all5' : L.id);
+  t.dir = L.pair && LANG === 'he' ? 'rtl' : 'auto';   // "a או i?" begins with a Latin letter: auto laid it out left to right
   if(L.ex){ var e = el('bdi', 'ex', L.ex); e.lang = 'en'; e.dir = 'ltr'; s.appendChild(e); }
   return s;
+}
+function pairName(t, pair){   // the words of the language around the two letters, each letter in its own <bdi dir="ltr">
+  T('pair', { a: '\u0000a\u0000', b: '\u0000b\u0000' }).split('\u0000').forEach(function(part, i){
+    if(i % 2){ var b = el('bdi'); b.textContent = pair[part === 'a' ? 0 : 1]; b.lang = 'en'; b.dir = 'ltr'; t.appendChild(b); }
+    else if(part) t.appendChild(document.createTextNode(part));
+  });
 }
 function levelList(){
   var box = openCard(T('levels'), 'list'), g = null;

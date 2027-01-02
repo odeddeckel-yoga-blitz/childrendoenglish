@@ -6,7 +6,7 @@ window.CDE_STRINGS = {
     first: 'First letter', ends: 'First or last letter', roll: 'The walls roll', all5: 'a, e, i, o, u', mix: 'Everything', small: 'Letters', big: 'Two letters, one sound', pair: '{a} or {b}?' },
   he: { title: 'משחק תנועות קצרות באנגלית לילדים: Word in the Wall | Children Do English', tapHear: 'לחצו והקשיבו', hear: 'לשמוע שוב', pick: 'החליפו אות אחת', pickBig: 'החליפו קובייה אחת', see: 'איזו מילה זאת?', levels: 'שלבים', level: 'שלב', walls: 'קירות', done: 'שלב {n} הושלם!', nextLevel: 'לשלב הבא',
     run: 'קירות בלי סוף', all: 'כל המשחקים', sound: 'צליל', close: 'לסגור', letter: '{u}, מקום {n}', said: 'הקיר אמר', not: 'לא', go: 'ממשיכים',
-    been: 'מילים שכבר הייתם: {n} מתוך {m}', still: 'הקירות מחכים לי', allDone: 'עברתם את כל הקירות!', allText: 'עכשיו הקירות ממשיכים בלי סוף, עם כל המילים.', replay: 'לשחק משלב 1',
+    been: 'מילים שכבר שיחקתם בהן: {n} מתוך {m}', still: 'הקירות מחכים לי', allDone: 'עברתם את כל הקירות!', allText: 'עכשיו הקירות ממשיכים בלי סוף, עם כל המילים.', replay: 'לשחק משלב 1',
     first: 'האות הראשונה', ends: 'האות הראשונה או האחרונה', roll: 'הקירות מתקרבים', all5: 'a, e, i, o, u', mix: 'הכול ביחד', small: 'אותיות', big: 'שתי אותיות, צליל אחד', pair: '{a} או {b}?' },
   es: { title: 'Juego de vocales cortas en inglés para niños: Word in the Wall | Children Do English', tapHear: 'Toca y escucha', hear: 'Escuchar otra vez', pick: 'Cambia una letra', pickBig: 'Cambia un bloque', see: '¿Qué palabra es?', levels: 'Niveles', level: 'Nivel', walls: 'Muros', done: '¡Nivel {n} completado!', nextLevel: 'Siguiente nivel',
     run: 'Muros sin fin', all: 'Todos los juegos', sound: 'Sonido', close: 'Cerrar', letter: '{u}, lugar {n}', said: 'El muro dijo', not: 'no', go: 'Seguir',
