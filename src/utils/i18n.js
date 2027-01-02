@@ -268,7 +268,7 @@ const translations = {
 
     // Privacy policy
     privacyTitle: 'Privacy Policy',
-    privacyUpdated: "Last updated: December 28, 2026",
+    privacyUpdated: "Last updated: January 3, 2027",
     privacyDataTitle: 'What data we collect',
     privacyDataDesc: "There are no accounts and no sign-up. To keep siblings' progress apart on one device you can type a player name (optional for the first player). The name stays in this browser's local storage and is never sent to us. We do not ask for an email address or any other contact details.",
     privacyCookieTitle: 'Cookies & tracking',
