@@ -107,15 +107,22 @@ describe('the note in this browser (cde_go)', () => {
     for (const k of ['getItem', 'setItem', 'removeItem']) vi.spyOn(localStorage, k).mockImplementation(() => { throw new Error('blocked'); });
     openGame('opposites').start(); expect(window.OPP.S.lvl).toBe(0); GO().done(0, 3); GO().forget(); expect(GO().place('opposites')).toBeNull();
   });
-  it('nothing in Spanish and Arabic: their privacy pages do not name it', () => {
+  it('nothing in Arabic: its privacy page does not name it', () => {
     keep({ l: 2, d: [0, 1] }); const was = localStorage.getItem('cde_go');
-    for (const [q, saved] of [['?lang=es', ''], ['', 'es'], ['', 'ar'], ['?lang=xx', 'es']]) {
+    for (const [q, saved] of [['', 'ar'], ['?lang=xx', 'ar']]) {
       localStorage.setItem('cde_lang', saved); openGame('opposites', q); GO().done(0, 3);
       expect(localStorage.getItem('cde_go'), q + saved).toBe(was); expect(row()).toEqual([]); $('#startBtn').click(); expect(window.OPP.S.lvl).toBe(0); expect(GO().place('opposites')).toBeNull();
     }
-    localStorage.setItem('cde_lang', 'es'); expect(back('opposites', '?lang=en')).toBe('Level 3');
-    localStorage.clear(); localStorage.setItem('cde_lang', 'es'); localStorage.setItem('cde_yi_best', '{"ed":2}'); openGame('yesterday-i').start(); expect(window.GR.S.lvl).toBe(1);   // its stars are named there
-    expect(en).toMatch(/level reached in each game \(by topic, and by player[^"]*this browser only[^"]*that button clears it too/); expect(he).toMatch(/השלב שאליו הגיעו בכל משחק[^"]*רק בדפדפן הזה[^"]*אותו כפתור מוחק גם אותו/); expect(es).not.toMatch(/nivel alcanzado/i);
+    localStorage.setItem('cde_lang', 'ar'); expect(back('opposites', '?lang=en')).toBe('Level 3');
+    localStorage.clear(); localStorage.setItem('cde_lang', 'ar'); localStorage.setItem('cde_yi_best', '{"ed":2}'); openGame('yesterday-i').start(); expect(window.GR.S.lvl).toBe(1);   // its stars are named there
+    expect(en).toMatch(/level reached in each game \(by topic, and by player[^"]*this browser only[^"]*that button clears it too/); expect(he).toMatch(/השלב שאליו הגיעו בכל משחק[^"]*רק בדפדפן הזה[^"]*אותו כפתור מוחק גם אותו/);
+  });
+  it('kept in Spanish, in Spanish words: the Spanish privacy page names it (since January 2027)', () => {
+    for (const [q, saved] of [['?lang=es', ''], ['', 'es']]) {
+      localStorage.clear(); localStorage.setItem('cde_lang', saved); openGame('opposites', q); GO().done(0, 3);
+      expect(note(), q + saved).not.toBeNull(); expect(back('opposites', q)).toBe('Nivel 2'); expect(row()).toEqual(['1', '2', '3']);
+    }
+    expect(es).toMatch(/nivel alcanzado en cada juego \(por tema, y por jugador[^\n]*solo en este navegador[^\n]*Eliminar Todos los Datos[^\n]*borra también esta nota y ese nivel/);
   });
   it('sends nothing', () => { const s = read('go-on.js'); expect(s).not.toMatch(/sendBeacon|fetch\(|XMLHttpRequest|\/api\//); });
 });

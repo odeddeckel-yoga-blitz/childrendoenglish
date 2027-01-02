@@ -18,7 +18,7 @@
  * KEPT in this browser only, never sent: cde_go = { <player id, '' without one>: { <game>: { <topic, '' = all>: { l: level, d: levels done
  *   well, t: last time, f: 1 = free play } } } }. With players in the app the place belongs to the one chosen there last. Six newer games
  *   keep level and round in a note of their own (OWN), one for the device. Start fresh clears it all; Delete All too.
- *   Not kept in Spanish or Arabic: those privacy pages do not name it. Tests: src/__tests__/goOn.test.js, e2e/go-on.spec.js */
+ *   Not kept in Arabic: that privacy page does not name it (the Spanish one does since January 2027). Tests: src/__tests__/goOn.test.js, e2e/go-on.spec.js */
 (function(){
   'use strict';
   var W=window, D=document, KEY='cde_go', DAYS=30;
@@ -30,7 +30,7 @@
   function whole(x){ return typeof x==='number'&&x>=0&&x<100&&x%1===0; }
   var Q; try{ Q=new URLSearchParams(location.search); }catch(e){ Q={get:function(){ return null; }}; }
   var LANG=Q.get('lang'); if(!/^(en|he|es|ar)$/.test(LANG||'')) try{ LANG=localStorage.getItem('cde_lang'); }catch(e){}
-  var OFF=LANG==='es'||LANG==='ar';
+  var OFF=LANG==='ar';
 
   /* ---------- the note ---------- */
   // whose places: [the player chosen last in the app, and what was played before there was one, as long as there is only one]
@@ -104,7 +104,7 @@
   }
   // the Start button says where it starts; the row of levels stands there when this game has a place above level 1 in any topic, so
   // that another topic never moves the topic buttons under the finger
-  var WORDS=LANG==='he'?['שלב','ממשיכים לשחק']:['Level','Keep playing'];
+  var WORDS=LANG==='he'?['שלב','ממשיכים לשחק']:LANG==='es'?['Nivel','Seguir jugando']:['Level','Keep playing'];
   function paint(){
     if(!n) return;
     var i=start(), svg=btn.querySelector('svg'), he=LANG==='he';

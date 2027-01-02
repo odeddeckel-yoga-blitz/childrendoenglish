@@ -145,8 +145,8 @@ describe('the note in this browser (cde_fit)', () => {
     expect(note().s).toEqual({ listening: -1 });
     openGame('opposites'); localStorage.removeItem('cde_fit'); tap(); window.CDE_WAY.ended(false); expect(note()).toBeNull();   // its levels were judged one by one
   });
-  it('not on a Spanish or Arabic interface, the same rule as cde_played; the choice still adapts while the page is open', () => {
-    for (const [q, saved] of [['?lang=es', ''], ['', 'es'], ['', 'ar']]) {
+  it('not on an Arabic interface (its privacy page does not name it); the choice still adapts while the page is open', () => {
+    for (const [q, saved] of [['', 'ar']]) {
       localStorage.clear(); if (saved) localStorage.setItem('cde_lang', saved);
       openGame('sentence-builder', q); tap();
       const before = window.CDE_WAY.next('word-memory', { visit: [], topic: '' }).id;
@@ -155,6 +155,15 @@ describe('the note in this browser (cde_fit)', () => {
       expect(GAME_HUB[window.CDE_WAY.next('word-memory', { visit: [], topic: '' }).id].hard).toBeGreaterThan(GAME_HUB[before].hard);
     }
     expect(src('land-beacon.js')).toContain("!/^(es|ar)$/.test(new URLSearchParams(location.search).get('lang') || localStorage.getItem('cde_lang') || '')");
+  });
+  it('kept on a Spanish interface: the Spanish privacy page names it (since January 2027)', () => {
+    for (const [q, saved] of [['?lang=es', ''], ['', 'es']]) {
+      localStorage.clear(); if (saved) localStorage.setItem('cde_lang', saved);
+      openGame('sentence-builder', q); tap();
+      for (let i = 0; i < 8; i++) level('sentence-builder', { stars: 3 });
+      expect(note(), q + saved).not.toBeNull();
+    }
+    expect(F.keeps('es')).toBe(true); expect(F.keeps('ar')).toBe(false);
   });
   it('30 days, broken notes and blocked storage: the start again, no error', () => {
     const at = (v) => { localStorage.setItem('cde_fit', typeof v === 'string' ? v : JSON.stringify(v)); return F.now('en').l; };
@@ -173,10 +182,10 @@ describe('the note in this browser (cde_fit)', () => {
     openGame('read-it'); tap(); level('read-it', { stars: 3 }); expect(note().l).toBe(4.25);
     localStorage.clear(); level('read-it', { stars: 3 }); expect(note().l).toBe(2.5);   // from the start without a grade, not from 4.25
   });
-  it('Delete All removes it; the privacy page names it in English and Hebrew, and the Spanish one stays as it was', () => {
+  it('Delete All removes it; the privacy page names it in English, Hebrew and Spanish', () => {
     expect(deletedByDeleteAll('cde_fit')).toBe(true);
     expect(en).toMatch(/note of how the games went[^"]*suggest a game that fits[^"]*30 days/); expect(he).toMatch(/איך הלך במשחקים[^"]*להציע משחק שמתאים[^"]*30 יום/);
-    expect(es).not.toMatch(/próximo juego|siguiente juego/);
+    expect(es).toMatch(/nota de cómo fueron los juegos[^"]*sugerir un juego adecuado[^"]*30 días/);
   });
   it('no word shown to a child calls anyone weak, low or behind', () => {
     openGame('word-zapper');
