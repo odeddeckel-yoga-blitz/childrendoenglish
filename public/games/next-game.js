@@ -51,7 +51,7 @@
     'three-blue-cats':{p:'/games/three-blue-cats/shot',n:'Three Blue Cats',s:'sentences',e:3,en:'Tap English words and the world does what they say.',he:'לוחצים על מילים באנגלית והעולם עושה מה שאמרתם.',es:'Toca palabras en inglés y el mundo hace lo que dicen.'},
     'robot-chef':{p:'/games/robot-chef/shot',n:'Robot Chef',s:'sentences',e:4,en:'Tell the robot what to cook, in English.',he:'אומרים לרובוט באנגלית מה לבשל.',es:'Dile al robot en inglés qué cocinar.'},
     'treasure-map':{p:'/games/treasure-map/shot',n:'Treasure Map',s:'listening',e:3,en:'Hear the way in English and find the treasure.',he:'שומעים את הדרך באנגלית ומוצאים את האוצר.',es:'Escucha el camino en inglés y encuentra el tesoro.'},
-    'who-is-it':{p:'/games/who-is-it/shot',n:'Who Is It?',s:'sentences',e:4,en:'Ask in English and find the secret child.',he:'שואלים באנגלית ומוצאים מי זה.',es:'Pregunta en inglés y descubre quién es.'},
+    'who-is-it':{p:'/games/who-is-it/shot',n:'Who Is It?',s:'sentences',e:4,en:'Ask in English and find the secret child.',he:'שואלים באנגלית ומגלים מי זה.',es:'Pregunta en inglés y descubre quién es.'},
     'word-in-the-wall':{p:'/games/word-in-the-wall/shot',n:'Word in the Wall',s:'letters',e:4,en:'Hear the wall, change one letter, run through.',he:'שומעים מה הקיר אומר, מחליפים אות אחת ועוברים.',es:'Escucha el muro, cambia una letra y pasa.'},
     'sentence-builder':{p:'/images/book',n:'Sentence Builder',s:'sentences',e:5,en:'Put the words in order.',he:'מסדרים את המילים למשפט.',es:'Pon las palabras en orden.'}
   };
