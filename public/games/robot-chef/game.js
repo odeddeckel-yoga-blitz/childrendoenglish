@@ -33,6 +33,10 @@ try{
     S.shelf = (Array.isArray(o.shelf) ? o.shelf : []).filter(sound_).slice(-SHELF);
   }
 }catch(e){}
+// A new child with grade 3, 4 or 5-6 chosen on the home page starts at the level for that grade (../grade-start.js, from src/data/gameHub.js);
+// a place kept here wins. When the first round there takes three wrong tries, the list of levels opens on the level below, once.
+var GS = window.CDE_GRADE_START, SUG = GS ? GS.own(GAME, o) : 0; if(D.LEVELS[SUG] && SUG > 0) S.lvl = SUG; else SUG = 0;
+var easier = GS ? GS.once(SUG) : function(){ return -1; };
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 function beacon(ev, item){
@@ -104,7 +108,7 @@ function warm(list){
 function pull(){ var s = queue.shift(); warming = !!s; if(!s || !window.fetch) return; fetch(s).then(function(r){ return r.blob(); }).then(pull, pull); }
 
 // ---- state of the moment ----
-var P = {}, K = C.empty(), left = [], touched = 0, busy = false, started = false, last = null, shown = false, mute = false, heard = 0, asking = false;
+var P = {}, K = C.empty(), left = [], touched = 0, busy = false, started = false, last = null, shown = false, mute = false, heard = 0, asking = false, slips = 0;
 var clueKey = '', clueStep = 0, idle = null, roundId = 0, act = null, hot = '';
 function level(){ return S.free ? FREE : D.LEVELS[S.lvl]; }
 function round(){ return S.free ? null : level().rounds[S.round]; }
@@ -257,7 +261,7 @@ function tapWord(k, w){
 function obey(){
   var L = level(), R = round(), before = K, order = P, j = R && C.judge(order, R, left, L, K), good = !!j && j.i != null, res = C.run(K, order), my = roundId;
   last = { text: C.sentence(order, K, L), clips: C.voiceOf(order, K) };
-  if(R && !good) undo = { K: before, later: !!j };
+  if(R && !good){ undo = { K: before, later: !!j }; slips++; }
   K = res.K; if(res.id) touched = res.id;
   if(good){ left = left.filter(function(i){ return i !== j.i && j.also.indexOf(i) < 0; }); clueStep = 0; }
   if(good && !left.length) busy = true;
@@ -279,7 +283,8 @@ function thanks(){
 function advance(){
   var next = level().rounds[S.round + 1];
   busy = false;
-  if(next){ S.round++; save(); newRound(next.c ? K : null, true); return; }
+  var low = S.free ? -1 : easier(S.lvl, false, slips);
+  if(next){ S.round++; save(); newRound(next.c ? K : null, low < 0); if(low >= 0) levelList(low); return; }
   if(S.done.indexOf(S.lvl) < 0) S.done.push(S.lvl);
   beacon('g_lvl', GAME);
   var end = S.lvl === D.LEVELS.length - 1, n = S.lvl;
@@ -312,7 +317,7 @@ function bar(){
 }
 function newRound(keep, speak){
   var r = round(); roundId++; busy = false; stuck = false; hush(); if(act) clearTimeout(act.t); if(undo) clearTimeout(undo.t); act = undo = last = null; hot = ''; reach(''); talk(''); note(''); clue(0);
-  P = plain(); shown = false; heard = 0; $('hear').classList.add('call'); asking = false; left = r ? r.steps.map(function(s, i){ return i; }) : [];
+  P = plain(); shown = false; heard = 0; slips = 0; $('hear').classList.add('call'); asking = false; left = r ? r.steps.map(function(s, i){ return i; }) : [];
   K = keep || (r ? before(S.lvl, S.round) : C.empty()); touched = 0;
   if(r) $('who').innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + window.RC_KIDS[(S.lvl * 3 + S.round) % window.RC_KIDS.length] + '</svg>';
   $('lvl').innerHTML = A.ui('star') + '<span dir="auto">' + (r ? T('level') + ' ' + (S.lvl + 1) + ' <bdi class="of" dir="ltr">' + (S.round + 1) + '/' + level().rounds.length + '</bdi>' : T('freeTitle')) + '</span>';
@@ -392,7 +397,7 @@ function levelCard(n, end){
   (box.querySelector('[data-kdm-primary]') || box.querySelector('.primary')).focus();
 }
 function closer(box, back){ var x = btn('x', IC('x'), 'closeBtn', function(){ shut(back); }); x.setAttribute('aria-label', T('close')); box.appendChild(x); $('cardTitle').focus(); }
-function levelList(){
+function levelList(low){
   var box = openCard(T('levels'), 'list'), g = el('div', 'lv');
   D.LEVELS.forEach(function(l, i){
     var b = btn('ghost' + (!S.free && i === S.lvl ? ' on' : ''), A.ui(S.done.indexOf(i) >= 0 ? 'star' : 'starOff') + '<span>' + (i + 1) + '. ' + T(l.id) + '</span>', '', function(){ go(i); });
@@ -401,6 +406,7 @@ function levelList(){
   box.appendChild(g);
   box.appendChild(btn('primary', T('free'), 'freeBtn', function(){ go(0, true); }));
   box.appendChild(nextGame()); box.appendChild(allGames()); closer(box, 'lvl');
+  var lowBtn = low >= 0 && g.querySelector('[data-lvl="' + low + '"]'); if(lowBtn) lowBtn.focus();
 }
 function shelfCard(){
   var box = openCard(T('shelf'), 'list'), g = el('div', 'dishes');

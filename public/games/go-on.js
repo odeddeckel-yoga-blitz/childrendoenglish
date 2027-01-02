@@ -8,6 +8,9 @@
  *   a link with ?level=                                                               that level
  *   a link with ?words=, ?class= or from the app's word path                          level 1, and nothing is kept: other words
  *   Every topic (and every letter set of Letter Twins) has its own place.
+ *   NO PLACE YET, and grade 3, 4 or 5-6 chosen on the home page     the level grade-start.js names for that grade (from src/data/gameHub.js);
+ *     the row of levels stands there at once, so an easier level is one tap away; when that first try goes badly (one star, a lost level),
+ *     the game opens one level lower next time. No grade, grades 1-2, a link that names a topic: level 1, as before.
  * THE PAGE   this script in the head WITHOUT defer, and <button id="startBtn" data-levels="3" data-topics="" data-free>. It waits for the
  *   button while the page is read (an observer runs before the next paint), so the button says "Level 3" and the row stands there from
  *   the first paint and nothing moves. (In the body, after the button, it stopped the reading there: half a page was painted, and moved.)
@@ -84,18 +87,22 @@
   var other=!!(Q.get('words')||Q.get('class')||Q.get('from')==='ladder'), asked=+Q.get('level');
   var picked=null, first=0, ended=0, row=null;
 
+  // a new child with a grade chosen on the home page (grade-start.js): the level for that grade; 0 = the first, as for everybody else
+  function byGrade(){ var G=W.CDE_GRADE_START, g=!OFF&&!other&&G?G.at(ID):0; return whole(g)&&g<n?g:0; }
   function start(){
     if(picked!=null) return picked;
     if(whole(asked)&&asked>=1&&asked<=n) return asked-1;
     var r=other?null:own(places(ID),T);
-    return r?Math.min(spot(r),free?n:n-1):0;
+    return r?Math.min(spot(r),free?n:n-1):byGrade();
   }
   function done(i,stars){
     ended++;
     if(OFF||other||!n||!ID||!whole(i)) return;
-    var r=own(places(ID),T)||{}, d=(Array.isArray(r.d)?r.d:[]).filter(function(x){ return whole(x)&&x<n; }), k, w=who()[0], all=json(KEY);
+    var was=own(places(ID),T), r=was||{}, d=(Array.isArray(r.d)?r.d:[]).filter(function(x){ return whole(x)&&x<n; }), k, w=who()[0], all=json(KEY);
     if(i<n&&stars>=2&&d.indexOf(i)<0) d.push(i);
-    if(i<n&&!(stars>=2)) k=i;
+    // the level the grade chose was too much at the first try: one lower, also for "play again"
+    if(i<n&&!(stars>=2)&&!was&&i>0&&i===byGrade()){ k=i-1; first=k; }
+    else if(i<n&&!(stars>=2)) k=i;
     else { k=i+1; while(k<n&&d.indexOf(k)>=0) k++; if(k>=n&&i<n){ k=0; while(k<n&&d.indexOf(k)>=0) k++; } k=Math.min(k,free?n:n-1); }
     var rec={l:k,d:d,t:Date.now()}; if(k===n) rec.f=1;
     if(!box(all)) all={};
@@ -113,7 +120,7 @@
       btn.innerHTML=(svg?svg.outerHTML:'')+' '+(i>=n?WORDS[1]:WORDS[0]+' '+(i+1));
     } else if(btn.getAttribute('data-l10n')!==key){ btn.setAttribute('data-l10n',key); btn.innerHTML=W.CDE_T&&W.CDE_T(key)||plain; }
     var p=places(ID);
-    if(row||other||btn.hasAttribute('data-own-row')||!Object.keys(p).some(function(t){ return spot(p[t])>0; })) return;
+    if(row||other||btn.hasAttribute('data-own-row')||!(byGrade()>0||Object.keys(p).some(function(t){ return spot(p[t])>0; }))) return;
     row=D.createElement('div'); row.className='cde-levels'; row.setAttribute('role','group'); row.setAttribute('aria-label',WORDS[0]); row.setAttribute('data-cde-quiet',''); if(he) row.setAttribute('dir','rtl');
     var s=D.createElement('span'); s.textContent=WORDS[0]; row.appendChild(s);
     for(var k=0;k<n;k++) (function(k){
