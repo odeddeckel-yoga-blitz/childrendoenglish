@@ -191,7 +191,7 @@ describe('Treasure Map', () => {
     solve();
   });
 
-  it('telling the way: on the chest, the chest wiggles and "stop" glows; walked past it with no turn to come back, the chest wiggles and the button to start again glows', () => {
+  it('telling the way: on the chest, the chest wiggles at once and "stop" glows only after a quiet while (the child who knows the word is not shown it); walked past it with no turn to come back, the chest wiggles and the button to start again glows', () => {
     load('en'); TM().setPace(60, 60);
     for (const [lvl, rd] of [[2, 1], [3, 1], [4, 1]]) {
       // level 3 round 2: a map where the street goes on past the chest (not into the pond)
@@ -199,8 +199,10 @@ describe('Treasure Map', () => {
       const R = TM().R, goal = R.path[R.path.length - 1], way = TM().C.tell(R.map, R.map.start, R.map.face, goal, TM().C.tiles(R));
       for (const w of way.slice(0, -1)) { $(`#tray [data-w="${w}"]`).click(); wait(1500); }
       expect(TM().cur, `${lvl}:${rd}`).toBe(goal);
-      expect($('#tray [data-w="stop"]').classList.contains('hint'), `${lvl}:${rd} stop glows`).toBe(true);
       expect($('#goal').classList.contains('wig'), `${lvl}:${rd} chest wiggles`).toBe(true);
+      expect(document.querySelectorAll('.hint').length, `${lvl}:${rd} nothing glows yet`).toBe(0);
+      wait(2600);
+      expect($('#tray [data-w="stop"]').classList.contains('hint'), `${lvl}:${rd} stop glows after a quiet while`).toBe(true);
       expect(document.querySelectorAll('#tray .hint').length).toBe(1);
       $('#goal').classList.remove('wig');
       if (lvl === 2) {   // no turn tiles: "go straight" takes him past, and only the button brings him back
@@ -211,6 +213,12 @@ describe('Treasure Map', () => {
         expect($('#again').classList.contains('hint')).toBe(true);
         expect($('#tray [data-w="stop"]').classList.contains('hint')).toBe(false);
         $('#again').click(); expect($('#again').classList.contains('hint')).toBe(false);
+        // back on the chest, and away again before the quiet while is over: the glow that was on its way does not come
+        $('#tray [data-w="go straight"]').click(); wait(1500);
+        for (let i = 0; i < 6 && TM().cur !== goal; i++) { $('#tray [data-w="go straight"]').click(); wait(1500); }
+        expect(TM().cur).toBe(goal);
+        $('#again').click(); wait(3000);
+        expect(document.querySelectorAll('.hint').length).toBe(0);
       }
     }
   });

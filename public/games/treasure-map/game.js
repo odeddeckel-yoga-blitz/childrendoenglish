@@ -335,18 +335,21 @@ function tapTile(w){
   obey(w);
 }
 var over = false;   // the treasure is found: no more tiles for this map
-// He stands on the chest and nothing was told yet: the chest wiggles and "stop" glows once. Walked on past it: the chest
-// wiggles, and where no turn can bring him back the button that starts the way again glows.
+// He stands on the chest and nothing was told yet: the chest wiggles at once, and "stop" glows once only when no tile was
+// tapped for a while (QUIET): the child who knows the word is not shown it. Walked on past it: the chest wiggles, and where
+// no turn can bring him back the button that starts the way again glows.
+var QUIET = 2500, cueT = null;
 function onChest(){ return stage === 'map' && R.m === 'b' && cur === end() && !over; }
 function glow(e){ if(!e) return; e.classList.remove('hint'); void e.offsetWidth; e.classList.add('hint'); }
 function wiggle(){ var g = $('goal'); g.classList.remove('wig'); void g.offsetWidth; g.classList.add('wig'); }
 function cue(past){
+  clearTimeout(cueT);
   if(wait.length || stage !== 'map' || R.m !== 'b' || over) return;
-  if(onChest()){ wiggle(); glow(document.querySelector('#tray .t[data-w="stop"]')); return; }
+  if(onChest()){ wiggle(); cueT = later(function(){ if(onChest() && !busy) glow(document.querySelector('#tray .t[data-w="stop"]')); }, QUIET); return; }
   if(past){ wiggle(); if(!C.tiles(R).some(function(t){ return /^turn/.test(t); })) glow($('again')); }
 }
 function obey(w){
-  var c = C.obey(R.map, cur, face, w), c0 = cur, f0 = face, was = onChest(); busy = true; over = false; clue(''); fade(false); unhint();
+  var c = C.obey(R.map, cur, face, w), c0 = cur, f0 = face, was = onChest(); busy = true; over = false; clue(''); fade(false); unhint(); clearTimeout(cueT);
   told.push(w); toldLine();
   function ready(){ busy = false; if(wait.length) obey(wait.shift()); else cue(was && cur !== c0); }
   function sorry(text, keep){ wait = []; miss += keep ? 0 : 1; voice([wsrc(w), src(text)], function(){ later(function(){ if(miss >= MISSES){ redeal(); return; } clue(''); ready(); }, 500); }); later(function(){ clue(text, 0, true); }, 450); }
@@ -364,7 +367,7 @@ function obey(w){
   }
   voice([wsrc(w)]); tones([330], 'sine', .1, .08); moveTo(c.n, ready);
 }
-$('again').addEventListener('click', function(){ if(busy || !R.map || R.m !== 'b') return; hush(); clue(''); unhint(); told = []; wait = []; cur = R.map.start; face = R.map.face; pose(); toldLine(); });
+$('again').addEventListener('click', function(){ if(busy || !R.map || R.m !== 'b') return; hush(); clue(''); unhint(); clearTimeout(cueT); told = []; wait = []; cur = R.map.start; face = R.map.face; pose(); toldLine(); });
 
 // ---- the close-up: next to, behind, in front of, between ----
 var chests = [];
