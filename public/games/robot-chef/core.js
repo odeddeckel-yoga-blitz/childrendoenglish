@@ -202,10 +202,10 @@ window.RC_CORE = (function(){
 
   // ---- the orders of a level: "put two egg in bowl", "bake|cook the pizza", "pour|put the water|milk * *" ----
   function parse(s){
-    var m = s.match(/^(\S+) (the|a|some|two|three) (.+?)(?: (on|in|\*) (\S+))?$/), o = { act: m[1].split('|') };
+    var m = s.match(/^(\S+) (the|a|some|two|three) (.+?)(?: ((?:on|in)(?:\|(?:on|in))?|\*) (\S+))?$/), o = { act: m[1].split('|') };
     if(m[1] === 'open'){ o.at = [m[3]]; return o; }
     o.det = m[2]; o.food = m[3].split('|');
-    if(m[4]){ o.prep = m[4] === '*' ? null : [m[4]]; o.at = m[5] === '*' ? null : [m[5]]; o.any = m[4] === '*'; }
+    if(m[4]){ o.prep = m[4] === '*' ? null : m[4].split('|'); o.at = m[5] === '*' ? null : m[5].split('|'); o.any = m[4] === '*'; }
     return o;
   }
   function start(R){   // what stands in the kitchen when a round begins
@@ -232,7 +232,7 @@ window.RC_CORE = (function(){
         if(S.any){ if(!P[k]) return { k: k, w: k === 'prep' ? (P.at ? D.PLACES[P.at][0] : 'on') : (P.prep === 'in' ? 'bowl' : 'plate') }; continue; }
       }
       if(!want) continue;
-      if(want.indexOf(P[k]) < 0) return { k: k, w: want[0] };
+      if(want.indexOf(P[k]) < 0) return { k: k, w: k === 'at' && P.prep ? want.filter(function(a){ return fits(P.prep, a); })[0] || want[0] : want[0] };   // "in" chosen: the bowl
     }
     return null;
   }

@@ -51,13 +51,18 @@ for (const lang of ['en', 'he', 'es']) for (const [w, h] of [[320, 568], [390, 8
     for (let r = 0; r < 6; r++) {
       const say = await page.evaluate(() => RC.round.say);
       await expect(page.locator('#wish')).not.toHaveText(say);   // heard, not written
-      if (r === 1) {   // another order: the robot does it and takes it back, nothing is lost, the words now stand there
+      if (r === 1) {   // another order: the robot does it and takes it back at once, nothing is lost; the first time the request
+        // is only heard again, the second time the words stand there
         await tile(page, 'fish').click();
         await expect(page.locator('#say')).toHaveText('Put the fish on the plate.');
         await expect(page.locator('#stage .it[data-f="fish"]')).toHaveCount(1);
         await still(page);
         await expect(page.locator('#stage .it[data-f="fish"]')).toHaveCount(0);
-        await expect(page.locator('#wish')).toHaveText(say);
+        await expect(page.locator('#wish')).not.toHaveText(say); await expect(page.locator('#note')).toBeHidden();
+        await tile(page, 'cheese').click();
+        await still(page);
+        await expect(page.locator('#stage .it[data-f="cheese"]')).toHaveCount(0);
+        await expect(page.locator('#wish')).toHaveText(say); await expect(page.locator('#note')).toBeVisible();
         expect(await page.evaluate(() => RC.roundKey)).toBe('0:1');
       }
       await solve(page);
