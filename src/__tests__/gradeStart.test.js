@@ -9,7 +9,8 @@ import { openGame, closeGame, gameIds, read } from './helpers/gamePage.js';
 import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../data/arcadeGames.js';
 import { GAME_HUB, GRADE_GROUPS, START_KEYS, firstLevel, hardRange } from '../data/gameHub.js';
 import { render, table, page } from '../../scripts/gen-grade-start.mjs';
-import { groupsOf } from '../../scripts/hub/shell.mjs';
+import { groupsOf, say } from '../../scripts/hub/shell.mjs';
+import { homeBody } from '../../scripts/hub/home.mjs';
 import { byPlays, firstGame, startHere, dayTurns } from '../../scripts/hub/rank.mjs';
 import { hubContext } from '../../scripts/hub/context.mjs';
 import en from '../utils/i18n.js?raw';
@@ -248,6 +249,37 @@ describe('which game is offered', () => {
     }
     expect(['all', 'g12'].map((k) => firstGame(ranked, 'en', k, ctx.snap).id)).toEqual(['odd-one-out', 'odd-one-out']);
     expect(['all', 'g12'].map((k) => firstGame(ranked, 'he', k, ctx.snap).id)).toEqual(['picture-bingo', 'picture-bingo']);
+  });
+  // Owner, 2 January: "good fits first, the rest below". A grade of 3 and up changes the ORDER of the home page, never which games are there.
+  describe.each(['en', 'he'])('the home page, %s: good fits first, the rest below', (lang) => {
+    const html = homeBody({ ...ctx, lang, h1: 'x', sharePath: '/', shareTitle: 'x', wordCount: 1, faq: [] });
+    const block = (cls) => { const from = html.indexOf(`<div class="games ${cls}"`), ends = ['<h2 class="more-h"', '<p class="shr">'].map((x) => html.indexOf(x, from)).filter((i) => i > from); return from < 0 ? '' : html.slice(from, Math.min(...ends)); };
+    const cards = (cls) => [...block(cls).matchAll(/<a class="g ([^"]*)"[^>]*href="\/games\/([a-z-]+)\//g)].map((m) => ({ id: m[2], cls: m[1].split(' ') }));
+    // what a child of this button sees, top to bottom: Start here (its lead first), then the second list (the other fits, then the rest)
+    const seen = (key) => {
+      const start = cards('start').filter((c) => c.cls.includes(`s-${key}`)), more = cards('more').filter((c) => c.cls.includes(`m-${key}`));
+      return [...start.filter((c) => c.cls.includes(`f-${key}`)), ...start.filter((c) => !c.cls.includes(`f-${key}`)), ...more.filter((c) => !c.cls.includes(`n-${key}`)), ...more.filter((c) => c.cls.includes(`n-${key}`))].map((c) => c.id);
+    };
+    it.each(START_KEYS)('%s: every one of the 28 games is there exactly once, the fitting ones before the rest, and a fitting one leads', (key) => {
+      const ids = seen(key), fits = ids.map((id) => firstLevel(id, key) > 0);
+      expect([...ids].sort()).toEqual([...ALL].sort());
+      expect(fits.lastIndexOf(true), `${key}: ${ids}`).toBeLessThan(fits.indexOf(false));
+      expect(ids[0]).toBe(firstGame(ranked, lang, key, ctx.snap).id); expect(fits[0]).toBe(true);
+      expect(cards('start').filter((c) => c.cls.includes(`s-${key}`)), 'Start here stays six, all fitting').toHaveLength(6);
+      for (const c of cards('start').filter((x) => x.cls.includes(`s-${key}`))) expect(firstLevel(c.id, key), c.id).toBeGreaterThan(0);
+      for (const c of cards('more').filter((x) => x.cls.includes(`n-${key}`))) { expect(firstLevel(c.id, key), `${c.id} is not a fit`).toBe(0); expect(page(table(), START_KEYS).has(c.id, key), `${c.id} opens at level 1`).toBe(false); }
+    });
+    it('the second list has a heading in words the site already has, shows only for grade 3 and up, and hides every card that is not that grade\'s', () => {
+      expect(html).toContain(`<h2 class="more-h">${say(lang, 'mixH')}</h2>`);
+      const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+      expect(css).toContain('.more-h,.more .g{display:none}');
+      for (const key of START_KEYS) { expect(css).toContain(`[data-grade="${key}"] .more-h{display:block}`); expect(css).toContain(`[data-grade="${key}"] .more .m-${key}{display:flex}`); expect(css).toContain(`[data-grade="${key}"] .more .n-${key}{order:1}`); }
+      expect(css).not.toMatch(/data-grade="g12"\] \.more/);
+      for (const c of cards('more')) expect(c.cls.filter((k) => /^[mn]-/.test(k)).every((k) => START_KEYS.includes(k.slice(2))), c.id).toBe(true);
+      // no grade and grades 1-2: the page as it was, six games and the link to all of them
+      for (const key of ['all', 'g12']) expect(seen(key)).toHaveLength(6);
+      expect(html).toContain(say(lang, 'allGames', { n: 28 }));
+    });
   });
   it('grades 5-6 in Hebrew: the first game is not a beginners\' start', () => {
     for (const lang of ['he', 'en']) {

@@ -4,7 +4,7 @@ import { pic } from './art.mjs';
 import { TOPICS } from './text.mjs';
 import { say, heb, esc, gameCard, stickers, gameHref, topicTiles, practiceHref, classroomLink, pan, faqHtml, gradeName, topicName, groupsOf } from './shell.mjs';
 import { byPlays, startHere, dayTurns, isNew } from './rank.mjs';
-import { GAME_HUB, GRADE_GROUPS, SKILLS } from '../../src/data/gameHub.js';
+import { GAME_HUB, GRADE_GROUPS, SKILLS, START_KEYS } from '../../src/data/gameHub.js';
 import { gameOnTopic, topicsOfGame } from '../../src/data/topicPages.js';
 
 /** What hub-first.js needs to draw the row: every game in play order with its topics. */
@@ -34,7 +34,14 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
   const turns = dayTurns(ranked, snap);
   const others = [...new Set(Object.values(turns).flat())];
   const starts = startHere(ranked, 6, snap, lang);
-  const css = `.start .g{display:none}html:not([data-grade]) .start .s-all,${GRADE_GROUPS.map(({ key }) => `[data-grade="${key}"] .start .s-${key}`).join(',')}{display:flex}html:not([data-grade]) .start .f-all,${GRADE_GROUPS.map(({ key }) => `[data-grade="${key}"] .start .f-${key}`).join(',')}{order:-1}`;
+  // Grade 3 and up (owner 01-02: "good fits first, the rest below"): under Start here a second list with every other game, so a grade
+  // changes the order of the page and never which games are on it. First the other games that fit the grade, then the rest (n-<key>);
+  // those open at level 1. No grade and grades 1-2: the page as it was.
+  const six = Object.fromEntries(START_KEYS.map((k) => [k, new Set(starts.filter((x) => x.groups.includes(k)).map((x) => x.game.id))]));
+  const more = [...ranked.filter((g) => isNew(g.id, snap)), ...ranked.filter((g) => !isNew(g.id, snap))]
+    .map((game) => ({ game, cls: START_KEYS.filter((k) => !six[k].has(game.id)).flatMap((k) => (groupsOf(game.id).includes(k) ? [`m-${k}`] : [`m-${k}`, `n-${k}`])) })).filter((x) => x.cls.length);
+  const moreCss = `.more-h,.more .g{display:none}${START_KEYS.map((k) => `[data-grade="${k}"] .more-h{display:block}[data-grade="${k}"] .more .m-${k}{display:flex}[data-grade="${k}"] .more .n-${k}{order:1}`).join('')}`;
+  const css = `${moreCss}.start .g{display:none}html:not([data-grade]) .start .s-all,${GRADE_GROUPS.map(({ key }) => `[data-grade="${key}"] .start .s-${key}`).join(',')}{display:flex}html:not([data-grade]) .start .f-all,${GRADE_GROUPS.map(({ key }) => `[data-grade="${key}"] .start .f-${key}`).join(',')}{order:-1}`;
   const skillCount = (k) => ranked.filter((g) => GAME_HUB[g.id].skill === k).length;
   const idx = lang === 'he' ? '/he/english-games/' : '/games/';
   return `<style>${css}</style>
@@ -50,6 +57,8 @@ export function homeBody({ lang = 'en', h1, games, snap, dayId, counts, idsOf, s
 ${dayCard(main, lang, true)}
 <h2 id="start">${say(lang, 'startH')}</h2><p>${say(lang, 'startP')}</p>
 <div class="games start" data-h="start">${starts.map(({ game, groups, first }) => gameCard(game, { lang, isNew: isNew(game.id, snap), cls: [...groups.map((k) => `s-${k}`), ...first.map((k) => `f-${k}`)].join(' ') })).join('\n')}</div>
+<h2 class="more-h">${say(lang, 'mixH')}</h2>
+<div class="games more" data-h="start">${more.map(({ game, cls }) => gameCard(game, { lang, isNew: isNew(game.id, snap), cls: cls.join(' ') })).join('\n')}</div>
 <p class="shr"><a class="share" href="${idx}"><span>${say(lang, 'allGames', { n: ranked.length })}</span></a></p>
 <h2 id="topics">${say(lang, 'topicsH')}</h2><p>${say(lang, 'topicsP')}</p>
 <div data-h="topic">${topicTiles(counts, { lang })}</div>

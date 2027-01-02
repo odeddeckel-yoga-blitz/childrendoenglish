@@ -99,3 +99,39 @@ for (const g of ['', 'g12']) {
     }
   });
 }
+
+// Owner, 2 January: "good fits first, the rest below". A grade of 3 and up changes the order of the home page, never which games are on it.
+const onPage = (page) => page.evaluate(() => {
+  const rtl = document.documentElement.dir === 'rtl', h = document.querySelector('.more-h');
+  const cards = [...document.querySelectorAll('.start .g, .more .g')].filter((a) => a.offsetParent).map((a) => { const r = a.getBoundingClientRect(); return { id: a.getAttribute('href').split('/')[2], top: r.top + window.scrollY, at: (r.top + window.scrollY) * 1e4 + (rtl ? -r.left : r.left), w: r.width, right: r.right, left: r.left }; }).sort((a, b) => a.at - b.at);
+  return { ids: cards.map((c) => c.id), inside: cards.every((c) => c.left >= 0 && c.right <= window.innerWidth + 1 && c.w > 100), heading: h && h.offsetParent ? h.textContent.trim() : '', headingTop: h && h.offsetParent ? h.getBoundingClientRect().top + window.scrollY : 0, tops: cards.map((c) => c.top), wide: document.documentElement.scrollWidth };
+});
+for (const [home, heading] of [['/he/', 'עוד משחקים'], ['/', 'More games']]) {
+  test(`${home}: grade 3 and up sees all 28 games, the fitting ones first; no grade and grades 1-2 see the page as it was`, async ({ page }) => {
+    await page.goto(home);
+    for (const key of ['g3', 'g4', 'g56']) {
+      await page.locator(`#grades .chip[data-g="${key}"]`).click();
+      const p = await onPage(page), fits = p.ids.map((id) => firstLevel(id, key) > 0);
+      expect([...p.ids].sort(), key).toEqual(Object.keys(GAME_HUB).sort());
+      expect(fits[0], `${key}: a fitting game leads`).toBe(true);
+      expect(fits.lastIndexOf(true), `${key}: ${p.ids}`).toBeLessThan(fits.indexOf(false));
+      expect(p.heading, key).toBe(heading);
+      // the heading stands between Start here (six) and the second list
+      expect(p.tops.filter((t) => t < p.headingTop), key).toHaveLength(6);
+      expect(p.inside, `${key}: every card inside a small phone`).toBe(true); expect(p.wide, key).toBeLessThanOrEqual(360);
+    }
+    for (const key of ['g12', '']) {
+      await page.locator(`#grades .chip[data-g="${key}"]`).click();
+      const p = await onPage(page);
+      expect(p.ids, key || 'no grade').toHaveLength(6); expect(p.heading).toBe('');
+    }
+  });
+}
+test('grades 5-6: a game from the lower list opens at level 1', async ({ page }) => {
+  await page.goto('/he/');
+  await page.locator('#grades .chip[data-g="g56"]').click();
+  const href = await page.locator('.more .g[href^="/games/word-zapper/"]').getAttribute('href');
+  await expect(page.locator('.more .g[href^="/games/word-zapper/"]')).toBeVisible();
+  await page.goto(href); await page.waitForFunction(() => window.CDE_WAY && window.WZ);
+  expect(await where(page)).toMatchObject({ kind: 'start', level: 1, row: 0 });
+});
