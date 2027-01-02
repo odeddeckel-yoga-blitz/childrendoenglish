@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'fs';
 import { openGame, closeGame } from './helpers/gamePage.js';
 
+vi.setConfig({ testTimeout: 60000 });   // 4,000 dealt levels took 5 to 7 s in the full run: over the 5 s default
 beforeEach(() => { vi.useFakeTimers(); sessionStorage.clear(); localStorage.clear(); });
 afterEach(() => { closeGame(); vi.useRealTimers(); });
 

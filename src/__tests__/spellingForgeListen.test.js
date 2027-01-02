@@ -40,4 +40,29 @@ describe('Spelling Forge: the listen-only levels climb one step at a time', () =
     expect(he.textContent).toBe(window.CDE_TOPICS.get(w.id).he);
     expect(he.style.display).not.toBe('none');
   });
+  // second review 01-02: "the meaning gives no letter" is not so in Spanish, where it is often the word itself (banana, violín,
+  // tomate, guitarra): 18 of the 78 level-7 words. Such a meaning is hidden until the word is forged; the others stay.
+  it('Spanish: a meaning written like the word is hidden in a listen-only round, the others stay', async () => {
+    const g = openGame('spelling-forge', '?lang=es'); g.start(); await tick(500);
+    const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const he = document.getElementById('heWord'), told = new Set(); let alike = 0, other = 0;
+    for (let k = 0; k < 150 && !(alike >= 3 && other >= 3); k++) {
+      window.SF.state.usedIds = new Set();
+      const w = await reach(7), es = window.CDE_TOPICS.get(w.id).es;
+      expect(he.textContent).toBe(es);
+      if (plain(es).slice(0, 3) === w.en.slice(0, 3)) { alike++; if (he.style.display !== 'none') told.add(`${w.en}: ${es}`); }
+      else { other++; expect(he.style.display, `${w.en}: ${es}`).not.toBe('none'); }
+    }
+    expect(alike).toBeGreaterThanOrEqual(3);
+    expect([...told]).toEqual([]);
+    window.SF.dbg.solveForTest(); window.SF.forge(); await tick(200);
+    expect(he.style.display).not.toBe('none');   // the word is forged: photo and meaning show
+  });
+  it('a learner\'s own ?words= set keeps its long and hard words on level 7', async () => {
+    const set = ['glacier', 'airplane', 'scarlet', 'unicycle', 'mechanic'];
+    const g = openGame('spelling-forge', '?words=' + set.join(',')); g.start(); await tick(500);
+    const seen = new Set();
+    for (let k = 0; k < 30; k++) { window.SF.state.usedIds = new Set(); seen.add((await reach(7)).id); }
+    expect([...seen].sort()).toEqual([...set].sort());
+  });
 });

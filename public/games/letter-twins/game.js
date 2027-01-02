@@ -81,6 +81,9 @@ var roundId=0;
 function plan(level){
   // the round's words, balanced across the level's letters where possible
   var by={}; level.letters.forEach(function(l){ by[l]=shuffle(level.words.filter(function(w){ return w[0]===l; })); });
+  // p / q: every q word goes on with u (_ueen), so the p words that do too (_umpkin, _uzzle) come in every run: a u after the gap
+  // is then q three times in five, not nearly always
+  if(by.q&&by.p) by.p.sort(function(a,b){ return (b[1]==='u')-(a[1]==='u'); });
   var out=[], i=0;
   while(out.length<ROUNDS && i<20){ level.letters.forEach(function(l){ if(out.length<ROUNDS && by[l][i]) out.push(by[l][i]); }); i++; }
   return shuffle(out);
