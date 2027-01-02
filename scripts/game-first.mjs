@@ -10,6 +10,11 @@
 // public/land-beacon.js counts the click as a `cta`: its PLAY regex takes /games/<id>/ (the query is not in the path).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SPOTLIGHT_GAMES, HUB_ONLY_GAMES } from '../src/data/arcadeGames.js';
+import { GAME_HUB } from '../src/data/gameHub.js';
+import { T as HUB_TEXT } from './hub/text.mjs';
+
+const ALL_GAMES = [...SPOTLIGHT_GAMES, ...HUB_ONLY_GAMES];
 
 export const GAME_NAMES = {
   'word-zapper': 'Word Zapper', 'word-memory': 'Word Memory', 'category-conveyor': 'Category Conveyor',
@@ -106,6 +111,38 @@ export function gameFirstCard(game, { lang = 'en', scope = 'category', content }
       <span class="gf-go" aria-hidden="true">${ic('play')}</span>
     </a>`;
 }
+
+// Hebrew grade pages 3-6: four games that fit the grade. A game fits a grade inside the span its levels really cover (first
+// level to hardest level). The big card's game counts as one of the four when it fits (Word Zapper up to grade 4, Spelling
+// Forge always), and the row adds three; where it does not fit (Word Zapper on grades 5 and 6) the row has four.
+// Names are the games' own; the line under each is the one its card on the Hebrew home page has (src/data/gameHub.js).
+export const GRADE_SHELF = {
+  3: ['read-it', 'sound-pairs', 'word-memory', 'three-blue-cats'],
+  4: ['sound-pairs', 'word-memory', 'three-blue-cats', 'spelling-forge'],
+  5: ['robot-chef', 'three-blue-cats', 'treasure-map', 'sound-pairs', 'spelling-forge'],
+  6: ['robot-chef', 'treasure-map', 'sound-pairs', 'spelling-forge'],
+};
+export const GRADE_SHELF_N = 4;
+const BIG_FITS_TO = { 'word-zapper': 4, 'category-conveyor': 3, 'spelling-forge': 6 }; // the highest grade the big card's game fits
+export const bigFits = (n, big) => n <= (BIG_FITS_TO[big] || 0);
+/** big = the id of the game on the page's big card ('' = no big card): never shown twice. */
+export function gradeShelf(n, big = '') {
+  const ids = (GRADE_SHELF[n] || []).filter((id) => id !== big).slice(0, GRADE_SHELF_N - (bigFits(n, big) ? 1 : 0));
+  if (!ids.length) return '';
+  const he = HUB_TEXT.he.mixH, name = (id) => ALL_GAMES.find((g) => g.id === id).name;
+  return `<nav class="gf-shelf" lang="he" dir="rtl" aria-label="${he}"><strong class="gfs-h">${he}</strong>${ids.map((id) => `<a class="gfs" data-shelf="${id}" href="/games/${id}/?lang=he&amp;utm_source=seo&amp;utm_medium=game_shelf&amp;utm_content=grade_${n}"><img src="/games/${id}/shot.webp" alt="" width="128" height="80" loading="lazy" /><span><bdi lang="en" dir="ltr">${name(id)}</bdi><small>${GAME_HUB[id].he}</small></span></a>`).join('')}</nav>`;
+}
+export const GRADE_SHELF_CSS = `
+    .gf-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; max-width: 640px; margin: 0 auto 1.25rem; }
+    .gfs-h { grid-column: 1 / -1; color: #1e3a8a; }
+    .gfs { display: flex; flex-direction: column; background: #fff; border: 2px solid #cbd5e1; border-radius: 0.9rem; overflow: hidden; text-decoration: none; color: #1e293b; }
+    .gfs:hover, .gfs:focus-visible { border-color: #b45309; }
+    .gfs:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+    .gfs img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: #e2e8f0; }
+    .gfs span { padding: 0.5rem 0.6rem 0.6rem; font-weight: 800; display: flex; flex-direction: column; gap: 0.15rem; }
+    .gfs small { font-weight: 400; font-size: 0.85rem; color: #475569; line-height: 1.4; }
+    @media (max-width: 520px) { .gf-shelf { grid-template-columns: 1fr; } .gfs { flex-direction: row; align-items: center; } .gfs img { width: 96px; height: 60px; flex: none; } }
+`;
 
 export const GAME_FIRST_CSS = `
     .game-first { display: flex; align-items: center; gap: 0.85rem; background: #fff; border: 3px solid #f59e0b; border-radius: 1rem; padding: 0.75rem; margin: 0 auto 1.25rem; max-width: 640px; text-decoration: none; color: #1e293b; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
