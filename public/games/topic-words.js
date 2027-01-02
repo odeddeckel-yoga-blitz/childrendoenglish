@@ -59,7 +59,10 @@
      child may name with another word that starts differently (see beginning-sounds/words.js), and no word longer than "watermelon": the three cards are narrow on a phone */
   var OTHER_NAME=(' parrot goose koala panda gorilla jeep taxi van cab muffin sofa noodles rooster rabbit boat cup kettle jacket computer notebook burger gate fence '+
     'kayak canoe wagon flamingo hen quail peacock spaghetti pasta pie jelly lemonade polar-bear donkey llama yak caterpillar jet motorcycle sailboat staircase stairs '+
-    'raincoat hoodie sweater mittens sandals boot meatballs sausage cereal fries hot-dog living-room dining-room bedroom bathroom street city bookstore library ').split(' ');
+    'raincoat hoodie sweater mittens sandals boot meatballs sausage cereal fries hot-dog living-room dining-room bedroom bathroom street city bookstore library '+
+    // the photos looked at again (review 01-02): a golf club with a ball (ball), a brick wall (bricks), a barn, a bug, trees, grass, flowers,
+    // sand, the sea, a stone, a cup, a steak, a torch, players with a ball, a man at a car, a girl
+    'golf wall farm ladybug fly forest jungle park meadow garden desert beach wave rock trophy meat flashlight volleyball tennis soccer mechanic smile path ').split(' ');
   function firstSound(w){
     var e=w.en, l=e.charAt(0);
     if(w.drawn||w.skip||e.length>10||OTHER_NAME.indexOf(w.id)>=0||/^(ch|sh|th|wh|ph|kn|wr|qu|ps|ce|ci|cy|ge|gi|gy|[aeiouxyq])/.test(e)) return '';
