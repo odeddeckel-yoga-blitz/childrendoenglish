@@ -7,7 +7,8 @@
    Oracle guards (kit "no giveaway"), all asserted in e2e/opposites.spec.js:
    · every picture is drawn in the same style on the same background, so style never points at the answer;
    · the answer's position is uniform (shuffled), and both sides of a pair are asked equally often;
-   · in level 3 a distractor is never the asked word itself nor its own pair's partner of another distractor.
+   · in level 3 a distractor is never the asked word itself nor its own pair's partner of another distractor, and never
+     another real opposite of the asked word (CLASH: "soft" is the opposite of "loud" too).
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start / g_lvl / g_cmp @ opposites,
    and op @ <word>_<ok|no>. */
 (function(){
@@ -30,6 +31,8 @@ var PAIRS=[
 var LEVELS=[{id:'which'},{id:'word'},{id:'opposite'}];
 var ROUNDS=8;
 var IMG=function(w){ return '/games/opposites/img/'+w+'.webp'; };
+// words of other pairs a child can rightly call the opposite of the asked word: never a wrong option for it
+var CLASH={loud:['soft'],soft:['loud'],tall:['small'],small:['tall'],big:['short'],short:['big']};
 function partner(w){ for(var i=0;i<PAIRS.length;i++){ if(PAIRS[i][0]===w) return PAIRS[i][1]; if(PAIRS[i][1]===w) return PAIRS[i][0]; } return null; }
 function pairOf(w){ for(var i=0;i<PAIRS.length;i++) if(PAIRS[i].indexOf(w)>=0) return i; return -1; }
 
@@ -63,9 +66,12 @@ function plan(lv){
     var p=PAIRS[pi], side=Math.random()<0.5?0:1, w=p[side], o=p[1-side];
     if(lv===0) return {pair:pi,word:w,answer:w,opts:shuffle([w,o])};
     if(lv===1) return {pair:pi,word:w,answer:w,opts:shuffle([w,o])};
-    // level 3: the opposite + one word from each of two other pairs (never both sides of one pair)
-    var others=shuffle(PAIRS.map(function(q,i){ return i; }).filter(function(i){ return i!==pi; })).slice(0,2)
-      .map(function(i){ return PAIRS[i][Math.random()<0.5?0:1]; });
+    // level 3: the opposite + one word from each of two other pairs (never both sides of one pair, never a CLASH word)
+    var others=[];
+    shuffle(PAIRS.map(function(q,i){ return i; }).filter(function(i){ return i!==pi; })).forEach(function(i){
+      var can=PAIRS[i].filter(function(x){ return (CLASH[w]||[]).indexOf(x)<0; });
+      if(others.length<2&&can.length) others.push(can[Math.floor(Math.random()*can.length)]);
+    });
     return {pair:pi,word:w,answer:o,opts:shuffle([o].concat(others))};
   });
 }
@@ -217,7 +223,7 @@ window.OPP={
     get state(){ return S; },
     get round(){ return S.rounds[S.round]||null; },
     get roundKey(){ var r=S.rounds[S.round]; return (r&&document.getElementById('menu').hidden)?S.lvl+':'+S.round:''; },
-    partner:partner, pairOf:pairOf,
+    partner:partner, pairOf:pairOf, CLASH:CLASH,
     plan:function(lvl){ return plan(lvl); },
     startLevel:function(lvl){ roundId++; startLevel(lvl); },   // phone-fit test: each level's own layout
     redraw:function(){ roundId++; renderRound(); },
