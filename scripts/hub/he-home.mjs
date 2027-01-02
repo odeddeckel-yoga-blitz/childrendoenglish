@@ -9,6 +9,7 @@ import { FIRST_READING_PATH, FIRST_READING_UI } from '../../src/data/firstReadin
 import { DECODABLE_READERS } from '../../src/data/decodableReaders.js';
 import { hubPage, esc, heb, breadcrumbLd, faqLd } from './shell.mjs';
 import { homeBody } from './home.mjs';
+import { kdmHeLine } from '../kdm-he-links.mjs';
 
 const TITLE = 'לימוד אנגלית לילדים בחינם | Children Do English - אוצר מילים, חידונים ומשחקים';
 const DESC = 'אפליקציה חינמית ללימוד אנגלית לילדים בגילאי 6-12. למעלה מ-500 מילים באנגלית עם תמונות, הגייה, משפטים ותרגום לעברית. ללא פרסומות, ללא רישום.';
@@ -40,7 +41,7 @@ const COMPUTER = 'האתר עובד ישר מהדפדפן — בלי להורי�
 /** ages: [{ slug, ages, grades }], names: Hebrew category names. */
 export function heHomePage(ctx, { ages, names, site }) {
   const cards = (list) => `<div class="links">${list.map(([href, name, line]) => `<a href="${href}"><b>${heb(name)}</b><small>${heb(line)}</small></a>`).join('')}</div>`;
-  const below = `<h2>אנגלית לילדים לפי גיל</h2>
+  const below = `${kdmHeLine()}<h2>אנגלית לילדים לפי גיל</h2>
 <div class="chips" style="margin-top:12px">${ages.map((a) => `<a class="chip" href="/he/english-games/${a.slug}/"><span>${heb(`גילאי ${a.ages}`)}</span>&nbsp;<small>(${esc(a.grades)})</small></a>`).join('')}</div>
 <h2>חומרים לכיתה ולבית</h2>
 ${cards([
