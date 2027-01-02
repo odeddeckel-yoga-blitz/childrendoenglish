@@ -15,7 +15,7 @@ const RM=(()=>{ try{ return matchMedia('(prefers-reduced-motion:reduce)').matche
 
 /* ---------- word bank: every one-word word of 3 to 8 letters in the full word list (../topic-words.js) ---------- */
 const CT=window.CDE_TOPICS;
-const WORDS=CT.spell('',3,8).filter((w,i,a)=>a.findIndex(x=>x.en===w.en)===i).map(w=>({id:w.id,en:w.en,he:w.he,es:w.es,t:w.t}));
+const WORDS=CT.spell('',3,8).filter((w,i,a)=>a.findIndex(x=>x.en===w.en)===i).map(w=>({id:w.id,en:w.en,he:w.he,es:w.es,t:w.t,lv:w.lv}));
 
 /* Practice-ladder scoping (2026-10-07): ?words=id,id,... restricts the pool to
    the learner's current set. Guarded: falls back to the full catalog when the
@@ -35,10 +35,12 @@ const WORDS=CT.spell('',3,8).filter((w,i,a)=>a.findIndex(x=>x.en===w.en)===i).ma
   } catch(e) { /* never break the game */ }
 })();
 
-/* level → word pool: L1-2 three letters, L3-4 four, L5-6 five, L7-8 six+ (listen-only) */
+/* level → word pool: L1-2 three letters, L3-4 four, L5-6 five, L7 six, L8 six or seven (listen-only). The listen-only levels
+   take only words of word levels 1-2 (review 01-02: level 7 jumped to 6-8 letters, a quarter of them level-3 words such as
+   glacier or unicycle, with no photo and no meaning, all at once); one step at a time instead. */
 function poolFor(level){
-  const len=level<=2?3:level<=4?4:level<=6?5:6;
-  const fit=WORDS.filter(w=>len===6?w.en.length>=6:w.en.length===len);
+  const len=level<=2?3:level<=4?4:level<=6?5:6, most=level===8?7:len;
+  const fit=WORDS.filter(w=>len===6?w.en.length>=6&&w.en.length<=most&&w.lv<=2:w.en.length===len);
   /* a scoped ?words= set can have no word of this length: the game crashed at the start of the level
      (buildRound TypeError, 6 hits 11-24..12-21). Take the set's words closest in length instead. */
   return fit.length?fit:WORDS.slice().sort((a,b)=>Math.abs(a.en.length-len)-Math.abs(b.en.length-len)).slice(0,4);
@@ -186,7 +188,7 @@ function buildRound(){
   img.src='/images/'+S.word.id+'.webp';
   img.alt=listenOnly?'':('photo of '+S.word.en);
   $('heWord').textContent=(window.CDE_GLOSS?CDE_GLOSS(S.word):'');
-  $('heWord').style.display=(listenOnly||!$('heWord').textContent)?'none':'';
+  $('heWord').style.display=$('heWord').textContent?'':'none';   // the meaning stays in listen-only rounds too: it gives no letter
   renderSlots(); renderPad(); refreshForge();
   setStatus(listenOnly?CDE_IC('headphones')+' '+L10N('listenForge'):L10N('tapTiles'));
   updateHUD();
@@ -194,7 +196,7 @@ function buildRound(){
   const w=S.word;
   if(listenOnly&&window.cdeNoSound) window.cdeNoSound(()=>{
     if(S.word!==w||S.screen!=='play') return;
-    card.classList.remove('myst'); $('heWord').style.display=$('heWord').textContent?'':'none';
+    card.classList.remove('myst');
     if(!S.locked&&!S.wrongForges) setStatus(L10N('tapTiles'));
   });
   setTimeout(()=>{ if(S.screen==='play') say(S.word.en); },350);
