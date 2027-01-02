@@ -233,7 +233,8 @@ export const GAMES = {
     ...base, ask: '#app .ask, #app .teach-h', before: '#teachGo', trim: () => window.SP_LEVELS.splice(3), ready: () => window.SP_PAUSE(16000),
     key: () => `${document.querySelector('#app .hud-level')?.textContent}/${document.querySelectorAll('#app .dot.done, #app .dot.miss').length}`,
     right: () => { const w = (window.__plays.at(-1) || '').match(/pairs\/([\w-]+)\.mp3/), b = w && document.querySelector('#sayBtn') && document.querySelector(`#app .opt[data-word="${w[1]}"]`); return b && !document.querySelector('#app .opt.ok') ? [b] : []; },
-    wrong: () => { const w = (window.__plays.at(-1) || '').match(/pairs\/([\w-]+)\.mp3/); return w && document.querySelector('#sayBtn') && document.querySelector(`#app .opt[data-word="${w[1]}"]`) && !document.querySelector('#app .opt.ok') ? [...document.querySelectorAll('#app .opt')].filter((b) => b.dataset.word !== w[1]).slice(0, 1) : []; },
+    // the round after the first is another pair to meet: the walk goes through that screen (it was looked at and touched as the first one) to the question
+    wrong: () => { const go = document.querySelector('#teachGo'); if (go) { go.click(); return []; } const w = (window.__plays.at(-1) || '').match(/pairs\/([\w-]+)\.mp3/); return w && document.querySelector('#sayBtn') && document.querySelector(`#app .opt[data-word="${w[1]}"]`) && !document.querySelector('#app .opt.ok') ? [...document.querySelectorAll('#app .opt')].filter((b) => b.dataset.word !== w[1]).slice(0, 1) : []; },
   },
   // no start screen: the first round is the first screen, and hearing the order is the first thing to do
   'three-blue-cats': {
