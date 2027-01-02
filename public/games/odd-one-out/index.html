@@ -44,6 +44,11 @@
   .oo-card.shown .tag{display:block;}
   .say{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
   .oo-card.is-group .opt:not(.no){opacity:.8;}
+  /* from level 2 (01-02): the English word stands where the photo will be, below the speaker; the photo keeps its room and comes
+     with the answer (game.js byWord) */
+  .grid.by-word .oo-card:not(.shown) .opt{position:relative;}
+  .grid.by-word .oo-card:not(.shown) .opt img{visibility:hidden;}
+  .grid.by-word .oo-card:not(.shown) .opt .word{position:absolute;left:6px;right:6px;top:52px;bottom:6px;display:flex;align-items:center;justify-content:center;padding:0;font-size:clamp(22px,6.2vw,30px);line-height:1.1;}
   .feedback{min-height:24px;margin:10px 0 4px;}
   .feedback .reveal{display:inline-block;max-width:100%;}
   /* sticky: after a miss, Next is the only way on; if a short screen pushes it below the fold it sticks to the bottom
@@ -80,7 +85,7 @@
     <div class="pills"><span class="pill" dir="ltr" lang="en">cat · dog · cow · apple</span><span class="pill" dir="ltr" lang="en">pear · kiwi · mango · onion</span></div>
     <section class="about">
       <h2 style="font-size:15px;margin:0 0 4px;color:inherit;">Odd One Out</h2>
-      <p style="margin:0 0 4px;">A free "which one doesn't belong" game for kids learning English. Each round shows four pictures with their English words: three share a group and one doesn't. After the tap, the game names both groups ("3 animals, 1 food") so the child learns the group words too. Level 1 mixes far-apart groups, level 2 closer ones, and level 3 asks for finer sorting such as fruit or vegetables and farm or sea animals. Eight rounds per level.</p>
+      <p style="margin:0 0 4px;">A free "which one doesn't belong" game for kids learning English. Each round shows four pictures with their English words: three share a group and one doesn't. After the tap, the game names both groups ("3 animals, 1 food") so the child learns the group words too. Level 1 mixes far-apart groups, level 2 closer ones, and level 3 asks for finer sorting such as fruit or vegetables and farm or sea animals. From level 2 the cards show only the English words (each with its speaker) and the pictures come with the answer, so the child has to read or listen. Eight rounds per level.</p>
       <p style="margin:0;">No ads, no sign-up. Part of <a href="/">childrendoenglish.com</a>: free vocabulary games, flashcards and quizzes with Hebrew support.</p>
       <h3 style="font-size:14px;margin:12px 0 4px;color:inherit;">Questions parents ask</h3>
       <p style="margin:0 0 6px;"><b>How do you play Odd One Out?</b> Each round shows four pictures with their English words. Three belong to the same group and one does not. The child taps the one that doesn't belong, and the game then names both groups, for example "3 animals, 1 food".</p>
