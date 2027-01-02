@@ -36,6 +36,7 @@
         if (window.TM) return TM.S.free ? 12 : TM.S.lvl + 1;   // treasure-map: the same
         if (window.WI) return WI.S.free ? { ask: 10, listen: 11, tell: 12 }[WI.S.free] : WI.S.lvl + 1;   // who-is-it: 10-12 = the endless games
         if (window.WITW) return WITW.S.run ? 13 : WITW.S.lvl + 1;   // word-in-the-wall: 13 = walls without end
+        if (window.AI) return AI.S.free ? 12 : AI.S.lvl + 1;   // ask-it: the same
         if (window.GR) return GR.S.free ? 12 : GR.S.lvl + 1;   // the three grammar games: 12 = free play
         if (window.S && typeof S.lvl === 'number') return S.lvl + 1;   // letter-twins / read-it / sound-pairs (0-based)  (+ rhyme-time, missing-letter, picture-bingo)
       } catch (e) { /* game not up yet */ }

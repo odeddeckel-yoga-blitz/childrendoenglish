@@ -2,6 +2,7 @@
 // Made for Children Do English; the animals and things come from the same set as the Three Blue Cats game.
 import { child } from '../art/who-is-it.mjs';
 import { WHERE_ART } from '../art/grammar.mjs';
+import { ASK_ART } from '../art/ask-it.mjs';
 const K='#18203a',r=(x,y,w,h,q,f,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${t}/>`,c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`,l=(d,f,w)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,tx=(s,x,y,z,f)=>`<text x="${x}" y="${y}" font-family="Fredoka,sans-serif" font-weight="600" font-size="${z}" fill="${f}" text-anchor="middle">${s}</text>`;
 const face = (more, mouth, shirt = '#3f9bea') => `<ellipse cx="50" cy="46" rx="34" ry="34" fill="#5a3825"/><rect x="22" y="46" width="14" height="30" rx="7" fill="#5a3825"/><rect x="64" y="46" width="14" height="30" rx="7" fill="#5a3825"/><path d="M20 100 Q22 78 50 78 T80 100Z" fill="${shirt}"/><ellipse cx="50" cy="52" rx="25" ry="25" fill="#e9b48a"/><path d="M24 46 Q30 26 52 26 T76 46 Q60 44 50 36 Q42 46 24 46Z" fill="#5a3825"/>${more}${mouth}`;
 const eyes = c(41, 54, 3.4, K) + c(59, 54, 3.4, K);
@@ -14,6 +15,8 @@ const inner = (body) => body.replace('<svg ', '<svg style="overflow:hidden" ');
 export const ART = {
   // the grammar games: scenes of Where Is It?, a swap, yesterday and now
   catBox: inner(WHERE_ART['cat-in-box']), ballTable: inner(WHERE_ART['ball-under-table']), bookChair: inner(WHERE_ART['book-on-chair']),
+  // Ask It!: the three pictures of its start screen
+  askWho: ASK_ART.who, askWhere: inner(ASK_ART.where), askMany: ASK_ART['how-many'],
   swap: l('M18 42 Q24 18 50 18 Q68 18 78 32', '#8b6be0', 9) + p('M88 22 L84 48 L62 34Z', '#8b6be0') + l('M82 58 Q76 82 50 82 Q32 82 22 68', '#ff9533', 9) + p('M12 78 L16 52 L38 66Z', '#ff9533'),
   calBack: leaf('#8b6be0', l('M66 76 Q74 54 52 54 H36', K, 7) + p('M24 54 L42 42 V66Z', K)),
   calNow: leaf('#ec4a48', c(50, 65, 17, '#ffd23f') + c(50, 65, 7, K)),

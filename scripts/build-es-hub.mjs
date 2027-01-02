@@ -40,6 +40,7 @@ const GAME_ES = {
   'where-is-it': '¿Dónde está el gato? Lee la frase y busca la imagen: in, on, under, next to.',
   'pronoun-swap': 'Cambia las palabras por un pronombre: he, she, it, we, they.',
   'yesterday-i': '¿Ayer o ahora? Elige el verbo correcto: played, plays, was, were.',
+  'ask-it': 'Mira la respuesta y haz la pregunta: who, what, where, when, how many.',
 };
 
 export function buildEsHub({ SITE, distDir, writePage, escapeHtml, WORDS, collides, CATEGORIES, CATEGORY_NAMES_ES, ES_GLOSSES, GAMES, READINGS }) {

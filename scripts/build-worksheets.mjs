@@ -288,8 +288,11 @@ export function buildWorksheets({ SITE, distDir, publicDir, writePage, escapeHtm
 // game's own list (paper in public/games/<game>/items.js), each checked by scripts/grammar-gate.mjs; a fixed shuffle picks them,
 // so the answers always belong to the sheet and the three languages have the same sentences. A = circle the right word,
 // B = write the word. The English stays English on the Hebrew and Spanish sheets, what to do is in the language of the page.
-const GR_SEED = { 'where-is-it': 12, 'pronoun-swap': 5, 'yesterday-i': 7 };
-const grBank = (publicDir, game) => gameData(publicDir, `games/${game}/items.js`, 'GR_BANK');
+const GR_SEED = { 'where-is-it': 12, 'pronoun-swap': 5, 'yesterday-i': 7, 'ask-it': 1 };
+// a game whose sentences are not in items.js, and the words a sheet offers for task B
+const GR_FILE = { 'ask-it': 'core.js' };
+const GR_BOX = { 'where-is-it': 'in · on · under · next to · behind · between', 'ask-it': 'Who · What · Where · When · How many' };
+const grBank = (publicDir, game) => gameData(publicDir, `games/${game}/${GR_FILE[game] || 'items.js'}`, 'GR_BANK');
 const grScene = (publicDir, sc) => gameData(publicDir, 'games/where-is-it/scene.js', 'WI_SCENE')(sc);
 // n items of a list, seeded, with at least two different answers and never one sentence twice
 function grTake(items, n, seed) {
@@ -304,6 +307,7 @@ const GR_PLAN = {
   'where-is-it': { a: [['gap', 4], ['mix', 4]], b: [['gap', 2], ['mix', 2]], bKind: 'prep' },
   'pronoun-swap': { a: [['subject', 4], ['object', 4]], b: [['subject', 2], ['object', 2]], bKind: 'swap' },
   'yesterday-i': { a: [['ed', 4], ['was', 4]], b: [['spell', 4]], bKind: 'verb' },
+  'ask-it': { a: [['three', 4], ['five', 4]], b: [['three', 2], ['five', 2]], bKind: 'word' },
 };
 export function grammarWorksheetData(publicDir, game) {
   const bank = grBank(publicDir, game), plan = GR_PLAN[game], seed = GR_SEED[game];
@@ -341,7 +345,7 @@ export function grammarWorksheetHtml({ publicDir, game, T, esc }) {
   const row = (line) => (it) => `<li data-answer="${esc(it.a)}">${scene(it)}${E(line(it))}</li>`;
   const aItems = d.a.map(row((it) => `${it.mode === 'swap' ? underline(it) : gapped(it.s, blank)} ${choice(it.opts)}`)).join('');
   const bItems = d.b.map(row((it) => (d.bKind === 'swap' ? `${underline(it)} → ${esc(it.s).replace(esc(it.t), blank)}` : gapped(it.s, d.bKind === 'verb' ? `${blank} (${esc(it.v)})` : blank)))).join('');
-  const box = isScene ? `<p class="wordbox">${T.wordBox} ${E('in · on · under · next to · behind · between')}</p>` : '';
+  const box = GR_BOX[game] ? `<p class="wordbox">${T.wordBox} ${E(GR_BOX[game])}</p>` : '';
   const sheet = `<section class="gsheet" id="sheet" data-game="${game}">
 <span class="grade">${T.grade}</span>
 <h2>${T.sheet}</h2>

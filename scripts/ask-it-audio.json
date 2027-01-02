@@ -1,0 +1,1235 @@
+{
+ "voice": "en_GB-jenny_dioco-medium",
+ "clips": {
+  "what-is-on-the-table": {
+   "text": "What is on the table?",
+   "speed": 1.1,
+   "sha1": "3725c865e4c5e1c504f2cce2d6ba658fc6565d65",
+   "heard": true
+  },
+  "a-pizza": {
+   "text": "A pizza.",
+   "speed": 1.1,
+   "sha1": "df868f6e29d0fb5b98db540f6a8a8ca0bb1f7075",
+   "heard": true
+  },
+  "it-is-a-pizza": {
+   "text": "It is a pizza.",
+   "speed": 1.1,
+   "sha1": "22124f45c1fc890ed0ec093e54ef8b92e7073518",
+   "heard": true
+  },
+  "where-is-the-pizza": {
+   "text": "Where is the pizza?",
+   "speed": 1.1,
+   "sha1": "f4bbd980c02e3bee3bb769f4ff6c2491e77a67a8",
+   "heard": true
+  },
+  "on-the-table": {
+   "text": "On the table.",
+   "speed": 1.1,
+   "sha1": "16cc584442d6a9eb47d5b7b952a60a5f083797d6",
+   "heard": true
+  },
+  "where-are-the-pizzas": {
+   "text": "Where are the pizzas?",
+   "speed": 1.1,
+   "sha1": "c46ba4e40f290dee400533f118bc45bb2ce549c2",
+   "heard": true
+  },
+  "how-many-pizzas-are-there": {
+   "text": "How many pizzas are there?",
+   "speed": 1.1,
+   "sha1": "7d2a3af23268804b1b7501314d595a99c97c4764",
+   "heard": true
+  },
+  "two-pizzas": {
+   "text": "Two pizzas.",
+   "speed": 1.1,
+   "sha1": "94a822a53bd6f56ac23415e2122273794d90cb6b",
+   "heard": true
+  },
+  "there-are-two": {
+   "text": "There are two.",
+   "speed": 1.1,
+   "sha1": "3a35e6a87cf67e372f67577d32ce133b12417b33",
+   "heard": true
+  },
+  "how-many-pizzas-are-on-the-table": {
+   "text": "How many pizzas are on the table?",
+   "speed": 1.1,
+   "sha1": "08572e77df948adb587b79881ede0768b59f96f2",
+   "heard": true
+  },
+  "there-are-three-pizzas": {
+   "text": "There are three pizzas.",
+   "speed": 1.1,
+   "sha1": "47e12044655177a214096ae18b52d255a71b9a04",
+   "heard": true
+  },
+  "there-are-three": {
+   "text": "There are three.",
+   "speed": 1.1,
+   "sha1": "efa93dcde6a9ad7dc88d7ab06c6deb4a515e84ec",
+   "heard": true
+  },
+  "four-pizzas": {
+   "text": "Four pizzas.",
+   "speed": 1.1,
+   "sha1": "81c63a68efc2ec900eb65d632624ec15a746fb38",
+   "heard": true
+  },
+  "there-are-four": {
+   "text": "There are four.",
+   "speed": 1.1,
+   "sha1": "abe39dfe982b8cd6118d7815d2b796490c7610eb",
+   "heard": true
+  },
+  "five-pizzas": {
+   "text": "Five pizzas.",
+   "speed": 1.1,
+   "sha1": "43413ff00712a17f5973fdf08cb4dcdb5c9008da",
+   "heard": true
+  },
+  "there-are-five": {
+   "text": "There are five.",
+   "speed": 1.1,
+   "sha1": "875eb3ea325e0d8833549712b44a74f721d3b867",
+   "heard": true
+  },
+  "a-book": {
+   "text": "A book.",
+   "speed": 1.1,
+   "sha1": "442edbbb607a88e63ce1ee46cea578974de6d27c",
+   "heard": true
+  },
+  "a-red-book": {
+   "text": "A red book.",
+   "speed": 1.1,
+   "sha1": "4e7ba0c465e0d93e1788082c9b4595df5c650226",
+   "heard": true
+  },
+  "it-is-a-book": {
+   "text": "It is a book.",
+   "speed": 1.1,
+   "sha1": "c10adbe957ca068d099ce8906b07f7a8e5a1d417",
+   "heard": true
+  },
+  "where-is-the-book": {
+   "text": "Where is the book?",
+   "speed": 1.1,
+   "sha1": "9e3be82ab808dd0c89e92edb11a255ef675f3343",
+   "heard": true
+  },
+  "where-are-the-books": {
+   "text": "Where are the books?",
+   "speed": 1.1,
+   "sha1": "373238c2a66dcd44ebe38d60760d86de8830851f",
+   "heard": true
+  },
+  "how-many-books-are-there": {
+   "text": "How many books are there?",
+   "speed": 1.1,
+   "sha1": "8bfdf948bafbea4d30aae15dcf1505fc72605900",
+   "heard": true
+  },
+  "two-books": {
+   "text": "Two books.",
+   "speed": 1.1,
+   "sha1": "fe2df4b03d7702081ef03fa032a26cd194fe859d",
+   "heard": true
+  },
+  "how-many-books-are-on-the-table": {
+   "text": "How many books are on the table?",
+   "speed": 1.1,
+   "sha1": "8e447ef0eb520e6639b20b835cb63b6830ed2cc2",
+   "heard": true
+  },
+  "there-are-three-books": {
+   "text": "There are three books.",
+   "speed": 1.1,
+   "sha1": "80ed5a81d4d6b4e30282824d198635b008c14054",
+   "heard": true
+  },
+  "four-books": {
+   "text": "Four books.",
+   "speed": 1.1,
+   "sha1": "74c9c99b6ba3f30d7891e5315c19d662f887dd42",
+   "heard": true
+  },
+  "five-books": {
+   "text": "Five books.",
+   "speed": 1.1,
+   "sha1": "1099c1661e782dcfd9016a201b0adf5c7f525829",
+   "heard": true
+  },
+  "a-blue-book": {
+   "text": "A blue book.",
+   "speed": 1.1,
+   "sha1": "ead2669eaa71068b313a3a486ae1c26e0b5f2f68",
+   "heard": true
+  },
+  "a-green-book": {
+   "text": "A green book.",
+   "speed": 1.1,
+   "sha1": "eebd6fb63a993bc819fa551b1138784331136d42",
+   "heard": true
+  },
+  "an-apple": {
+   "text": "An apple.",
+   "speed": 1.1,
+   "sha1": "6bc7105f345d03a0e47f054095237ba31e0b6643",
+   "heard": true
+  },
+  "a-red-apple": {
+   "text": "A red apple.",
+   "speed": 1.1,
+   "sha1": "0ee4e92facea95482c2b5226f72c81cd0d637a24",
+   "heard": true
+  },
+  "it-is-an-apple": {
+   "text": "It is an apple.",
+   "speed": 1.1,
+   "sha1": "99d43d92a38a47b1f6f2c51a636dad1d7c014e18",
+   "heard": true
+  },
+  "where-is-the-apple": {
+   "text": "Where is the apple?",
+   "speed": 1.1,
+   "sha1": "601dccfdb938f9515feb27f091cd9935679dc6cf",
+   "heard": true
+  },
+  "where-are-the-apples": {
+   "text": "Where are the apples?",
+   "speed": 1.1,
+   "sha1": "c6db974ed858945edeaaaed9c0ed5499d633d06a",
+   "heard": true
+  },
+  "how-many-apples-are-there": {
+   "text": "How many apples are there?",
+   "speed": 1.1,
+   "sha1": "ce081e205c83ea7500c5857cb19adf819267f84b",
+   "heard": true
+  },
+  "two-apples": {
+   "text": "Two apples.",
+   "speed": 1.1,
+   "sha1": "93cf41e57bb51f3ccfb75983a2f9dc4c58bed4ca",
+   "heard": true
+  },
+  "how-many-apples-are-on-the-table": {
+   "text": "How many apples are on the table?",
+   "speed": 1.1,
+   "sha1": "383e90edc1c4369f057e7da2df942070e56bf117",
+   "heard": true
+  },
+  "there-are-three-apples": {
+   "text": "There are three apples.",
+   "speed": 1.1,
+   "sha1": "e589f239721a22e9e73652edd09fa864bcfe9673",
+   "heard": true
+  },
+  "four-apples": {
+   "text": "Four apples.",
+   "speed": 1.1,
+   "sha1": "8017ba82a17c14952af5bd30e2a0e02551e5a0a3",
+   "heard": true
+  },
+  "five-apples": {
+   "text": "Five apples.",
+   "speed": 1.1,
+   "sha1": "1d8f27eec4905ee50e3893c8ee522abdfa144708",
+   "heard": true
+  },
+  "a-green-apple": {
+   "text": "A green apple.",
+   "speed": 1.1,
+   "sha1": "1da6c3389f9f334917c5803d294b0905d4bb4845",
+   "heard": true
+  },
+  "a-hat": {
+   "text": "A hat.",
+   "speed": 1.0,
+   "sha1": "d7a4aaf78f4f9f6ecbbdf7e9993f40dd9989eb04",
+   "heard": true
+  },
+  "a-red-hat": {
+   "text": "A red hat.",
+   "speed": 1.1,
+   "sha1": "2e794f3b319f8a9ca663faaa60e4bc0eedb01fb6",
+   "heard": true
+  },
+  "it-is-a-hat": {
+   "text": "It is a hat.",
+   "speed": 1.1,
+   "sha1": "ebce22d8b28234c95ee2a482ebc8b8b1df453880",
+   "heard": true
+  },
+  "where-is-the-hat": {
+   "text": "Where is the hat?",
+   "speed": 1.0,
+   "sha1": "e79d890c428e065e213ad8a1e3ca33c79a1ab5bb",
+   "heard": true
+  },
+  "where-are-the-hats": {
+   "text": "Where are the hats?",
+   "speed": 1.1,
+   "sha1": "b2ec9f13a0d778e9c4c118cacee4f486156ba236",
+   "heard": true
+  },
+  "how-many-hats-are-there": {
+   "text": "How many hats are there?",
+   "speed": 1.1,
+   "sha1": "600081b3eebcdec668936aeff4b3a8a13015367e",
+   "heard": true
+  },
+  "two-hats": {
+   "text": "Two hats.",
+   "speed": 1.1,
+   "sha1": "1e7d123a0f6a767f8b1f85c546aa97e23209a5c7",
+   "heard": true
+  },
+  "how-many-hats-are-on-the-table": {
+   "text": "How many hats are on the table?",
+   "speed": 1.1,
+   "sha1": "520d8bd26f7374c595de90d5c9ae20a33d0e50ab",
+   "heard": true
+  },
+  "there-are-three-hats": {
+   "text": "There are three hats.",
+   "speed": 1.1,
+   "sha1": "99a10cd93323810ca8cd87649e427ea7d452fbd8",
+   "heard": true
+  },
+  "four-hats": {
+   "text": "Four hats.",
+   "speed": 1.1,
+   "sha1": "319dfe6795a90c1de07cb485ad76d2893821ef33",
+   "heard": true
+  },
+  "five-hats": {
+   "text": "Five hats.",
+   "speed": 1.1,
+   "sha1": "35fc2b81f078583e023e5ae2467358200e91fc53",
+   "heard": true
+  },
+  "a-blue-hat": {
+   "text": "A blue hat.",
+   "speed": 1.15,
+   "sha1": "bf4b8bba5e855d7d68cb319a12243b62173a2a75",
+   "heard": true
+  },
+  "a-green-hat": {
+   "text": "A green hat.",
+   "speed": 1.1,
+   "sha1": "64997bfd2702d8518623603dd5c5cabf0111490c",
+   "heard": true
+  },
+  "a-cake": {
+   "text": "A cake.",
+   "speed": 1.1,
+   "sha1": "a077795106d1cb451c5ea621c294db8048fb0fd0",
+   "heard": true
+  },
+  "it-is-a-cake": {
+   "text": "It is a cake.",
+   "speed": 1.1,
+   "sha1": "428448c3fc92a22d8f43215a3e1f71df80e91d66",
+   "heard": true
+  },
+  "where-is-the-cake": {
+   "text": "Where is the cake?",
+   "speed": 1.1,
+   "sha1": "9cf55fc8d6f22ece6b79fb9a4fce24e2daeab815",
+   "heard": true
+  },
+  "where-are-the-cakes": {
+   "text": "Where are the cakes?",
+   "speed": 1.1,
+   "sha1": "2c73997d52175be6fb0eb99a7dadb76bec648053",
+   "heard": true
+  },
+  "how-many-cakes-are-there": {
+   "text": "How many cakes are there?",
+   "speed": 1.1,
+   "sha1": "c5f52af0690c331e097f8cf592696dc20f991f73",
+   "heard": true
+  },
+  "two-cakes": {
+   "text": "Two cakes.",
+   "speed": 1.1,
+   "sha1": "c9d5f668ddab0dc0bb4d084c52ac681a63f0abd6",
+   "heard": true
+  },
+  "how-many-cakes-are-on-the-table": {
+   "text": "How many cakes are on the table?",
+   "speed": 1.1,
+   "sha1": "00137d8607b55aaf1ba8c5ed260af5ce9c0f953c",
+   "heard": true
+  },
+  "there-are-three-cakes": {
+   "text": "There are three cakes.",
+   "speed": 1.1,
+   "sha1": "611982a9b9e76787482cfb309523d159802c7492",
+   "heard": true
+  },
+  "four-cakes": {
+   "text": "Four cakes.",
+   "speed": 1.1,
+   "sha1": "849101ea862f304240fa15ee9d0fd48d9b3e3970",
+   "heard": true
+  },
+  "five-cakes": {
+   "text": "Five cakes.",
+   "speed": 1.1,
+   "sha1": "4cc537915cdcd0dfe2349c355d9dea065632fa49",
+   "heard": true
+  },
+  "a-car": {
+   "text": "A car.",
+   "speed": 1.1,
+   "sha1": "e387287c3be072675d7d260d4a26c2c0dad63d15",
+   "heard": true
+  },
+  "a-red-car": {
+   "text": "A red car.",
+   "speed": 1.1,
+   "sha1": "500c102b3b7adb25ef641b360fbf2683eed5cb0d",
+   "heard": true
+  },
+  "it-is-a-car": {
+   "text": "It is a car.",
+   "speed": 1.1,
+   "sha1": "dcf52ac7922dac20bcf8affd8ec26831a3e7ff24",
+   "heard": true
+  },
+  "where-is-the-car": {
+   "text": "Where is the car?",
+   "speed": 1.1,
+   "sha1": "980f7712ec0380c4e50b6f5abf20fa2950a5fa8f",
+   "heard": true
+  },
+  "where-are-the-cars": {
+   "text": "Where are the cars?",
+   "speed": 1.1,
+   "sha1": "f47cabbaf639a053bfd134316af18466f4be3dbe",
+   "heard": true
+  },
+  "how-many-cars-are-there": {
+   "text": "How many cars are there?",
+   "speed": 1.1,
+   "sha1": "7805f94bc33078bbbdff009c9d9cea6f2d459c01",
+   "heard": true
+  },
+  "two-cars": {
+   "text": "Two cars.",
+   "speed": 1.1,
+   "sha1": "6369d9338e68c07495a6ba348daa8d3f666b608e",
+   "heard": true
+  },
+  "how-many-cars-are-on-the-table": {
+   "text": "How many cars are on the table?",
+   "speed": 1.1,
+   "sha1": "bcc3d46157d3301c044ef0634e4bb981456db198",
+   "heard": true
+  },
+  "there-are-three-cars": {
+   "text": "There are three cars.",
+   "speed": 1.1,
+   "sha1": "63e78aebcb38b978e1c9d082e6acf4d32c5b2d0c",
+   "heard": true
+  },
+  "four-cars": {
+   "text": "Four cars.",
+   "speed": 1.1,
+   "sha1": "1570a6bd6c8053bda9652e01c6d2e5ec09f4b20c",
+   "heard": true
+  },
+  "five-cars": {
+   "text": "Five cars.",
+   "speed": 1.1,
+   "sha1": "010176af002259c8307bfc0ef874046eaaa6be9b",
+   "heard": true
+  },
+  "a-blue-car": {
+   "text": "A blue car.",
+   "speed": 1.1,
+   "sha1": "d239549dd114afcf51ce794f8d2a21dc19156625",
+   "heard": true
+  },
+  "a-green-car": {
+   "text": "A green car.",
+   "speed": 1.1,
+   "sha1": "3d34b9192ba0b7233f90899a7a66cd91f8904417",
+   "heard": true
+  },
+  "a-banana": {
+   "text": "A banana.",
+   "speed": 1.15,
+   "sha1": "f812b68308244fdb9bb84f401049bc86ae285744",
+   "heard": true
+  },
+  "it-is-a-banana": {
+   "text": "It is a banana.",
+   "speed": 1.1,
+   "sha1": "2230c953b4310c8de53735699d1827ea6d5faf1e",
+   "heard": true
+  },
+  "where-is-the-banana": {
+   "text": "Where is the banana?",
+   "speed": 1.1,
+   "sha1": "b91b45acf47faf05f266c16114137a5821a60c99",
+   "heard": true
+  },
+  "where-are-the-bananas": {
+   "text": "Where are the bananas?",
+   "speed": 1.1,
+   "sha1": "380d614dbd3adba55b84efed65ea5c014333aa29",
+   "heard": true
+  },
+  "how-many-bananas-are-there": {
+   "text": "How many bananas are there?",
+   "speed": 1.1,
+   "sha1": "b8a7fc8a864480862a299db826e97893fd58081e",
+   "heard": true
+  },
+  "two-bananas": {
+   "text": "Two bananas.",
+   "speed": 1.15,
+   "sha1": "4beec9fbbfea8813dfd9983f19afacee7698fec5",
+   "heard": true
+  },
+  "how-many-bananas-are-on-the-table": {
+   "text": "How many bananas are on the table?",
+   "speed": 1.1,
+   "sha1": "a2e85a39057e4ee2a0b6d026ea21af31148e689f",
+   "heard": true
+  },
+  "there-are-three-bananas": {
+   "text": "There are three bananas.",
+   "speed": 1.1,
+   "sha1": "49145e857e3fbcc8a0c83761b3eb1f37223860e2",
+   "heard": true
+  },
+  "four-bananas": {
+   "text": "Four bananas.",
+   "speed": 1.1,
+   "sha1": "ce8ee8cd5cc8b1eda81e0defb65561a58952b3ea",
+   "heard": true
+  },
+  "five-bananas": {
+   "text": "Five bananas.",
+   "speed": 1.1,
+   "sha1": "76ba9ce5d000184334d2d6a4eb1f0a07f681ce5a",
+   "heard": true
+  },
+  "a-flower": {
+   "text": "A flower.",
+   "speed": 1.1,
+   "sha1": "76e8aeb30b207a0134629692d572c6a5719f8502",
+   "heard": true
+  },
+  "a-red-flower": {
+   "text": "A red flower.",
+   "speed": 1.1,
+   "sha1": "c9ce06609fef4a07e56b67ee8b2570940e93fa44",
+   "heard": true
+  },
+  "it-is-a-flower": {
+   "text": "It is a flower.",
+   "speed": 1.1,
+   "sha1": "eb3a81fd1854e0478718a891925a62645c20bbc7",
+   "heard": true
+  },
+  "where-is-the-flower": {
+   "text": "Where is the flower?",
+   "speed": 1.1,
+   "sha1": "c7c34e8b766c751d36151fb0eda2c58af9e88122",
+   "heard": true
+  },
+  "where-are-the-flowers": {
+   "text": "Where are the flowers?",
+   "speed": 1.1,
+   "sha1": "7bf5845f8076652e93ce4745ba90e0e6917b00ca",
+   "heard": true
+  },
+  "how-many-flowers-are-there": {
+   "text": "How many flowers are there?",
+   "speed": 1.1,
+   "sha1": "5cd4157c822301c64da5eecf5f0d10553c44d27a",
+   "heard": true
+  },
+  "two-flowers": {
+   "text": "Two flowers.",
+   "speed": 1.1,
+   "sha1": "2b922196874ce60f4cfac69f7200cdeecf3fbbf8",
+   "heard": true
+  },
+  "how-many-flowers-are-on-the-table": {
+   "text": "How many flowers are on the table?",
+   "speed": 1.1,
+   "sha1": "91c1de92356069150e4a9cc9a8cd44390085c880",
+   "heard": true
+  },
+  "there-are-three-flowers": {
+   "text": "There are three flowers.",
+   "speed": 1.1,
+   "sha1": "e44b25b354ca0744431fef07c216a37b88256751",
+   "heard": true
+  },
+  "four-flowers": {
+   "text": "Four flowers.",
+   "speed": 1.1,
+   "sha1": "c677e9c3e0f33ed785545de17ded90aca7c8a07b",
+   "heard": true
+  },
+  "five-flowers": {
+   "text": "Five flowers.",
+   "speed": 1.1,
+   "sha1": "e42a5722ba8b3c8e41a8e0d8f5a4f04636d6d5b1",
+   "heard": true
+  },
+  "a-blue-flower": {
+   "text": "A blue flower.",
+   "speed": 1.1,
+   "sha1": "d2bbde59cf060ce1af5a9c2d834d3b692e895553",
+   "heard": true
+  },
+  "what-is-under-the-table": {
+   "text": "What is under the table?",
+   "speed": 1.1,
+   "sha1": "9160cf0002b71cd4e52a6e0963c783064b3818c7",
+   "heard": true
+  },
+  "under-the-table": {
+   "text": "Under the table.",
+   "speed": 1.1,
+   "sha1": "67756ad0e662d285b6c46618e61738187208f30f",
+   "heard": true
+  },
+  "how-many-pizzas-are-under-the-table": {
+   "text": "How many pizzas are under the table?",
+   "speed": 1.1,
+   "sha1": "d6707507975a313b8f625261b8e0d260ed1a0a8a",
+   "heard": true
+  },
+  "how-many-books-are-under-the-table": {
+   "text": "How many books are under the table?",
+   "speed": 1.1,
+   "sha1": "390f829734fb9559961e7bece762b687e89e6b41",
+   "heard": true
+  },
+  "how-many-apples-are-under-the-table": {
+   "text": "How many apples are under the table?",
+   "speed": 1.1,
+   "sha1": "b6d9a68da62db86f562e16ad5c266b66bb069e23",
+   "heard": true
+  },
+  "how-many-hats-are-under-the-table": {
+   "text": "How many hats are under the table?",
+   "speed": 1.1,
+   "sha1": "7af585928f09995282ec79ba5192df1b1789e527",
+   "heard": true
+  },
+  "how-many-cakes-are-under-the-table": {
+   "text": "How many cakes are under the table?",
+   "speed": 1.1,
+   "sha1": "4115276e84ba5a608d5e97f16aae70c4293e619e",
+   "heard": true
+  },
+  "how-many-cars-are-under-the-table": {
+   "text": "How many cars are under the table?",
+   "speed": 1.1,
+   "sha1": "55fa158771739d311a8462c8770c9c5551270026",
+   "heard": true
+  },
+  "how-many-bananas-are-under-the-table": {
+   "text": "How many bananas are under the table?",
+   "speed": 1.1,
+   "sha1": "37f165f7d2b9f0e22eecb7ce738fffccd56f63f1",
+   "heard": true
+  },
+  "how-many-flowers-are-under-the-table": {
+   "text": "How many flowers are under the table?",
+   "speed": 1.1,
+   "sha1": "62cf21a624c2a33c9ce12f4cf1f621a256c34429",
+   "heard": true
+  },
+  "what-is-next-to-the-table": {
+   "text": "What is next to the table?",
+   "speed": 1.0,
+   "sha1": "b6ef8e08884133929c1dc45f439c6e5eda01393c",
+   "heard": true
+  },
+  "next-to-the-table": {
+   "text": "Next to the table.",
+   "speed": 1.1,
+   "sha1": "dde6d3b0c7a741eb5060f7bcb2e6e685274ecd02",
+   "heard": true
+  },
+  "how-many-pizzas-are-next-to-the-table": {
+   "text": "How many pizzas are next to the table?",
+   "speed": 1.1,
+   "sha1": "6b3ba73cd1b4e535855c6935d540448da012b1d1",
+   "heard": true
+  },
+  "how-many-books-are-next-to-the-table": {
+   "text": "How many books are next to the table?",
+   "speed": 1.1,
+   "sha1": "e4822b99e84bb4e1c7b0b01fdf44abfe18e133f2",
+   "heard": true
+  },
+  "how-many-apples-are-next-to-the-table": {
+   "text": "How many apples are next to the table?",
+   "speed": 1.1,
+   "sha1": "30b9835009b027525b3d94f020b92b28e167a5c6",
+   "heard": true
+  },
+  "how-many-hats-are-next-to-the-table": {
+   "text": "How many hats are next to the table?",
+   "speed": 1.1,
+   "sha1": "39aeba95787c0af891146f33c2a96ef373a5042f",
+   "heard": true
+  },
+  "how-many-cakes-are-next-to-the-table": {
+   "text": "How many cakes are next to the table?",
+   "speed": 1.1,
+   "sha1": "c41e5bcec841badee67351420f6f339568778ce1",
+   "heard": true
+  },
+  "how-many-cars-are-next-to-the-table": {
+   "text": "How many cars are next to the table?",
+   "speed": 1.1,
+   "sha1": "7bd76629719dc8e95823dda1cc1a3fada134692d",
+   "heard": true
+  },
+  "how-many-bananas-are-next-to-the-table": {
+   "text": "How many bananas are next to the table?",
+   "speed": 1.1,
+   "sha1": "f3512fdfb703f5db70315fe7b0f113607c122a19",
+   "heard": true
+  },
+  "how-many-flowers-are-next-to-the-table": {
+   "text": "How many flowers are next to the table?",
+   "speed": 1.1,
+   "sha1": "66ff02b7d7f50943d2169ccf6b8220839f540a9e",
+   "heard": true
+  },
+  "what-is-on-the-bed": {
+   "text": "What is on the bed?",
+   "speed": 1.1,
+   "sha1": "9a14b1dfee854c5b4fe3ec63a05292ee2f24ea23",
+   "heard": true
+  },
+  "on-the-bed": {
+   "text": "On the bed.",
+   "speed": 1.1,
+   "sha1": "ab8e5a5eea6eef302158f1160815cd2dd7df233f",
+   "heard": true
+  },
+  "how-many-pizzas-are-on-the-bed": {
+   "text": "How many pizzas are on the bed?",
+   "speed": 1.1,
+   "sha1": "c569ebed2c7d869b456df0bee97f0a3ae2b700ba",
+   "heard": true
+  },
+  "how-many-books-are-on-the-bed": {
+   "text": "How many books are on the bed?",
+   "speed": 1.1,
+   "sha1": "824e8dfae74083644fec5739f4f29b62ae4fd96f",
+   "heard": true
+  },
+  "how-many-apples-are-on-the-bed": {
+   "text": "How many apples are on the bed?",
+   "speed": 1.1,
+   "sha1": "e126a6b0e80e8dbad2f77b64fa51710033a06829",
+   "heard": true
+  },
+  "how-many-hats-are-on-the-bed": {
+   "text": "How many hats are on the bed?",
+   "speed": 1.1,
+   "sha1": "d468e767de3251d4682a3ccc1d1e4cbec6ab7623",
+   "heard": true
+  },
+  "how-many-cakes-are-on-the-bed": {
+   "text": "How many cakes are on the bed?",
+   "speed": 1.1,
+   "sha1": "cf79e2637946959f25a8ba57a4aa7215abb594f1",
+   "heard": true
+  },
+  "how-many-cars-are-on-the-bed": {
+   "text": "How many cars are on the bed?",
+   "speed": 1.1,
+   "sha1": "ce6226c00d92c66b5de9ad16faf0c879a3e0be3c",
+   "heard": true
+  },
+  "how-many-bananas-are-on-the-bed": {
+   "text": "How many bananas are on the bed?",
+   "speed": 1.1,
+   "sha1": "3dc8549d3432bc2bb0fa3bc91cc36b5a11c5f688",
+   "heard": true
+  },
+  "how-many-flowers-are-on-the-bed": {
+   "text": "How many flowers are on the bed?",
+   "speed": 1.1,
+   "sha1": "910bdc658331e2da11c7ff7a9a4f564374986fd6",
+   "heard": true
+  },
+  "what-is-next-to-the-bed": {
+   "text": "What is next to the bed?",
+   "speed": 1.1,
+   "sha1": "0cf60b87bc2222b673c6876843963f6154552a77",
+   "heard": true
+  },
+  "next-to-the-bed": {
+   "text": "Next to the bed.",
+   "speed": 1.1,
+   "sha1": "831a0960434ffd207d5fdcfa4f73f6e70de217da",
+   "heard": true
+  },
+  "how-many-pizzas-are-next-to-the-bed": {
+   "text": "How many pizzas are next to the bed?",
+   "speed": 1.15,
+   "sha1": "a99af027e99417c86a539f171165df63216fb414",
+   "heard": true
+  },
+  "how-many-books-are-next-to-the-bed": {
+   "text": "How many books are next to the bed?",
+   "speed": 1.1,
+   "sha1": "60eef6b7b3c332e376d803d5922d50eb3dd6d7ce",
+   "heard": true
+  },
+  "how-many-apples-are-next-to-the-bed": {
+   "text": "How many apples are next to the bed?",
+   "speed": 1.1,
+   "sha1": "f4ee122aabb6b07f2536aa8b8c8c6c3933694658",
+   "heard": true
+  },
+  "how-many-hats-are-next-to-the-bed": {
+   "text": "How many hats are next to the bed?",
+   "speed": 1.1,
+   "sha1": "1839629762c8322b95e807fb5042c71d12c0c8c4",
+   "heard": true
+  },
+  "how-many-cakes-are-next-to-the-bed": {
+   "text": "How many cakes are next to the bed?",
+   "speed": 1.1,
+   "sha1": "2e68796deb8cc71492507bd235ac4e2a16698636",
+   "heard": true
+  },
+  "how-many-cars-are-next-to-the-bed": {
+   "text": "How many cars are next to the bed?",
+   "speed": 1.1,
+   "sha1": "d71bd7a7b2164d836cb5ca15a2d86d990a09a014",
+   "heard": true
+  },
+  "how-many-bananas-are-next-to-the-bed": {
+   "text": "How many bananas are next to the bed?",
+   "speed": 1.1,
+   "sha1": "1857e370a8aa379dedcae7f5f69fe46ee8b7d42f",
+   "heard": true
+  },
+  "how-many-flowers-are-next-to-the-bed": {
+   "text": "How many flowers are next to the bed?",
+   "speed": 1.1,
+   "sha1": "103b50841de1c02e0cc8a3c244197abd808694e4",
+   "heard": true
+  },
+  "what-is-in-the-box": {
+   "text": "What is in the box?",
+   "speed": 1.1,
+   "sha1": "626df9b880f8fffeaffa0f45d39b65e94770c31b",
+   "heard": true
+  },
+  "in-the-box": {
+   "text": "In the box.",
+   "speed": 1.1,
+   "sha1": "5322f8223c56c0c34617c5de201c97afdc03c531",
+   "heard": true
+  },
+  "how-many-pizzas-are-in-the-box": {
+   "text": "How many pizzas are in the box?",
+   "speed": 1.1,
+   "sha1": "92b91cc64cf379f4c952b52052f263d7243a4ae8",
+   "heard": true
+  },
+  "how-many-books-are-in-the-box": {
+   "text": "How many books are in the box?",
+   "speed": 1.1,
+   "sha1": "b3d416bf539555a570fa2816b72f48bbd6605471",
+   "heard": true
+  },
+  "how-many-apples-are-in-the-box": {
+   "text": "How many apples are in the box?",
+   "speed": 1.1,
+   "sha1": "b0972f4eb4ab71ffc0a9c73afcd21cc123a88ac1",
+   "heard": true
+  },
+  "how-many-hats-are-in-the-box": {
+   "text": "How many hats are in the box?",
+   "speed": 1.1,
+   "sha1": "386244080dd094ead66f7381e76126b6bbcb3ccd",
+   "heard": true
+  },
+  "how-many-cakes-are-in-the-box": {
+   "text": "How many cakes are in the box?",
+   "speed": 1.1,
+   "sha1": "e8f8dd9750d663f16b0ba1df3d2b846950e288de",
+   "heard": true
+  },
+  "how-many-cars-are-in-the-box": {
+   "text": "How many cars are in the box?",
+   "speed": 1.1,
+   "sha1": "38fa70c7f7615d1493555be43f963ed17ef6d0e1",
+   "heard": true
+  },
+  "how-many-bananas-are-in-the-box": {
+   "text": "How many bananas are in the box?",
+   "speed": 1.1,
+   "sha1": "429e72f76b1dac5728fe90074404e6ba4b706cb9",
+   "heard": true
+  },
+  "how-many-flowers-are-in-the-box": {
+   "text": "How many flowers are in the box?",
+   "speed": 1.1,
+   "sha1": "7f0ef0590f84a7df4d1a67112998109027142872",
+   "heard": true
+  },
+  "what-is-next-to-the-box": {
+   "text": "What is next to the box?",
+   "speed": 1.1,
+   "sha1": "0db98c67c39105575a02b3245ae3ea88a707ba63",
+   "heard": true
+  },
+  "next-to-the-box": {
+   "text": "Next to the box.",
+   "speed": 1.1,
+   "sha1": "6a69245b13f59d02e0196eabd81c13c4a4cf0adf",
+   "heard": true
+  },
+  "how-many-pizzas-are-next-to-the-box": {
+   "text": "How many pizzas are next to the box?",
+   "speed": 1.1,
+   "sha1": "d0f6e5af7c04b46b6d2fb9c772e8f8105238749f",
+   "heard": true
+  },
+  "how-many-books-are-next-to-the-box": {
+   "text": "How many books are next to the box?",
+   "speed": 1.1,
+   "sha1": "1bb1093440ed1b9dcce33ccce396acfef35401d1",
+   "heard": true
+  },
+  "how-many-apples-are-next-to-the-box": {
+   "text": "How many apples are next to the box?",
+   "speed": 1.1,
+   "sha1": "40ab32cf6a7e79cef0277fe737b55342a29336e6",
+   "heard": true
+  },
+  "how-many-hats-are-next-to-the-box": {
+   "text": "How many hats are next to the box?",
+   "speed": 1.1,
+   "sha1": "cf08fe1325c9e4c1493686bb6934731f0a398765",
+   "heard": true
+  },
+  "how-many-cakes-are-next-to-the-box": {
+   "text": "How many cakes are next to the box?",
+   "speed": 1.1,
+   "sha1": "264a144af3f2b9b0bee4524b2296da919450a9c4",
+   "heard": true
+  },
+  "how-many-cars-are-next-to-the-box": {
+   "text": "How many cars are next to the box?",
+   "speed": 1.1,
+   "sha1": "0e4c834afba63ff72ce6a2fbf5509fa0372c7981",
+   "heard": true
+  },
+  "how-many-bananas-are-next-to-the-box": {
+   "text": "How many bananas are next to the box?",
+   "speed": 1.1,
+   "sha1": "3e533d54b93579072af1f132ed9ab1e862b939f3",
+   "heard": true
+  },
+  "how-many-flowers-are-next-to-the-box": {
+   "text": "How many flowers are next to the box?",
+   "speed": 1.1,
+   "sha1": "c1768a3c9873f5a8142e55c1f2c21fab3e449c47",
+   "heard": true
+  },
+  "who-is-next-to-the-table": {
+   "text": "Who is next to the table?",
+   "speed": 1.1,
+   "sha1": "5d6e6ac7ec8e184e259789648a5e4be06b8ea0d8",
+   "heard": true
+  },
+  "lily-is": {
+   "text": "Lily is.",
+   "speed": 1.1,
+   "sha1": "6a70d6bef8220218cbe73345e32364ec2f2d0594",
+   "heard": true
+  },
+  "it-is-lily": {
+   "text": "It is Lily.",
+   "speed": 1.1,
+   "sha1": "9e78b1e1a32f186dfff4412a0e8563e0bbce127f",
+   "heard": true
+  },
+  "who-is-happy": {
+   "text": "Who is happy?",
+   "speed": 1.1,
+   "sha1": "05d9383f8a31e66aeda84c822da696f27a3efa4e",
+   "heard": true
+  },
+  "where-is-lily": {
+   "text": "Where is Lily?",
+   "speed": 1.1,
+   "sha1": "167e4546976c140fe44d1affad8bbe826913fe73",
+   "heard": true
+  },
+  "who-is-sad": {
+   "text": "Who is sad?",
+   "speed": 1.15,
+   "sha1": "fb4939fdcced7768a4281388e4680a26ad18e026",
+   "heard": true
+  },
+  "who-is-tired": {
+   "text": "Who is tired?",
+   "speed": 1.1,
+   "sha1": "df1568d0cfbd736c781fdb651f2ef4bc70914b0c",
+   "heard": true
+  },
+  "who-is-angry": {
+   "text": "Who is angry?",
+   "speed": 1.1,
+   "sha1": "f93f50501a3ef06a01bc9ac893d332748a444604",
+   "heard": true
+  },
+  "who-is-surprised": {
+   "text": "Who is surprised?",
+   "speed": 1.1,
+   "sha1": "bac56d5efc4b880d09a907ecb614f8be6bae81ab",
+   "heard": true
+  },
+  "ben-is": {
+   "text": "Ben is.",
+   "speed": 1.1,
+   "sha1": "0d1ebc1c95fde95eb67f082e5cd52e1ff3c0176b",
+   "heard": true
+  },
+  "it-is-ben": {
+   "text": "It is Ben.",
+   "speed": 1.2,
+   "sha1": "a6bd6daffb5994138926284ba10c899128ebbc33",
+   "heard": true
+  },
+  "where-is-ben": {
+   "text": "Where is Ben?",
+   "speed": 1.1,
+   "sha1": "0dbde6622e151e28466f3c28269a0f709d0b1ba1",
+   "heard": true
+  },
+  "jane-is": {
+   "text": "Jane is.",
+   "speed": 1.1,
+   "sha1": "3e968b40b1c84a4a18242e0318e84d18e365d84c",
+   "heard": true
+  },
+  "it-is-jane": {
+   "text": "It is Jane.",
+   "speed": 1.1,
+   "sha1": "6c01a6814d514d942681f85fb2ef91307016d664",
+   "heard": true
+  },
+  "where-is-jane": {
+   "text": "Where is Jane?",
+   "speed": 1.1,
+   "sha1": "ae12b21261080d3306ae9aa214d6d99748962fb0",
+   "heard": true
+  },
+  "adam-is": {
+   "text": "Adam is.",
+   "speed": 1.1,
+   "sha1": "1cccb2e7124a5dead829f8bd8998c8e73f37d98b",
+   "heard": true
+  },
+  "it-is-adam": {
+   "text": "It is Adam.",
+   "speed": 1.1,
+   "sha1": "30261a637e6061a6305e45233a21c6ad4505a13d",
+   "heard": true
+  },
+  "where-is-adam": {
+   "text": "Where is Adam?",
+   "speed": 1.1,
+   "sha1": "a18eda806e4ad5a5f5f0c601f680f4d1993a1982",
+   "heard": true
+  },
+  "who-is-next-to-the-bed": {
+   "text": "Who is next to the bed?",
+   "speed": 1.1,
+   "sha1": "990cbc519ea2037948cc1e32cd58b39ab7b52191",
+   "heard": true
+  },
+  "who-is-next-to-the-box": {
+   "text": "Who is next to the box?",
+   "speed": 1.1,
+   "sha1": "c7637c821bac5d431ed8d901a4bf569972e86f27",
+   "heard": true
+  },
+  "where-is-the-party": {
+   "text": "Where is the party?",
+   "speed": 1.1,
+   "sha1": "344966cf47fbb000e227061b16359d160163b081",
+   "heard": true
+  },
+  "in-the-park": {
+   "text": "In the park.",
+   "speed": 1.1,
+   "sha1": "03fb51005b70e99e16fc40e5fe55a0a7570eca41",
+   "heard": true
+  },
+  "when-is-the-party": {
+   "text": "When is the party?",
+   "speed": 1.1,
+   "sha1": "dfdf21f4067c4db4bf1a28e6f9701a4472c0f994",
+   "heard": true
+  },
+  "on-sunday": {
+   "text": "On Sunday.",
+   "speed": 1.1,
+   "sha1": "1eb612254e09c0d9a82ac7dd2cd067d13ab19a1f",
+   "heard": true
+  },
+  "on-monday": {
+   "text": "On Monday.",
+   "speed": 1.1,
+   "sha1": "255d21580ec6cc5c6106b24a6e9d52a864dc47f8",
+   "heard": true
+  },
+  "on-tuesday": {
+   "text": "On Tuesday.",
+   "speed": 1.1,
+   "sha1": "ba73a737b98b3963c1bcd5592eedaddb83ef0d45",
+   "heard": true
+  },
+  "on-wednesday": {
+   "text": "On Wednesday.",
+   "speed": 1.1,
+   "sha1": "f90c41fecbda1e16916db6bd854c10b1bd33a33b",
+   "heard": true
+  },
+  "on-thursday": {
+   "text": "On Thursday.",
+   "speed": 1.1,
+   "sha1": "41783db0dc8948c40c54758676aa8390ae7fd818",
+   "heard": true
+  },
+  "on-friday": {
+   "text": "On Friday.",
+   "speed": 1.1,
+   "sha1": "063d128ef28fe4d9a339a070e4c66444372ad357",
+   "heard": true
+  },
+  "on-saturday": {
+   "text": "On Saturday.",
+   "speed": 1.1,
+   "sha1": "63469054ed15fc2420502e71205fe2b0416b7a4b",
+   "heard": true
+  },
+  "at-two-oclock": {
+   "text": "At two o'clock.",
+   "speed": 1.1,
+   "sha1": "8c671ffe44b87a0cdfb96c97fb18804dd2204813",
+   "heard": true
+  },
+  "at-three-oclock": {
+   "text": "At three o'clock.",
+   "speed": 1.1,
+   "sha1": "416a22f7fedafe61d7483b6d5880e007d634df5f",
+   "heard": true
+  },
+  "at-four-oclock": {
+   "text": "At four o'clock.",
+   "speed": 1.1,
+   "sha1": "5bcf4d05f67b8e5044dd01af9e11147e8234fa2b",
+   "heard": true
+  },
+  "at-five-oclock": {
+   "text": "At five o'clock.",
+   "speed": 1.1,
+   "sha1": "017585f121ee6f6df4a0400a72ce3a3d9e9abedd",
+   "heard": true
+  },
+  "at-six-oclock": {
+   "text": "At six o'clock.",
+   "speed": 1.1,
+   "sha1": "e603b299eea475df006b6dea1232acda4074f01b",
+   "heard": true
+  },
+  "at-the-beach": {
+   "text": "At the beach.",
+   "speed": 1.1,
+   "sha1": "91e151fed5d1c7ffbfe3442869435b030d651df4",
+   "heard": true
+  },
+  "at-home": {
+   "text": "At home.",
+   "speed": 1.1,
+   "sha1": "834365c8f8e345acce9ff56d6ca843e669864581",
+   "heard": true
+  },
+  "where-is-the-game": {
+   "text": "Where is the game?",
+   "speed": 1.1,
+   "sha1": "f62dfad53c39b788085dae55bb08a46a1d4634f8",
+   "heard": true
+  },
+  "when-is-the-game": {
+   "text": "When is the game?",
+   "speed": 1.1,
+   "sha1": "2add305273174ff39865b3793b45d2d8b16fd6a3",
+   "heard": true
+  },
+  "where-is-the-picnic": {
+   "text": "Where is the picnic?",
+   "speed": 1.1,
+   "sha1": "5be60c31f83e5a3e8de921839608a6b5410290fd",
+   "heard": true
+  },
+  "when-is-the-picnic": {
+   "text": "When is the picnic?",
+   "speed": 1.1,
+   "sha1": "857efc42ee8a236dfec71db291a9d88a3950eab3",
+   "heard": true
+  },
+  "who": {
+   "text": "Who?",
+   "speed": 1.15,
+   "sha1": "f0dbd222146ed4d10fffaa7dbacb824d59c31b9d",
+   "heard": true
+  },
+  "what": {
+   "text": "What?",
+   "speed": 1.1,
+   "sha1": "f115a4efe85cf43814220fb85e0fd5be8b232cd4",
+   "heard": true
+  },
+  "where": {
+   "text": "Where?",
+   "speed": 1.1,
+   "sha1": "4c086cf689778cab91cfcf4bf4691516d3c89574",
+   "heard": true
+  },
+  "when": {
+   "text": "When?",
+   "speed": 1.1,
+   "sha1": "6400e0103a6a1adc41132a148ebf5466d7de07b7",
+   "heard": true
+  },
+  "how-many": {
+   "text": "How many?",
+   "speed": 1.1,
+   "sha1": "b9f31d6b2dded4ed1d1b8650207d059e7b56eb5d",
+   "heard": true
+  }
+ }
+}
