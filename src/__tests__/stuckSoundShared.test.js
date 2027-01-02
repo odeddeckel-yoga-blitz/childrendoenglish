@@ -109,11 +109,13 @@ describe('Sound Pairs', () => {
   const play = () => { open('sound-pairs'); go(500); };
   const round = () => { $('#teachGo').click(); go(300); };
 
+  // since 01-02 the game opens with a pair to meet (one of five, both words said in turn), a miss says both words again by
+  // itself, and the next round comes without a tap
   it('stuck: the second word of "hear both" is asked for, at the start and after a wrong tap', () => {
-    mode = 'stuck'; play(); go(2600); expect(plays.map((c) => c.name)).toEqual(['pear', 'bear']);
+    mode = 'stuck'; play(); const met = [...document.querySelectorAll('#app .teach .opt')].map((c) => c.dataset.word); go(2600); expect(plays.map((c) => c.name)).toEqual(met);
     go(1000); expect(document.querySelectorAll('.pulse')).toHaveLength(0);
     round(); const w = target(), b = other(); b.click(); const n = plays.length; go(3000);
-    expect(plays.slice(n).map((c) => c.name)).toEqual([w, b.dataset.word]);
+    expect(plays.slice(n, n + 2).map((c) => c.name)).toEqual([w, b.dataset.word]);
   });
   it('stuck: the word stands there, a right tap by reading works, and what was read is not counted as heard', () => {
     mode = 'stuck'; play(); go(2600); round();
@@ -126,13 +128,16 @@ describe('Sound Pairs', () => {
     mode = 'stuck'; play(); round();   // on to the round after half a second
     other().click(); expect($('.opt.no')).not.toBeNull();
     go(2600); expect($('.opt.no')).toBeNull(); expect($('.opt.ok').dataset.word).toBe(plays[1].name);
-    for (let r = 0; r < 8; r++) { [...document.querySelectorAll('.row .next')].forEach((x) => x.click()); if ($('.score')) break; go(300); if (!$('.opt.ok')) document.querySelector(`#app .opt[data-word="${target()}"]`).click(); go(1000); }
-    expect($('.score').textContent).toContain('8 / 8');
+    // the rest of the level by reading: all ten rounds count as right, the one tapped wrong too
+    for (let r = 0; r < 400 && !$('.score'); r++) { if ($('#teachGo')) $('#teachGo').click(); else if ($('#written') && !$('.opt.ok')) document.querySelector(`#app .opt[data-word="${$('#written').textContent}"]`).click(); go(100); }
+    expect($('.score').textContent).toContain('10 / 10');
   });
   it('normal and slow line: nothing is written, a wrong tap is wrong, and both words are heard to the end', () => {
     for (const m of ['ok', 'slow']) {
       mode = m; plays = []; play(); go(8000); round(); go(4000); expect($('#written')).toBeNull();
-      other().click(); go(9000); expect($('.opt.no')).not.toBeNull(); expect(plays.every((c) => c.ended)).toBe(true); expect(plays.length).toBe(5); closeGame();
+      other().click(); go(400); expect($('.opt.no')).not.toBeNull();
+      for (let t = 0; t < 15000 && $('.opt.no'); t += 50) go(50);   // both words again, then on by itself: nothing is cut short for it
+      expect($('.opt.no')).toBeNull(); expect(plays.every((c) => c.ended)).toBe(true); expect(plays.length).toBe(5); closeGame(); vi.clearAllTimers();   // the game left behind would go on to its next pair
     }
   });
   it('recovery: the round after a clip that moved is only spoken again', () => {
