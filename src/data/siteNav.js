@@ -10,5 +10,5 @@ export const NAV_WORDS = {
 export const NAV = {
   en: { home: '/', links: [['/games/', 'navGames'], ['/games/#topics', 'navTopics'], ['/app?practice=mix', 'navLearn'], ['/teachers/', 'navTeachers']], other: ['/he/', 'he', 'עברית'] },
   he: { home: '/he/', links: [['/he/english-games/', 'navGames'], ['/he/english-games/#topics', 'navTopics'], ['/app?practice=mix&lang=he', 'navLearn'], ['/he/#teachers', 'navTeachers']], other: ['/', 'en', 'English'] },
-  es: { home: '/es/', links: [['/games/', 'navGames'], ['/printable-flashcards/spanish/', 'navCards']] },
+  es: { home: '/es/', links: [['/es/primaria/#games-h', 'navGames'], ['/printable-flashcards/spanish/', 'navCards']] },
 };
