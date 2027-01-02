@@ -8,7 +8,7 @@ export const AVATARS = [
   { id: 'cat', was: '\u{1F431}', en: 'cat', he: 'חתול', es: 'gato' },
   { id: 'lion', was: '\u{1F981}', en: 'lion', he: 'אריה', es: 'león' },
   { id: 'dog', was: '\u{1F436}', en: 'dog', he: 'כלב', es: 'perro' },
-  { id: 'unicorn', was: '\u{1F984}', en: 'unicorn', he: 'חד־קרן', es: 'unicornio' },
+  { id: 'unicorn', was: '\u{1F984}', en: 'unicorn', he: 'חד-קרן', es: 'unicornio' },
   { id: 'panda', was: '\u{1F43C}', en: 'panda', he: 'פנדה', es: 'panda' },
   { id: 'frog', was: '\u{1F438}', en: 'frog', he: 'צפרדע', es: 'rana' },
   { id: 'butterfly', was: '\u{1F98B}', en: 'butterfly', he: 'פרפר', es: 'mariposa' },

@@ -53,7 +53,7 @@ window.TBC_DATA = {
         { g: { thing: 'car', color: 'red' }, en: 'I want a red car.', he: 'אני רוצה מכונית אדומה.', es: 'Quiero un coche rojo.' },
         { g: { thing: 'cat', color: 'purple' }, en: 'I want a purple cat.', he: 'אני רוצה חתול סגול.', es: 'Quiero un gato morado.' },
         { g: { thing: 'apple', color: 'green' }, en: 'I want a green apple.', he: 'אני רוצה תפוח ירוק.', es: 'Quiero una manzana verde.' },
-        { g: { thing: 'unicorn', color: 'yellow' }, en: 'Can a unicorn be yellow?', he: 'חד־קרן יכול להיות צהוב?', es: '¿Un unicornio puede ser amarillo?' }
+        { g: { thing: 'unicorn', color: 'yellow' }, en: 'Can a unicorn be yellow?', he: 'חד-קרן יכול להיות צהוב?', es: '¿Un unicornio puede ser amarillo?' }
       ] },
     { id: 'numbers', scene: 'garden',
       thing: ['mouse', 'egg', 'cat', 'fish', 'frog', 'sheep'], color: ['red', 'blue', 'green', 'yellow'], num: ['one', 'two', 'three', 'four', 'five', 'ten'],
