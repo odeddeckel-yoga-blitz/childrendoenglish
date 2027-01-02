@@ -335,10 +335,20 @@ function tapTile(w){
   obey(w);
 }
 var over = false;   // the treasure is found: no more tiles for this map
+// He stands on the chest and nothing was told yet: the chest wiggles and "stop" glows once. Walked on past it: the chest
+// wiggles, and where no turn can bring him back the button that starts the way again glows.
+function onChest(){ return stage === 'map' && R.m === 'b' && cur === end() && !over; }
+function glow(e){ if(!e) return; e.classList.remove('hint'); void e.offsetWidth; e.classList.add('hint'); }
+function wiggle(){ var g = $('goal'); g.classList.remove('wig'); void g.offsetWidth; g.classList.add('wig'); }
+function cue(past){
+  if(wait.length || stage !== 'map' || R.m !== 'b' || over) return;
+  if(onChest()){ wiggle(); glow(document.querySelector('#tray .t[data-w="stop"]')); return; }
+  if(past){ wiggle(); if(!C.tiles(R).some(function(t){ return /^turn/.test(t); })) glow($('again')); }
+}
 function obey(w){
-  var c = C.obey(R.map, cur, face, w), c0 = cur, f0 = face; busy = true; over = false; clue(''); fade(false);
+  var c = C.obey(R.map, cur, face, w), c0 = cur, f0 = face, was = onChest(); busy = true; over = false; clue(''); fade(false); unhint();
   told.push(w); toldLine();
-  function ready(){ busy = false; if(wait.length) obey(wait.shift()); }
+  function ready(){ busy = false; if(wait.length) obey(wait.shift()); else cue(was && cur !== c0); }
   function sorry(text, keep){ wait = []; miss += keep ? 0 : 1; voice([wsrc(w), src(text)], function(){ later(function(){ if(miss >= MISSES){ redeal(); return; } clue(''); ready(); }, 500); }); later(function(){ clue(text, 0, true); }, 450); }
   if(!c.ok){ pir.classList.add('shrug'); later(function(){ pir.classList.remove('shrug'); }, 700); sorry(D.SAY[c.why], true); return; }
   if(w === 'stop'){
@@ -354,7 +364,7 @@ function obey(w){
   }
   voice([wsrc(w)]); tones([330], 'sine', .1, .08); moveTo(c.n, ready);
 }
-$('again').addEventListener('click', function(){ if(busy || !R.map || R.m !== 'b') return; hush(); clue(''); told = []; wait = []; cur = R.map.start; face = R.map.face; pose(); toldLine(); });
+$('again').addEventListener('click', function(){ if(busy || !R.map || R.m !== 'b') return; hush(); clue(''); unhint(); told = []; wait = []; cur = R.map.start; face = R.map.face; pose(); toldLine(); });
 
 // ---- the close-up: next to, behind, in front of, between ----
 var chests = [];
@@ -374,9 +384,10 @@ function spotXY(s, u, w, base){   // where a chest stands: [middle, foot]
   if(s.prep === 'next to') return [w / 2 + (i ? 142 : -142) * u, base];
   if(s.prep === 'in front of') return [x, base + 25 * u];
   // behind: on the back street, half hidden by the house; it looks out on the side where no other chest stands (never above
-  // the roof: that would be "on the house")
-  var beside = R.scene.spots.length < 2 || R.scene.spots.some(function(o){ return o.prep === 'next to' && o.p[0] === s.p[0]; });
-  return [x + (beside === !i ? 46 : -46) * u, base - 23 * u];
+  // the roof: that would be "on the house"). A chest alone (the child tells where it is) looks out on the OUTER side, away
+  // from the other place, and mostly hidden: in the gap between the two it would read as "between" or "next to".
+  var alone = R.scene.spots.length < 2, inner = !alone && R.scene.spots.some(function(o){ return o.prep === 'next to' && o.p[0] === s.p[0]; }), d = alone ? 37 : 46;
+  return [x + (inner === !i ? d : -d) * u, base - 23 * u];
 }
 var SU = 1, SB = 0;
 function sceneLayout(w, h, top){

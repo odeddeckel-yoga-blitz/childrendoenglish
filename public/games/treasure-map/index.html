@@ -44,7 +44,7 @@
   #goal{z-index:3;pointer-events:none;} #pirate{z-index:5;pointer-events:none;} #pirate.walk,#pirate.walk~#ahead{transition:left .4s linear,top .4s linear;} #pirate svg,.who svg,.big svg,.chest svg,.splash svg{width:100%;height:auto;}
   #pirate.walk svg{animation:bob .21s infinite alternate;} @keyframes bob{to{transform:translateY(-7%) rotate(2deg);}}
   #pirate.wet svg{transform:translateY(34%);clip-path:inset(-10% -20% 34% -20%);} .joy svg{animation:joy .35s infinite alternate;} @keyframes joy{to{transform:translateY(-14%);}}
-  .shrug svg{animation:shrug .35s 2;} @keyframes shrug{25%{transform:rotate(-8deg);}75%{transform:rotate(8deg);}}
+  .shrug svg,#goal.wig svg{animation:shrug .35s 2;} @keyframes shrug{25%{transform:rotate(-8deg);}75%{transform:rotate(8deg);}} .t.hint,#again.hint{position:relative;}
   #ahead{z-index:4;pointer-events:none;} #ahead svg{width:100%;}
   .hand{z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--paper);border-radius:13px;box-shadow:0 3px 0 rgba(24,32,58,.22);} .hand b{font-weight:600;font-size:16px;line-height:1;} .hand i{width:19px;display:block;} .hand svg{width:100%;}
   .splash{animation:pop .4s;z-index:8;} @keyframes pop{0%{transform:scale(.2);}70%{transform:scale(1.15);}}

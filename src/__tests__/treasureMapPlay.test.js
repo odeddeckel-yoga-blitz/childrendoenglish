@@ -191,6 +191,41 @@ describe('Treasure Map', () => {
     solve();
   });
 
+  it('telling the way: on the chest, the chest wiggles and "stop" glows; walked past it with no turn to come back, the chest wiggles and the button to start again glows', () => {
+    load('en'); TM().setPace(60, 60);
+    for (const [lvl, rd] of [[2, 1], [3, 1], [4, 1]]) {
+      // level 3 round 2: a map where the street goes on past the chest (not into the pond)
+      for (let seed = 3; seed < 60; seed++) { to(lvl, rd, seed); const m = TM().R.map, x = TM().C.step(m, TM().R.path.at(-1), TM().R.map.face); if (lvl !== 2 || (x >= 0 && x !== m.pond)) break; }
+      const R = TM().R, goal = R.path[R.path.length - 1], way = TM().C.tell(R.map, R.map.start, R.map.face, goal, TM().C.tiles(R));
+      for (const w of way.slice(0, -1)) { $(`#tray [data-w="${w}"]`).click(); wait(1500); }
+      expect(TM().cur, `${lvl}:${rd}`).toBe(goal);
+      expect($('#tray [data-w="stop"]').classList.contains('hint'), `${lvl}:${rd} stop glows`).toBe(true);
+      expect($('#goal').classList.contains('wig'), `${lvl}:${rd} chest wiggles`).toBe(true);
+      expect(document.querySelectorAll('#tray .hint').length).toBe(1);
+      $('#goal').classList.remove('wig');
+      if (lvl === 2) {   // no turn tiles: "go straight" takes him past, and only the button brings him back
+        expect(TM().C.step(R.map, goal, TM().face)).not.toBe(R.map.pond);
+        $('#tray [data-w="go straight"]').click(); wait(1500);
+        expect(TM().cur).not.toBe(goal);
+        expect($('#goal').classList.contains('wig')).toBe(true);
+        expect($('#again').classList.contains('hint')).toBe(true);
+        expect($('#tray [data-w="stop"]').classList.contains('hint')).toBe(false);
+        $('#again').click(); expect($('#again').classList.contains('hint')).toBe(false);
+      }
+    }
+  });
+
+  it('"behind" with one chest in sight: it stands on the outer side, never in the gap between the two places', () => {
+    load('en');
+    for (let seed = 1; seed <= 12; seed++) {
+      to(1, 1, seed);
+      expect(TM().R.scene.goal.prep).toBe('behind');
+      const mid = (e) => parseFloat(e.style.left) + parseFloat(e.style.width) / 2;
+      const [a, b] = [...document.querySelectorAll('#close .big')].map(mid).sort((p, q) => p - q), c = mid($('#close .chest'));
+      expect(c < a || c > b, `seed ${seed}: chest ${c} between ${a} and ${b}`).toBe(true);
+    }
+  });
+
   it('the close-up by words: a wrong place is named, "next to" is right for a chest between two places', () => {
     load('en'); to(1, 5); const g = TM().R.scene.goal; expect(g.prep).toBe('between'); expect(readable().length).toBe(2);   // the two place tiles
     const t = (w) => $(`#tray [data-w="${w}"]`).click();

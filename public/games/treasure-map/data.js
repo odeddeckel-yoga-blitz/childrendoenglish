@@ -18,7 +18,7 @@ window.TM_DATA = {
     'beach': { h: 'החוף', s: 'la playa' }
   },
   EASY: ['tree', 'house', 'school', 'park', 'shop', 'beach'],   // the first two maps ask for one of these
-  TWICE: ['tree', 'house', 'shop', 'bus stop'],                  // a town can have two of these: one on the left, one on the right
+  TWICE: ['tree', 'house', 'shop', 'bus stop'],                  // a town can have two of these: the goal on both sides of the last turn, and one more pair
   PREPS: ['next to', 'behind', 'in front of', 'between'],
   // who stands beside whom in the close-up; every "between the … and the …" is one of these, in this order
   PAIRS: [['tree', 'house'], ['bank', 'shop'], ['school', 'library'], ['hospital', 'police station'], ['cinema', 'bus stop'], ['castle', 'tree'],
