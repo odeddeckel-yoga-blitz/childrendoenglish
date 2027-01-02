@@ -166,6 +166,50 @@ test('after a miss the cards are not dead: a card tap moves on like Next, but a 
   expect(await page.evaluate(() => OO.S.round)).toBe(2);
 });
 
+// 01-02: from level 2 the cards show the English words with their speakers, and the photos come with the answer (all 24 rounds
+// could be solved from the photos alone). Seen in a real browser: hidden, not just marked; the word readable, inside its card and
+// clear of the speaker; a long word made to fit; a speaker is never an answer; after the answer every photo is there.
+for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 640 }]) {
+  test(`level 2 at ${vp.width}x${vp.height}: the words, not the photos, until the answer`, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize(vp);
+    await open(page);
+    await page.click('#startBtn');
+    for (let i = 0; i < 8; i++) {
+      await page.waitForFunction(() => document.querySelectorAll('#app .opt').length === 4 && !OO.S.answered, null, { timeout: 8000 });
+      const lv1 = await page.evaluate(() => [...document.querySelectorAll('#app .opt img')].map((im) => getComputedStyle(im).visibility));
+      expect(lv1).toEqual(['visible', 'visible', 'visible', 'visible']);
+      await page.evaluate(() => OO.dbg.solveForTest());
+    }
+    await page.click('#nextLevelBtn');
+    await page.waitForFunction(() => OO.S.lvl === 1 && document.querySelectorAll('#app .opt').length === 4);
+    await page.evaluate(() => document.fonts.ready);
+    const look = () => page.evaluate(() => [...document.querySelectorAll('#app .oo-card')].map((c) => {
+      const o = c.querySelector('.opt'), w = c.querySelector('.word'), s = c.querySelector('.say'), ob = o.getBoundingClientRect(), wb = w.getBoundingClientRect(), sb = s.getBoundingClientRect();
+      const hit = document.elementFromPoint(wb.left + wb.width / 2, wb.top + wb.height / 2);
+      return { img: getComputedStyle(c.querySelector('img')).visibility, inCard: wb.left >= ob.left - 1 && wb.right <= ob.right + 1 && wb.bottom <= ob.bottom + 1,
+        fits: w.scrollWidth <= w.clientWidth + 1, clearOfSpeaker: wb.top >= sb.bottom - 1 || wb.bottom <= sb.top, onTop: !!hit && o.contains(hit), size: parseFloat(getComputedStyle(w).fontSize) };
+    }));
+    for (const c of await look()) expect(c).toEqual({ img: 'hidden', inCard: true, fits: true, clearOfSpeaker: true, onTop: true, size: expect.any(Number) });
+    // the longest words of levels 2 and 3, at once
+    await page.evaluate(() => { const L = ['skateboarding', 'table tennis', 'gymnastics', 'calculator']; document.querySelectorAll('#app .word').forEach((w, i) => { w.textContent = L[i]; }); OO.dbg.fit(); });
+    for (const c of await look()) { expect(c.fits && c.inCard && c.clearOfSpeaker).toBe(true); expect(c.size).toBeGreaterThanOrEqual(14); }
+    // a speaker: heard, never an answer
+    await page.click('#app .say >> nth=0'); await page.click('#app .say >> nth=1');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => OO.S.answered)).toBe(false);
+    await expect(page.locator('#app .opt.ok, #app .opt.no')).toHaveCount(0);
+    // the answer brings every photo, the odd one marked, the groups named
+    await page.evaluate(() => OO.dbg.missForTest());
+    const after = await page.evaluate(() => [...document.querySelectorAll('#app .opt img')].map((im) => getComputedStyle(im).visibility));
+    expect(after).toEqual(['visible', 'visible', 'visible', 'visible']);
+    await expect(page.locator('#app .opt.ok')).toHaveCount(1);
+    await expect(page.locator('.feedback .reveal')).toBeVisible();
+    const nb = await page.locator('#nextBtn').boundingBox();
+    expect(nb.y + nb.height).toBeLessThanOrEqual(vp.height);
+  });
+}
+
 test('full run: 3 levels to the end card, zero errors, no /api/land under automation', async ({ page }) => {
   test.setTimeout(150000);
   const errs = [];

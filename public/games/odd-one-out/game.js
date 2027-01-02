@@ -13,6 +13,9 @@
      vehicle, hen = animal + food, tomato = fruit + vegetable, …) are left out of every
      group (AMBIGUOUS below, with the reason), and each pair's two groups share no word.
    · the odd card's position is uniform (shuffled), never highlighted before the answer.
+   · from level 2 the photos wait for the answer (01-02): the four cards show the English words with their speakers, so the
+     group has to be read or heard. All 24 rounds could be solved from the photos alone. Level 1 keeps the photos: they teach
+     the words. After the answer the photos come, with the group names, as before. A speaker is never an answer.
    After a miss the round waits for Next (time to read the reveal); a tap on any card then counts as Next too, and
    Next stays on screen on short phones (11-27, A442: at 320x568 it was below the fold after every miss).
    Beacons (cookieless aggregates, same guards as land-beacon.js): g_open / g_start /
@@ -45,6 +48,8 @@ var AMBIGUOUS={
   unicorn:'not a toy (a creature)', dragon:'not a toy (a creature)', drum:'toy and instrument', ukulele:'toy and instrument',
   mask:'toy and costume', bubbles:'not clearly a toy', slide:'playground, not a toy', seesaw:'playground, not a toy', sandbox:'playground, not a toy'
 };
+// Clear as a photo, but two things as a bare word: left out of the rounds that show words only (level 2 and up), kept in level 1.
+var TWO_AS_WORD={fly:'an insect, and what a plane does', kiwi:'a fruit and a bird', fan:'a home thing and a sports fan'};
 ['animals','food','transport','clothing','home','school','toys','sports','colors','numbers','nature'].forEach(function(t){
   var drawn=t==='colors'||t==='numbers';   // photos only (owner 12-24); colours and numbers only meet each other
   GROUPS[t]=CT.sort(t).filter(function(w){ return w.drawn===drawn; }).map(function(w){ return w.id; }).filter(function(w){ return !AMBIGUOUS[w]; });
@@ -118,13 +123,13 @@ var IC=window.CDE_IC||function(){ return ''; };
 
 // A round: 3 words of group g + 1 of group o, all one style, shuffled. `used` = words already dealt this level
 // (avoided while possible). Returns {g,o,odd,cards:[ids]}.
-function dealRound(pair, used){
+function dealRound(pair, used, words){
   // Built, not sampled (11-07): all photos or all drawings, never mixed (owner 12-24), so the style never points at the odd one.
   var flip=Math.random()<0.5, g=flip?pair[1]:pair[0], o=flip?pair[0]:pair[1];
   for(var pass=0;pass<2;pass++){
     var fresh=pass===0;
-    var G=GROUPS[g].filter(function(w){ return GROUPS[o].indexOf(w)<0 && (!fresh||!used[w]); });
-    var O=GROUPS[o].filter(function(w){ return GROUPS[g].indexOf(w)<0 && (!fresh||!used[w]); });
+    var G=GROUPS[g].filter(function(w){ return GROUPS[o].indexOf(w)<0 && (!fresh||!used[w]) && !(words&&TWO_AS_WORD[w]); });
+    var O=GROUPS[o].filter(function(w){ return GROUPS[g].indexOf(w)<0 && (!fresh||!used[w]) && !(words&&TWO_AS_WORD[w]); });
     var isD=function(w){ return style(w)==='D'; };
     var Gd=G.filter(isD), Gp=G.filter(function(w){ return !isD(w); }), Od=O.filter(isD), Op=O.filter(function(w){ return !isD(w); });
     var modes=[];
@@ -138,12 +143,12 @@ function dealRound(pair, used){
   }
   return null;
 }
-function plan(level){
+function plan(level, words){
   var seq=[]; while(seq.length<ROUNDS) seq=seq.concat(shuffle(level.pairs));
   seq=seq.slice(0,ROUNDS);
   var used={}, out=[];
   seq.forEach(function(p){
-    var r=dealRound(p,used)||dealRound(level.pairs[0],used);
+    var r=dealRound(p,used,words)||dealRound(level.pairs[0],used,words);
     r.cards.forEach(function(w){ used[w]=1; });
     out.push(r);
   });
@@ -165,7 +170,17 @@ function header(){
   return h;
 }
 
-function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(levelOf(i)); renderRound(); }
+// the level asks for the English: the photo stays hidden until the answer (index.html, .by-word)
+function byWord(i){ return (i==null?S.lvl:i)>=1; }
+// a long word (skateboarding) on a narrow phone: a little smaller until it fits its card, never cut
+function fitWords(grid){
+  var ws=grid.querySelectorAll('.word');
+  for(var i=0;i<ws.length;i++){
+    var w=ws[i], fs=parseFloat(getComputedStyle(w).fontSize)||0;
+    while(fs>14&&w.scrollWidth>w.clientWidth+1){ fs--; w.style.fontSize=fs+'px'; }
+  }
+}
+function startLevel(i){ S.lvl=i; S.round=0; S.score=0; S.rounds=plan(levelOf(i),byWord(i)); renderRound(); }
 
 function renderRound(){
   var r=S.rounds[S.round], my=++roundId;
@@ -173,7 +188,7 @@ function renderRound(){
   S.answered=false; cont=null;
   app.textContent='';
   app.appendChild(header());
-  var grid=el('div','grid'); grid.setAttribute('dir','ltr');
+  var grid=el('div','grid'+(byWord()?' by-word':'')); grid.setAttribute('dir','ltr');
   var fb, row;
   r.cards.forEach(function(w){
     var card=el('div','oo-card'); card.setAttribute('data-word',w);
@@ -189,9 +204,10 @@ function renderRound(){
     grid.appendChild(card);
   });
   app.appendChild(grid);
+  if(byWord()){ fitWords(grid); try{ document.fonts.ready.then(function(){ if(live()&&!S.answered) fitWords(grid); }); }catch(e){} }
   fb=el('p','feedback'); fb.setAttribute('role','status'); app.appendChild(fb);
   row=el('div','row'); app.appendChild(row);
-  if(S.round===0&&S.lvl===0) app.appendChild(el('p','tip',T('tip')));
+  if(S.round===0&&S.lvl<2) app.appendChild(el('p','tip',T('tip')));   // level 2 starts the words without photos: the speaker helps
 
   function answer(w,b){
     if(S.answered||!live()) return; S.answered=true;
@@ -200,6 +216,7 @@ function renderRound(){
     if(!ok&&LEVELS[S.lvl].id==='close') beacon('oow',r.pair+'_'+w+'_'+r.odd);
     var cards=grid.querySelectorAll('.oo-card');
     for(var i=0;i<cards.length;i++){
+      cards[i].querySelector('.word').style.fontSize='';   // back to the caption under the photo
       var cw=cards[i].getAttribute('data-word'), isOdd=cw===r.odd;
       cards[i].classList.add('shown', isOdd?'is-odd':'is-group');
       cards[i].querySelector('.tag').textContent=gname(isOdd?r.o:r.g,false);
@@ -278,13 +295,13 @@ document.getElementById('startBtn').addEventListener('click',function(){
 
 // test/debug contract (Playwright spec; no gameplay shortcuts — solveForTest taps the real card)
 window.OO={
-  S:S, LEVELS:LEVELS, GROUPS:GROUPS, AMBIGUOUS:AMBIGUOUS, DRAWN:DRAWN, NAMES:NAMES, ROUNDS:ROUNDS,
+  S:S, LEVELS:LEVELS, GROUPS:GROUPS, AMBIGUOUS:AMBIGUOUS, TWO_AS_WORD:TWO_AS_WORD, DRAWN:DRAWN, NAMES:NAMES, ROUNDS:ROUNDS,
   dbg:{
     get state(){ return S; },
     get round(){ return S.rounds[S.round]||null; },
     get roundKey(){ var r=S.rounds[S.round]; return (r&&document.getElementById('menu').hidden)?S.lvl+':'+S.round:''; },
-    style:style,
-    plan:function(lvl){ return plan(levelOf(lvl)); },
+    style:style, byWord:byWord, fit:function(){ var g=app.querySelector('.grid'); if(g) fitWords(g); },
+    plan:function(lvl){ return plan(levelOf(lvl),byWord(lvl)); },
     solveForTest:function(){ var r=S.rounds[S.round]; if(!r||S.answered) return false; var b=app.querySelector('.opt[data-word="'+r.odd+'"]'); if(b) b.click(); return !!b; },
     missForTest:function(){ var r=S.rounds[S.round]; if(!r||S.answered) return false; var w=r.cards.filter(function(c){ return c!==r.odd; })[0]; app.querySelector('.opt[data-word="'+w+'"]').click(); return true; }
   }
