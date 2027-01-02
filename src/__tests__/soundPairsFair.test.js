@@ -10,15 +10,14 @@ import { BODY } from '../../e2e/lib/game-checks.mjs';
 const DIR = join(process.cwd(), 'public', 'games', 'sound-pairs');
 const SRC = readFileSync(join(DIR, 'game.js'), 'utf8');
 const L10N = readFileSync(join(DIR, 'l10n.js'), 'utf8');
-const ON = SRC.replace("var SP_V2_ON=LANG!=='es';", 'var SP_V2_ON=true;');
 const NEVER = [...BODY, 'back', 'mouth', 'feet', 'heel', 'cheek', 'chin', 'knee', 'neck', 'tank', 'gun', 'sword', 'bomb', 'knife'];
 
 let played, ended;
 function load(src, lang) {
   document.body.innerHTML = '<div id="menu"><button id="startBtn"></button></div><div id="app"></div>';
   played = []; ended = [];
-  window.Audio = class { constructor(s) { this.src = s; played.push(s); } play() { return Promise.resolve(); } pause() {} };
-  delete window.CDE_STRINGS; delete window.CDE_STRINGS_SP_V2; delete window.SP_LEVELS;
+  window.Audio = class { constructor(s) { this.src = s; played.push(s); } play() { setTimeout(() => this.onended && this.onended(), 700); return Promise.resolve(); } pause() { this.onended = null; } };
+  delete window.CDE_STRINGS; delete window.SP_LEVELS;
   window.CDE_LANG = lang;
   new Function(L10N)();
   window.CDE_T = (k) => { const D = window.CDE_STRINGS; return (D[lang] || {})[k] ?? D.en[k]; };
@@ -29,20 +28,20 @@ function load(src, lang) {
 }
 const $ = (s) => document.querySelector(s);
 const word = (src) => src.split('/').pop().replace(/\.mp3.*$/, '');
-// the whole run: every level, every round right (or wrong, on the rounds `wrong` picks), through the real buttons
+// the whole run through the real buttons: every level, every round right, or wrong on the rounds `wrong` picks. Since 01-02 a
+// level that is not passed is played once more, and the run ends at a level that is not passed twice.
 function run(levels, wrong) {
   $('#startBtn').click();
-  for (let l = 0; l < levels.length; l++) {
-    if ($('#teachGo')) $('#teachGo').click();
-    for (let r = 0; r < 8; r++) {
+  for (let l = 0, guard = 0; l < levels.length && !ended.length && guard < 40; guard++) {
+    for (let r = 0; !$('#app .card'); r++) {
+      if ($('#teachGo')) $('#teachGo').click();
       vi.advanceTimersByTime(260);
       const t = word(played[played.length - 1]), w = wrong(l, r);
-      const b = [...document.querySelectorAll('#app .opt')].find((o) => (o.dataset.word === t) !== w);
-      b.click();
-      if (w) { vi.advanceTimersByTime(600); [...document.querySelectorAll('#app .next')].pop().click(); } else vi.advanceTimersByTime(950);
+      [...document.querySelectorAll('#app .opts:not(.teach) .opt')].find((o) => (o.dataset.word === t) !== w).click();
+      for (let i = 0; i < 80 && $('#app .opt.ok') && !$('#app .card'); i++) vi.advanceTimersByTime(100);
     }
-    const nx = [...document.querySelectorAll('#app .card .primary')].find((b) => /level|שלב|nivel/i.test(b.textContent));
-    if (l < levels.length - 1) nx.click();
+    const nx = [...document.querySelectorAll('#app .card .primary')].find((b) => /level|שלב|nivel/i.test(b.textContent) && b.id !== 'tryAgain');
+    if (nx) { nx.click(); l++; } else if ($('#tryAgain')) $('#tryAgain').click();
   }
 }
 
@@ -50,7 +49,7 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe('Sound Pairs: no body-part word and no weapon in any level, any language', () => {
-  it.each([['en', SRC], ['he', SRC], ['es', SRC], ['es', ON]])('%s', (lang, src) => {
+  it.each([['en', SRC], ['he', SRC], ['es', SRC]])('%s', (lang, src) => {
     const bad = load(src, lang).flatMap((l) => l.pairs.flat()).filter((w) => NEVER.includes(w));
     expect(bad).toEqual([]);
   });

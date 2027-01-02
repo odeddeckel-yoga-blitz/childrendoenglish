@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sound Pairs — English Listening Game for Kids: Ship or Sheep? | Children Do English</title>
-<meta name="description" content="Ship or sheep? Pin or bin? A free English listening game for kids: hear a word and tap which of two look-alike-sounding words it was. 7 levels of tricky sounds, spoken audio, no sign-up.">
+<meta name="description" content="Ship or sheep? Pear or bear? A free English listening game for kids: hear a word and tap which of two look-alike-sounding words it was. 8 levels of tricky sounds, spoken audio, no sign-up.">
 <link rel="canonical" href="https://childrendoenglish.com/games/sound-pairs/">
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="theme-color" content="#1e1b4b">
@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://childrendoenglish.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","name":"Sound Pairs","url":"https://childrendoenglish.com/games/sound-pairs/","description":"A free English listening game for kids: hear a word and tap which of two near-identical words it was (ship or sheep, pen or pan). Seven levels of sound contrasts that learners mix up.","inLanguage":"en","genre":"Educational","gamePlatform":"Web Browser","playMode":"SinglePlayer","applicationCategory":"EducationalApplication","operatingSystem":"Any (modern web browser)","isFamilyFriendly":true,"isAccessibleForFree":true,"typicalAgeRange":"7-12","learningResourceType":"Game","educationalUse":"Practice","keywords":"english listening, minimal pairs, phonics, pronunciation, esl kids","author":{"@type":"Organization","name":"Children Do English","url":"https://childrendoenglish.com"},"publisher":{"@type":"Organization","name":"Children Do English","url":"https://childrendoenglish.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","name":"Sound Pairs","url":"https://childrendoenglish.com/games/sound-pairs/","description":"A free English listening game for kids: hear a word and tap which of two near-identical words it was (ship or sheep, pen or pan). Eight levels: a picture level first, then seven sound contrasts that learners mix up.","inLanguage":"en","genre":"Educational","gamePlatform":"Web Browser","playMode":"SinglePlayer","applicationCategory":"EducationalApplication","operatingSystem":"Any (modern web browser)","isFamilyFriendly":true,"isAccessibleForFree":true,"typicalAgeRange":"7-12","learningResourceType":"Game","educationalUse":"Practice","keywords":"english listening, minimal pairs, phonics, pronunciation, esl kids","author":{"@type":"Organization","name":"Children Do English","url":"https://childrendoenglish.com"},"publisher":{"@type":"Organization","name":"Children Do English","url":"https://childrendoenglish.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"}}
 </script>
 <script defer src="/land-beacon.js"></script>
 <style>
@@ -50,7 +50,19 @@
   .stars{font-size:40px;letter-spacing:4px;}
   .score{font-size:22px;font-weight:800;color:var(--gold);}
   .hard{font-size:22px;font-weight:800;color:var(--gold);}
-  /* SP v2 teach step (SP_V2_ON in game.js) */
+  /* the question, the photo cards of level 1, the card that is speaking, a round that was missed */
+  .ask{font:600 20px/1.2 var(--hf);color:var(--si);margin:0 0 12px;}
+  .opts.pics .opt{padding:8px 8px 10px;gap:2px;min-height:0;justify-content:flex-start;}
+  .opt-pic{display:block;width:100%;max-width:24vh;height:auto;aspect-ratio:1;object-fit:cover;margin:0 auto;}   /* the whole square photo; smaller on a low screen */
+  .opts.pics .opt-en{font-size:clamp(24px,7.5vw,34px);}
+  [data-page] .opt.pulse{border-color:var(--si);transform:scale(1.04);}
+  [data-page] button.next.wait{opacity:.55;}
+  .opts.teach.pics .teach-snd{font-size:clamp(28px,8vw,44px);}
+  @media(max-height:600px){ .opts.teach.pics .opt-pic{max-width:17vh;} .tip{margin-top:8px;} }
+  [data-page] .dot.miss{background:transparent;box-shadow:inset 0 0 0 2px var(--soft);opacity:.55;}
+  .big-say{margin:4px auto 10px;}
+  @media(max-height:600px){ .big-say{width:72px;height:72px;font-size:32px;} .hud{margin-bottom:10px;} .ask{margin-bottom:8px;} .feedback{margin-top:10px;} }
+  /* the teach step */
   .teach-h{font-size:20px;font-weight:800;margin:0 0 14px;}
   .teach-snd{font-size:clamp(36px,11vw,56px);font-weight:900;color:var(--gold);line-height:1;}
   .teach-mark{color:var(--gold);}
@@ -61,7 +73,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-latin.woff2" crossorigin>
 <link rel="stylesheet" href="../sticker.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a minimal pair?","acceptedAnswer":{"@type":"Answer","text":"Two words that differ by just one sound, like ship and sheep or pen and pan. Hearing that one sound is the skill this game trains."}},{"@type":"Question","name":"Which sounds does Sound Pairs practice?","acceptedAnswer":{"@type":"Answer","text":"Seven levels: p / b (pin, bin), a / u (cat, cut), e / a (pen, pan), th / t (three, tree), th / d (they, day), ee / i (sheep, ship) and v / w (vest, west)."}},{"@type":"Question","name":"Why do children learning English mix these sounds up?","acceptedAnswer":{"@type":"Answer","text":"Many languages do not have them. Hebrew has no \"th\" sound, and neither Hebrew nor Spanish separates a long \"ee\" from a short \"i\", so ship and sheep can sound like the same word."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No ads, no sign-up and nothing to install. It works in any phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a minimal pair?","acceptedAnswer":{"@type":"Answer","text":"Two words that differ by just one sound, like ship and sheep or pen and pan. Hearing that one sound is the skill this game trains."}},{"@type":"Question","name":"Which sounds does Sound Pairs practice?","acceptedAnswer":{"@type":"Answer","text":"A picture level first (pear and bear, sheep and ship), then seven sounds: p / b (pig, big), v / w (vest, west), th / t (three, tree), th / d (they, day), a / u (cap, cup), e / a (pen, pan) and ee / i (sheep, ship)."}},{"@type":"Question","name":"Why do children learning English mix these sounds up?","acceptedAnswer":{"@type":"Answer","text":"Many languages do not have them. Hebrew has no \"th\" sound, and neither Hebrew nor Spanish separates a long \"ee\" from a short \"i\", so ship and sheep can sound like the same word."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No ads, no sign-up and nothing to install. It works in any phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish."}}]}</script>
 </head>
 <body>
 <a id="homePill" href="/" aria-label="Back to childrendoenglish.com">← childrendoenglish.com</a>
@@ -74,11 +86,11 @@
     <div class="pills"><span class="pill" dir="ltr">ship · sheep</span><span class="pill" dir="ltr">pen · pan</span><span class="pill" dir="ltr">three · tree</span><span class="pill" dir="ltr">pig · big</span></div>
     <section class="about">
       <h2 style="font-size:15px;margin:0 0 4px;color:inherit;">Sound Pairs</h2>
-      <p style="margin:0 0 4px;">A free English listening game for kids ages 7–12. Each round speaks one word, and the child picks it from two words that differ by a single sound — a "minimal pair" like ship / sheep or cat / cut. Seven levels cover the sounds learners mix up most: p / b, a / u, e / a, th / t, th / d, ee / i and v / w. A wrong tap plays both words back so the difference is easy to hear.</p>
+      <p style="margin:0 0 4px;">A free English listening game for kids ages 7–12. Each round speaks one word, and the child picks it from two words that differ by a single sound — a "minimal pair" like ship / sheep or cat / cut. Level one meets five pairs with a photo for each word. Then seven listening levels cover the sounds learners mix up most: p / b, v / w, th / t, th / d, a / u, e / a and ee / i. A wrong tap plays both words back so the difference is easy to hear, and a level is passed with eight right answers out of ten, or six in a row from the start.</p>
       <p style="margin:0;">No ads, no sign-up. Part of <a href="/">childrendoenglish.com</a> — free vocabulary games, flashcards and quizzes with Hebrew support.</p>
           <h3 style="font-size:14px;margin:12px 0 4px;color:inherit;">Questions parents ask</h3>
       <p style="margin:0 0 6px;"><b>What is a minimal pair?</b> Two words that differ by just one sound, like ship and sheep or pen and pan. Hearing that one sound is the skill this game trains.</p>
-      <p style="margin:0 0 6px;"><b>Which sounds does Sound Pairs practice?</b> Seven levels: p / b (pin, bin), a / u (cat, cut), e / a (pen, pan), th / t (three, tree), th / d (they, day), ee / i (sheep, ship) and v / w (vest, west).</p>
+      <p style="margin:0 0 6px;"><b>Which sounds does Sound Pairs practice?</b> A picture level first (pear and bear, sheep and ship), then seven sounds: p / b (pig, big), v / w (vest, west), th / t (three, tree), th / d (they, day), a / u (cap, cup), e / a (pen, pan) and ee / i (sheep, ship).</p>
       <p style="margin:0 0 6px;"><b>Why do children learning English mix these sounds up?</b> Many languages do not have them. Hebrew has no "th" sound, and neither Hebrew nor Spanish separates a long "ee" from a short "i", so ship and sheep can sound like the same word.</p>
       <p style="margin:0 0 6px;"><b>Is it free?</b> Yes. No ads, no sign-up and nothing to install. It works in any phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish.</p>
     </section>

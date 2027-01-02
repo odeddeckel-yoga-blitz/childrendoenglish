@@ -13,7 +13,8 @@ const GAMES = [
 const visual = () => {
   const app = document.getElementById('app');
   if (!app || !app.querySelector('.opt')) return '';
-  return [...app.querySelectorAll('.opt')].map((b) => b.dataset.word || b.dataset.letter || '').join(',') + '|' +
+  // Sound Pairs: a pair is met on the same two cards it is then asked on, so "met" and "asked" are two screens here
+  return (app.querySelector('.opts.teach') ? 'meet:' : '') + [...app.querySelectorAll('.opt')].map((b) => b.dataset.word || b.dataset.letter || '').join(',') + '|' +
     (document.getElementById('readWord')?.textContent || '') + '|' + [...app.querySelectorAll('img')].map((i) => i.getAttribute('src')).join(',');
 };
 
@@ -28,10 +29,18 @@ for (const g of GAMES) for (const mode of ['warm', 'cold']) {
     await page.goto(`/games/${g.id}/index.html`);
     if (mode === 'cold') await cold(page);
     await page.click('#startBtn');
-    // Sound Pairs opens with a teach step: leave it while its demo is speaking, so a demo word over round 1 is caught
-    if (g.id === 'sound-pairs') { await page.waitForSelector('#teachGo'); await page.waitForTimeout(900); await page.click('#teachGo'); }
+    // Sound Pairs meets each pair of level 1 before it asks (both words said slowly, a tap on a card says its word again): the
+    // child here leaves that step while its demo is speaking, once straight away and once after tapping a card, so a word of the
+    // demo, or of the tap, over the round that follows is caught
+    const meet = async (i) => {
+      if (g.id !== 'sound-pairs' || !await page.locator('#teachGo').count()) return;
+      await page.waitForTimeout(i % 2 ? 1900 : 900);
+      if (i % 2) { await page.locator('#app .opts.teach .opt').first().click(); await page.waitForTimeout(350); }
+      await page.click('#teachGo');
+    };
     for (let i = 0; i < 6; i++) {
       await page.waitForSelector('#app .opt');
+      await meet(i);
       const before = await page.evaluate(visual);
       await page.waitForTimeout(1600); // a child listens, then taps
       // right answers mostly (the word plays on the tap), one wrong to cover the Next path
@@ -41,7 +50,7 @@ for (const g of GAMES) for (const mode of ['warm', 'cold']) {
         (wrong ? opts[opts.length - 1] : opts[Math.floor(Math.random() * opts.length)]).click();
         return ok.length;
       }, i === 2);
-      // the round moves on by itself after a right answer; a wrong one shows Next (Sound Pairs only after both words)
+      // the round moves on by itself after a right answer; a wrong one shows Next (Sound Pairs says both words again and goes on by itself)
       const nx = page.locator('#app button.next');
       for (let t = 0; t < 60; t++) {
         if (await page.evaluate((f) => (new Function('return (' + f + ')()'))(), visual.toString()) !== before) break;

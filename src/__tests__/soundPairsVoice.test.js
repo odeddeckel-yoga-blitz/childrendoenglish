@@ -23,10 +23,10 @@ function records() {
 /** Every level any child can get, in every language: [{ id, dir, pairs }] */
 function levels() {
   const all = new Map();
-  for (const lang of ['en', 'he', 'es']) for (const src of [SRC, SRC.replace("var SP_V2_ON=LANG!=='es';", 'var SP_V2_ON=true;')]) {
+  for (const lang of ['en', 'he', 'es']) {
     document.body.innerHTML = '<div id="menu"><button id="startBtn"></button></div><div id="app"></div>';
-    window.CDE_LANG = lang; delete window.CDE_STRINGS; delete window.CDE_STRINGS_SP_V2;
-    new Function(src)();
+    window.CDE_LANG = lang; delete window.CDE_STRINGS;
+    new Function(SRC)();
     for (const l of window.SP_LEVELS) all.set(l.id, l);
   }
   return [...all.values()];
@@ -37,8 +37,8 @@ const sha1 = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(R
 
 describe('Sound Pairs: the voice never gives the answer away', () => {
   it('looks at every pair of the game, the Spanish-speaker set too', () => {
-    expect(LEVELS.map((l) => l.id).sort()).toEqual(['a-u', 'e-a', 'e-i', 'ee-i', 'p-b', 'sh-ch', 'th', 'th-d', 'v-w']);
-    expect(PAIRS.length).toBe(39);   // exact (01-02): 44 less the six pairs with a body word or a weapon, plus cheap/chip
+    expect(LEVELS.map((l) => l.id).sort()).toEqual(['a-u', 'e-a', 'e-i', 'ee-i', 'p-b', 'pics', 'sh-ch', 'th', 'th-d', 'v-w']);
+    expect(PAIRS.length).toBe(44);   // exact (01-02): 44 less the six pairs with a body word or a weapon, plus cheap/chip = 39, and the five of the picture level
   });
   it('both words of a pair are one speaker at one speed', () => {
     const bad = PAIRS.map(({ level, p, files }) => ({ level, p, v: files.map((f) => REC.get(f)?.voice || 'no record') }))

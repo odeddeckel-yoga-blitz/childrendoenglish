@@ -228,9 +228,13 @@ export const GAMES = {
     wrong: () => { const t = window.__riState().target; return document.querySelector('#app .opt.ok') ? [] : [...document.querySelectorAll('#app .opt')].filter((b) => b.dataset.word !== t).slice(0, 1); },
   },
   'sound-pairs': {   // the target is only heard: the last clip that played
-    ...base, ask: '#app .tip, #app .teach-h, #app .hud-label', before: '#teachGo', trim: () => window.SP_LEVELS.splice(3),
+    // a pair is met (or the two sounds heard) before it is asked; a missed round says both words again and goes on by itself,
+    // so the walk asks the game to let that screen stand long enough to be looked at on two phones (the clock here runs 8 times faster)
+    ...base, ask: '#app .ask, #app .teach-h', before: '#teachGo', trim: () => window.SP_LEVELS.splice(3), ready: () => window.SP_PAUSE(16000),
+    key: () => `${document.querySelector('#app .hud-level')?.textContent}/${document.querySelectorAll('#app .dot.done, #app .dot.miss').length}`,
     right: () => { const w = (window.__plays.at(-1) || '').match(/pairs\/([\w-]+)\.mp3/), b = w && document.querySelector('#sayBtn') && document.querySelector(`#app .opt[data-word="${w[1]}"]`); return b && !document.querySelector('#app .opt.ok') ? [b] : []; },
-    wrong: () => { const w = (window.__plays.at(-1) || '').match(/pairs\/([\w-]+)\.mp3/); return w && document.querySelector('#sayBtn') && document.querySelector(`#app .opt[data-word="${w[1]}"]`) && !document.querySelector('#app .opt.ok') ? [...document.querySelectorAll('#app .opt')].filter((b) => b.dataset.word !== w[1]).slice(0, 1) : []; },
+    // the round after the first is another pair to meet: the walk goes through that screen (it was looked at and touched as the first one) to the question
+    wrong: () => { const go = document.querySelector('#teachGo'); if (go) { go.click(); return []; } const w = (window.__plays.at(-1) || '').match(/pairs\/([\w-]+)\.mp3/); return w && document.querySelector('#sayBtn') && document.querySelector(`#app .opt[data-word="${w[1]}"]`) && !document.querySelector('#app .opt.ok') ? [...document.querySelectorAll('#app .opt')].filter((b) => b.dataset.word !== w[1]).slice(0, 1) : []; },
   },
   // no start screen: the first round is the first screen, and hearing the order is the first thing to do
   'three-blue-cats': {
