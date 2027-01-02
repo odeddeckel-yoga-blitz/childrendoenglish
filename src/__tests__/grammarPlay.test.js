@@ -154,13 +154,14 @@ describe('lines that break', () => {
     }
     expect(seen.size).toBe(12); expect(read('grammar.css')).toMatch(/\.chunks \.end\{display:inline-flex;/);
   });
-  it.each(GRAMMAR_GAMES)('%s in Hebrew: a piece of English is one box, so no line can break inside it; no example with an arrow in the running text', (game) => {
+  it.each(GRAMMAR_GAMES)('%s in Hebrew: a piece of English is one box, so no line can break inside it; an example with an arrow only inside its <bdi dir="ltr">', (game) => {
     const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');   // as in a browser: the scripts first, then the page is translated
     openGame(game, '?lang=he'); state.mockRestore(); document.dispatchEvent(new Event('DOMContentLoaded'));
     expect($('.sub').textContent).toMatch(/[א-ת]/);
     const css = document.head.appendChild(document.createElement('style')); css.textContent = read('grammar.css'); let n = 0;
     const look = () => { for (const b of $$('main [data-l10n] bdi, #app .hud-label bdi, #app .tip bdi')) if (/\s/.test(b.textContent.trim())) { n++; expect(getComputedStyle(b).display, b.textContent).toBe('inline-block'); } };
-    look(); expect($('.sub').textContent).not.toContain('→'); $('#startBtn').click(); look();
+    // the owner's Pronoun Swap line (2027-01-02) carries "Tom is tall → He is tall" in Hebrew too: isolated, so the arrow points on
+    look(); expect($('.sub').innerHTML.replace(/<bdi dir="ltr">[\s\S]*?<\/bdi>/g, '')).not.toContain('→'); $('#startBtn').click(); look();
     if (game !== 'pronoun-swap') expect(n).toBeGreaterThan(0);
   });
 });
