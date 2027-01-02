@@ -27,6 +27,9 @@ var GOAL=6, MOST=12;
 function el(tag,cls,text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
 // our own static strings only (they carry drawn icons), never a sentence, an answer or a score
 function elh(tag,cls,html){ var n=document.createElement(tag); if(cls) n.className=cls; n.innerHTML=html; return n; }
+// a Hebrew prefix with its hyphen, the English box after it and the mark that closes it stay on one line ("ה-Past Simple!"):
+// the box is inline-block in Hebrew (grammar.css), so a line could break between the hyphen and the box
+function keep(html){ return String(html).replace(/([\u05D0-\u05EA]+-)(<bdi\b[^>]*>[^<]*<\/bdi>)([!?.,:]*)/g,'<span class="nb">$1$2$3</span>'); }
 function btn(cls,html,id,fn){ var b=elh('button',cls,html); b.type='button'; if(id) b.id=id; b.addEventListener('click',fn); return b; }
 function english(n){ n.setAttribute('lang','en'); n.setAttribute('dir','ltr'); return n; }
 function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
@@ -159,7 +162,7 @@ window.CDE_GRAMMAR=function(cfg){
   function won(){
     var n=S.asked<=GOAL?3:S.asked<=GOAL+2?2:1, last=S.lvl===LEVELS.length-1, c=card();
     keepStars(S.lvl,n); beacon('g_lvl'); if(window.CDE_GO) window.CDE_GO.done(S.lvl,n); if(n===1) S.weak++;
-    c.appendChild(stars(n)); c.appendChild(elh('h2','',T(last?'allDone':'levelDone')));
+    c.appendChild(stars(n)); c.appendChild(elh('h2','',keep(T(last?'allDone':'levelDone'))));
     if(last) return end(c);
     // the next level is THE button here; another game is offered as in every game: small, below, now and then (next-game.js)
     var nx=btn('primary nxt',T('nextLevel'),'nextLevelBtn',function(){ startLevel(S.lvl+1); });
