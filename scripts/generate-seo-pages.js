@@ -371,7 +371,7 @@ function printGlanceEs(lower, words) {
     stepsHeading: 'Cómo usarlas en clase o en casa (20 minutos)',
     steps: [
       ['Calentamiento', '5 min', 'Muestra 5 tarjetas una por una. Di la palabra en inglés y que el niño la repita.'],
-      ['Juego', '10 min', 'Pon las tarjetas boca abajo y jueguen a memoria: quien da vuelta una tarjeta dice la palabra en inglés.'],
+      ['Juego', '10 min', 'Pon las tarjetas boca abajo y jueguen al juego de memoria: quien voltea una tarjeta dice la palabra en inglés.'],
       ['Repaso', '5 min', 'Muestra la foto y tapa la palabra: ¿la recuerda? Aparta las que falló para repasarlas mañana.'],
     ],
   });
@@ -384,10 +384,10 @@ const PRINT_STEPS_EN = (what) => [
 ];
 const ES_PRINT_BTN = 'Imprimir estas tarjetas';
 const PRINT_STEPS_ES = (what) => [
-  { name: 'Abre el set', text: `Abre esta página de tarjetas de ${what} en una computadora o tableta conectada a tu impresora.` },
+  { name: 'Abre la página', text: `Abre esta página de tarjetas de ${what} en una computadora o tableta conectada a tu impresora.` },
   { name: 'Imprime', text: `Haz clic en "${ES_PRINT_BTN}" o pulsa Ctrl+P (Cmd+P en Mac). El encabezado, los enlaces y los botones se ocultan solos; solo se imprimen las tarjetas, 3 por fila, cada una con borde punteado para recortar.` },
   { name: 'Elige el papel', text: 'Selecciona A4 o Carta en vertical y activa "Gráficos de fondo" para que salgan las fotos. La cartulina (160-200 g) da tarjetas más resistentes; el papel normal sirve si las plastificas.' },
-  { name: 'Recorta', text: 'Recorta por las líneas punteadas. Para tarjetas a doble cara con la traducción al dorso, usa nuestro creador de tarjetas gratuito, que refleja las páginas traseras para que la impresión dúplex coincida.' },
+  { name: 'Recorta', text: 'Recorta por las líneas punteadas. Para tarjetas a doble cara con la traducción al dorso, usa nuestro creador de tarjetas gratuito, que invierte las páginas del reverso para que las dos caras coincidan al imprimir.' },
 ];
 
 const LEVEL_LABEL = { beginner: 'Beginner (ages 6-8)', intermediate: 'Intermediate (ages 9-10)', advanced: 'Advanced (ages 11-12)' };
@@ -1425,10 +1425,10 @@ function buildSpanishBilingualCategoryPage(slug, displayName, spanishName, words
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-      { '@type': 'ListItem', position: 2, name: 'Vocabulary', item: `${SITE}/vocabulary/` },
-      { '@type': 'ListItem', position: 3, name: displayName, item: `${SITE}/vocabulary/${slug}/` },
-      { '@type': 'ListItem', position: 4, name: 'Spanish & English', item: url },
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Vocabulario', item: `${SITE}/vocabulary/` },
+      { '@type': 'ListItem', position: 3, name: spanishName, item: `${SITE}/vocabulary/${slug}/` },
+      { '@type': 'ListItem', position: 4, name: 'Inglés y español', item: url },
     ],
   });
 
@@ -1578,7 +1578,7 @@ function buildSpanishBilingualCategoryPage(slug, displayName, spanishName, words
 
     <div class="cta">
       <a href="/?lang=es&utm_source=seo&utm_medium=cta&utm_content=bilingual_category_es">Practica estas palabras en la app &rarr;</a>
-      <p class="cta-sub">Gratis &middot; Sin anuncios &middot; Interfaz en español &middot; Funciona sin conexión</p>
+      <p class="cta-sub">Gratis &middot; Sin anuncios &middot; Interfaz en español &middot; Nada que descargar</p>
     </div>
 
     <a href="/vocabulary/${slug}/" class="back-link">&larr; Ver ${escapeHtml(lowerEs)} solo en inglés</a>
@@ -1623,7 +1623,7 @@ function buildSpanishLandingPage() {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE}/` },
       { '@type': 'ListItem', position: 2, name: 'Español', item: url },
     ],
   });
@@ -1633,7 +1633,7 @@ function buildSpanishLandingPage() {
     '@type': 'WebApplication',
     name: 'Children Do English',
     url: SITE,
-    description: 'App gratuita para aprender vocabulario en inglés, para niños de 6 a 12 años, con quizzes de fotos, tarjetas de memoria y retos de audio',
+    description: 'App gratuita para aprender vocabulario en inglés, para niños de 6 a 12 años, con quizzes de fotos, tarjetas de vocabulario y retos de audio',
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Any',
     inLanguage: ['en', 'es'],
@@ -1664,7 +1664,7 @@ function buildSpanishLandingPage() {
         name: '¿Qué es Children Do English?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Es una app web gratuita para que los niños aprendan vocabulario en inglés. Cada palabra viene con ' + pics(WORDS, 'one', 'es') + ', pronunciación en inglés, una oración de ejemplo y su traducción al español. Los niños practican con quizzes de fotos, tarjetas de memoria y retos de audio.',
+          text: 'Es una app web gratuita para que los niños aprendan vocabulario en inglés. Cada palabra viene con ' + pics(WORDS, 'one', 'es') + ', pronunciación en inglés, una oración de ejemplo y su traducción al español. Los niños practican con quizzes de fotos, tarjetas de vocabulario y retos de audio.',
         },
       },
       {
@@ -1688,7 +1688,7 @@ function buildSpanishLandingPage() {
         name: '¿Funciona sin internet?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: '¡Sí! Es una Progressive Web App que guarda el contenido después de la primera visita, así los niños pueden practicar sin conexión a internet.',
+          text: 'En parte. Después de la primera visita la app se abre sin internet, con las palabras que ya se jugaron en ese dispositivo. Las imágenes y sonidos nuevos, y la mayoría de las demás páginas, necesitan conexión.',
         },
       },
     ],
@@ -1809,7 +1809,7 @@ function buildSpanishLandingPage() {
   <!-- Hero -->
   <div class="hero">
     <h1>Aprende vocabulario en inglés — ¡gratis y divertido!</h1>
-    <p class="subtitle">Aprende vocabulario en inglés — con fotos, pronunciación y español. App gratuita para niños de 6 a 12 años, con audio en inglés y traducción al español de cada palabra.</p>
+    <p class="subtitle">App gratuita para niños de 6 a 12 años: cada palabra tiene imagen, audio en inglés y traducción al español.</p>
     <a href="/?lang=es&utm_source=seo&utm_medium=cta&utm_content=spanish_landing" class="cta-btn">Empieza a aprender ahora &rarr;</a>
     <p class="cta-sub">Sin anuncios &middot; Sin registro &middot; Totalmente gratis</p>
   </div>
@@ -1844,7 +1844,7 @@ function buildSpanishLandingPage() {
         </div>
         <div class="feature-card">
           <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.75rem;height:1.75rem;flex:none"><use href="/icons.svg#i-file-text"/></svg></div>
-          <h3>Tarjetas de memoria</h3>
+          <h3>Tarjetas de vocabulario</h3>
           <p>Tarjetas interactivas con imagen, pronunciación, definición y traducción al español.</p>
         </div>
         <div class="feature-card">
@@ -1911,7 +1911,7 @@ ${grammarLinks('es').length ? `      <p style="text-align:center;margin-top:0.5r
       <div class="faq-list">
         <div class="faq-item">
           <div class="faq-q">¿Qué es Children Do English?</div>
-          <div class="faq-a">Es una app web gratuita para que los niños aprendan vocabulario en inglés. Cada palabra viene con ${pics(WORDS, 'one', 'es')}, pronunciación en inglés, una oración de ejemplo y su traducción al español. Los niños practican con quizzes de fotos, tarjetas de memoria y retos de audio.</div>
+          <div class="faq-a">Es una app web gratuita para que los niños aprendan vocabulario en inglés. Cada palabra viene con ${pics(WORDS, 'one', 'es')}, pronunciación en inglés, una oración de ejemplo y su traducción al español. Los niños practican con quizzes de fotos, tarjetas de vocabulario y retos de audio.</div>
         </div>
         <div class="faq-item">
           <div class="faq-q">¿Es realmente gratis?</div>
@@ -1923,7 +1923,7 @@ ${grammarLinks('es').length ? `      <p style="text-align:center;margin-top:0.5r
         </div>
         <div class="faq-item">
           <div class="faq-q">¿Funciona sin internet?</div>
-          <div class="faq-a">¡Sí! Es una Progressive Web App que guarda el contenido después de la primera visita, así los niños pueden practicar sin conexión a internet.</div>
+          <div class="faq-a">En parte. Después de la primera visita la app se abre sin internet, con las palabras que ya se jugaron en ese dispositivo. Las imágenes y sonidos nuevos, y la mayoría de las demás páginas, necesitan conexión.</div>
         </div>
       </div>
     </div>
@@ -3317,10 +3317,10 @@ function buildSpanishPrintableFlashcardsPage(slug, displayName, spanishName, wor
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-      { '@type': 'ListItem', position: 2, name: 'Printable Flashcards', item: `${SITE}/printable-flashcards/` },
-      { '@type': 'ListItem', position: 3, name: displayName, item: enUrl },
-      { '@type': 'ListItem', position: 4, name: 'Spanish & English', item: url },
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Tarjetas para imprimir', item: `${SITE}/printable-flashcards/` },
+      { '@type': 'ListItem', position: 3, name: spanishName, item: enUrl },
+      { '@type': 'ListItem', position: 4, name: 'Inglés y español', item: url },
     ],
   });
 
@@ -3336,7 +3336,7 @@ function buildSpanishPrintableFlashcardsPage(slug, displayName, spanishName, wor
   const faqSchema = faqSchemaFor([
     { q: `¿Cuántas tarjetas de ${lowerEs} hay en este set?`, a: `${words.length} tarjetas. Cada una tiene ${pics(words, 'one', 'es')}, la palabra en inglés, su pronunciación fonética y la traducción al español. Se imprimen 3 por fila con bordes punteados para recortar.` },
     { q: '¿Las tarjetas son gratis?', a: 'Sí. Sin registro, sin marca de agua y sin versión de pago: abre la página, imprime y recorta.' },
-    { q: '¿Se pueden imprimir a doble cara?', a: 'Este set se imprime a una cara, con todo al frente. Para tarjetas a doble cara con la traducción al dorso, usa nuestro creador de tarjetas gratuito en /tools/flashcard-maker/, que refleja las páginas traseras para que la impresión dúplex coincida.' },
+    { q: '¿Se pueden imprimir a doble cara?', a: 'Estas tarjetas se imprimen a una cara, con todo en el frente. Para tarjetas a doble cara con la traducción al dorso, usa nuestro creador de tarjetas gratuito en /tools/flashcard-maker/, que invierte las páginas del reverso para que las dos caras coincidan al imprimir.' },
   ]);
   const answerFirst = `Tarjetas de ${lowerEs} para imprimir: ${words.length} tarjetas, cada una con ${pics(words, 'one', 'es')}, la palabra en inglés, su pronunciación y la traducción al español. Haz clic en "${ES_PRINT_BTN}", elige A4 o Carta y recorta por las líneas punteadas; salen 3 tarjetas por fila.`;
 
@@ -3448,7 +3448,7 @@ function buildSpanishPrintableFlashcardsPage(slug, displayName, spanishName, wor
   <div class="container">
     <p class="intro answer-first">${escapeHtml(answerFirst)}</p>
     <button class="print-btn" data-print>${ES_PRINT_BTN}</button>
-    <a class="play-online no-print" href="/?lang=es&utm_source=seo&utm_medium=cta&utm_content=flashcard_top_es"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg> ¿Prefieres jugar? Practica en línea gratis, en español &rarr;</a>
+    <a class="play-online no-print" href="/?lang=es&utm_source=seo&utm_medium=cta&utm_content=flashcard_top_es"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-gamepad-2"/></svg> ¿Prefieres jugar? Practica estas palabras en línea gratis &rarr;</a>
     <script defer src="/print-btn.js"></script>
     ${printGlanceEs(lowerEs, words)}
     ${howToHtml(`Cómo imprimir las tarjetas de ${lowerEs}`, steps)}
@@ -3461,7 +3461,7 @@ function buildSpanishPrintableFlashcardsPage(slug, displayName, spanishName, wor
 
     <div class="cta">
       <a href="/?lang=es&utm_source=seo&utm_medium=cta&utm_content=flashcard_category_es">Practica estas palabras en la app &rarr;</a>
-      <p style="margin-top:0.5rem;font-size:0.8rem;color:#4b5a6e">Gratis &middot; Sin anuncios &middot; Funciona sin conexión &middot; Sin registro</p>
+      <p style="margin-top:0.5rem;font-size:0.8rem;color:#4b5a6e">Gratis &middot; Sin anuncios &middot; Nada que descargar &middot; Sin registro</p>
     </div>
 
     <div class="categories">
@@ -3674,8 +3674,8 @@ const esFcIndexBreadcrumb = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-    { '@type': 'ListItem', position: 2, name: 'Printable Flashcards', item: fcIndexUrl },
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE}/` },
+    { '@type': 'ListItem', position: 2, name: 'Tarjetas para imprimir', item: fcIndexUrl },
     { '@type': 'ListItem', position: 3, name: 'Espa\u00f1ol', item: esFcIndexUrl },
   ],
 });

@@ -123,7 +123,7 @@ export const GRAMMAR_TOPICS = [
       description: 'El pasado simple en inglés para niños de primaria: verbos con -ed, cambios de ortografía y was / were. Una regla corta en español, un juego gratis y una ficha para imprimir con soluciones.',
       rule: [
         `El pasado simple cuenta algo que ya terminó: ${I('Yesterday I <b>played</b> football.')} (Ayer jugué al fútbol.)`,
-        `Casi todos los verbos añaden ${I('-ed')}: ${I('play → played, walk → walked')}. Algunos cambian la ortografía: ${I('dance → danced, stop → stopped, cry → cried')}.`,
+        `La mayoría de los verbos añaden ${I('-ed')}: ${I('play → played, walk → walked')}. Algunos cambian la ortografía: ${I('dance → danced, stop → stopped, cry → cried')}.`,
         `El verbo ${I('be')}: ${I('I / he / she / it → <b>was</b>')}; ${I('you / we / they → <b>were</b>')}.`,
         `Palabras que indican pasado: ${I('yesterday, last week, two days ago')}.`,
       ],
