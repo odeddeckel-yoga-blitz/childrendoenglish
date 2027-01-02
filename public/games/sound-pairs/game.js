@@ -7,7 +7,8 @@
    - From level 2 on: one sound contrast a level, listening only (no photo), after a teach screen with the two sounds.
    - A miss: the right card lights, both words are said again, and the next round comes by itself. Hearing the word again
      before answering costs nothing, ever.
-   - A level is 10 rounds and is PASSED with at most 2 misses (a listening level also at once after 6 right from the start).
+   - A level is 10 rounds and is PASSED with at most 2 misses (3 in the picture level; a listening level also at once after 6
+     right from the start).
      Not passed: the teach step and one more try. Not passed twice: the run ends there, without the trophy, and the site
      offers an easier game (CDE_END good:false). What a coin and a listener get: tools/sound-pairs-sim.mjs.
    Audio = /audio/pairs/<word>.mp3, recorded for this game by scripts/pairs-audio.py. "Slowly" is the same clip at 0.8 speed.
@@ -46,13 +47,13 @@ var LEVELS=[
   {id:'p-b', label:{en:'P or B?',he:'P או B',es:'¿P o B?'}, pairs:[['pear','bear'],['pea','bee'],['pig','big'],['park','bark']]},
   {id:'a-u', label:{en:'a (cap) or u (cup)?',he:'a (cap) או u (cup)',es:'¿a (cap) o u (cup)?'}, pairs:[['cat','cut'],['cap','cup'],['bag','bug'],['hat','hut'],['fan','fun'],['ran','run']]},
   {id:'e-a', label:{en:'e (pen) or a (pan)?',he:'e (pen) או a (pan)',es:'¿e (pen) o a (pan)?'}, pairs:[['pen','pan'],['bed','bad'],['ten','tan'],['men','man'],['pet','pat']]},
-  {id:'th', label:{en:'th (three) or t/s (tree)?',he:'th (three) או t/s (tree)',es:'¿th (three) o t/s (tree)?'}, pairs:[['three','tree'],['think','sink'],['path','pass']]},
+  {id:'th', label:{en:'th (three) or t (tree), s (sink)?',he:'th (three) או t (tree), s (sink)',es:'¿th (three) o t (tree), s (sink)?'}, pairs:[['three','tree'],['think','sink'],['path','pass']]},
   {id:'th-d', label:{en:'th (they) or d (day)?',he:'th (they) או d (day)',es:'¿th (they) o d (day)?'}, pairs:[['they','day'],['then','den'],['those','doze']]},
   {id:'ee-i', label:{en:'ee (sheep) or i (ship)?',he:'ee (sheep) או i (ship)',es:'¿ee (sheep) o i (ship)?'}, pairs:[['sheep','ship'],['seat','sit'],['eat','it'],['leave','live'],['sleep','slip'],['cheap','chip']]},
   {id:'v-w', label:{en:'v (vest) or w (west)?',he:'v (vest) או w (west)',es:'¿v (vest) o w (west)?'}, pairs:[['vest','west'],['vet','wet'],['vent','went']]}
 ];
 // A level: 10 rounds, passed with at most 2 misses; a listening level also at once after 6 right from the start. Two tries.
-var ROUNDS=10, MISS_OK=2, STRAIGHT=6, TRIES=2, SLOW=0.8;
+var ROUNDS=10, MISS_OK=2, PICS_MISS_OK=3, STRAIGHT=6, TRIES=2, SLOW=0.8;   // the picture level mixes three hard sounds: one more miss is allowed there
 var AFTER_MISS=700;   // ms the missed round still stands after both words were said again
 window.SP_PAUSE=function(ms){ AFTER_MISS=ms; };   // the walk in e2e/lib/child-view.mjs looks at that screen on two phones
 // the words with a photo of their own on the site (/images/<word>.webp, each with its record in scripts/IMAGE_SOURCES.json)
@@ -138,6 +139,7 @@ function contrast(lv,pair){
 var app=document.getElementById('app');
 var S={lvl:0,round:0,score:0,miss:0,res:[],rounds:[],misses:{},started:false};
 var fails={};    // tries of a level that were not passed, one after the other
+var won={};      // levels passed in this visit
 var taught={};   // the teach screen was seen for this contrast (a level that was not passed shows it again)
 
 // Every pair once before any comes back; a pair never comes back before two others were played (three-pair levels
@@ -145,7 +147,7 @@ var taught={};   // the teach screen was seen for this contrast (a level that wa
 // The picture level: each pair is met and asked at once (rounds 1-5), then asked once more in a new order (rounds 6-10).
 var GAP=2;
 function plan(level){
-  var out=[], asked={};
+  var out=level.pics?level.pairs.slice():[], asked={};   // the picture level meets its pairs in their order: the easy sounds first
   while(out.length<ROUNDS){
     var batch=shuffle(level.pairs), last=out.slice(-Math.min(GAP,level.pairs.length-1));
     // the pairs just played go to the back of the next batch, in the order they were played
@@ -182,7 +184,8 @@ function renderTeach(title, ex, seen){
   var h=elh('p','teach-h',IC('ear')+' '); h.appendChild(document.createTextNode(title));
   app.appendChild(h);
   var opts=el('div','opts teach'+(pics?' pics':'')), cards=[];
-  var quiet=function(){ cards.forEach(function(c){ c.classList.remove('pulse'); }); };
+  var turn=0;   // every tap on a card and every "hear both" takes the turn: what an earlier one still had to say is dropped
+  var quiet=function(){ turn++; cards.forEach(function(c){ c.classList.remove('pulse'); }); return turn; };
   ex.forEach(function(e){
     var snd=e[0], w=e[1], at=snd?w.indexOf(snd):-1;
     var b=el('button','opt'); b.type='button'; b.setAttribute('data-word',w); b.setAttribute('aria-label',w);
@@ -193,27 +196,29 @@ function renderTeach(title, ex, seen){
     else { word.appendChild(document.createTextNode(w.slice(0,at))); word.appendChild(el('b','teach-mark',snd)); word.appendChild(document.createTextNode(w.slice(at+snd.length))); }
     b.appendChild(word);
     var g=gloss(w); if(g) b.appendChild(el('span','opt-gl',g));
-    b.addEventListener('click',function(){ quiet(); b.classList.add('pulse'); play(w,function(){ b.classList.remove('pulse'); },SLOW); });
+    b.addEventListener('click',function(){ var t=quiet(); b.classList.add('pulse'); play(w,function(){ if(t===turn) b.classList.remove('pulse'); },SLOW); });
     opts.appendChild(b); cards.push(b);
   });
   app.appendChild(opts);
   var demo=function(){
     if(!live()) return;
-    quiet(); cards[0].classList.add('pulse');
+    var t=quiet(), mine=function(){ return live()&&t===turn; };
+    cards[0].classList.add('pulse');
     play(ex[0][1],function(){
-      cards[0].classList.remove('pulse');
-      if(!live()) return;
-      cards[1].classList.add('pulse');
-      setTimeout(function(){ if(live()) play(ex[1][1],function(){ cards[1].classList.remove('pulse'); },SLOW); },350);
+      if(!mine()) return;
+      cards[0].classList.remove('pulse'); cards[1].classList.add('pulse');
+      setTimeout(function(){ if(mine()) play(ex[1][1],function(){ if(mine()){ cards[1].classList.remove('pulse'); go.classList.remove('wait'); } },SLOW); },350);
     },SLOW);
   };
   var row=el('div','row'); row.style.marginTop='16px';
   var both=elh('button','ghost',T('listenBoth')); both.type='button'; both.addEventListener('click',demo);
-  var go=elh('button','next',T('next')); go.type='button'; go.id='teachGo';
+  // "Next" is pale until both words were said once (it works all the same): listen first
+  var go=elh('button','next wait',T('next')); go.type='button'; go.id='teachGo';
   go.addEventListener('click',function(){ seen(); roundId++; hush(); renderRound(); });
   row.appendChild(both); row.appendChild(go);
   app.appendChild(row);
-  setTimeout(demo, 400);
+  setTimeout(function(){ if(live()&&!turn) demo(); }, 400);
+  setTimeout(function(){ if(live()) go.classList.remove('wait'); }, 4500);
 }
 
 function header(){
@@ -277,15 +282,16 @@ function renderRound(){
             setTimeout(function(){ if(live()) play(r.other,function(){ b.classList.remove('pulse'); on(); }); },350);
           });
         },500);
-        // a clip that never ends: word-audio.js gives it up (and waits for a slow line); without that file, a plain limit
-        if(!window.cdeWatch) setTimeout(function(){ if(live()) nextRound(); },7000);
+        // a clip that neither ends nor is given up (the phone was locked, the tab left): the child is never left on a dead screen.
+        // Long enough for both words on a slow line.
+        setTimeout(function(){ if(live()) nextRound(); },12000);
       }
     });
     opts.appendChild(b);
   });
   app.appendChild(opts);
   var fb=el('p','feedback'); fb.setAttribute('role','status'); app.appendChild(fb);
-  if(S.round===0&&!lv.pics) app.appendChild(el('p','tip',T('tip')));
+  if(S.round===0) app.appendChild(el('p','tip',T('tip')));
   // the clips cannot be heard on this device (word-audio.js): the word stands under the loudspeaker; a miss before that does not count
   if(window.cdeNoSound) cdeNoSound(function(){
     if(!live()) return;
@@ -305,11 +311,11 @@ function nextRound(){
 }
 
 function endLevel(){
-  var lv=LEVELS[S.lvl], passed=S.miss<=MISS_OK, asked=S.round, nx=null;
+  var lv=LEVELS[S.lvl], passed=S.miss<=(lv.pics?PICS_MISS_OK:MISS_OK), asked=S.round, nx=null, was=!!won[lv.id];
   beacon('g_lvl','sound-pairs');
   app.textContent='';
-  if(passed){ fails[lv.id]=0; taught[lv.id]=true; }
-  else {
+  if(passed){ fails[lv.id]=0; taught[lv.id]=true; won[lv.id]=true; }
+  else if(!was){   // a level that was passed and is played again for fun can never end the run
     fails[lv.id]=(fails[lv.id]||0)+1; taught[lv.id]=false;   // the teach screen comes back before the second try
     if(fails[lv.id]>=TRIES) return renderEnd(false);
   }
@@ -324,9 +330,9 @@ function endLevel(){
     box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
   } else box.appendChild(el('h2',null,T('notYet')));
   CDE_SCORE(box.appendChild(el('p','score',S.score+' / '+asked)));
-  var again=elh('button',passed?'ghost':'primary',T('retry')); again.type='button'; again.id='tryAgain';
+  var again=elh('button',passed||was?'ghost':'primary',T('retry')); again.type='button'; again.id='tryAgain';
   again.addEventListener('click',function(){ startLevel(S.lvl); });
-  if(passed){
+  if(passed||was){
     nx=elh('button','primary',T('nextLevel')); nx.type='button'; nx.addEventListener('click',function(){ startLevel(S.lvl+1); });
     box.appendChild(nx);
   }
@@ -345,7 +351,8 @@ function renderEnd(all){
   if(name){ box.appendChild(el('p',null,T('hardest'))); var w=el('p','hard',name); w.setAttribute('dir','ltr'); box.appendChild(w); }
   else if(all) box.appendChild(el('p',null,T('allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button';
-  again.addEventListener('click',function(){ S.misses={}; fails={}; if(!all) taught={}; startLevel(0); });
+  // after a run that ended at a level: that level again, with its teach step, not the whole game from the start
+  again.addEventListener('click',function(){ fails={}; if(all){ S.misses={}; won={}; startLevel(0); } else { taught[LEVELS[S.lvl].id]=false; startLevel(S.lvl); } });
   box.appendChild(again);
   app.appendChild(box);
   if(window.CDE_END) CDE_END({game:'sound-pairs',again:again,good:all});

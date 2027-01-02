@@ -86,6 +86,25 @@ describe('Sound Pairs: level 1 keeps the promise of the card (photos, and the wo
     expect(played.at(-1).playbackRate).toBe(1);
   });
 
+  it('the easy pairs are met first (pear and bear, not sheep and ship), and "Next" is pale until both words were said', () => {
+    load('he'); $('#startBtn').click();
+    expect($$('#app .opts.teach .opt').map((c) => c.dataset.word).sort()).toEqual(['bear', 'pear']);
+    expect($('#teachGo').classList.contains('wait')).toBe(true);
+    go(3500);
+    expect($('#teachGo').classList.contains('wait')).toBe(false);
+    const met = [];
+    for (let n = 0; n < 5; n++) { if (n) met.push($$('#app .opts.teach .opt').map((c) => c.dataset.word).sort().join()); answer(true); go(1000); }
+    expect(met).toEqual(['bee,pea', 'three,tree', 'cap,cup', 'sheep,ship']);
+  });
+
+  it('a card tapped while the two words are being said takes the turn: the demo does not talk over it', () => {
+    load('he'); $('#startBtn').click();
+    const meet = $$('#app .opts.teach .opt');
+    go(600); meet[1].click(); go(4000);                                  // tapped during the first word of the demo
+    expect(played.map((c) => c.word)).toEqual([meet[0].dataset.word, meet[1].dataset.word]);   // the demo's own second word never came on top
+    expect($$('#app .pulse')).toHaveLength(0);
+  });
+
   it('every pair is met once, asked at once, and asked once more later; a pair never comes straight back', () => {
     for (let run = 0; run < 30; run++) {
       load('he'); $('#startBtn').click();
@@ -130,7 +149,7 @@ describe('Sound Pairs: a miss costs no tap, and listening again costs nothing', 
   it('a device that never says a clip ended still moves on', () => {
     load('he'); $('#startBtn').click();
     window.Audio.prototype.play = function () { return Promise.resolve(); };
-    answer(false); go(7100);
+    answer(false); go(12100);
     expect($('#app .opt.ok')).toBeNull();
   });
 
@@ -142,17 +161,48 @@ describe('Sound Pairs: a miss costs no tap, and listening again costs nothing', 
 });
 
 describe('Sound Pairs: a level has an end and a fair pass rule', () => {
-  it('10 rounds; 2 misses pass, 3 do not', () => {
+  it('a listening level: 10 rounds; 2 misses pass, 3 do not', () => {
     load('he'); $('#startBtn').click();
+    level(); $('#app .card .primary').click();
     expect(level((n) => n === 1 || n === 6)).toBe(10);
-    expect(levels.at(-1)).toMatchObject({ level: 0, stars: 2 });
+    expect(levels.at(-1)).toMatchObject({ level: 1, stars: 2 });
     expect($('#app .card .primary').textContent).toContain('לשלב הבא');
     load('he'); $('#startBtn').click();
+    level(); $('#app .card .primary').click();
     expect(level((n) => n === 1 || n === 6 || n === 8)).toBe(10);
-    expect(levels.at(-1)).toMatchObject({ level: 0, fail: true });
+    expect(levels.at(-1)).toMatchObject({ level: 1, fail: true });
     expect($$('#app .card button').map((b) => b.id)).toEqual(['tryAgain']);   // no "next level" after a level that was not passed
     expect($('#app .card h2').textContent).toBe('כמעט! מקשיבים עוד פעם.');
     expect($('#app .card .score').textContent).toBe('7 / 10');
+  });
+
+  it('the picture level mixes three hard sounds: 3 misses still pass, 4 do not', () => {
+    load('he'); $('#startBtn').click();
+    expect(level((n) => n === 5 || n === 7 || n === 9)).toBe(10);
+    expect(levels.at(-1)).toMatchObject({ level: 0, stars: 2 });
+    load('he'); $('#startBtn').click();
+    level((n) => n > 5);
+    expect(levels.at(-1)).toMatchObject({ level: 0, fail: true });
+  });
+
+  it('a run that ended at a level starts again at that level, with its teach step, not at level 1', () => {
+    load('he'); $('#startBtn').click();
+    level(); $('#app .card .primary').click();
+    level((n) => n < 3); $('#tryAgain').click(); level((n) => n < 3);
+    expect(ended).toHaveLength(1);
+    $('#app .card .primary').click();
+    expect($('#app .hud-level').textContent).toContain('2');
+    expect($('#app .opts.teach')).not.toBeNull();
+    level();
+    expect(levels.at(-1)).toMatchObject({ level: 1, stars: 3 });
+  });
+
+  it('a passed level played again for fun can go badly without ending the run', () => {
+    load('he'); $('#startBtn').click();
+    level();
+    for (let i = 0; i < 3; i++) { $('#tryAgain').click(); level(() => true); }
+    expect(ended).toHaveLength(0);
+    expect($$('#app .card button')).toHaveLength(2);                          // "next level" is still there
   });
 
   it('not passed: the words are met again and the level is played once more; not passed twice: the run ends, with no trophy, and the site hears it went badly', () => {
@@ -172,7 +222,7 @@ describe('Sound Pairs: a level has an end and a fair pass rule', () => {
 
   it('a second try that is passed goes on, and a later level gets its own two tries', () => {
     load('he'); $('#startBtn').click();
-    level((n) => n < 3); $('#tryAgain').click(); level();
+    level((n) => n < 4); $('#tryAgain').click(); level();
     expect(levels.at(-1)).toMatchObject({ level: 0, stars: 3 });
     $('#app .card .primary').click();
     level((n) => n < 3);
@@ -235,8 +285,9 @@ describe('Sound Pairs: who gets through', () => {
     const r = simulateApart('coin (cannot hear it)', 80);
     expect(r.trophy).toBe(0);
     expect(r.saidGood).toBe(0);
-    expect(r.level1FirstTry).toBeLessThan(18);      // 5.5% by the rule
-    expect(r.rounds).toBeLessThan(26);              // 20, a little more for the few who pass a level by luck
+    expect(r.level1FirstTry).toBeLessThan(32);      // 17% by the rule of the picture level (7 of 10), 5.5% in a listening level
+    expect(r.levelsPassed).toBeLessThan(0.7);
+    expect(r.rounds).toBeLessThan(36);              // 20, and 20 more for the one in three who gets past the pictures by luck
   }, LONG);
   it('a child who hears it gets on: level 1 at the first try, and the trophy', () => {
     const r = simulateApart('hears 19 in 20', 40);
@@ -247,7 +298,7 @@ describe('Sound Pairs: who gets through', () => {
   it.each(['always left', 'always right', 'same word of a pair / the picture', 'the other word', 'left, right in turn', 'not the word asked twice'])('a rule that needs no ears does not win: %s', (rule) => {
     const r = simulateApart(rule, 60);
     expect(r.trophy).toBe(0);
-    expect(r.level1FirstTry).toBeLessThan(18);
-    expect(r.levelsPassed).toBeLessThan(0.5);
+    expect(r.level1FirstTry).toBeLessThan(32);
+    expect(r.levelsPassed).toBeLessThan(0.7);
   }, LONG);
 });
