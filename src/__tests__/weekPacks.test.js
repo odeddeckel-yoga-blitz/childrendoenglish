@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { packData, pickPackWords, wordSearch, blanks, PACK_WORDS, PACK_SIDE, PACK_GRADES } from '../../scripts/build-week-packs.mjs';
+import { packData, examData, PACK_EXAM_READING, EXAM_WORDS, pickPackWords, wordSearch, blanks, PACK_WORDS, PACK_SIDE, PACK_GRADES } from '../../scripts/build-week-packs.mjs';
 import { gradeWords } from '../../scripts/build-grade-pages.mjs';
 import { WORDS, CATEGORIES } from '../data/words';
 import { UNITS, BOOKS } from '../data/units';
@@ -67,6 +67,34 @@ describe('week packs', () => {
     expect(placed).toEqual([]);
     expect(blanks('cat', 3).filter((c) => c === null).length).toBe(1);
   });
+});
+
+describe('practice test in the grade 4 and 5 packs', () => {
+  for (const [n, slug] of Object.entries(PACK_EXAM_READING)) {
+    it(`grade ${n}: 10 words with one right meaning each, 3 text questions, and a key that is recomputed from our data`, () => {
+      const items = PACKS.find(([id]) => id === `he-grade-${n}`)[1];
+      const { words } = packData(`he-grade-${n}`, items);
+      const x = examData(`he-grade-${n}`, words, slug);
+      const glossOf = new Map(items.map((it) => [it.en, it.gloss]));
+      expect(x.rows).toHaveLength(EXAM_WORDS);
+      expect(new Set(x.rows.map((r) => r.en)).size).toBe(EXAM_WORDS);
+      for (const r of x.rows) {
+        expect(r.opts).toHaveLength(3);
+        expect(new Set(r.opts).size, r.en).toBe(3);
+        expect(r.opts.map((o, i) => (o === glossOf.get(r.en) ? i : -1)).filter((i) => i >= 0), r.en).toEqual([r.ok]);
+      }
+      // the key is not one letter all the way down
+      expect(new Set(x.rows.map((r) => r.ok)).size).toBe(3);
+      expect(x.reading.slug).toBe(slug);
+      x.questions.forEach((q, i) => {
+        const src = x.reading.questions[i];
+        expect(q.q).toBe(src.q);
+        expect([...q.opts].sort()).toEqual([...src.options].sort());
+        expect(q.opts[q.ok]).toBe(src.options[src.answer]);
+      });
+      expect(examData(`he-grade-${n}`, words, slug)).toEqual(x);
+    });
+  }
 });
 
 describe('chant cards pilot', () => {

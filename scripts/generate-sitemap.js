@@ -8,6 +8,7 @@
 import { readdirSync, statSync, writeFileSync, readFileSync } from 'fs';
 import { join, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
+import { sitemapImage } from './sitemap-images.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -68,13 +69,13 @@ const urlEntries = urlPaths
     <loc>${SITE}${p}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>${getChangefreq(p)}</changefreq>
-    <priority>${getPriority(p)}</priority>
+    <priority>${getPriority(p)}</priority>${sitemapImage(p, readFileSync(join(DIST, p, 'index.html'), 'utf-8'), SITE)}
   </url>`
   )
   .join('\n');
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urlEntries}
 </urlset>
 `;
