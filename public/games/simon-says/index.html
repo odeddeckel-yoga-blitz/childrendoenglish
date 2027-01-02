@@ -79,6 +79,7 @@
 </style>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/fredoka-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-latin.woff2" crossorigin>
+<script src="../go-on.js"></script>
 <link rel="stylesheet" href="../sticker.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Simon Says?", "acceptedAnswer": {"@type": "Answer", "text": "The game says an instruction, such as \"Simon says, clap your hands!\", and shows it on screen. The child taps the picture of that action. In level 2 some instructions leave out \"Simon says\": then the right answer is the Stay still button, just like the playground game."}}, {"@type": "Question", "name": "What do the three levels practice?", "acceptedAnswer": {"@type": "Answer", "text": "Level 1 is every instruction with \"Simon says\", three pictures to choose from. Level 2 adds three tricky rounds without \"Simon says\". Level 3 gives two actions at once, such as \"Simon says, run and wave!\": tap both, in order."}}, {"@type": "Question", "name": "Which actions are in the game?", "acceptedAnswer": {"@type": "Answer", "text": "Sixteen: clap your hands, wave, run, walk, swim, dance, climb, sleep, laugh, cry, yawn, wink, sneeze, hug, write your name and ride a bike. Kids can act them out too."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No ads, no sign-up and nothing to install. It works in a phone, tablet or computer browser, with the buttons in English, Hebrew or Spanish. The voice is computer-generated text-to-speech."}}]}</script>
 </head>
@@ -88,7 +89,7 @@
   <div id="menu">
     <div class="stk" aria-hidden="true"><img src="/games/simon-says/img/clap.webp" alt="" width="104" height="104"><img src="/games/simon-says/img/run.webp" alt="" width="104" height="104"><img src="/games/simon-says/img/dance.webp" alt="" width="104" height="104"></div>
     <h1>Simon Says</h1>
-    <button type="button" id="startBtn" data-l10n="start"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> Start</button>
+    <button type="button" id="startBtn" data-levels="3" data-l10n="start"><svg class="ic" aria-hidden="true" focusable="false" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:none"><use href="/icons.svg#i-play"/></svg> Start</button>
     <p class="sub" data-l10n="sub">Listen to Simon and tap the action. If Simon <b>didn’t</b> say it, stay still!</p>
     <div class="pills"><span class="pill" dir="ltr" lang="en">Simon says, clap your hands!</span><span class="pill" dir="ltr" lang="en">Wave!</span></div>
     <p class="about sheet" data-l10n="sheet"><a href="/printable-worksheets/action-verbs/">Worksheet to print, with answers</a></p>

@@ -160,7 +160,7 @@ function next(){
   roundId++; listId++;
   S.round++;
   if(S.round<ROUNDS) return render();
-  beacon('g_lvl',GAME);
+  beacon('g_lvl',GAME); if(window.CDE_GO) CDE_GO.done(S.lvl,S.score>=ROUNDS-1?2:1);
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp',GAME); return renderEnd(); }
   var box=el('div','card');
@@ -179,17 +179,17 @@ function renderEnd(){
   box.appendChild(elh('h2',null,T('allDone')));
   box.appendChild(el('p',null,T(S.misses?'endSome':'allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button'; again.id='againBtn';
-  again.addEventListener('click',function(){ S.misses=0; startLevel(0); });
+  again.addEventListener('click',function(){ S.misses=0; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
-  if(window.CDE_END) CDE_END({game:GAME,again:again,good:S.misses<=4});
+  if(window.CDE_END) CDE_END({game:GAME,again:again,good:window.CDE_GO?CDE_GO.fair(S.misses,4):S.misses<=4});
   (box.querySelector('[data-kdm-primary]')||again).focus();
 }
 
 document.getElementById('startBtn').addEventListener('click',function(){
   if(!S.started){ S.started=true; beacon('g_start',GAME); }
   document.getElementById('menu').hidden=true;
-  startLevel(0);
+  startLevel(window.CDE_GO?CDE_GO.at():0);
 });
 
 /* ---------- test/debug contract (real input paths only) ---------- */

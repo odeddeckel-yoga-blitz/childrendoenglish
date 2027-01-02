@@ -13,12 +13,13 @@ const GROUPS = {
   visit: /last visit/i,                   // last visit and its coarse range
   tab: /tab|session/i,                    // where the visit came from, which games were opened
   fit: /note of how the games went/i, // the level and skill sums that choose the next game (public/games/fit.js)
+  place: /level reached in each game/i, // where a game goes on (public/games/go-on.js)
   games: /grade you choose[\s\S]*games played on this device/i, // the hub: chosen grade, games with their last time
 };
 const KEYS = {
   'childrendoenglish-players': 'names', 'childrendoenglish-player-': 'progress', 'childrendoenglish-stats': 'progress',
   'childrendoenglish-word-inbox': 'progress', 'childrendoenglish-spelling-forge': 'progress', cde_arcade: 'progress',
-  cde_l1h_pending: 'progress', cde_played: 'games', cde_fit: 'fit', cde_b1review: 'progress',
+  cde_l1h_pending: 'progress', cde_played: 'games', cde_fit: 'fit', cde_go: 'place', cde_b1review: 'progress',
   cde_bs_best: 'progress', cde_fe_best: 'progress', cde_oo_best: 'progress', cde_op_best: 'progress', cde_sb_best: 'progress',
   cde_ss_best: 'progress', cde_sp_best: 'progress', cde_t6: 'progress', cde_unit_missed: 'progress', cde_tf_best: 'progress', cde_wm_best: 'progress',
   cde_tbc: 'progress', // Three Blue Cats: level, wish and the child's own world (which things it kept); no text a child typed
@@ -38,6 +39,7 @@ const KEYS = {
 const BUILT = {
   'public/component-clicks.js': ['cde_internal'],
   'public/reading.js': ['cde_slow', 'cde_t6'], // data-keep="t6" on the Tnufa pages → cde_t6
+  'public/games/go-on.js': ['cde_go', 'cde_tbc', 'cde_rc', 'cde_tm', 'cde_wi', 'cde_witw'], // the five: Start fresh sets their level back
   'public/games/grammar-engine.js': ['cde_wi_best', 'cde_ps_best', 'cde_yi_best'],
 };
 

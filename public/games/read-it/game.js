@@ -169,7 +169,7 @@ function next(){
   S.round++;
   if(S.round<S.items.length) return render();
   beacon('g_lvl','read-it');
-  var stars=S.score===S.items.length?3:S.score>=S.items.length-2?2:1;
+  var stars=S.score===S.items.length?3:S.score>=S.items.length-2?2:1; if(window.CDE_GO) CDE_GO.done(S.lvl,stars);
   app.textContent='';
   if(S.lvl===LEVELS.length-1){ beacon('g_cmp','read-it'); return renderEnd(); }
   var box=el('div','card');
@@ -190,7 +190,7 @@ function renderEnd(){
   if(worst){ box.appendChild(el('p',null,T('hardest'))); var w=el('p','hard',worst.id.replace('_',STRAND(worst)===3?' · ':'_')+' — '+worst.read[0]); w.setAttribute('dir','ltr'); box.appendChild(w); }
   else box.appendChild(el('p',null,T('allRight')));
   var again=elh('button','primary',T('playAgain')); again.type='button';
-  again.addEventListener('click',function(){ S.misses={}; startLevel(0); });
+  again.addEventListener('click',function(){ S.misses={}; startLevel(window.CDE_GO?CDE_GO.from():0); });
   box.appendChild(again);
   app.appendChild(box);
   if(window.CDE_END) CDE_END({game:'read-it',again:again,good:true}); // all levels done → next game leads
@@ -202,7 +202,7 @@ function go(lvl){
   document.getElementById('menu').hidden=true;
   startLevel(lvl);
 }
-document.getElementById('startBtn').addEventListener('click',function(){ go(0); });
+document.getElementById('startBtn').addEventListener('click',function(){ go(window.CDE_GO?CDE_GO.at():0); });
 // Strand chips: a child who already reads CVC words can jump to magic e or digraphs
 Array.prototype.forEach.call(document.querySelectorAll('[data-strand]'),function(b){
   b.addEventListener('click',function(){ go(STRAND_START[+b.getAttribute('data-strand')]); });

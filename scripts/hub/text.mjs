@@ -40,7 +40,7 @@ export const T = {
     ],
     classroom: 'Share to Google Classroom', newTab: '(opens in a new tab)',
     faqH: 'Questions parents ask',
-    back: 'Played on this device', cont: 'Continue', tryNext: 'Try next', again: 'Played', fresh: 'Not you? Start fresh', myWords: 'Go on with your words', myWordsP: 'Words practiced on this device',
+    back: 'Played on this device', cont: 'Continue', tryNext: 'Try next', due: 'Words to review today ({})', level: 'level {}', fresh: 'Not you? Start fresh', myWords: 'Go on with your words', myWordsP: 'Words practiced on this device',
     onTopic: '{game}: {topic}',
     // topic pages
     tLead: 'Play with {n} {words}. Every word has a voice, and most have a picture.', tLeadAll: 'Play with {n} {words}. Every word has a picture and a voice.',
@@ -77,7 +77,7 @@ export const T = {
     ],
     classroom: 'שיתוף ב-Google Classroom', newTab: '(נפתח בכרטיסייה חדשה)',
     faqH: 'שאלות נפוצות',
-    back: 'שיחקו במכשיר הזה', cont: 'ממשיכים', tryNext: 'משחק חדש', again: 'שיחקו', fresh: 'מישהו אחר? מתחילים מחדש', myWords: 'ממשיכים לתרגל מילים', myWordsP: 'מילים שתורגלו במכשיר הזה',
+    back: 'שיחקו במכשיר הזה', cont: 'ממשיכים', tryNext: 'משחק חדש', due: 'מילים לחזרה היום ({})', level: 'שלב {}', fresh: 'מישהו אחר? מתחילים מחדש', myWords: 'ממשיכים לתרגל מילים', myWordsP: 'מילים שתורגלו במכשיר הזה',
     onTopic: '{game}: {topic}',
     quizName: 'מקשיבים ולוחצים', quizLine: 'שומעים מילה ולוחצים על התמונה',
     mixH: 'עוד משחקים', mixP: 'במשחקים האלה יש מילים מכל הנושאים',
