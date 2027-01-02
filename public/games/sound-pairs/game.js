@@ -329,7 +329,8 @@ function endLevel(){
     var st=elh('div','stars',IC('star').repeat(stars)+'<span style="opacity:.25">'+IC('star').repeat(3-stars)+'</span>'); st.setAttribute('role','img'); st.setAttribute('aria-label',stars+' / 3'); box.appendChild(st);
     box.appendChild(el('h2',null,CDE_LVL(S.lvl+1,LEVELS.length)));
   } else box.appendChild(el('h2',null,T('notYet')));
-  CDE_SCORE(box.appendChild(el('p','score',S.score+' / '+asked)));
+  var sc=box.appendChild(el('p','score',S.score+' / '+asked)); sc.setAttribute('dir','ltr');   // in Hebrew "7 / 10" was drawn as "10 / 7"
+  CDE_SCORE(sc);
   var again=elh('button',passed||was?'ghost':'primary',T('retry')); again.type='button'; again.id='tryAgain';
   again.addEventListener('click',function(){ startLevel(S.lvl); });
   if(passed||was){

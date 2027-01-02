@@ -174,6 +174,7 @@ describe('Sound Pairs: a level has an end and a fair pass rule', () => {
     expect($$('#app .card button').map((b) => b.id)).toEqual(['tryAgain']);   // no "next level" after a level that was not passed
     expect($('#app .card h2').textContent).toBe('כמעט! מקשיבים עוד פעם.');
     expect($('#app .card .score').textContent).toBe('7 / 10');
+    expect($('#app .card .score').getAttribute('dir')).toBe('ltr');          // or Hebrew draws it as "10 / 7"
   });
 
   it('the picture level mixes three hard sounds: 3 misses still pass, 4 do not', () => {
